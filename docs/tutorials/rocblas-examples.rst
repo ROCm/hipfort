@@ -195,6 +195,7 @@ copies them to the device.
 
 .. literalinclude:: ../../test/f2008/rocblas/dgemv_batched.f08
    :language: fortran
+   :start-at: program rocblas_dgemv_batched_test
 
 It is the only batched ``gemv`` test. There is no single-precision or complex
 version.

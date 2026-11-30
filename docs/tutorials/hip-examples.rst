@@ -68,6 +68,7 @@ reads its limits and free memory.
 
 .. literalinclude:: ../../test/f2003/hip/device_management.f03
    :language: fortran
+   :start-at: program device_management
 
 ``hipGetDeviceProperties`` returns the same information in one
 ``hipDeviceProp_t`` structure. ``test/f2003/hip/device_properties.f03`` reads it
@@ -82,6 +83,7 @@ a stream.
 
 .. literalinclude:: ../../test/f2003/hip/memory_ops.f03
    :language: fortran
+   :start-at: program memory_ops
 
 ``test/f2003/hip/memcpy2d.f03`` covers ``hipMemcpy2D`` on a column-major matrix,
 and ``test/f2003/hip/memcpy_async.f03`` covers ``hipMemcpyAsync`` and
@@ -95,6 +97,7 @@ from it without a staging buffer.
 
 .. literalinclude:: ../../test/f2003/hip/host_malloc.f03
    :language: fortran
+   :start-at: program host_malloc
 
 ``hipHostRegister`` page-locks an existing host array in place
 (``test/f2003/hip/host_register.f03``). ``hipMallocManaged``
@@ -113,6 +116,7 @@ changing the pointer the program already holds.
 
 .. literalinclude:: ../../test/f2003/hip/virtual_memory.f03
    :language: fortran
+   :start-at: program virtual_memory
 
 Stream-ordered allocation
 =========================
@@ -126,6 +130,7 @@ stream.
 
 .. literalinclude:: ../../test/f2003/hip/mem_pool.f03
    :language: fortran
+   :start-at: program mem_pool
 
 Streams
 =======
@@ -136,6 +141,7 @@ the device reports.
 
 .. literalinclude:: ../../test/f2003/hip/stream_flags.f03
    :language: fortran
+   :start-at: program stream_flags
 
 ``test/f2003/hip/stream.f03`` shows the basic create, synchronize and destroy
 sequence.
@@ -148,6 +154,7 @@ work queued before it on the stream is done.
 
 .. literalinclude:: ../../test/f2003/hip/stream_callback.f03
    :language: fortran
+   :start-at: program stream_callback
 
 Events
 ======
@@ -157,6 +164,7 @@ for another.
 
 .. literalinclude:: ../../test/f2003/hip/event_timing.f03
    :language: fortran
+   :start-at: program event_timing
 
 ``test/f2003/hip/event.f03`` shows the shorter form: record, synchronize and
 read the elapsed time.
@@ -170,11 +178,13 @@ build a graph is to capture a stream.
 
 .. literalinclude:: ../../test/f2003/hip/graph.f03
    :language: fortran
+   :start-at: program test_graph
 
 A graph can also be built node by node, with explicit dependencies.
 
 .. literalinclude:: ../../test/f2003/hip/graph_nodes.f03
    :language: fortran
+   :start-at: program graph_nodes
 
 ``test/f2003/hip/graph_memset_node.f03`` adds a memset node from a
 ``hipMemsetParams`` structure, and ``test/f2003/hip/graph_empty_node.f03``
@@ -194,6 +204,7 @@ to the captured graph and checks the type of both nodes with
 
 .. literalinclude:: ../../test/f2003/hip/stream_capture_info.f03
    :language: fortran
+   :start-at: program stream_capture_info
 
 The outputs of ``hipStreamGetCaptureInfo_v2`` after the status are optional
 arguments, and an omitted one is passed to HIP as a null pointer.
@@ -209,11 +220,13 @@ The kernels are written in HIP C++. The Fortran program calls a small
 
 .. literalinclude:: ../../test/f2003/vecadd/main.f03
    :language: fortran
+   :start-at: program fortran_hip
 
 The kernel and its launcher:
 
 .. literalinclude:: ../../test/f2003/vecadd/hip_implementation.cpp
    :language: cpp
+   :start-at: #include <hip/hip_runtime.h>
 
 Loading a code object
 =====================
@@ -224,6 +237,7 @@ and look up the kernel by its mangled name.
 
 .. literalinclude:: ../../test/f2003/hip/module_kernel.f03
    :language: fortran
+   :start-at: program module_kernel
 
 ``test/f2003/hip/library_module.f03`` loads the same code object with
 ``hipLibraryLoadFromFile``. It gets the module behind the library with
@@ -239,6 +253,7 @@ routines take the host stub of a kernel.
 
 .. literalinclude:: ../../test/f2003/hip/occupancy.f03
    :language: fortran
+   :start-at: program occupancy
 
 ``hipModuleOccupancyMaxActiveBlocksPerMultiprocessor`` answers the same
 question for a kernel loaded from a code object.
@@ -253,6 +268,7 @@ larger grid is rejected.
 
 .. literalinclude:: ../../test/f2003/hip/cooperative_launch.f03
    :language: fortran
+   :start-at: program cooperative_launch
 
 Error handling and version queries
 ==================================
@@ -263,6 +279,7 @@ and a description.
 
 .. literalinclude:: ../../test/f2003/hip/error_version.f03
    :language: fortran
+   :start-at: program error_version
 
 Peer access
 ===========
@@ -272,6 +289,7 @@ once peer access is enabled between them.
 
 .. literalinclude:: ../../test/f2003/hip/peer_access.f03
    :language: fortran
+   :start-at: program peer_access
 
 Copies between GPUs
 ===================
@@ -287,3 +305,4 @@ reports as a skipped test.
 
 .. literalinclude:: ../../test/f2003/hip/peer_copy.f03
    :language: fortran
+   :start-at: program peer_copy

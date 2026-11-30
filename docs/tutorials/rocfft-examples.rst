@@ -100,6 +100,7 @@ transform and checks that the result is ``N`` times the input.
 
 .. literalinclude:: ../../test/f2008/rocfft/rocfft_c2c_1d_z.f08
    :language: fortran
+   :start-at: program rocfft_c2c_1d_z
 
 A single-precision transform uses ``rocfft_precision_single`` and
 ``complex(4)`` host data, as in ``test/f2008/rocfft/rocfft_c2c_1d_c.f08``.
@@ -113,6 +114,7 @@ elements.
 
 .. literalinclude:: ../../test/f2008/rocfft/rocfft_r2c_c2r_1d_d.f08
    :language: fortran
+   :start-at: program rocfft_r2c_c2r_1d_d
 
 In-place real transforms
 ========================
@@ -126,6 +128,7 @@ array types on a plan description with
 
 .. literalinclude:: ../../test/f2008/rocfft/rocfft_r2c_c2r_1d_inplace_d.f08
    :language: fortran
+   :start-at: program rocfft_r2c_c2r_1d_inplace_d
 
 Multi-dimensional transforms
 ============================
@@ -135,6 +138,7 @@ A multi-dimensional transform only differs in the rank and in the size of the
 
 .. literalinclude:: ../../test/f2008/rocfft/rocfft_c2c_2d_z.f08
    :language: fortran
+   :start-at: program rocfft_c2c_2d_z
 
 ``test/f2008/rocfft/rocfft_c2c_3d_z.f08`` does the same in three dimensions.
 
@@ -148,6 +152,7 @@ elements between the starts of two consecutive signals.
 
 .. literalinclude:: ../../test/f2008/rocfft/rocfft_c2c_1d_batched_z.f08
    :language: fortran
+   :start-at: program rocfft_c2c_1d_batched_z
 
 Out-of-place transforms
 =======================
@@ -158,6 +163,7 @@ of an out-of-place transform, so do not rely on its contents afterwards.
 
 .. literalinclude:: ../../test/f2008/rocfft/rocfft_c2c_1d_notinplace_z.f08
    :language: fortran
+   :start-at: program rocfft_c2c_1d_notinplace_z
 
 Normalizing with a scale factor
 ===============================
@@ -168,6 +174,7 @@ the round trip gives back the input.
 
 .. literalinclude:: ../../test/f2008/rocfft/rocfft_scale_factor_z.f08
    :language: fortran
+   :start-at: program rocfft_scale_factor_z
 
 Managing the work buffer
 ========================
@@ -180,6 +187,7 @@ allocated, and several plans can share it.
 
 .. literalinclude:: ../../test/f2008/rocfft/rocfft_work_buffer_z.f08
    :language: fortran
+   :start-at: program rocfft_work_buffer_z
 
 Running on HIP streams
 ======================
@@ -192,6 +200,7 @@ streams.
 
 .. literalinclude:: ../../test/f2008/rocfft/rocfft_stream_z.f08
    :language: fortran
+   :start-at: program rocfft_stream_z
 
 Callbacks
 =========
@@ -217,6 +226,7 @@ bitcode compiled separately, for example from HIP source.
 
 .. literalinclude:: ../../test/f2008/rocfft/rocfft_callback_z.f08
    :language: fortran
+   :start-at: program rocfft_callback_z
 
 Inspecting a plan
 =================
@@ -229,6 +239,7 @@ Fortran output unit first to keep the two outputs in order.
 
 .. literalinclude:: ../../test/f2008/rocfft/rocfft_plan_print_z.f08
    :language: fortran
+   :start-at: program rocfft_plan_print_z
 
 Reusing compiled kernels
 ========================
@@ -242,6 +253,7 @@ the buffer with ``rocfft_cache_buffer_free``.
 
 .. literalinclude:: ../../test/f2008/rocfft/rocfft_cache_z.f08
    :language: fortran
+   :start-at: program rocfft_cache_z
 
 Without any code, you get the same result by setting the
 ``ROCFFT_RTC_CACHE_PATH`` environment variable to a writable file. rocFFT then
@@ -257,3 +269,4 @@ terminating NUL.
 
 .. literalinclude:: ../../test/f2008/rocfft/rocfft_version.f08
    :language: fortran
+   :start-at: program rocfft_version

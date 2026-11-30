@@ -67,6 +67,7 @@ checks both against reference values.
 
 .. literalinclude:: ../../test/f2008/rocsolver/rocsolver_dgetrf.f08
    :language: fortran
+   :start-at: program dgetrf
 
 ``getrs`` solves ``A*X = B`` with the factors and pivots from ``getrf``. The
 program forms ``b = A*x`` for a known ``x``, factorizes, solves, and checks that
@@ -74,6 +75,7 @@ it gets ``x`` back.
 
 .. literalinclude:: ../../test/f2008/rocsolver/rocsolver_dgetrs.f08
    :language: fortran
+   :start-at: program dgetrs
 
 ``getrf_npvt`` factorizes without pivoting, which is valid when no row
 interchanges are needed, as for a diagonally dominant matrix. ``getf2`` is the
@@ -91,6 +93,7 @@ matrices, and ``info`` is a device array with one entry per matrix.
 
 .. literalinclude:: ../../test/f2008/rocsolver/rocsolver_dgetrf_batched.f08
    :language: fortran
+   :start-at: program dgetrf_batched
 
 The strided batched form, ``getrf_strided_batched``, stores the matrices one
 after the other in a single device buffer, at a fixed stride. There is no
@@ -108,6 +111,7 @@ including the 64-bit ``ipiv`` and ``info``, so it calls the C binding.
 
 .. literalinclude:: ../../test/f2008/rocsolver/rocsolver_dgetrf_64.f08
    :language: fortran
+   :start-at: program dgetrf_64
 
 Cholesky factorization and solve
 ================================
@@ -119,6 +123,7 @@ known one.
 
 .. literalinclude:: ../../test/f2008/rocsolver/rocsolver_dpotrf.f08
    :language: fortran
+   :start-at: program dpotrf
 
 ``potrs`` solves ``A*X = B`` with the factor from ``potrf``. ``posv`` does the
 factorization and the solve in one call. See
@@ -133,6 +138,7 @@ writes it over ``A``. The program inverts a 3 by 3 matrix whose determinant is
 
 .. literalinclude:: ../../test/f2008/rocsolver/rocsolver_dgetri.f08
    :language: fortran
+   :start-at: program dgetri
 
 ``getri_npvt`` does the same from the factors of ``getrf_npvt`` and takes no
 ``ipiv``. See ``test/f2008/rocsolver/rocsolver_dgetri_npvt.f08``, which inverts
@@ -145,6 +151,7 @@ checks ``A * inv(A) == I``.
 
 .. literalinclude:: ../../test/f2008/rocsolver/rocsolver_dpotri.f08
    :language: fortran
+   :start-at: program dpotri
 
 Condition number
 ================
@@ -163,6 +170,7 @@ rocSOLVER, ``info`` included.
 
 .. literalinclude:: ../../test/f2008/rocsolver/rocsolver_dgecon_lange.f08
    :language: fortran
+   :start-at: program dgecon_lange
 
 QR factorization
 ================
@@ -173,6 +181,7 @@ factors go to the argument that rocSOLVER calls ``ipiv`` (``tau`` in LAPACK).
 
 .. literalinclude:: ../../test/f2008/rocsolver/rocsolver_dgeqrf.f08
    :language: fortran
+   :start-at: program dgeqrf
 
 ``geqrf`` does not form ``Q``. ``orgqr`` (``ungqr`` for complex) builds it from
 the Householder vectors. ``ormqr`` (``unmqr`` for complex) multiplies a matrix by
@@ -189,6 +198,7 @@ overwritten with the known solution.
 
 .. literalinclude:: ../../test/f2008/rocsolver/rocsolver_dgels.f08
    :language: fortran
+   :start-at: program dgels
 
 Symmetric eigenvalues
 =====================
@@ -200,6 +210,7 @@ program asks for the eigenvalues only.
 
 .. literalinclude:: ../../test/f2008/rocsolver/rocsolver_dsyev.f08
    :language: fortran
+   :start-at: program dsyev
 
 ``syevd`` and ``heevd`` solve the same problem with a divide-and-conquer
 algorithm, and ``syevj`` and ``heevj`` with a Jacobi algorithm. See
@@ -223,6 +234,7 @@ The program asks for indices 1 to ``N``, the full spectrum. It checks
 
 .. literalinclude:: ../../test/f2008/rocsolver/rocsolver_dsyevdx.f08
    :language: fortran
+   :start-at: program dsyevdx
 
 ``ssyevdx``, ``cheevdx`` and ``zheevdx`` cover the other precisions.
 
@@ -241,6 +253,7 @@ checks ``A*v = lambda*B*v`` and ``v**T*B*v = 1`` for each pair.
 
 .. literalinclude:: ../../test/f2008/rocsolver/rocsolver_dsygvd.f08
    :language: fortran
+   :start-at: program dsygvd
 
 ``ssygvd``, ``chegvd`` and ``zhegvd`` cover the other precisions.
 
@@ -253,6 +266,7 @@ to ``tridiag(-1, 2, -1)``, so the program knows the eigenvalues. It checks
 
 .. literalinclude:: ../../test/f2008/rocsolver/rocsolver_zhegvdx_nev.f08
    :language: fortran
+   :start-at: program zhegvdx_nev
 
 ``rocsolver_ssygvdx.f08``, ``rocsolver_dsygvdx.f08``, ``rocsolver_chegvdx.f08``
 and ``rocsolver_zhegvdx.f08`` use the same routines on the full spectrum.
@@ -267,6 +281,7 @@ returns ``V**T``, not ``V``.
 
 .. literalinclude:: ../../test/f2008/rocsolver/rocsolver_dgesvd.f08
    :language: fortran
+   :start-at: program dgesvd
 
 ``gesvdj`` computes the same decomposition with a Jacobi algorithm, often
 faster on small matrices. See
@@ -281,6 +296,7 @@ matrix, and ``sytrs`` solves ``A*X = B`` with it. The program factorizes with
 
 .. literalinclude:: ../../test/f2008/rocsolver/rocsolver_dsytrs.f08
    :language: fortran
+   :start-at: program dsytrs
 
 Triangular inverse
 ==================
@@ -290,6 +306,7 @@ triangular matrix and checks ``U * U^-1 == I``.
 
 .. literalinclude:: ../../test/f2008/rocsolver/rocsolver_dtrtri.f08
    :language: fortran
+   :start-at: program dtrtri
 
 Reductions to condensed form
 ============================
@@ -306,12 +323,14 @@ problem. They are the building blocks of the eigenvalue and SVD algorithms.
 
 .. literalinclude:: ../../test/f2008/rocsolver/rocsolver_dgebrd.f08
    :language: fortran
+   :start-at: program dgebrd
 
 ``sterf`` only takes the diagonal and the off-diagonal of the tridiagonal
 matrix.
 
 .. literalinclude:: ../../test/f2008/rocsolver/rocsolver_dsterf.f08
    :language: fortran
+   :start-at: program dsterf
 
 See ``test/f2008/rocsolver`` for the ``sytrd``, ``latrd``, ``steqr``,
 ``stedc``, and ``larft`` programs.

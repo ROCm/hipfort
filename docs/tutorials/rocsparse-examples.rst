@@ -57,12 +57,14 @@ describes ``A`` in CSR and ``x`` and ``y`` as dense vectors, then runs the
 
 .. literalinclude:: ../../test/f2008/rocsparse/rocsparse_dspmv.f08
    :language: fortran
+   :start-at: program dspmv
 
 With a dense matrix ``B`` in place of ``x``, ``spmm`` computes
 ``C = alpha*A*B + beta*C`` in the same three stages.
 
 .. literalinclude:: ../../test/f2008/rocsparse/rocsparse_dspmm.f08
    :language: fortran
+   :start-at: program dspmm
 
 Scalars on the host or on the device
 ====================================
@@ -76,6 +78,7 @@ new handle is in host pointer mode, which is why the programs on this page pass
 
 .. literalinclude:: ../../test/f2008/rocsparse/rocsparse_pointer_mode.f08
    :language: fortran
+   :start-at: program rocsparse_pointer_mode_test
 
 The mode belongs to the handle, not to a call. Once it is
 ``rocsparse_pointer_mode_device``, every routine called with that handle takes
@@ -91,6 +94,7 @@ device scalars.
 
 .. literalinclude:: ../../test/f2003/rocsparse/rocsparse_dspmv_devptr.f03
    :language: fortran
+   :start-at: program dspmv_devptr
 
 Sampled dense-dense matrix multiplication
 =========================================
@@ -102,6 +106,7 @@ descriptors and ``C`` a CSR descriptor.
 
 .. literalinclude:: ../../test/f2008/rocsparse/rocsparse_dsddmm.f08
    :language: fortran
+   :start-at: program dsddmm
 
 Sparse triangular solves
 ========================
@@ -112,12 +117,14 @@ the analysis can be reused for later solves.
 
 .. literalinclude:: ../../test/f2008/rocsparse/rocsparse_dsptrsv.f08
    :language: fortran
+   :start-at: program dsptrsv
 
 ``spsm`` solves the same system for several right-hand sides at once, given as a
 dense matrix.
 
 .. literalinclude:: ../../test/f2008/rocsparse/rocsparse_dsptrsm.f08
    :language: fortran
+   :start-at: program dsptrsm
 
 Sparse matrix arithmetic
 ========================
@@ -129,12 +136,14 @@ in its column indices and values.
 
 .. literalinclude:: ../../test/f2008/rocsparse/rocsparse_dcsrgemm.f08
    :language: fortran
+   :start-at: program dcsrgemm
 
 The sum ``C = alpha*A + beta*B`` is done by ``csrgeam``, in the same two
 passes.
 
 .. literalinclude:: ../../test/f2008/rocsparse/rocsparse_dcsrgeam.f08
    :language: fortran
+   :start-at: program dcsrgeam
 
 Block-sparse matrix-vector products
 ===================================
@@ -145,12 +154,14 @@ structure. The routine takes a matrix descriptor and a matrix-info handle.
 
 .. literalinclude:: ../../test/f2008/rocsparse/rocsparse_dbsrmv.f08
    :language: fortran
+   :start-at: program dbsrmv
 
 ``gebsrmv`` does the same with rectangular blocks, which have their own row and
 column dimensions.
 
 .. literalinclude:: ../../test/f2008/rocsparse/rocsparse_dgebsrmv.f08
    :language: fortran
+   :start-at: program dgebsrmv
 
 Incomplete factorization preconditioners
 ========================================
@@ -163,6 +174,7 @@ exact LU, which the program checks.
 
 .. literalinclude:: ../../test/f2008/rocsparse/rocsparse_dcsrilu0.f08
    :language: fortran
+   :start-at: program dcsrilu0
 
 A zero pivot makes the factorization unusable. Numeric boost replaces the pivots
 that fall within ``boost_tol`` of zero by ``boost_val``. It is turned on with
@@ -179,12 +191,14 @@ optional arguments out.
 
 .. literalinclude:: ../../test/f2003/rocsparse/rocsparse_dcsrilu0_numeric_boost_opt.f03
    :language: fortran
+   :start-at: program rocsparse_dcsrilu0_numeric_boost_opt
 
 ``csric0`` is the incomplete Cholesky factorization of a symmetric positive
 definite matrix.
 
 .. literalinclude:: ../../test/f2008/rocsparse/rocsparse_dcsric0.f08
    :language: fortran
+   :start-at: program dcsric0
 
 ``spildlt0`` computes an incomplete LDL\ :sup:`H` factorization with the generic
 API. It creates a descriptor, sets the input, runs the analysis and the
@@ -192,6 +206,7 @@ factorization, then queries whether the matrix was found singular.
 
 .. literalinclude:: ../../test/f2008/rocsparse/rocsparse_spildlt0.f08
    :language: fortran
+   :start-at: program spildlt0
 
 Graph coloring
 ==============
@@ -214,6 +229,7 @@ variables, and ``reordering`` is a ``type(c_ptr)``.
 
 .. literalinclude:: ../../test/f2008/rocsparse/rocsparse_dcsrcolor_reordering_devptr.f08
    :language: fortran
+   :start-at: program rocsparse_dcsrcolor_reordering_devptr
 
 Tridiagonal and pentadiagonal solvers
 =====================================
@@ -223,6 +239,7 @@ Only its single-precision program is in the test suite.
 
 .. literalinclude:: ../../test/f2008/rocsparse/rocsparse_sgtsv.f08
    :language: fortran
+   :start-at: program rocsparse_sgtsv_test
 
 ``gpsv_interleaved_batch`` solves a batch of pentadiagonal systems stored
 interleaved, so that the GPU reads the independent systems with coalesced
@@ -241,9 +258,11 @@ one.
 
 .. literalinclude:: ../../test/f2008/rocsparse/rocsparse_dgthr.f08
    :language: fortran
+   :start-at: program dgthr
 
 .. literalinclude:: ../../test/f2008/rocsparse/rocsparse_dsctr.f08
    :language: fortran
+   :start-at: program dsctr
 
 ``doti`` computes the dot product of a sparse and a dense vector, and ``gemvi``
 computes ``y = alpha*A*x + beta*y`` for a dense ``A`` and a sparse ``x``.
@@ -254,6 +273,7 @@ computes ``y = alpha*A*x + beta*y`` for a dense ``A`` and a sparse ``x``.
 
 .. literalinclude:: ../../test/f2008/rocsparse/rocsparse_dgemvi.f08
    :language: fortran
+   :start-at: program dgemvi
 
 Format conversions
 ==================
@@ -262,15 +282,18 @@ Format conversions
 
 .. literalinclude:: ../../test/f2008/rocsparse/rocsparse_dcsr2csc.f08
    :language: fortran
+   :start-at: program dcsr2csc
 
 ``csr2coo`` and ``coo2csr`` convert between the row pointers of CSR and the row
 indices of COO, the compressed and expanded forms of the same information.
 
 .. literalinclude:: ../../test/f2008/rocsparse/rocsparse_csr2coo.f08
    :language: fortran
+   :start-at: program csr2coo
 
 .. literalinclude:: ../../test/f2008/rocsparse/rocsparse_coo2csr.f08
    :language: fortran
+   :start-at: program coo2csr
 
 ``gebsr2gebsc`` is the block version of ``csr2csc``. It converts a general BSR
 matrix, here with 2 by 3 blocks, to BSC (block sparse column). The blocks are
@@ -280,6 +303,7 @@ which writes it to a host ``integer(c_size_t)``.
 
 .. literalinclude:: ../../test/f2008/rocsparse/rocsparse_dgebsr2gebsc_buffer_size_host.f08
    :language: fortran
+   :start-at: program rocsparse_dgebsr2gebsc_buffer_size_host
 
 ``dense_to_sparse`` goes from a dense matrix descriptor to a sparse one, here
 from a 3 by 4 column-major matrix to CSR. The number of nonzeros is not known in
@@ -299,6 +323,7 @@ keyword.
 
 .. literalinclude:: ../../test/f2003/rocsparse/rocsparse_ddense_to_sparse_buffer_size_opt.f03
    :language: fortran
+   :start-at: program rocsparse_ddense_to_sparse_buffer_size_opt
 
 Sorting sparse matrices
 =======================
@@ -321,6 +346,7 @@ buffer of size zero. ``spsort`` was added in ROCm 10.2, and the test is Fortran
 
 .. literalinclude:: ../../test/f2003/rocsparse/rocsparse_spsort.f03
    :language: fortran
+   :start-at: program spsort
 
 Copying and transposing dense matrices
 ======================================
@@ -339,3 +365,4 @@ only.
 
 .. literalinclude:: ../../test/f2003/rocsparse/rocsparse_dnmat_copy_transpose.f03
    :language: fortran
+   :start-at: program dnmat_copy_transpose

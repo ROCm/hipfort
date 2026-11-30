@@ -68,6 +68,7 @@ sum of two harmonics, so the output has energy in exactly two bins.
 
 .. literalinclude:: ../../test/f2003/hipfftw/hipfftw_c2c.f03
    :language: fortran
+   :start-at: program hipfftw_c2c_test
 
 Real-to-complex and complex-to-real transforms
 ==============================================
@@ -77,6 +78,7 @@ real round trip. The complex side holds ``N/2 + 1`` elements.
 
 .. literalinclude:: ../../test/f2003/hipfftw/hipfftw_r2c_c2r.f03
    :language: fortran
+   :start-at: program hipfftw_r2c_c2r_test
 
 Multi-dimensional transforms
 ============================
@@ -86,6 +88,7 @@ varies fastest in memory.
 
 .. literalinclude:: ../../test/f2003/hipfftw/hipfftw_dft_2d.f03
    :language: fortran
+   :start-at: program hipfftw_dft_2d_test
 
 ``test/f2003/hipfftw/hipfftw_dft_3d.f03`` does the same in three dimensions,
 with ``fftw_plan_dft_3d``.
@@ -102,6 +105,7 @@ complex-to-real cases.
 
 .. literalinclude:: ../../test/f2003/hipfftw/hipfftw_many.f03
    :language: fortran
+   :start-at: program hipfftw_many_test
 
 The guru interface
 ==================
@@ -116,6 +120,7 @@ routine receives the address of the contiguous array of structs.
 
 .. literalinclude:: ../../test/f2003/hipfftw/hipfftw_guru.f03
    :language: fortran
+   :start-at: program hipfftw_guru_test
 
 Allocating buffers
 ==================
@@ -127,3 +132,4 @@ as is. Use ``c_f_pointer`` to view them as Fortran arrays. Release them with
 
 .. literalinclude:: ../../test/f2003/hipfftw/hipfftw_alloc.f03
    :language: fortran
+   :start-at: program hipfftw_alloc_test

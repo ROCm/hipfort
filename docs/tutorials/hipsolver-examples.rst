@@ -66,6 +66,7 @@ checks the factors and pivots against reference values.
 
 .. literalinclude:: ../../test/f2008/hipsolver/hipsolver_dgetrf.f08
    :language: fortran
+   :start-at: program hipsolver_dgetrf
 
 ``getrs`` solves ``A*X = B`` with the factors and pivots from ``getrf``. The
 program forms ``b = A*x`` for a known ``x``, factorizes, solves, and checks that
@@ -73,6 +74,7 @@ it gets ``x`` back.
 
 .. literalinclude:: ../../test/f2008/hipsolver/hipsolver_dgetrs.f08
    :language: fortran
+   :start-at: program hipsolver_dgetrs
 
 Cholesky factorization and solve
 ================================
@@ -84,12 +86,14 @@ against the known one.
 
 .. literalinclude:: ../../test/f2008/hipsolver/hipsolver_dpotrf.f08
    :language: fortran
+   :start-at: program hipsolver_dpotrf
 
 ``potrs`` solves ``A*X = B`` with the factor from ``potrf``. The program forms
 ``b = A*x`` for a known ``x`` and checks that it gets ``x`` back.
 
 .. literalinclude:: ../../test/f2008/hipsolver/hipsolver_dpotrs.f08
    :language: fortran
+   :start-at: program dpotrs
 
 Batched Cholesky
 ================
@@ -102,6 +106,7 @@ host array. It copies that array to a device buffer and passes the buffer as
 
 .. literalinclude:: ../../test/f2008/hipsolver/hipsolver_dpotrfbatched.f08
    :language: fortran
+   :start-at: program dpotrfbatched
 
 Batched LU, solve and inverse
 =============================
@@ -122,6 +127,7 @@ and checks ``A * inv(A) == I``.
 
 .. literalinclude:: ../../test/f2003/hipsolver/hipsolver_dgetrfbatched.f03
    :language: fortran
+   :start-at: program dgetrfbatched
 
 ``hipsolver_dgetrfbatched_work.f08`` calls ``getrfBatched`` through the
 Fortran 2008 interfaces, with ``ipiv`` and ``info`` as device arrays. Its second
@@ -137,6 +143,7 @@ factors go to ``tau``.
 
 .. literalinclude:: ../../test/f2008/hipsolver/hipsolver_dgeqrf.f08
    :language: fortran
+   :start-at: program dgeqrf
 
 ``geqrf`` does not form ``Q``. ``orgqr`` (``ungqr`` for complex) builds it from
 the Householder vectors. ``ormqr`` (``unmqr`` for complex) multiplies a matrix by
@@ -144,9 +151,11 @@ the Householder vectors. ``ormqr`` (``unmqr`` for complex) multiplies a matrix b
 
 .. literalinclude:: ../../test/f2008/hipsolver/hipsolver_dorgqr.f08
    :language: fortran
+   :start-at: program dorgqr
 
 .. literalinclude:: ../../test/f2008/hipsolver/hipsolver_dormqr.f08
    :language: fortran
+   :start-at: program dormqr
 
 Batched QR and least squares
 ============================
@@ -159,6 +168,7 @@ and compares ``Q*R`` with the original matrix.
 
 .. literalinclude:: ../../test/f2003/hipsolver/hipsolver_dgeqrfbatched.f03
    :language: fortran
+   :start-at: program dgeqrfbatched
 
 ``gelsBatched`` solves ``min || A*x - c ||`` for each matrix of the batch.
 ``A`` and ``C`` are device arrays of device pointers, and the solution
@@ -170,6 +180,7 @@ solution is exactly ``x``.
 
 .. literalinclude:: ../../test/f2003/hipsolver/hipsolver_dgelsbatched.f03
    :language: fortran
+   :start-at: program dgelsbatched
 
 Symmetric eigenvalues
 =====================
@@ -183,6 +194,7 @@ their sum against the trace and the sum of their squares against
 
 .. literalinclude:: ../../test/f2008/hipsolver/hipsolver_dsyevd.f08
    :language: fortran
+   :start-at: program hipsolver_dsyevd
 
 ``syevj`` and ``heevj`` solve the same problem with a Jacobi algorithm, often
 faster on small matrices. With ``HIPSOLVER_EIG_MODE_VECTOR``, the eigenvectors
@@ -190,6 +202,7 @@ overwrite the matrix. The program checks ``A*v = lambda*v`` for each pair.
 
 .. literalinclude:: ../../test/f2008/hipsolver/hipsolver_dsyevj.f08
    :language: fortran
+   :start-at: program dsyevj
 
 Selected eigenvalues
 ====================
@@ -205,6 +218,7 @@ The program asks for the whole spectrum with eigenvectors, which overwrite
 
 .. literalinclude:: ../../test/f2008/hipsolver/hipsolver_dsyevdx.f08
    :language: fortran
+   :start-at: program hipsolver_dsyevdx
 
 ``ssyevdx``, ``cheevdx`` and ``zheevdx`` cover the other precisions.
 
@@ -220,6 +234,7 @@ program checks ``A*v = lambda*B*v`` and ``v**T*B*v = 1`` for each pair.
 
 .. literalinclude:: ../../test/f2008/hipsolver/hipsolver_dsygvd.f08
    :language: fortran
+   :start-at: program hipsolver_dsygvd
 
 ``ssygvd``, ``chegvd`` and ``zhegvd`` cover the other precisions. ``sygvdx``
 and ``hegvdx`` add the range selection of ``syevdx``, with ``nev`` on the host
@@ -237,6 +252,7 @@ conventions.
 
 .. literalinclude:: ../../test/f2008/hipsolver/hipsolver_dgesvd.f08
    :language: fortran
+   :start-at: program hipsolver_dgesvd
 
 ``gesvdj`` computes the same decomposition with a Jacobi algorithm. The program
 asks for all the singular vectors and rebuilds ``A`` from the factors. This check
@@ -244,3 +260,4 @@ does not depend on the sign or order of the singular vectors.
 
 .. literalinclude:: ../../test/f2008/hipsolver/hipsolver_dgesvdj.f08
    :language: fortran
+   :start-at: program dgesvdj

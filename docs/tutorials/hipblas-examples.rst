@@ -60,6 +60,7 @@ precision and checks the result.
 
 .. literalinclude:: ../../test/f2008/hipblas/saxpy.f08
    :language: fortran
+   :start-at: program hip_saxpy
 
 ``daxpy.f08``, ``caxpy.f08`` and ``zaxpy.f08`` in ``test/f2008/hipblas`` cover
 the other precisions.
@@ -72,6 +73,7 @@ device vector is both input and output.
 
 .. literalinclude:: ../../test/f2008/hipblas/dscal.f08
    :language: fortran
+   :start-at: program hip_dscal
 
 It is the only hipBLAS ``scal`` test. There is no single-precision or complex
 version. The :doc:`rocBLAS examples <rocblas-examples>` cover the other
@@ -85,12 +87,14 @@ unchanged.
 
 .. literalinclude:: ../../test/f2008/hipblas/scopy.f08
    :language: fortran
+   :start-at: program hip_scopy
 
 ``hipblas?swap`` exchanges the two vectors, so both change. The program checks
 that ``x`` and ``y`` have swapped values.
 
 .. literalinclude:: ../../test/f2008/hipblas/sswap.f08
    :language: fortran
+   :start-at: program hip_sswap
 
 The test suite only has single-precision versions of both, and no rocBLAS
 version.
@@ -103,6 +107,7 @@ host pointer mode, the result is written to an ordinary host variable.
 
 .. literalinclude:: ../../test/f2008/hipblas/sdot.f08
    :language: fortran
+   :start-at: program hip_sdot
 
 ``ddot.f08`` is the double-precision version.
 
@@ -119,6 +124,7 @@ host variable.
 
 .. literalinclude:: ../../test/f2008/hipblas/snrm2.f08
    :language: fortran
+   :start-at: program hip_snrm2
 
 ``dnrm2.f08`` is the double-precision version. The norm of a complex vector is
 real, so the complex routines name both types. ``hipblasScnrm2`` takes a
@@ -135,6 +141,7 @@ modulus.
 
 .. literalinclude:: ../../test/f2008/hipblas/sasum.f08
    :language: fortran
+   :start-at: program hip_sasum
 
 ``dasum.f08`` is the double-precision version. ``scasum.f08`` and
 ``dzasum.f08`` are the complex versions, named like ``scnrm2``.
@@ -147,6 +154,7 @@ value. The index starts at **1**, so it can subscript a Fortran array directly.
 
 .. literalinclude:: ../../test/f2008/hipblas/isamax.f08
    :language: fortran
+   :start-at: program hip_isamax
 
 ``idamax.f08``, ``icamax.f08`` and ``izamax.f08`` cover the other precisions.
 There is no hipBLAS test for ``iamin``. The
@@ -163,6 +171,7 @@ the vector are constant, so the expected result is a constant vector.
 
 .. literalinclude:: ../../test/f2008/hipblas/sgemv.f08
    :language: fortran
+   :start-at: program hip_sgemv
 
 ``dgemv.f08``, ``cgemv.f08`` and ``zgemv.f08`` cover the other precisions.
 
@@ -176,6 +185,7 @@ Fortran 2003.
 
 .. literalinclude:: ../../test/f2008/hipblas/sger.f08
    :language: fortran
+   :start-at: program hip_sger
 
 ``dger.f08`` is the double-precision version. The complex versions ``gerc``
 (conjugated) and ``geru`` (unconjugated) only have rocBLAS tests. See the
@@ -191,6 +201,7 @@ entry and ``x`` on exit.
 
 .. literalinclude:: ../../test/f2008/hipblas/strsv.f08
    :language: fortran
+   :start-at: program hip_strsv
 
 ``dtrsv.f08``, ``ctrsv.f08`` and ``ztrsv.f08`` cover the other precisions.
 
@@ -219,6 +230,7 @@ Matrix-matrix multiplication
 
 .. literalinclude:: ../../test/f2008/hipblas/dgemm.f08
    :language: fortran
+   :start-at: program hip_dgemm
 
 ``sgemm.f08``, ``cgemm.f08`` and ``zgemm.f08`` cover the other precisions.
 
@@ -233,6 +245,7 @@ pointer array with ``type(c_ptr)``, as in the Fortran 2003 interfaces.
 
 .. literalinclude:: ../../test/f2008/hipblas/dgemm_batched.f08
    :language: fortran
+   :start-at: program hip_dgemm_batched
 
 ``sgemm_batched.f08``, ``cgemm_batched.f08`` and ``zgemm_batched.f08`` cover the
 other precisions.
@@ -248,6 +261,7 @@ in memory, it is simpler to set up than the batched form.
 
 .. literalinclude:: ../../test/f2008/hipblas/dgemm_strided_batched.f08
    :language: fortran
+   :start-at: program hip_dgemm_strided_batched
 
 ``sgemm_strided_batched.f08``, ``cgemm_strided_batched.f08`` and
 ``zgemm_strided_batched.f08`` cover the other precisions.
@@ -262,6 +276,7 @@ right-hand sides.
 
 .. literalinclude:: ../../test/f2008/hipblas/dtrsm.f08
    :language: fortran
+   :start-at: program hip_dtrsm
 
 ``strsm.f08``, ``ctrsm.f08`` and ``ztrsm.f08`` cover the other precisions.
 
@@ -274,6 +289,7 @@ mode is referenced.
 
 .. literalinclude:: ../../test/f2008/hipblas/strmm.f08
    :language: fortran
+   :start-at: program hip_strmm
 
 ``dtrmm.f08``, ``ctrmm.f08`` and ``ztrmm.f08`` cover the other precisions.
 
@@ -285,6 +301,7 @@ symmetric ``C``. Only the triangle given by the fill mode is referenced.
 
 .. literalinclude:: ../../test/f2008/hipblas/ssyrk.f08
    :language: fortran
+   :start-at: program hip_ssyrk
 
 ``dsyrk.f08``, ``csyrk.f08`` and ``zsyrk.f08`` cover the other precisions. There
 is no hipBLAS test for the Hermitian version ``herk``. The
@@ -299,6 +316,7 @@ Symmetric matrix product (symm)
 
 .. literalinclude:: ../../test/f2008/hipblas/ssymm.f08
    :language: fortran
+   :start-at: program hip_ssymm
 
 ``dsymm.f08``, ``csymm.f08`` and ``zsymm.f08`` cover the other precisions. The
 Hermitian version ``hemm`` also only has rocBLAS tests.
@@ -313,6 +331,7 @@ does an out-of-place transpose or a scaled copy.
 
 .. literalinclude:: ../../test/f2008/hipblas/sgeam.f08
    :language: fortran
+   :start-at: program hip_sgeam
 
 ``dgeam.f08``, ``cgeam.f08`` and ``zgeam.f08`` cover the other precisions.
 
@@ -325,6 +344,7 @@ routine name, which makes it the routine for mixed precision.
 
 .. literalinclude:: ../../test/f2008/hipblas/gemmex.f08
    :language: fortran
+   :start-at: program hip_gemmex
 
 The types are run-time arguments, so there is a single ``GemmEx`` test instead
 of one per precision. The file is ``gemmex.f08``, without the underscore of the
