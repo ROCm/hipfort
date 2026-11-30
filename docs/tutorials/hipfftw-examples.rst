@@ -7,31 +7,36 @@ hipFFTW examples
 ****************
 
 hipFFTW is the FFTW3-compatible interface shipped with
-`hipFFT <https://rocm.docs.amd.com/projects/hipFFT/en/latest/>`_. The routine
-names, planner flags and calling sequence are those of FFTW3, so existing FFTW
-code moves across with little change. hipFORT exposes it through the
-``hipfort_hipfftw`` module.
+`hipFFT <https://rocm.docs.amd.com/projects/hipFFT/en/latest/>`_. It keeps the
+FFTW3 routine names, planner flags and calling sequence, so existing FFTW code
+needs few changes. This page walks through Fortran programs that call it.
 
-The one difference that matters: the ``in`` and ``out`` arguments must point to
-**GPU-accessible** memory. hipFORT declares them ``type(c_ptr)``, so a pointer
-from ``hipMalloc`` — or from ``fftw_alloc_real``/``fftw_alloc_complex`` — passes
-straight through, but a plain Fortran host array does not work.
-
-Every program on this page is complete and self-contained, and is built and run
-as part of the hipFORT test suite when the installed hipFFT is recent enough
-(hipFFT 1.0.22 and later, and 1.0.23 and later for the ``many`` and guru
-programs). Each program lives in ``test/f2003/hipfftw``. Unlike the other FFT
-libraries there is no Fortran 2008 version, because the FFTW API is
-pointer-based throughout and gains nothing from Fortran array pointers.
+The one difference that matters is memory. The ``in`` and ``out`` arguments
+must point to **GPU-accessible** memory. A pointer from ``hipMalloc``, or from
+``fftw_alloc_real`` and ``fftw_alloc_complex``, works. A plain Fortran host
+array does not.
 
 For the cuFFT-style interface to the same library, see the
 :doc:`hipFFT examples <hipfft-examples>`. For direct access to rocFFT, see the
 :doc:`rocFFT examples <rocfft-examples>`.
 
-Transform workflow
-==================
+Using hipFFTW from hipFORT
+==========================
 
-A hipFFTW transform follows the FFTW3 sequence:
+The interfaces are in the ``hipfort_hipfftw`` module. It declares ``in`` and
+``out`` as ``type(c_ptr)``, so device pointers pass straight through.
+
+The programs are in ``test/f2003/hipfftw``. Unlike the other FFT libraries,
+there is no Fortran 2008 version. The FFTW API uses pointers everywhere and
+gains nothing from Fortran array pointers. The tests are only built when the
+installed hipFFT is recent enough: hipFFT 1.0.22 or later, and 1.0.23 or later
+for the ``many`` and guru programs. The common build steps are in
+:ref:`hipfort-examples`.
+
+From FFTW to hipFFTW
+====================
+
+A program follows the usual FFTW3 sequence:
 
 #. Allocate device memory with ``hipMalloc``, or host-accessible memory with
    ``fftw_alloc_real`` and ``fftw_alloc_complex``.
@@ -41,43 +46,25 @@ A hipFFTW transform follows the FFTW3 sequence:
    ``fftw_execute_dft_c2r``.
 #. Release the plan with ``fftw_destroy_plan``.
 
-Keep the following conventions in mind:
+The planner flags are the standard FFTW values: ``FFTW_ESTIMATE``,
+``FFTW_MEASURE``, ``FFTW_PATIENT``, ``FFTW_EXHAUSTIVE``, ``FFTW_WISDOM_ONLY``,
+and the direction flags ``FFTW_FORWARD`` and ``FFTW_BACKWARD``. They come from
+the ``hipfort_hipfftw_enums`` module, which ``hipfort_hipfftw`` re-exports. Do
+not declare them again in your program. A local definition clashes with the
+use-associated one.
 
-* FFTW transforms are **unnormalized**. A forward transform followed by an
-  inverse transform of length ``N`` returns ``N`` times the original data.
-* Planner flags are the standard FFTW values and come from the
-  ``hipfort_hipfftw_enums`` module, which ``hipfort_hipfftw`` re-exports:
-  ``FFTW_ESTIMATE``, ``FFTW_MEASURE``, ``FFTW_PATIENT``, ``FFTW_EXHAUSTIVE``,
-  ``FFTW_WISDOM_ONLY``, and the direction flags ``FFTW_FORWARD`` and
-  ``FFTW_BACKWARD``. Do not redeclare them locally; a local definition clashes
-  with the use-associated one.
-* Real forward transforms produce Hermitian-symmetric output, so only
-  ``N/2 + 1`` complex values are stored. Size the complex buffer accordingly.
-* Multi-dimensional transforms use C row-major order, so the last dimension is
-  contiguous.
-* The double-precision routines are named ``fftw_*`` and the single-precision
-  ones ``fftwf_*``.
-
-Building and running
-====================
-
-The programs only need the ``hipfftw`` and ``hip`` hipFORT components:
-
-.. code-block:: cmake
-
-   find_package(hipfort REQUIRED COMPONENTS hip hipfftw)
-
-   add_executable(my_fft hipfftw_c2c.f03)
-   target_link_libraries(my_fft PRIVATE hipfort::hipfftw hipfort::hip)
-
-See :doc:`../how-to/using-hipfort` for the full set of build options.
+Names and storage order are those of FFTW. The double-precision routines are
+named ``fftw_*`` and the single-precision ones ``fftwf_*``. Multi-dimensional
+transforms use the row-major order of C, so the last dimension is contiguous.
+The output is not normalized, and a real forward transform stores ``N/2 + 1``
+complex values, as explained on the :doc:`rocFFT page <rocfft-examples>`.
 
 Complex-to-complex transform
 ============================
 
-A one-dimensional complex-to-complex transform. The plan is built with
-``fftw_plan_dft_1d`` over two device pointers and executed once. The input is
-a sum of two harmonics, so the output has energy in exactly two bins.
+This program builds a one-dimensional complex-to-complex plan with
+``fftw_plan_dft_1d`` over two device pointers and runs it once. The input is a
+sum of two harmonics, so the output has energy in exactly two bins.
 
 .. literalinclude:: ../../test/f2003/hipfftw/hipfftw_c2c.f03
    :language: fortran
@@ -100,18 +87,18 @@ varies fastest in memory.
 .. literalinclude:: ../../test/f2003/hipfftw/hipfftw_dft_2d.f03
    :language: fortran
 
-``test/f2003/hipfftw/hipfftw_dft_3d.f03`` extends the same pattern to three
-dimensions with ``fftw_plan_dft_3d``.
+``test/f2003/hipfftw/hipfftw_dft_3d.f03`` does the same in three dimensions,
+with ``fftw_plan_dft_3d``.
 
 Batched transforms
 ==================
 
 The ``_many`` planners transform a batch of signals with one plan. The
-``inembed`` and ``onembed`` arguments describe the memory layout,
-``istride``/``ostride`` give the gap between elements of one transform and
-``idist``/``odist`` the gap between the start of consecutive transforms. This
-program covers the complex-to-complex, real-to-complex and complex-to-real
-cases.
+``inembed`` and ``onembed`` arguments describe the memory layout.
+``istride`` and ``ostride`` give the gap between two elements of one transform.
+``idist`` and ``odist`` give the gap between the starts of two consecutive
+transforms. This program covers the complex-to-complex, real-to-complex and
+complex-to-real cases.
 
 .. literalinclude:: ../../test/f2003/hipfftw/hipfftw_many.f03
    :language: fortran
@@ -119,13 +106,13 @@ cases.
 The guru interface
 ==================
 
-The guru interface describes a transform as arrays of ``fftw_iodim``
-descriptors, one per dimension, each giving a length and its input and output
-strides. It expresses layouts the simpler planners cannot.
+The guru interface describes a transform with arrays of ``fftw_iodim``, one
+per dimension. Each one gives a length and its input and output strides. This
+covers layouts that the simpler planners cannot describe.
 
 The ``dims`` and ``howmany_dims`` dummy arguments are assumed-size arrays of
-``type(fftw_iodim)``, so the program passes the Fortran arrays directly and the
-callee receives the base address of the contiguous struct array.
+``type(fftw_iodim)``. The program passes its Fortran arrays directly, and the
+routine receives the address of the contiguous array of structs.
 
 .. literalinclude:: ../../test/f2003/hipfftw/hipfftw_guru.f03
    :language: fortran
@@ -133,11 +120,10 @@ callee receives the base address of the contiguous struct array.
 Allocating buffers
 ==================
 
-``fftw_alloc_real`` and ``fftw_alloc_complex``, along with the ``fftwf_``
-single-precision forms, return correctly aligned host-accessible buffers that
-can be handed straight to a plan. Use ``c_f_pointer`` to get a Fortran array
-view, and release them with ``fftw_free`` (``fftwf_free`` for the
-single-precision buffers).
+``fftw_alloc_real`` and ``fftw_alloc_complex``, and their single-precision
+``fftwf_`` forms, return aligned host-accessible buffers that a plan accepts
+as is. Use ``c_f_pointer`` to view them as Fortran arrays. Release them with
+``fftw_free``, or ``fftwf_free`` for the single-precision buffers.
 
 .. literalinclude:: ../../test/f2003/hipfftw/hipfftw_alloc.f03
    :language: fortran

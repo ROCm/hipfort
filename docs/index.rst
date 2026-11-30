@@ -1,17 +1,16 @@
 
 .. meta::
-  :description: hipFORT documentation and API reference library
+  :description: Fortran interfaces to the HIP runtime and the ROCm libraries
   :keywords: hipFORT, ROCm, API, documentation
 
 *********************
 hipFORT documentation
 *********************
 
-hipFORT is a Fortran interface library for accessing GPU kernels.
-It exposes the HIP API and ROCm-accelerated libraries in Fortran with
-an open and portable set of standard Fortran module interfaces.
+hipFORT provides Fortran interfaces to the HIP runtime and the ROCm libraries.
+The interfaces are standard Fortran modules, open source and portable.
 
-The hipFORT public repository is located at `<https://github.com/ROCm/hipfort>`_.
+The source code is at `<https://github.com/ROCm/hipfort>`_.
 
 
 .. grid:: 2
@@ -55,5 +54,5 @@ The hipFORT public repository is located at `<https://github.com/ROCm/hipfort>`_
 To contribute to the documentation, see
 `Contributing to ROCm <https://rocm.docs.amd.com/en/latest/contribute/contributing.html>`_.
 
-You can find licensing information on the
+For licensing information, see the
 `Licensing <https://rocm.docs.amd.com/en/latest/about/license.html>`_ page.

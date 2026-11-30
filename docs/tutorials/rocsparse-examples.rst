@@ -6,83 +6,60 @@
 rocSPARSE examples
 ******************
 
-`rocSPARSE <https://rocm.docs.amd.com/projects/rocSPARSE/en/latest/>`_ is the AMD
-implementation of sparse linear algebra for AMD GPUs. hipFORT exposes it through
-the ``hipfort_rocsparse`` module, which mirrors the rocSPARSE C API one to one.
-Each program creates a library context with ``rocsparse_create_handle`` and
-releases it with ``rocsparse_destroy_handle``.
+`rocSPARSE <https://rocm.docs.amd.com/projects/rocSPARSE/en/latest/>`_ is the
+sparse linear algebra library of ROCm. The programs below go from sparse
+matrix-vector products to incomplete factorizations. For the same operations
+through an API that follows cuSPARSE, see the
+:doc:`hipSPARSE examples <hipsparse-examples>`.
 
-Every program on this page is complete and self-contained, and is built
-and run as part of the hipFORT test suite. The Fortran 2008 version of each
-program lives in ``test/f2008/rocsparse``. Most programs also have an equivalent
-Fortran 2003 version, which uses ``type(c_ptr)`` device pointers and explicit
-byte counts instead of Fortran array pointers, in ``test/f2003/rocsparse``.
+Using rocSPARSE from hipFORT
+============================
 
-hipSPARSE offers the same functionality through an API that follows cuSPARSE;
-see the :doc:`hipSPARSE examples <hipsparse-examples>`.
+The ``hipfort_rocsparse`` module follows the rocSPARSE C API one to one. Its
+constants are in ``hipfort_rocsparse_enums``. The programs come from
+``test/f2008/rocsparse``, and :ref:`hipfort-examples` explains how they are
+built and checked.
 
-Many routines come in the four precisions: ``s`` (real single), ``d`` (real
-double), ``c`` (complex single), and ``z`` (complex double). Where several are
-provided, this page shows the double-precision program of the group; the other
-precisions differ only in the host data type, the precision letter after the
-``rocsparse_`` prefix and, in the generic API, the ``rocsparse_datatype_*``
-value passed to the descriptors.
+Handles, formats and indices
+============================
 
-Conventions
-===========
+Every program creates a handle with ``rocsparse_create_handle`` and releases it
+with ``rocsparse_destroy_handle``. Most programs store the matrix in CSR
+(compressed sparse row), with a row-pointer array, a column-index array and a
+values array. The block routines use BSR, and a few routines take COO row and
+column arrays.
 
-rocSPARSE follows a small number of conventions that recur in every program:
+The programs use ``rocsparse_index_base_zero``, like the C samples. The host
+arrays are ordinary Fortran arrays that start at 1, but the indices they hold
+start at 0.
 
-* **Sparse matrix formats.** Most programs store the sparse matrix in CSR
-  (compressed sparse row): a row-pointer array, a column-index array, and a
-  values array. Block variants use BSR, and a few routines take COO
-  (coordinate) row/column arrays.
-* **Zero-based indexing.** The programs use ``rocsparse_index_base_zero``, so
-  CSR row pointers and column indices start at 0, matching the C samples. The
-  Fortran host arrays that hold them are ordinary 1-based arrays whose *values*
-  are 0-based.
-* **The generic API is descriptor- and stage-based.** The newer routines
-  (SpMV, SpMM, SDDMM, SpSV, SpSM) wrap the operands in matrix/vector descriptors
-  (``rocsparse_create_csr_descr``, ``rocsparse_create_dnmat_descr``,
-  ``rocsparse_create_dnvec_descr``) and run in stages: query a workspace size,
-  optionally preprocess/analyze, then compute. The descriptor constructors are
-  ``c_ptr``-only (no array overloads), so device buffers are passed via
-  ``c_loc(...)`` even in the Fortran 2008 programs.
-* **Scalars.** ``alpha`` and ``beta`` are passed by address (``c_loc(alpha)``)
-  in the generic API, and as host scalars by reference in the older
-  level-2/level-3 routines such as ``bsrmv`` and ``gemvi``.
-* **Every call returns a status code.** The programs wrap rocSPARSE calls in
-  ``rocsparseCheck`` and HIP calls in ``hipCheck`` from the ``hipfort_check``
-  module, both of which abort on failure.
+Many routines exist in four precisions, ``s`` (real single), ``d`` (real
+double), ``c`` (complex single) and ``z`` (complex double). Unless a section
+says otherwise, the program shown is the ``d`` one. The others only differ in
+the host data type, the precision letter after ``rocsparse_`` and, in the
+generic API, the ``rocsparse_datatype_*`` value given to the descriptors.
 
-Building and running
-====================
-
-The programs only need the ``rocsparse`` and ``hip`` hipFORT components:
-
-.. code-block:: cmake
-
-   find_package(hipfort REQUIRED COMPONENTS hip rocsparse)
-
-   add_executable(my_sparse rocsparse_dspmv.f08)
-   target_link_libraries(my_sparse PRIVATE hipfort::rocsparse hipfort::hip)
-
-See :doc:`../how-to/using-hipfort` for the full set of build options.
+SpMV, SpMM, SDDMM, SpSV and SpSM belong to the generic API. They take
+descriptors for their operands (``rocsparse_create_csr_descr``,
+``rocsparse_create_dnmat_descr``, ``rocsparse_create_dnvec_descr``) and run in
+stages. You query the size of a workspace, run the preprocessing or analysis if
+any, then compute. The descriptor constructors only take ``type(c_ptr)``, so the
+Fortran 2008 programs pass ``c_loc`` of their device arrays. The generic API
+also takes ``alpha`` and ``beta`` by address (``c_loc(alpha)``). The older
+routines such as ``bsrmv`` and ``gemvi`` take them as host scalars.
 
 Sparse matrix-vector and matrix-matrix products
 ===============================================
 
-``spmv`` multiplies a sparse matrix by a dense vector,
-``y = alpha*A*x + beta*y``, using the generic API: a CSR descriptor for ``A`` and dense-vector descriptors
-for ``x`` and ``y``, run through the ``buffer_size``, ``preprocess``, and
-``compute`` stages.
+``spmv`` computes ``y = alpha*A*x + beta*y`` for a sparse ``A``. The program
+describes ``A`` in CSR and ``x`` and ``y`` as dense vectors, then runs the
+``buffer_size``, ``preprocess`` and ``compute`` stages.
 
 .. literalinclude:: ../../test/f2008/rocsparse/rocsparse_dspmv.f08
    :language: fortran
 
-``spmm`` multiplies a sparse matrix by a dense matrix,
-``C = alpha*A*B + beta*C``, with dense-matrix descriptors for ``B`` and ``C`` and the three
-``buffer_size`` / ``preprocess`` / ``compute`` stages.
+With a dense matrix ``B`` in place of ``x``, ``spmm`` computes
+``C = alpha*A*B + beta*C`` in the same three stages.
 
 .. literalinclude:: ../../test/f2008/rocsparse/rocsparse_dspmm.f08
    :language: fortran
@@ -90,11 +67,10 @@ for ``x`` and ``y``, run through the ``buffer_size``, ``preprocess``, and
 Sampled dense-dense matrix multiplication
 =========================================
 
-``sddmm`` reverses the roles of SpMM: the dense product ``A*B`` is
-evaluated only at the nonzero positions of a sparse ``C``, giving
-``C = alpha * (A*B) .* spy(C) + beta*C``. It is the core primitive behind
-attention and graph-neural-network kernels. The program uses dense descriptors
-for ``A`` and ``B``, a CSR descriptor for ``C``, and the three sddmm stages.
+In ``sddmm``, the dense product ``A*B`` is only computed where the sparse ``C``
+has nonzeros, ``C = alpha * (A*B) .* spy(C) + beta*C``. It is the core of
+attention and graph neural network kernels. ``A`` and ``B`` are dense
+descriptors and ``C`` a CSR descriptor.
 
 .. literalinclude:: ../../test/f2008/rocsparse/rocsparse_dsddmm.f08
    :language: fortran
@@ -102,15 +78,15 @@ for ``A`` and ``B``, a CSR descriptor for ``C``, and the three sddmm stages.
 Sparse triangular solves
 ========================
 
-``spsv`` solves a sparse triangular system ``op(A)*y = alpha*x`` for a single
-right-hand side. The generic API adds a preprocess stage between the buffer-size
-query and the solve, which inspects the sparsity pattern once and can be reused.
+``spsv`` solves ``op(A)*y = alpha*x`` for a sparse triangular ``A`` and one
+right-hand side. Its preprocess stage analyzes the sparsity pattern once, and
+the analysis can be reused for later solves.
 
 .. literalinclude:: ../../test/f2008/rocsparse/rocsparse_dsptrsv.f08
    :language: fortran
 
-``spsm`` solves the same kind of system with several right-hand sides at once,
-taking a dense-matrix descriptor for the right-hand sides.
+``spsm`` solves the same system for several right-hand sides at once, given as a
+dense matrix.
 
 .. literalinclude:: ../../test/f2008/rocsparse/rocsparse_dsptrsm.f08
    :language: fortran
@@ -118,16 +94,16 @@ taking a dense-matrix descriptor for the right-hand sides.
 Sparse matrix arithmetic
 ========================
 
-``csrgemm`` multiplies two sparse matrices, ``C = alpha*A*B``. Because the
-sparsity pattern of ``C`` is not known in advance, the routine runs in two
-passes: ``nnz`` first computes the number of nonzeros and the row pointers of
-``C``, then the values pass fills the columns and values.
+``csrgemm`` computes ``C = alpha*A*B`` for sparse ``A`` and ``B``. The pattern of
+``C`` is not known in advance, so it takes two passes. The ``nnz`` pass computes
+the number of nonzeros and the row pointers of ``C``, then the second pass fills
+in its column indices and values.
 
 .. literalinclude:: ../../test/f2008/rocsparse/rocsparse_dcsrgemm.f08
    :language: fortran
 
-``csrgeam`` adds two sparse matrices, ``C = alpha*A + beta*B``, with the same
-two-pass structure.
+The sum ``C = alpha*A + beta*B`` is done by ``csrgeam``, in the same two
+passes.
 
 .. literalinclude:: ../../test/f2008/rocsparse/rocsparse_dcsrgeam.f08
    :language: fortran
@@ -135,16 +111,15 @@ two-pass structure.
 Block-sparse matrix-vector products
 ===================================
 
-``bsrmv`` multiplies a matrix stored in BSR (block sparse row) format by a dense
-vector. BSR groups the nonzeros into fixed-size dense blocks, which suits
-matrices with a natural block structure. The routine takes a matrix descriptor
-and a matrix-info handle.
+``bsrmv`` multiplies a matrix in BSR (block sparse row) format by a dense vector.
+BSR stores the nonzeros as small dense blocks, which suits matrices with a block
+structure. The routine takes a matrix descriptor and a matrix-info handle.
 
 .. literalinclude:: ../../test/f2008/rocsparse/rocsparse_dbsrmv.f08
    :language: fortran
 
-``gebsrmv`` is the general variant, allowing rectangular blocks with separate
-row and column block dimensions.
+``gebsrmv`` does the same with rectangular blocks, which have their own row and
+column dimensions.
 
 .. literalinclude:: ../../test/f2008/rocsparse/rocsparse_dgebsrmv.f08
    :language: fortran
@@ -152,24 +127,24 @@ row and column block dimensions.
 Incomplete factorization preconditioners
 ========================================
 
-Incomplete factorizations produce approximate factors that keep the sparsity of
-the input and are used as preconditioners. Each runs an analysis stage before
-the compute stage. ``csrilu0`` computes an incomplete LU factorization with zero
-fill-in; on a matrix with no fill-in (such as a tridiagonal one) it reproduces
-the exact LU, which the program checks.
+An incomplete factorization gives approximate factors with the sparsity of the
+input, to use as a preconditioner. Each routine runs an analysis stage, then the
+factorization. ``csrilu0`` computes an incomplete LU factorization without
+fill-in. On a matrix with no fill-in, such as a tridiagonal one, it gives the
+exact LU, which the program checks.
 
 .. literalinclude:: ../../test/f2008/rocsparse/rocsparse_dcsrilu0.f08
    :language: fortran
 
-``csric0`` is the incomplete Cholesky counterpart for a symmetric positive
+``csric0`` is the incomplete Cholesky factorization of a symmetric positive
 definite matrix.
 
 .. literalinclude:: ../../test/f2008/rocsparse/rocsparse_dcsric0.f08
    :language: fortran
 
-``spildlt0`` computes an incomplete LDL\ :sup:`H` factorization through the
-generic descriptor API, with descriptor-create, set-input, analysis and compute
-stages, and a get-output query for the singularity status.
+``spildlt0`` computes an incomplete LDL\ :sup:`H` factorization with the generic
+API. It creates a descriptor, sets the input, runs the analysis and the
+factorization, then queries whether the matrix was found singular.
 
 .. literalinclude:: ../../test/f2008/rocsparse/rocsparse_spildlt0.f08
    :language: fortran
@@ -177,16 +152,15 @@ stages, and a get-output query for the singularity status.
 Tridiagonal and pentadiagonal solvers
 =====================================
 
-``gtsv`` solves a tridiagonal system given its three diagonals. It is a direct
-banded solver rather than an iterative one. Only the single-precision program
-exists, so it is the one shown below.
+``gtsv`` is a direct solver for a tridiagonal system, given its three diagonals.
+Only its single-precision program is in the test suite.
 
 .. literalinclude:: ../../test/f2008/rocsparse/rocsparse_sgtsv.f08
    :language: fortran
 
-``gpsv_interleaved_batch`` solves a batch of pentadiagonal systems whose data is
-interleaved across the batch, a layout that lets the GPU coalesce memory access
-across the independent systems.
+``gpsv_interleaved_batch`` solves a batch of pentadiagonal systems stored
+interleaved, so that the GPU reads the independent systems with coalesced
+memory accesses.
 
 .. literalinclude:: ../../test/f2008/rocsparse/zgpsv_interleaved_batch.f08
    :language: fortran
@@ -195,9 +169,9 @@ across the independent systems.
 Sparse vector operations
 ========================
 
-``gthr`` gathers the entries of a dense vector ``y`` at a set of indices into a
-compact sparse vector ``x_val``, and ``sctr`` scatters a sparse vector back into
-a dense one. They are the pack/unpack pair for the sparse-vector format.
+``gthr`` gathers the entries of a dense vector ``y`` at given indices into a
+sparse vector ``x_val``, and ``sctr`` scatters a sparse vector back into a dense
+one.
 
 .. literalinclude:: ../../test/f2008/rocsparse/rocsparse_dgthr.f08
    :language: fortran
@@ -205,9 +179,8 @@ a dense one. They are the pack/unpack pair for the sparse-vector format.
 .. literalinclude:: ../../test/f2008/rocsparse/rocsparse_dsctr.f08
    :language: fortran
 
-``doti`` computes the dot product of a sparse vector with a dense one, and
-``gemvi`` multiplies a dense matrix by a sparse vector,
-``y = alpha*A*x + beta*y``.
+``doti`` computes the dot product of a sparse and a dense vector, and ``gemvi``
+computes ``y = alpha*A*x + beta*y`` for a dense ``A`` and a sparse ``x``.
 
 .. literalinclude:: ../../test/f2008/rocsparse/ddoti.f08
    :language: fortran
@@ -219,15 +192,13 @@ a dense one. They are the pack/unpack pair for the sparse-vector format.
 Format conversions
 ==================
 
-rocSPARSE converts between the sparse formats. ``csr2csc`` converts CSR to CSC,
-which is equivalent to transposing the sparse matrix.
+``csr2csc`` converts CSR to CSC, which amounts to transposing the matrix.
 
 .. literalinclude:: ../../test/f2008/rocsparse/rocsparse_dcsr2csc.f08
    :language: fortran
 
-``csr2coo`` and ``coo2csr`` convert between the CSR row-pointer array and the
-COO row-index array, the compressed and expanded forms of the same row
-information.
+``csr2coo`` and ``coo2csr`` convert between the row pointers of CSR and the row
+indices of COO, the compressed and expanded forms of the same information.
 
 .. literalinclude:: ../../test/f2008/rocsparse/rocsparse_csr2coo.f08
    :language: fortran

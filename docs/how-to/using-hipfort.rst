@@ -1,12 +1,13 @@
 .. meta::
-  :description: How to use hipFORT
+  :description: How to build and link a Fortran application against hipFORT
   :keywords: fortran, hipFORT, compiler, AMD, ROCm, usage guide
 
 *********************************
 Using hipFORT in your application
 *********************************
 
-The following topic provides instructions and tips for using hipFORT.
+This page lists the libraries hipFORT binds and shows how to build and link a
+program against them.
 
 Fortran interfaces
 ==================
@@ -38,38 +39,35 @@ hipFORT provides interfaces to the HIP runtime and to the ROCm libraries:
 
 *  **FFTW3-compatible interface**:
 
-   *  hipFFTW, whose routine names, planner flags, and calling sequence follow FFTW3
-      rather than an NVIDIA library
+   *  hipFFTW, whose routine names, planner flags and calling sequence follow
+      FFTW3 rather than an NVIDIA library
 
 *  **Communication**:
 
    *  RCCL, whose routine names follow NCCL
 
-The available interfaces depend on which Fortran compiler was used to compile the hipFORT modules and libraries.
-The interfaces use the ``iso_c_binding`` module, so the minimum requirement is a Fortran compiler that supports
-the Fortran 2003 standard (``f2003``). These interfaces typically require passing ``type(c_ptr)`` variables
-and the number of bytes to memory management routines such as ``hipMalloc``, and ``type(c_ptr)`` variables
-to math library routines such as ``hipblasDgemm``.
+The interfaces you get depend on the Fortran compiler that built the hipFORT
+modules and library. They use the ``iso_c_binding`` module, so the minimum is a
+Fortran 2003 (``f2003``) compiler. With these interfaces you pass
+``type(c_ptr)`` variables and byte counts to memory routines such as
+``hipMalloc``, and ``type(c_ptr)`` variables to math routines such as
+``hipblasDgemm``.
 
-If your compiler can understand the Fortran 2008 (``f2008``) code constructs,
-additional interfaces are compiled into the hipFORT modules and libraries.
-These interfaces take Fortran (array) variables and the number of elements, instead of ``type(c_ptr)``
-variables and the number of bytes. Therefore, they reduce the chance of introducing compile-time and runtime errors
-into your code and make it easier to read.
+If your compiler supports Fortran 2008 (``f2008``), hipFORT adds interfaces that
+take Fortran arrays and element counts instead of ``type(c_ptr)`` variables and
+byte counts. The compiler then catches more mistakes, and the code is easier to
+read. hipFORT enables them when it detects Fortran 2008 support, including the
+``hipMalloc``, ``hipMemcpy`` and ``hipHostRegister`` array overloads. By
+convention, sources that use them have the ``.f08`` extension, as in
+``test/f2008``, and Fortran 2003 sources have ``.f03``.
 
-These additional interfaces are enabled automatically once hipFORT detects Fortran 2008
-support in your compiler. This includes the ``hipMalloc``, ``hipMemcpy`` and
-``hipHostRegister`` array overloads. By convention,
-application and test sources that rely on them use the ``.f08`` file extension (see the ``test/f2008``
-examples), while Fortran 2003 sources use ``.f03``.
+:doc:`fortran-interfaces` compares the call sites and covers the ``hipMalloc``
+``mold``, ``source`` and ``dsource`` overloads and the experimental Fortran 2018
+assumed-rank mode.
 
-For a side-by-side comparison of the call sites, the ``hipMalloc`` ``mold``,
-``source`` and ``dsource`` overloads, and the experimental Fortran 2018
-assumed-rank mode, see :doc:`fortran-interfaces`.
-
-AMD's ``amdflang`` (ROCm's LLVM Flang, bundled with ROCm) is the recommended default, and
-``gfortran`` (version 7.5.0 or newer) is also supported.
-Please open an issue at https://github.com/ROCm/hipfort/issues if you run into problems.
+``amdflang``, the LLVM Flang bundled with ROCm, is the recommended compiler.
+``gfortran`` and the HPE Cray Fortran compiler are also supported. If you run
+into problems, open an issue at https://github.com/ROCm/hipfort/issues.
 
 .. _hipfort-modules:
 
@@ -152,19 +150,20 @@ constants and C structures are in separate modules.
      - ``-lhiprand``
      - ``hipfort_hiprand_enums``
 
-``hipfort_hipfftxt`` uses ``hipfort_hipfft``, so ``use hipfort_hipfftxt`` alone gives
-the whole hipFFT API. ``hipfort_check`` has the ``hipCheck``, ``hipblasCheck``, ...
-routines, which call no ROCm library. rocSOLVER takes a rocBLAS handle, so a
-rocSOLVER program also links rocBLAS. ``-lamdhip64``, the HIP runtime, is always
-needed.
+``hipfort_hipfftxt`` uses ``hipfort_hipfft``, so ``use hipfort_hipfftxt`` alone
+gives the whole hipFFT API. ``hipfort_check`` has the ``hipCheck``,
+``hipblasCheck``, ... routines, which call no ROCm library. rocSOLVER takes a
+rocBLAS handle, so a rocSOLVER program also links rocBLAS. ``-lamdhip64``, the
+HIP runtime, is always needed.
+
+.. _hipfort-cmake:
 
 Building your application with CMake
 ------------------------------------
 
-hipFORT installs CMake package files, so you can locate it with ``find_package``
-and link against its exported ``hipfort::*`` targets. Each target pulls in the
-right Fortran module (``.mod``) search path, the hipFORT library, and the
-underlying ROCm library it wraps.
+hipFORT installs a CMake package. Find it with ``find_package`` and link its
+``hipfort::*`` targets. Each target brings the Fortran module (``.mod``) search
+path, the hipFORT library and the ROCm library it wraps.
 
 .. code-block:: cmake
 
@@ -177,24 +176,23 @@ underlying ROCm library it wraps.
    add_executable(my_app main.f08)
    target_link_libraries(my_app PRIVATE hipfort::rocblas hipfort::hipblas hipfort::hip)
 
-List the libraries your code uses as ``COMPONENTS`` (the components are in
-:ref:`hipfort-modules`) and link the matching ``hipfort::<component>`` targets.
-A ``hipfort::<component>`` target is only defined when that component is listed,
-and the Fortran language must be enabled before ``find_package(hipfort)``.
-If hipFORT is not in a default location,
-point CMake at it with ``-Dhipfort_ROOT=/path/to/hipfort`` (or
-``CMAKE_PREFIX_PATH``).
+List the libraries your code uses as ``COMPONENTS`` (see :ref:`hipfort-modules`)
+and link the matching ``hipfort::<component>`` targets. A
+``hipfort::<component>`` target is only defined when that component is listed.
+Enable the Fortran language before ``find_package(hipfort)``. If hipFORT is not
+in a default location, point CMake at it with ``-Dhipfort_ROOT=/path/to/hipfort``
+or ``CMAKE_PREFIX_PATH``.
 
 .. _hipfort-without-cmake:
 
 Building your application without CMake
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-ROCm does not ship hipFORT: build it and install it with the Fortran compiler you
-use for your application (``cmake --install build --prefix <prefix>``). With the
-default layout, its modules are in ``<prefix>/include/fortran/<compiler>/hipfort/amdgcn``
-and its library in ``<prefix>/lib/fortran/<compiler>``, where ``<compiler>`` is,
-for example, ``amdflang`` or ``gfortran``.
+ROCm does not ship hipFORT. Build and install it with the Fortran compiler of
+your application (``cmake --install build --prefix <prefix>``). With the default
+layout, the modules are in ``<prefix>/include/fortran/<compiler>/hipfort/amdgcn``
+and the library is in ``<prefix>/lib/fortran/<compiler>``, where ``<compiler>``
+is ``amdflang`` or ``gfortran``, for example.
 
 A program that uses hipBLAS compiles and links with:
 
@@ -206,17 +204,18 @@ A program that uses hipBLAS compiles and links with:
      -L<rocm>/lib -lhipblas -lamdhip64 -Wl,-rpath,<rocm>/lib
 
 * ``-I`` points the compiler at the hipFORT modules (``.mod`` files).
-* ``-lhipfort-amdgcn`` is the hipFORT library. It holds the module procedures:
-  the array forms of the routines (``hipblasSaxpy`` on Fortran arrays), the
-  ``hipCheck``, ``hipblasCheck``, ... routines of ``hipfort_check``, and the
-  ``hipMalloc`` and ``hipMemcpy`` overloads.
-* Each module you ``use`` needs the ROCm library it binds, in the "Link with"
-  column of :ref:`hipfort-modules`. ``-lamdhip64``, the HIP runtime, is always needed.
+* ``-lhipfort-amdgcn`` is the hipFORT library. It holds the module procedures,
+  which are the array forms of the routines (``hipblasSaxpy`` on Fortran
+  arrays), the ``hipCheck``, ``hipblasCheck``, ... routines of
+  ``hipfort_check``, and the ``hipMalloc`` and ``hipMemcpy`` overloads.
+* Each module you ``use`` needs the ROCm library it binds, listed in the "Link
+  with" column of :ref:`hipfort-modules`. ``-lamdhip64``, the HIP runtime, is
+  always needed.
 * ``-Wl,-rpath`` lets the program find the ROCm libraries at run time without
   ``LD_LIBRARY_PATH``.
 
-With OpenMP offload, add ``-fopenmp`` and ``--offload-arch=<gfx>``
-(see :doc:`openmp-offload`).
+With OpenMP offload, add ``-fopenmp`` and ``--offload-arch=<gfx>``. See
+:doc:`openmp-offload`.
 
 .. _hipfort-gc-sections:
 
@@ -224,17 +223,17 @@ Linking only the routines you call
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 Each hipFORT module compiles to one object file, and a linker takes whole object
-files from an archive, so a program that calls one rocBLAS routine links every
-rocBLAS wrapper of hipFORT. hipFORT compiles each procedure into its own section,
-so linking with ``-Wl,--gc-sections`` keeps only the wrappers your program calls,
-and the program is smaller.
+files from an archive. A program that calls one rocBLAS routine therefore links
+every rocBLAS wrapper of hipFORT. hipFORT compiles each procedure into its own
+section, so linking with ``-Wl,--gc-sections`` keeps only the wrappers your
+program calls, and the program is smaller.
 
-It also matters when hipFORT is newer than the installed ROCm, for example when
-you build hipFORT from its ``develop`` branch against an older ROCm release. A
-wrapper can then call a routine the installed library does not export. Without
-``-Wl,--gc-sections``, that wrapper makes every link against the library fail,
-even if your program never calls the routine. With it, your program links as
-long as it only calls routines the installed library exports.
+The option also matters when hipFORT is newer than the installed ROCm, for
+example when you build hipFORT from its ``develop`` branch against an older ROCm
+release. A wrapper can then call a routine that the installed library does not
+export. Without ``-Wl,--gc-sections``, that wrapper makes every link against the
+library fail, even if your program never calls the routine. With it, your
+program links as long as it only calls routines that the library exports.
 
 On Linux, add the option to your executable:
 
@@ -244,8 +243,8 @@ On Linux, add the option to your executable:
      target_link_options(my_app PRIVATE -Wl,--gc-sections)
    endif()
 
-Write ``-Wl,--gc-sections`` rather than ``LINKER:--gc-sections``: CMake 3.27
-passes the latter to ``amdflang`` without the ``-Wl,`` prefix, and the link fails.
+Write ``-Wl,--gc-sections``, not ``LINKER:--gc-sections``. CMake 3.27 passes
+the latter to ``amdflang`` without the ``-Wl,`` prefix, and the link fails.
 Without CMake, add ``-Wl,--gc-sections`` to the command that links your program.
 
 .. note::
@@ -259,54 +258,71 @@ Without CMake, add ``-Wl,--gc-sections`` to the command that links your program.
 
    If you build a shared library rather than an executable, also link it with
    ``-Wl,--exclude-libs,libhipfort-amdgcn.a``. A shared library exports its
-   global symbols by default, including the hipFORT wrappers it links, and the
+   global symbols by default, including the hipFORT wrappers it links. The
    linker never removes an exported symbol, so ``-Wl,--gc-sections`` alone keeps
    them all. ``--exclude-libs`` keeps the wrappers in your library, where your
-   code calls them as before, but stops exporting them, so the unused ones can
-   be removed.
+   code calls them as before, but stops exporting them. The unused ones can
+   then be removed.
 
 Multiple Fortran toolchains
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Fortran ``.mod`` files are compiler-specific, so a hipFORT build works only with
-the compiler that produced it. To let several toolchains coexist, hipFORT installs
-its modules and libraries into compiler-specific subdirectories
-(``include/fortran/<compiler>`` and ``lib/fortran/<compiler>``). This is enabled by
-the ``HIPFORT_MULTITOOLCHAIN_LAYOUT`` CMake option (``ON`` by default). The exported
-``hipfort::*`` targets resolve these paths automatically, so your application picks
-the right modules and library by using the hipFORT installation that was built with
-the same Fortran compiler.
+Fortran ``.mod`` files are specific to a compiler, so a hipFORT build only works
+with the compiler that produced it. To let several toolchains coexist, hipFORT
+installs its modules and libraries in one subdirectory per compiler
+(``include/fortran/<compiler>`` and ``lib/fortran/<compiler>``). The
+``HIPFORT_MULTITOOLCHAIN_LAYOUT`` CMake option controls this and is ``ON`` by
+default. The ``hipfort::*`` targets point to these paths, so your application
+gets the right modules and library from the hipFORT installation built with its
+Fortran compiler.
 
-To build hipFORT itself with a specific compiler, use one of the example
-toolchain files in ``cmake/toolchains`` via ``-DCMAKE_TOOLCHAIN_FILE=...``.
+To build hipFORT with a given compiler, pass one of the toolchain files in
+``cmake/toolchains`` with ``-DCMAKE_TOOLCHAIN_FILE=...``.
+
+.. _hipfort-examples:
 
 Examples
 --------
 
-For complete, runnable programs, see the
-:doc:`HIP runtime examples <../tutorials/hip-examples>` and, for the ROCm math
-libraries, the :doc:`rocBLAS examples <../tutorials/rocblas-examples>`, the
-:doc:`rocFFT examples <../tutorials/rocfft-examples>`, the
-:doc:`rocRAND examples <../tutorials/rocrand-examples>`, the
-:doc:`rocSOLVER examples <../tutorials/rocsolver-examples>`, and the
-:doc:`rocSPARSE examples <../tutorials/rocsparse-examples>`.
-The ``hip*`` libraries, whose APIs follow their NVIDIA counterparts, have their
-own examples: the :doc:`hipBLAS examples <../tutorials/hipblas-examples>`, the
-:doc:`hipFFT examples <../tutorials/hipfft-examples>`, the
-:doc:`hipRAND examples <../tutorials/hiprand-examples>`, the
-:doc:`hipSOLVER examples <../tutorials/hipsolver-examples>`, and the
-:doc:`hipSPARSE examples <../tutorials/hipsparse-examples>`.
-For the FFTW3-compatible interface, see the
-:doc:`hipFFTW examples <../tutorials/hipfftw-examples>`, and for collectives
-across GPUs, the :doc:`RCCL examples <../tutorials/rccl-examples>`.
+The tutorials walk through complete programs, one page per library:
+
+* the :doc:`HIP runtime examples <../tutorials/hip-examples>`,
+* for the ROCm math libraries, the
+  :doc:`rocBLAS examples <../tutorials/rocblas-examples>`, the
+  :doc:`rocFFT examples <../tutorials/rocfft-examples>`, the
+  :doc:`rocRAND examples <../tutorials/rocrand-examples>`, the
+  :doc:`rocSOLVER examples <../tutorials/rocsolver-examples>` and the
+  :doc:`rocSPARSE examples <../tutorials/rocsparse-examples>`,
+* for the ``hip*`` libraries, whose APIs follow their NVIDIA counterparts, the
+  :doc:`hipBLAS examples <../tutorials/hipblas-examples>`, the
+  :doc:`hipFFT examples <../tutorials/hipfft-examples>`, the
+  :doc:`hipRAND examples <../tutorials/hiprand-examples>`, the
+  :doc:`hipSOLVER examples <../tutorials/hipsolver-examples>` and the
+  :doc:`hipSPARSE examples <../tutorials/hipsparse-examples>`,
+* for the FFTW3-compatible interface, the
+  :doc:`hipFFTW examples <../tutorials/hipfftw-examples>`,
+* for collectives across GPUs, the
+  :doc:`RCCL examples <../tutorials/rccl-examples>`.
+
+Each of these programs is a test from the hipFORT test suite, so it builds and
+runs as shown. Most pages show the Fortran 2008 version from ``test/f2008``,
+written with Fortran arrays. Most programs also have a Fortran 2003 version in
+``test/f2003``, with ``type(c_ptr)`` device pointers and byte counts.
+
+Every call returns a status. The programs check it with the routines of the
+``hipfort_check`` module (``hipCheck``, ``rocblasCheck``, ``hipsparseCheck`` and
+so on), which print the error and stop the program.
+
+To build one of them, list the components it uses in ``find_package`` and link
+their targets, as in :ref:`hipfort-cmake`.
 
 Supported HIP and ROCm APIs
 ---------------------------
 
-The current set of hipFORT interfaces is derived from ROCm 10.2.0. With an older
-ROCm, some of these routines are missing from the installed libraries: link with
-``-Wl,--gc-sections`` (see :ref:`hipfort-gc-sections`) so that your program still
-links as long as it does not call them. The following tables list the supported APIs:
+The hipFORT interfaces follow ROCm 10.2.0. An older ROCm lacks some of these
+routines. Link with ``-Wl,--gc-sections`` (see :ref:`hipfort-gc-sections`), and
+your program still links as long as it does not call them. The supported APIs
+are listed in these tables:
 
 * :doc:`HIP API <../doxygen/html/md_input_2supported__api__hip>`
 * :doc:`hipBLAS API <../doxygen/html/md_input_2supported__api__hipblas>`
@@ -326,4 +342,5 @@ links as long as it does not call them. The following tables list the supported 
 
 .. note::
 
-   Use the **Search** function from the hipFORT table of contents to get more information on the arguments for an interface.
+   To find the arguments of an interface, use **Search** in the hipFORT table of
+   contents.

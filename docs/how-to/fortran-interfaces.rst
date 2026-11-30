@@ -1,49 +1,48 @@
 .. meta::
-  :description: The Fortran interface variants hipFORT generates and how to call them
+  :description: The Fortran interfaces hipFORT generates for each C routine and how to call them
   :keywords: hipFORT, ROCm, Fortran, interfaces, hipMalloc, assumed-rank, f2003, f2008, f2018, c_loc, pointer mode
 
 **************************
 Fortran interface variants
 **************************
 
-hipFORT generates more than one Fortran interface for the same underlying C
-routine. Which ones are available depends on the Fortran compiler used to build
-hipFORT and on two CMake options. This page describes the variants, how they
-differ at the call site, and how to choose between them.
+hipFORT generates several Fortran interfaces for each C routine. Which ones you
+get depends on the Fortran compiler that built hipFORT and on two CMake options.
+This page shows how they differ at the call site.
 
-For the wider picture — which libraries hipFORT wraps, and how to link against
-them — see :doc:`using-hipfort`.
+The list of wrapped libraries and the link instructions are in
+:doc:`using-hipfort`.
 
 The three variants
 ==================
 
-* **Fortran 2003 C bindings.** Always present. Device memory is held in a
-  ``type(c_ptr)`` and sizes are counted in bytes. These only require the
-  ``iso_c_binding`` module.
-* **Fortran 2008 array overloads.** Generated once per rank, they take a Fortran
-  array and a number of elements instead of a ``type(c_ptr)`` and a byte
-  count. They reduce the chance of compile-time and runtime errors and make the
-  call site easier to read. hipFORT enables them automatically once it detects
-  Fortran 2008 support in the compiler.
-* **Fortran 2018 assumed-rank overloads.** An experimental opt-in that replaces
-  the per-rank overloads with a single ``dimension(..)`` overload. See
-  `Assumed-rank interfaces (Fortran 2018)`_ below.
+The Fortran 2003 C bindings are always there. They hold device memory in a
+``type(c_ptr)``, give sizes in bytes, and only need the ``iso_c_binding``
+module.
 
-By convention, application and test sources that rely on the array overloads use
-the ``.f08`` file extension (see the ``test/f2008`` examples), while Fortran 2003
-sources use ``.f03``.
+When the compiler supports Fortran 2008, hipFORT adds array overloads, one per
+rank. You pass a Fortran array and a number of elements instead of a
+``type(c_ptr)`` and a byte count. The compiler then catches more mistakes, and
+the calls are easier to read.
 
-Independently of these variants, a routine that takes a scalar through a pointer
-accepts either the Fortran variable or its address; see
+The Fortran 2018 assumed-rank overloads are experimental and off by default. A
+single ``dimension(..)`` overload replaces the per-rank ones. See
+`Assumed-rank interfaces (Fortran 2018)`_.
+
+By convention, sources that use the array overloads have the ``.f08``
+extension, as in ``test/f2008``, and Fortran 2003 sources have ``.f03``.
+
+In all three variants, a routine that takes a scalar through a pointer accepts
+either the Fortran variable or its address. See
 `Scalar arguments passed by pointer`_.
 
 How a variant is selected
 -------------------------
 
-Each C routine ``X`` becomes a generic interface ``X``. You always call ``X``;
-the compiler picks the specific procedure that matches your arguments. The
-Fortran 2008 and Fortran 2018 specifics are compiled in or out by the
-preprocessor, which is why the binding sources are ``.F90`` files:
+Each C routine ``X`` becomes a generic interface ``X``. You always call ``X``,
+and the compiler picks the specific procedure that matches your arguments. The
+preprocessor compiles the Fortran 2008 and Fortran 2018 specifics in or out,
+which is why the binding sources are ``.F90`` files:
 
 .. code-block:: fortran
 
@@ -61,17 +60,17 @@ preprocessor, which is why the binding sources are ``.F90`` files:
    #endif
    end interface
 
-``-DHIPFORT_USE_FPOINTER_INTERFACES=ON`` (the default when the compiler supports
-Fortran 2008) defines ``USE_ASSUMED_SHAPE``, and ``-DHIPFORT_ASSUMED_RANK=ON``
-defines ``USE_ASSUMED_RANK`` instead. If you compile the binding sources yourself,
-define the same macro.
+``-DHIPFORT_USE_FPOINTER_INTERFACES=ON``, the default when the compiler supports
+Fortran 2008, defines ``USE_ASSUMED_SHAPE``. ``-DHIPFORT_ASSUMED_RANK=ON``
+defines ``USE_ASSUMED_RANK`` instead. If you compile the binding sources
+yourself, define the same macro.
 
 Specific procedure names
 ------------------------
 
-The specific procedures appear under these names in the API reference, which
-documents the Fortran 2008 build and so has no ``X_assumed_rank`` specifics. The
-supported-API tables list them by suffix, with ``X_`` shown as "C binding". Call
+The API reference lists the specific procedures under the names below. It
+documents the Fortran 2008 build, so it has no ``X_assumed_rank`` specifics. The
+supported-API tables list them by suffix and show ``X_`` as "C binding". Call
 them through the generic name ``X``.
 
 .. list-table::
@@ -83,17 +82,17 @@ them through the generic name ``X``.
      - What it takes
    * - ``X_``
      - Fortran 2003
-     - The ``bind(C)`` interface of the C routine: every pointer is a
+     - The ``bind(C)`` interface of the C routine. Every pointer is a
        ``type(c_ptr), value``, and buffer sizes are in bytes.
    * - ``X_typed``
      - Fortran 2003
      - A scalar the C routine takes through a pointer (``alpha``, an output
-       size, ...) as a Fortran variable; buffers stay ``type(c_ptr)``. See
+       size, ...) as a Fortran variable. Buffers stay ``type(c_ptr)``. See
        `Scalar arguments passed by pointer`_.
    * - ``X_devptr``
      - Fortran 2003
      - For routines that mix scalars read per the pointer mode and host-only
-       scalars: the former as ``type(c_ptr)``, the latter as variables. See
+       scalars. The former are ``type(c_ptr)``, the latter are variables. See
        `Device pointer mode`_.
    * - ``X_opt``
      - Fortran 2003
@@ -108,7 +107,7 @@ them through the generic name ``X``.
    * - ``X_full_rank``
      - Fortran 2008
      - A buffer followed by its leading dimension (``A``, ``lda``) as a 2-D
-       array, ``dimension(:,:)``; you still pass the leading dimension, except
+       array, ``dimension(:,:)``. You still pass the leading dimension, except
        to the rocBLAS and hipBLAS matrix transfer helpers, which use
        ``size(A, 1)``. In a strided-batched routine the batch stays packed in
        the last dimension.
@@ -117,11 +116,11 @@ them through the generic name ``X``.
      - For a strided-batched routine, each operand with the batch as one more
        dimension: a matrix followed by its leading dimension and batch stride as
        ``dimension(:,:,:)`` (``A(lda, n, batch_count)``), a vector followed by its
-       batch stride as ``dimension(:,:)``; you still pass the strides.
+       batch stride as ``dimension(:,:)``. You still pass the strides.
    * - ``X_rank_N_devptr``, ``X_full_rank_devptr``, ``X_strided_rank_devptr``
      - Fortran 2008
-     - As above, with an argument that ``X_rank_N`` takes as a Fortran variable
-       or array passed as a ``type(c_ptr)`` instead: a scalar the GPU writes
+     - As above, but one argument that ``X_rank_N`` takes as a Fortran variable
+       or array is a ``type(c_ptr)`` instead. It is a scalar the GPU writes
        (``rocsolver_dgetrf``'s ``info``, hipSOLVER's ``devInfo``), a scalar read
        or written per the pointer mode (``rocblas_sdot``'s ``result``,
        ``rocblas_drot``'s ``c`` and ``s``), or an array of one value per batch
@@ -140,21 +139,22 @@ Other kinds of arguments
 * **Handles** (``rocblas_handle``, ``hipStream_t``, plan and descriptor handles)
   are ``type(c_ptr)``, passed by value.
 * **Enumerations** are named constants of ``enum, bind(c)`` blocks, in the
-  ``hipfort_<lib>_enums`` modules (``hipfort_enums`` for HIP). Pass the constants,
-  such as ``rocblas_operation_none``; their kind is that of a C ``int``.
+  ``hipfort_<lib>_enums`` modules (``hipfort_enums`` for HIP). Pass the
+  constants, such as ``rocblas_operation_none``. Their kind is that of a C
+  ``int``.
 * **Structures** of the C API (``hipDeviceProp_t``, ...) are ``bind(c)`` derived
   types in ``hipfort_types`` and the ``hipfort_<lib>_types`` modules.
-* **Character strings:** a ``const char*`` input is a ``type(c_ptr)`` in ``X_``,
-  and a ``character(kind=c_char, len=*)`` in ``X_typed`` where the library takes
-  a name or a message (ROCTx). Terminate the string with ``c_null_char``, as C
+* **Character strings.** A ``const char*`` input is a ``type(c_ptr)`` in ``X_``.
+  Where the library takes a name or a message (ROCTx), ``X_typed`` takes a
+  ``character(kind=c_char, len=*)``. End the string with ``c_null_char``, as C
   expects: ``ierr = roctxRangePush("solve"//c_null_char)``.
 * **Callbacks** (``hipStreamAddCallback``, ``hipLaunchHostFunc``, ...) are
-  ``type(c_funptr)``: pass ``c_funloc`` of a ``bind(c)`` procedure.
+  ``type(c_funptr)``. Pass ``c_funloc`` of a ``bind(c)`` procedure.
 * **Batched routines** (``*_batched``) take ``A`` as a device array of device
-  pointers, one per matrix: pass the ``type(c_ptr)`` of that array, which you
+  pointers, one per matrix. Pass the ``type(c_ptr)`` of that array, which you
   fill with the ``type(c_ptr)`` of each matrix. The ``*_strided_batched`` forms
-  take one array and a stride instead, which ``X_strided_rank`` takes with the
-  batch as its last dimension.
+  take one array and a stride instead. ``X_strided_rank`` takes that array with
+  the batch as its last dimension.
 * **64-bit routines** (``*_64`` in rocBLAS, hipBLAS and rocSOLVER) take their
   sizes, increments and leading dimensions as ``integer(c_int64_t)``, and have
   the same variants as the 32-bit ones. The exception is rocBLAS's
@@ -168,32 +168,33 @@ prints the status by name and stops the program when a call fails.
 Passing arrays to the array overloads
 -------------------------------------
 
-The array overloads hand the C library the address of the first element of the
-array, without a copy, and the library reads the elements that its other
+The array overloads give the C library the address of the first element of the
+array, without a copy. The library then reads the elements that its other
 arguments describe. Pass a whole array, a contiguous section such as
 ``a(:, j)`` or ``a(i:j)``, or a section whose layout these arguments describe:
 
 * a submatrix ``a(i1:i2, j1:j2)``, with the leading dimension (``lda``,
-  ``ldb``, ...) of the whole array ``a``, not of the section;
+  ``ldb``, ...) of the whole array ``a``, not of the section,
 * a strided vector ``x(1:n:k)``, with the increment (``incx``, ...) ``k``.
 
-A section with a stride in its first dimension, such as ``a(::2, :)``, cannot be
-described by a leading dimension: it is not rejected, but the library reads the
-wrong elements. Passing a section relies on the compiler giving the address of
-its first element, which ``amdflang`` and ``gfortran`` do.
+A leading dimension cannot describe a section with a stride in its first
+dimension, such as ``a(::2, :)``. Such a section is not rejected, but the library
+reads the wrong elements. Passing a section relies on the compiler giving the
+address of its first element, which ``amdflang`` and ``gfortran`` do.
 
-No overload, Fortran 2008 or Fortran 2018, declares its arrays ``contiguous``:
-the compiler would then pass a contiguous copy of a section, made on the host,
-which is fatal for an array in device memory on GPUs without XNACK enabled,
-which an asynchronous routine would still be reading after the call returns,
-and to which a leading dimension of the whole array would no longer apply.
+No overload, Fortran 2008 or Fortran 2018, declares its arrays ``contiguous``.
+With ``contiguous``, the compiler would pass a contiguous copy of a section,
+made on the host. That copy is fatal for an array in device memory on GPUs
+without XNACK enabled. An asynchronous routine would still be reading it after
+the call returns. And the leading dimension of the whole array would no longer
+apply to it.
 
-The address is that of your array, valid as long as the array is. For an
-asynchronous routine, such as ``hipMemcpyAsync`` from a host array, keep the
-array alive and unchanged until the stream has completed, and give it the
-``target`` attribute. Do not pass an expression: the compiler passes a
-temporary copy of it, which disappears when the call returns, while the
-transfer may still be running.
+The address is that of your array and stays valid as long as the array does.
+For an asynchronous routine, such as ``hipMemcpyAsync`` from a host array, keep
+the array alive and unchanged until the stream has completed, and give it the
+``target`` attribute. Do not pass an expression. The compiler would pass a
+temporary copy of it, which disappears when the call returns while the transfer
+may still be running.
 
 Allocating and copying device memory
 ====================================
@@ -215,7 +216,7 @@ bytes:
                     hipMemcpyHostToDevice)
 
 The array overloads take a Fortran array pointer and a shape, and count
-elements rather than bytes:
+elements:
 
 .. code-block:: fortran
 
@@ -228,25 +229,25 @@ elements rather than bytes:
                                        ! or hipMalloc(a_d, 5, 6)
    ierr = hipMemcpy(a_d, a_h, size(a_h), hipMemcpyHostToDevice)
 
-``hipMalloc`` is also overloaded with ``mold``, ``source`` and ``dsource``
-arguments, in the spirit of the ``ALLOCATE`` intrinsic. ``mold`` takes the shape
-of another array, including its bounds, without copying anything, while
-``source`` also performs a blocking copy to the device:
+``hipMalloc`` also has ``mold``, ``source`` and ``dsource`` arguments, like the
+``ALLOCATE`` statement. ``mold`` takes the shape of another array, including its
+bounds, and copies nothing. ``source`` also does a blocking copy to the device:
 
 .. code-block:: fortran
 
    ierr = hipMalloc(a_d, mold=a_h)     ! shape of a_h, no copy
    ierr = hipMalloc(a_d, source=a_h)   ! shape of a_h, plus a copy from the host
 
-Use ``dsource`` instead of ``source`` when the source array already lives on the
+Use ``dsource`` instead of ``source`` when the source array is already on the
 device.
 
-The other allocation forms:
+A few more forms cover explicit lengths, lower bounds, managed and pinned
+memory, and freeing:
 
 * ``hipMalloc(a_d, n1, n2, ...)`` takes one length per dimension, as
   ``integer(c_int)`` or ``integer(c_size_t)``.
 * ``hipMalloc(a_d, dims=[n1, n2], lbounds=[0, 0])`` sets the lower bounds of the
-  pointer; ``dims8`` and ``lbounds8`` are their ``integer(c_int64_t)`` spelling.
+  pointer. ``dims8`` and ``lbounds8`` are the ``integer(c_int64_t)`` versions.
   Pass exactly one of ``dims``, ``dims8``, ``mold``, ``source`` or ``dsource``.
 * ``hipMallocManaged`` and ``hipHostMalloc`` take the same forms, followed by the
   HIP ``flags``. In the forms with lengths, ``flags`` is optional and defaults to
@@ -255,18 +256,19 @@ The other allocation forms:
   pointer. ``hipFree(a_d, only_if_allocated=.true.)`` does nothing when ``a_d``
   is not associated.
 
-When an allocation fails, the pointer is left unassociated, so
-``associated(a_d)`` tells whether the memory exists, and ``hipFree(a_d,
+When an allocation fails, the pointer is left unassociated. ``associated(a_d)``
+then tells whether the memory exists, and ``hipFree(a_d,
 only_if_allocated=.true.)`` is safe in a cleanup path. A zero-size allocation
-succeeds without allocating memory; do not rely on ``associated`` for it.
+succeeds without allocating memory, so do not rely on ``associated`` for it.
 
-The copy routines count elements, not bytes: the ``length`` of ``hipMemcpy`` and
-``hipMemcpyAsync``, and the pitches and ``width`` of ``hipMemcpy2D`` and
-``hipMemcpy2DAsync`` (``height`` stays a number of rows), for arrays of the same
-element type on both sides. Without ``length``, ``hipMemcpy`` and
-``hipMemcpyAsync`` copy ``size(dest)`` elements.
-``hipHostRegister(a, flags)`` registers a whole host array; a form with lengths
-registers its first elements. ``hipHostGetDevicePointer`` and
+The copy routines count elements, not bytes. This applies to the ``length`` of
+``hipMemcpy`` and ``hipMemcpyAsync``, and to the pitches and ``width`` of
+``hipMemcpy2D`` and ``hipMemcpy2DAsync`` (``height`` stays a number of rows).
+Both sides must have the same element type. Without ``length``, ``hipMemcpy``
+and ``hipMemcpyAsync`` copy ``size(dest)`` elements.
+
+``hipHostRegister(a, flags)`` registers a whole host array, and a form with
+lengths registers its first elements. ``hipHostGetDevicePointer`` and
 ``hipHostGetFlags`` take the host array itself.
 
 These array overloads exist for ``logical(c_bool)``, ``integer(c_int)``,
@@ -279,51 +281,51 @@ The vector and matrix transfer helpers of rocBLAS and hipBLAS
 have the same element types. A vector is a scalar or a rank-1 array. A matrix
 is a scalar or a rank-1 array, each with an explicit leading dimension, or a
 rank-2 array, whose leading dimension is then ``size(A, 1)``. The element size
-the C routine takes is derived from the array type.
+that the C routine takes comes from the array type.
 
 Like the array interfaces of the math libraries, these ``hipMalloc`` and
-``hipMemcpy`` overloads exist only when the Fortran 2008 interfaces are enabled:
-a build with ``-DHIPFORT_USE_FPOINTER_INTERFACES=OFF`` has only the
+``hipMemcpy`` overloads only exist when the Fortran 2008 interfaces are enabled.
+A build with ``-DHIPFORT_USE_FPOINTER_INTERFACES=OFF`` only has the
 ``type(c_ptr)`` forms. The allocation routines (``hipMalloc``,
 ``hipMallocManaged``, ``hipHostMalloc``, ``hipFree``, ``hipHostFree``) and the
 ``hipHostRegister`` family (``hipHostUnregister``, ``hipHostGetDevicePointer``,
-``hipHostGetFlags``) have no assumed-rank form, so
-their per-rank overloads stay available with ``-DHIPFORT_ASSUMED_RANK=ON``.
+``hipHostGetFlags``) have no assumed-rank form. Their per-rank overloads stay
+available with ``-DHIPFORT_ASSUMED_RANK=ON``.
 
 Scalar arguments passed by pointer
 ==================================
 
 Many C routines take a scalar through a pointer: ``alpha`` and ``beta`` in the
 BLAS and sparse libraries, or an output such as a buffer size, a version or a
-count. hipFORT offers two forms of each such routine under the same name, and the
-compiler picks one from the type of the argument:
+count. hipFORT has two forms of each such routine under the same name, and the
+compiler picks one from the type of the argument.
 
-* **The Fortran variable.** hipFORT passes its address to the library. This is
-  the usual call, for a scalar held on the host:
+For a scalar on the host, the usual call passes the Fortran variable, and
+hipFORT gives its address to the library:
 
-  .. code-block:: fortran
+.. code-block:: fortran
 
-     real(c_double)    :: alpha, beta
-     integer(c_size_t) :: buffer_size
-     !
-     ierr = rocblas_dgemm(handle, transa, transb, m, n, k, alpha, &
-                          dA, lda, dB, ldb, beta, dC, ldc)
-     ierr = rocsparse_dgemvi_buffer_size(handle, trans, m, n, nnz, buffer_size)
+   real(c_double)    :: alpha, beta
+   integer(c_size_t) :: buffer_size
+   !
+   ierr = rocblas_dgemm(handle, transa, transb, m, n, k, alpha, &
+                        dA, lda, dB, ldb, beta, dC, ldc)
+   ierr = rocsparse_dgemvi_buffer_size(handle, trans, m, n, nnz, buffer_size)
 
-* **Its address, a** ``type(c_ptr)``. This is the C API's own spelling. Use it
-  to pass a device address, to pass ``c_null_ptr`` for an output the C API lets
-  you skip, or to keep calling with ``c_loc``:
+The other form takes the address itself as a ``type(c_ptr)``, as the C API
+does. Use it to pass a device address, to pass ``c_null_ptr`` for an output the
+C API lets you skip, or to keep calling with ``c_loc``:
 
-  .. code-block:: fortran
+.. code-block:: fortran
 
-     real(c_double), target :: alpha, beta
-     !
-     ierr = rocblas_dgemm(handle, transa, transb, m, n, k, c_loc(alpha), &
-                          dA, lda, dB, ldb, c_loc(beta), dC, ldc)
+   real(c_double), target :: alpha, beta
+   !
+   ierr = rocblas_dgemm(handle, transa, transb, m, n, k, c_loc(alpha), &
+                        dA, lda, dB, ldb, c_loc(beta), dC, ldc)
 
 An output the C API lets you skip is an ``optional`` argument of the first form.
 For a routine that has such an argument (an ``X_opt`` specific), ``X_`` is not
-part of the generic: omit the argument to skip it rather than passing
+part of the generic. Omit the argument to skip it instead of passing
 ``c_null_ptr``, and do not pass ``c_loc`` of it.
 
 Device pointer mode
@@ -333,8 +335,9 @@ Device pointer mode
 depending on the pointer mode of the handle (``rocblas_set_pointer_mode``,
 ``hipblasSetPointerMode``, ``rocsparse_set_pointer_mode``,
 ``hipsparseSetPointerMode``). The Fortran-variable form passes the address of the
-variable, which is normally host memory, so it is for the host pointer mode, the
-default. In device pointer mode, pass the device address as a ``type(c_ptr)``:
+variable, which is normally in host memory. It is therefore meant for the host
+pointer mode, the default. In device pointer mode, pass the device address as a
+``type(c_ptr)``:
 
 .. code-block:: fortran
 
@@ -350,10 +353,10 @@ pointer mode but always writes ``buffer_size`` on the host. In device pointer
 mode, pass ``alpha`` and ``beta`` as ``type(c_ptr)`` and ``buffer_size`` as the
 variable.
 
-The Fortran 2008 array overloads take ``alpha`` and ``beta`` as Fortran variables
-only. To use them in device pointer mode, the variables themselves must live on
-the device, for example a ``real(c_double), pointer`` allocated with
-``hipMalloc``; otherwise, call the ``type(c_ptr)`` form.
+The Fortran 2008 array overloads only take ``alpha`` and ``beta`` as Fortran
+variables. To use them in device pointer mode, the variables themselves must be
+on the device, for example a ``real(c_double), pointer`` allocated with
+``hipMalloc``. Otherwise, call the ``type(c_ptr)`` form.
 
 Device-only scalars
 -------------------
@@ -364,47 +367,43 @@ So are rocSOLVER's ``info`` and the other single values it writes, such as the
 selective eigensolvers.
 
 * With ``type(c_ptr)`` buffers, pass it as a ``type(c_ptr)``, for example the
-  one ``hipMalloc`` returned. There is no Fortran-variable form here: a host
-  integer would be written by the GPU.
-* With the Fortran 2008 array overloads, pass either an integer that lives on
-  the device, such as an ``integer(c_int), pointer`` allocated with
-  ``hipMalloc``, like the arrays beside it, or a ``type(c_ptr)``.
-* A batched routine writes one ``info`` per batch entry: pass an
+  one ``hipMalloc`` returned. There is no Fortran-variable form here, because
+  the GPU would write to a host integer.
+* With the Fortran 2008 array overloads, pass either an integer on the device,
+  such as an ``integer(c_int), pointer`` allocated with ``hipMalloc`` like the
+  arrays beside it, or a ``type(c_ptr)``.
+* A batched routine writes one ``info`` per batch entry. Pass an
   ``integer(c_int)`` array of ``batch_count`` entries on the device, or its
   ``type(c_ptr)``.
 
 .. note::
 
    These forms appear as the ``X_typed`` and ``X_devptr`` specifics in the API
-   reference; see `Specific procedure names`_.
+   reference. See `Specific procedure names`_.
 
 Assumed-rank interfaces (Fortran 2018)
 ======================================
 
-The Fortran 2008 array interfaces are generated once per rank, so each generic
-carries a fixed set of ranks. Building hipFORT with
-``-DHIPFORT_ASSUMED_RANK=ON`` replaces those per-rank overloads with a single
-Fortran 2018 ``dimension(..)`` overload that accepts an actual argument of any
-rank. This is what lets a rank-3 array be passed to a routine whose per-rank
-overloads stop at rank 1, such as ``rocblas_saxpy``.
+The Fortran 2008 array interfaces exist once per rank, so each generic has a
+fixed set of ranks. Building hipFORT with ``-DHIPFORT_ASSUMED_RANK=ON`` replaces
+those per-rank overloads with a single Fortran 2018 ``dimension(..)`` overload,
+which accepts an actual argument of any rank. You can then pass a rank-3 array
+to a routine whose per-rank overloads stop at rank 1, such as
+``rocblas_saxpy``.
 
-The option is experimental and ``OFF`` by default. Note the following:
+The option is experimental and ``OFF`` by default. It replaces the per-rank
+interfaces, and the two cannot be combined. It needs a Fortran 2018 compiler
+(hipFORT checks that it accepts ``c_loc()`` of a ``dimension(..)`` argument) and
+the Fortran 2008 interfaces. If either is missing, hipFORT warns and falls back
+to the per-rank interfaces, or to the ``type(c_ptr)`` interfaces only if the
+Fortran 2008 interfaces are off. The build does not fail.
 
-* It is **mutually exclusive** with the classic per-rank interfaces rather than
-  additive: enabling it replaces them.
-* It requires a Fortran 2018 compiler (hipFORT probes for ``c_loc()`` of a
-  ``dimension(..)`` argument) and the Fortran 2008 interfaces. If either is
-  missing, hipFORT warns and falls back to the per-rank interfaces (or to the
-  ``type(c_ptr)`` interfaces only, if the Fortran 2008 interfaces are off)
-  instead of failing the build.
-* Arrays and sections are passed as with the per-rank interfaces (see
-  `Passing arrays to the array overloads`_).
-* ``hipMalloc`` keeps its per-rank overloads either way; ``hipMemcpy``,
-  ``hipMemcpyAsync``, ``hipMemcpy2D`` and ``hipMemcpy2DAsync`` gain assumed-rank
-  forms.
+Arrays and sections are passed as with the per-rank interfaces. See
+`Passing arrays to the array overloads`_. ``hipMalloc`` keeps its per-rank
+overloads either way. ``hipMemcpy``, ``hipMemcpyAsync``, ``hipMemcpy2D`` and
+``hipMemcpy2DAsync`` gain assumed-rank forms.
 
-``test/f2018/rocblas/saxpy.f90`` is the one test written for this mode (it
-passes a rank-3 array); it is only registered when the option is enabled, in
-which case the ``test/f2008`` programs also go through the assumed-rank
-specifics. See the
+``test/f2018/rocblas/saxpy.f90`` is the one test written for this mode. It
+passes a rank-3 array, and it is only registered when the option is on. The
+``test/f2008`` programs then also go through the assumed-rank specifics. See the
 :doc:`rocBLAS examples <../tutorials/rocblas-examples>` for a walkthrough.
