@@ -190,9 +190,11 @@ Building your application without CMake
 
 ROCm does not ship hipFORT. Build and install it with the Fortran compiler of
 your application (``cmake --install build --prefix <prefix>``). With the default
-layout, the modules are in ``<prefix>/include/fortran/<compiler>/hipfort/amdgcn``
-and the library is in ``<prefix>/lib/fortran/<compiler>``, where ``<compiler>``
-is ``amdflang`` or ``gfortran``, for example.
+layout, the modules are in
+``<prefix>/include/fortran/<compiler>/hipfort/amdgcn`` and the library is in
+``<prefix>/<libdir>/fortran/<compiler>``, where ``<libdir>`` is ``lib`` or
+``lib64`` depending on the platform and ``<compiler>`` is ``amdflang`` or
+``gfortran``, for example.
 
 A program that uses hipBLAS compiles and links with:
 
@@ -270,7 +272,7 @@ Multiple Fortran toolchains
 Fortran ``.mod`` files are specific to a compiler, so a hipFORT build only works
 with the compiler that produced it. To let several toolchains coexist, hipFORT
 installs its modules and libraries in one subdirectory per compiler
-(``include/fortran/<compiler>`` and ``lib/fortran/<compiler>``). The
+(``include/fortran/<compiler>`` and ``<libdir>/fortran/<compiler>``). The
 ``HIPFORT_MULTITOOLCHAIN_LAYOUT`` CMake option controls this and is ``ON`` by
 default. The ``hipfort::*`` targets point to these paths, so your application
 gets the right modules and library from the hipFORT installation built with its

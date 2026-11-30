@@ -15,10 +15,10 @@ Using ROCTx from hipFORT
 ========================
 
 The interfaces are in the ``hipfort_roctx`` module, and the library to link is
-``-lrocprofiler-sdk-roctx``. ROCTx has a single program in the test suite, the
-Fortran 2003 ``test/f2003/roctx/main.f03``. It calls a small HIP C++ file that
-launches a kernel, so it is only built when CMake finds a HIP compiler.
-:ref:`hipfort-examples` covers the rest of the build.
+``-lrocprofiler-sdk-roctx``. ROCTx has a single example program in the test
+suite, the Fortran 2003 ``test/f2003/roctx/main.f03``. It calls a small HIP C++
+file that launches a kernel, so it is only built when CMake finds a HIP
+compiler. :ref:`hipfort-examples` covers the rest of the build.
 
 With rocprofv3, the ``--marker-trace`` option collects the ROCTx annotations:
 

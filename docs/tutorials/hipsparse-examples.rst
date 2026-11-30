@@ -149,7 +149,8 @@ Incomplete-LU preconditioner
 ``csrilu02`` computes an incomplete LU factorization without fill-in, to use as
 a preconditioner. It uses an info handle. The program queries the buffer size,
 runs the analysis of the sparsity pattern, then the factorization. After either
-phase, ``hipsparseXcsrilu02_zeroPivot`` reports a breakdown.
+phase, ``hipsparseXcsrilu02_zeroPivot`` reports a breakdown. This program does
+not call it. The numeric boost program below calls it after the factorization.
 
 .. literalinclude:: ../../test/f2008/hipsparse/hipsparse_dcsrilu02.f08
    :language: fortran

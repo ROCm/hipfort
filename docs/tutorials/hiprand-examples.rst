@@ -50,8 +50,8 @@ rocRAND                                           hipRAND
 ================================================= ============================================
 
 Everything else works as in rocRAND. Numbers are generated in device memory.
-The programs pass ``c_loc(dx(1))`` or the array itself, and counts are numbers
-of elements of type ``integer(c_size_t)``. As with rocRAND, the host generators
+The programs pass ``c_loc(dx(1))``. An overload that takes the array itself
+also exists. Counts are numbers of elements of type ``integer(c_size_t)``. As with rocRAND, the host generators
 are not covered here. The four output distributions are described in
 :ref:`rocrand-output-distributions`.
 

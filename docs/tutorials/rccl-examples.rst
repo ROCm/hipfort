@@ -9,8 +9,8 @@ RCCL examples
 `RCCL <https://rocm.docs.amd.com/projects/rccl/en/latest/>`_, the ROCm
 Communication Collectives Library, runs collective operations such as all-reduce
 and broadcast across GPUs, in one process or across many. Its API keeps the
-names of NVIDIA's NCCL, so the routines are ``ncclAllReduce``,
-``ncclCommInitRank``, ``ncclSum`` and so on.
+names of NVIDIA's NCCL, such as ``ncclAllReduce``, ``ncclCommInitRank`` and
+``ncclSum``.
 
 Using RCCL from hipFORT
 =======================

@@ -45,8 +45,8 @@ descriptors for their operands (``rocsparse_create_csr_descr``,
 stages. You query the size of a workspace, run the preprocessing or analysis if
 any, then compute. The descriptor constructors only take ``type(c_ptr)``, so the
 Fortran 2008 programs pass ``c_loc`` of their device arrays. The generic API
-also takes ``alpha`` and ``beta`` by address (``c_loc(alpha)``). The older
-routines such as ``bsrmv`` and ``gemvi`` take them as host scalars.
+also takes ``alpha`` and ``beta`` by address (``c_loc(alpha)``). ``bsrmv`` and
+``gemvi`` take them as host scalars.
 
 Sparse matrix-vector and matrix-matrix products
 ===============================================
@@ -156,8 +156,9 @@ structure. The routine takes a matrix descriptor and a matrix-info handle.
    :language: fortran
    :start-at: program dbsrmv
 
-``gebsrmv`` does the same with rectangular blocks, which have their own row and
-column dimensions.
+``gebsrmv`` does the same in general BSR format, where the blocks can be
+rectangular, with their own row and column dimensions. The program passes the
+same value for both, so its blocks are square.
 
 .. literalinclude:: ../../test/f2008/rocsparse/rocsparse_dgebsrmv.f08
    :language: fortran
@@ -265,7 +266,9 @@ one.
    :start-at: program dsctr
 
 ``doti`` computes the dot product of a sparse and a dense vector, and ``gemvi``
-computes ``y = alpha*A*x + beta*y`` for a dense ``A`` and a sparse ``x``.
+computes ``y = alpha*A*x + beta*y`` for a dense ``A`` and a sparse ``x``. The
+``doti`` program switches the handle to device pointer mode, so the result goes
+to a device scalar.
 
 .. literalinclude:: ../../test/f2008/rocsparse/ddoti.f08
    :language: fortran

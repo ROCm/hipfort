@@ -19,9 +19,9 @@ Using hipSOLVER from hipFORT
 Use the ``hipfort_hipsolver`` module for the interfaces and
 ``hipfort_hipsolver_enums`` for the constants. :ref:`hipfort-examples` explains
 how to build the programs and where the tests live. The double-precision
-``getrs``, ``potrf``, ``syevd`` and ``gesvd`` programs shown here have no Fortran
-2003 version. The batched LU, QR and least squares programs exist only in
-Fortran 2003.
+``getrs``, ``potrf``, ``syevd`` and ``gesvd`` programs shown here have no
+Fortran 2003 version. The batched LU, QR and least squares programs shown here
+are Fortran 2003 programs.
 
 Workspace and info
 ==================
@@ -69,8 +69,8 @@ checks the factors and pivots against reference values.
    :start-at: program hipsolver_dgetrf
 
 ``getrs`` solves ``A*X = B`` with the factors and pivots from ``getrf``. The
-program forms ``b = A*x`` for a known ``x``, factorizes, solves, and checks that
-it gets ``x`` back.
+right-hand side ``b`` is ``A*x`` for ``x = (1, 1, 1)``. The program factorizes,
+solves, and checks that it gets ``x`` back.
 
 .. literalinclude:: ../../test/f2008/hipsolver/hipsolver_dgetrs.f08
    :language: fortran

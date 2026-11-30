@@ -29,7 +29,7 @@ https://github.com/ROCm/hipfort/issues.
 Building and testing hipFORT from source
 ========================================
 
-#. Install a Fortran compiler and a C compiler (``amdflang`` and ``amdclang``, or ``gfortran`` and ``gcc``), ``git``, ``cmake`` and :doc:`HIP <hip:index>`.
+#. Install a Fortran compiler and a C compiler (``amdflang`` and ``amdclang``, ``gfortran`` and ``gcc``, or the Cray ``ftn`` and ``cc``), ``git``, ``cmake`` and :doc:`HIP <hip:index>`.
 #. Build, install and test hipFORT:
 
    .. code-block:: shell
@@ -176,13 +176,13 @@ The programs in the ``f2003`` and ``f2008`` subdirectories of ``test`` are both
 examples and tests. The two sets largely overlap, but some tests exist in only
 one of them. The ``f2008`` tests need a compiler that supports Fortran 2008 or
 newer. The ``f2003`` tests only need Fortran 2003. Both directories have one
-subdirectory per ``hip*`` or ``roc*`` library.
+subdirectory per library.
 
 The ``f2018`` subdirectory holds an experimental example of the Fortran 2018
 assumed-rank interfaces. CTest only registers it when hipFORT is configured with
 ``-DHIPFORT_ASSUMED_RANK=ON`` (off by default). The ``openmp`` subdirectory holds
-OpenMP target-offload tests. They need a compiler that can offload (LLVM Flang)
-and a host LAPACK.
+OpenMP target-offload tests. They need a compiler that can offload (LLVM Flang).
+The two ``rocsolver_zhegvdx`` tests also need a host LAPACK.
 
 Building and running the tests
 ------------------------------
