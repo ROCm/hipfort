@@ -83,8 +83,7 @@ program dgetrf_strided_batched
   call hipCheck(hipMalloc(dInfo, mold=hInfo))
 
   ! Compute the batched LU factorization on the device.
-  ! `dInfo` is passed as a device pointer to an array of `batch_count` ints,
-  ! which is exactly what the myInfo -> c_ptr binding fix enables.
+  ! `dInfo` is passed as a device pointer to an array of `batch_count` ints.
   call rocsolverCheck(rocsolver_dgetrf_strided_batched(handle, M, N, dA, lda, strideA, &
                                                  dIpiv, strideP, c_loc(dInfo), batch_count))
 

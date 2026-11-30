@@ -28,8 +28,9 @@
 ! see: https://rocm.docs.amd.com/projects/HIP/en/latest/
 !
 ! Loads a separately compiled code object, looks up the kernel it contains,
-! queries its attributes and occupancy, then runs it as a graph kernel node,
-! as an in-place update of the instantiated graph, and cooperatively.
+! queries its attributes and occupancy, then launches it with
+! hipModuleLaunchKernel. module_kernel_graph runs the same kernel in a graph
+! and cooperatively.
 ! CTest passes the code object path in HIPFORT_TEST_CODE_OBJECT.
 !!!!!!!!!!!!!!
 !
@@ -50,16 +51,13 @@ program module_kernel
   integer :: pathlen, i
   real(c_double), target :: ha(n), hb(n), hout(n)
   type(c_ptr), target :: da = c_null_ptr, db = c_null_ptr
-  type(c_ptr), target :: dout = c_null_ptr, dout2 = c_null_ptr
+  type(c_ptr), target :: dout = c_null_ptr
   integer(c_int), target :: nn
-  type(c_ptr), target :: args(4), args2(4)
+  type(c_ptr), target :: args(4)
   type(c_ptr) :: hmod = c_null_ptr, kfunc = c_null_ptr
-  type(c_ptr) :: graph = c_null_ptr, gexec = c_null_ptr, knode = c_null_ptr
-  type(c_ptr) :: stream = c_null_ptr
-  type(hipKernelNodeParams) :: kparams
   integer(c_size_t) :: nbytes
   integer(c_int), target :: maxthreads
-  integer(c_int) :: gridsize, blocksize, numblocks, coop
+  integer(c_int) :: gridsize, blocksize, numblocks
 
   write(*,"(a)",advance="no") "-- Running test 'hip module_kernel' (Fortran 2003 interfaces) - "
 
@@ -111,56 +109,17 @@ program module_kernel
   args(3) = c_loc(db)
   args(4) = c_loc(nn)
 
-  call hipCheck(hipStreamCreate(stream))
-  call hipCheck(hipGraphCreate(graph, 0))
-
-  ! Zero the output first so a node that never executes cannot pass.
+  ! Zero the output first so a launch that never runs cannot pass.
   call hipCheck(hipMemset(dout, 0, nbytes))
+  call hipCheck(hipModuleLaunchKernel(kfunc, n/256, 1, 1, 256, 1, 1, 0, c_null_ptr, &
+                                      args(1), c_null_ptr))
+  call hipCheck(hipDeviceSynchronize())
+  call check_result("hipModuleLaunchKernel", dout)
 
-  kparams%func = kfunc
-  kparams%gridDim = dim3(4, 1, 1)
-  kparams%blockDim = dim3(256, 1, 1)
-  kparams%sharedMemBytes = 0
-  kparams%kernelParams = c_loc(args(1))
-  kparams%extra = c_null_ptr
-
-  call hipCheck(hipGraphAddKernelNode(knode, graph, c_null_ptr, 0_c_size_t, kparams))
-  call hipCheck(hipGraphInstantiate(gexec, graph, c_null_ptr, c_null_ptr, 0_c_size_t))
-  call hipCheck(hipGraphLaunch(gexec, stream))
-  call hipCheck(hipStreamSynchronize(stream))
-  call check_result("hipGraphAddKernelNode", dout)
-
-  ! Retarget the already-instantiated graph at a second output buffer.
-  call hipCheck(hipMalloc(dout2, nbytes))
-  call hipCheck(hipMemset(dout2, 0, nbytes))
-  args2(1) = c_loc(dout2)
-  args2(2) = c_loc(da)
-  args2(3) = c_loc(db)
-  args2(4) = c_loc(nn)
-  kparams%kernelParams = c_loc(args2(1))
-  call hipCheck(hipGraphExecKernelNodeSetParams(gexec, knode, kparams))
-  call hipCheck(hipGraphLaunch(gexec, stream))
-  call hipCheck(hipStreamSynchronize(stream))
-  call check_result("hipGraphExecKernelNodeSetParams", dout2)
-
-  ! Cooperative launch takes no extra pointer, so the argument array goes as-is.
-  ! Skip it on a device without cooperative launch, as cooperative_launch does.
-  call hipCheck(hipDeviceGetAttribute(coop, hipDeviceAttributeCooperativeLaunch, 0))
-  if (coop /= 0) then
-     call hipCheck(hipMemset(dout, 0, nbytes))
-     call hipCheck(hipModuleLaunchCooperativeKernel(kfunc, 4, 1, 1, 256, 1, 1, 0, stream, args(1)))
-     call hipCheck(hipStreamSynchronize(stream))
-     call check_result("hipModuleLaunchCooperativeKernel", dout)
-  end if
-
-  call hipCheck(hipGraphExecDestroy(gexec))
-  call hipCheck(hipGraphDestroy(graph))
-  call hipCheck(hipStreamDestroy(stream))
   call hipCheck(hipModuleUnload(hmod))
   call hipCheck(hipFree(da))
   call hipCheck(hipFree(db))
   call hipCheck(hipFree(dout))
-  call hipCheck(hipFree(dout2))
 
   write(*,*) "PASSED!"
 

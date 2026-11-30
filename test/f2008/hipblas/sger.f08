@@ -81,26 +81,15 @@ program hip_sger
   call hipCheck(hipMalloc(dy,Nybytes))
   call hipCheck(hipMalloc(da,Nabytes))
   
-  !call hipCheck(hipblasSetMatrix(m,n,bytes_per_element,a,m,da,m))
-  !call hipCheck(hipblasSetVector(m,bytes_per_element,x,1,dx,1))
-  !call hipCheck(hipblasSetVector(n,bytes_per_element,y,1,dy,1))
-  
   call hipCheck(hipMemcpy(da, c_loc(a), Nabytes, hipMemcpyHostToDevice))
   call hipCheck(hipMemcpy(dx, c_loc(x), Nxbytes, hipMemcpyHostToDevice))
   call hipCheck(hipMemcpy(dy, c_loc(y), Nybytes, hipMemcpyHostToDevice)) 
 
   call hipblasCheck(hipblasSger(handle,m,n,c_loc(alpha),dx,1,dy,1,da,m))
   
-  !call hipCheck(hipblasGetMatrix(m,n,bytes_per_element,da,m,a,m));
   call hipCheck(hipDeviceSynchronize())
 
   call hipCheck(hipMemcpy(c_loc(a), da, Nabytes, hipMemcpyDeviceToHost))
-
-  !do i=1,m
-  !  do j = 1,n
-  !    write(*,*) a(i,j) 
-  !  end do
-  !end do
 
   do i = 1,m
   do j = 1,n

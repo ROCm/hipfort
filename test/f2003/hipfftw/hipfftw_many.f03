@@ -59,7 +59,6 @@ program hipfftw_many_test
   call test_1d_c2c_interleaved(nfail)
   call test_2d_c2c_padded_embed(nfail)
   call test_1d_c2r_roundtrip(nfail)
-  call test_many_vs_individual_c2c(nfail)
 
   write(*,*)
   if (nfail > 0) then
@@ -272,70 +271,6 @@ contains
     call hipCheck(hipFree(dy))
     call hipCheck(hipFree(dz))
     deallocate(hx, hresult)
-  end subroutine
-
-  ! ===========================================================================
-  ! 1D C2C: many_dft vs individual dft_1d per batch on GPU
-  ! Uses random complex input (any complex signal is valid for C2C).
-  ! ===========================================================================
-  subroutine test_many_vs_individual_c2c(nfail)
-    integer, intent(inout) :: nfail
-    integer(c_int), parameter :: N = 16, howmany = 5
-    integer(c_size_t), parameter :: total_bytes = N * howmany * 16
-    integer(c_size_t), parameter :: slice_bytes = N * 16
-    complex(c_double_complex), allocatable, target :: hx(:), hout_many(:), hout_ind(:)
-    type(c_ptr) :: dx = c_null_ptr, dy = c_null_ptr
-    type(c_ptr) :: d_sin = c_null_ptr, d_sout = c_null_ptr
-    type(c_ptr) :: plan = c_null_ptr
-    integer(c_int), target :: n_arr(1), ie(1), oe(1)
-    integer :: j
-    double precision :: max_err, err
-    real(c_double) :: rr(N*howmany), ri(N*howmany)
-    integer :: b
-
-    write(*,'(a)',advance="no") "  1D C2C many vs individual:     "
-    allocate(hx(N*howmany), hout_many(N*howmany), hout_ind(N*howmany))
-
-    call random_number(rr)
-    call random_number(ri)
-    do j = 1, N*howmany
-      hx(j) = cmplx(rr(j), ri(j), kind=c_double_complex)
-    end do
-
-    call hipCheck(hipMalloc(dx, total_bytes))
-    call hipCheck(hipMalloc(dy, total_bytes))
-    call hipCheck(hipMemcpy(dx, c_loc(hx(1)), total_bytes, hipMemcpyHostToDevice))
-
-    n_arr = [N]; ie = [N]; oe = [N]
-    plan = fftw_plan_many_dft(1, c_loc(n_arr), howmany, &
-        dx, c_loc(ie), 1, N, dy, c_loc(oe), 1, N, FFTW_FORWARD, FFTW_ESTIMATE)
-    call fftw_execute_dft(plan, dx, dy)
-    call fftw_destroy_plan(plan)
-    call hipCheck(hipMemcpy(c_loc(hout_many(1)), dy, total_bytes, hipMemcpyDeviceToHost))
-    call hipCheck(hipFree(dx))
-    call hipCheck(hipFree(dy))
-
-    call hipCheck(hipMalloc(d_sin, slice_bytes))
-    call hipCheck(hipMalloc(d_sout, slice_bytes))
-
-    do b = 0, howmany-1
-      call hipCheck(hipMemcpy(d_sin, c_loc(hx(b*N+1)), slice_bytes, hipMemcpyHostToDevice))
-      plan = fftw_plan_dft_1d(N, d_sin, d_sout, FFTW_FORWARD, FFTW_ESTIMATE)
-      call fftw_execute_dft(plan, d_sin, d_sout)
-      call fftw_destroy_plan(plan)
-      call hipCheck(hipMemcpy(c_loc(hout_ind(b*N+1)), d_sout, slice_bytes, hipMemcpyDeviceToHost))
-    end do
-    call hipCheck(hipFree(d_sin))
-    call hipCheck(hipFree(d_sout))
-
-    max_err = 0d0
-    do j = 1, N*howmany
-      err = abs(hout_many(j) - hout_ind(j))
-      max_err = max(max_err, err)
-    end do
-
-    call report(max_err, tol, nfail)
-    deallocate(hx, hout_many, hout_ind)
   end subroutine
 
 end program hipfftw_many_test

@@ -65,8 +65,7 @@ program dsterf
   call rocblasCheck(rocblas_create_handle(handle))
 
   ! Compute eigenvalues.
-  ! `dInfo` is passed as a device pointer (c_loc), which is what the
-  ! myInfo -> c_ptr binding fix enables.
+  ! `dInfo` is passed as a device pointer (c_loc).
   call rocsolverCheck(rocsolver_dsterf(handle, n, dD, dE, c_loc(dInfo)))
 
   ! Copy result from device to host

@@ -616,6 +616,7 @@ if(BUILD_TESTING)
 
     if(HIPFFTW_HAS_PLAN_MANY_DFT)
       hipfort_add_test(hipfftw hipfftw_many f2003)
+      hipfort_add_test(hipfftw hipfftw_many_vs_individual f2003)
       hipfort_add_test(hipfftw hipfftw_guru f2003)
       hipfort_add_test(hipfftw hipfftw_guru64 f2003)
     else()
@@ -1797,11 +1798,16 @@ if(BUILD_TESTING)
                 "${CMAKE_CURRENT_SOURCE_DIR}/f2003/vecadd/hip_implementation.cpp"
                 -o "${_hipfort_code_object}"
         DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/f2003/vecadd/hip_implementation.cpp"
-        COMMENT "Building the HIP code object used by the module_kernel test")
+        COMMENT "Building the HIP code object used by the module_kernel tests")
       add_custom_target(hipfort_test_code_object DEPENDS "${_hipfort_code_object}")
       hipfort_add_test(hip module_kernel f2003)
       add_dependencies(hipfort_test_f2003_hip_module_kernel hipfort_test_code_object)
       set_tests_properties(hipfort_test_f2003_hip_module_kernel PROPERTIES
+        ENVIRONMENT "HIPFORT_TEST_CODE_OBJECT=${_hipfort_code_object}")
+      # The same kernel in a graph kernel node and launched cooperatively
+      hipfort_add_test(hip module_kernel_graph f2003)
+      add_dependencies(hipfort_test_f2003_hip_module_kernel_graph hipfort_test_code_object)
+      set_tests_properties(hipfort_test_f2003_hip_module_kernel_graph PROPERTIES
         ENVIRONMENT "HIPFORT_TEST_CODE_OBJECT=${_hipfort_code_object}")
       # hipLibrary* on the same code object, and the module behind the library
       hipfort_add_test(hip library_module f2003)
