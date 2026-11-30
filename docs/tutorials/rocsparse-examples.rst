@@ -64,6 +64,34 @@ With a dense matrix ``B`` in place of ``x``, ``spmm`` computes
 .. literalinclude:: ../../test/f2008/rocsparse/rocsparse_dspmm.f08
    :language: fortran
 
+Scalars on the host or on the device
+====================================
+
+The generic routines read ``alpha`` and ``beta`` through an address. The pointer
+mode of the handle decides whether that address is in host or device memory. A
+new handle is in host pointer mode, which is why the programs on this page pass
+``c_loc`` of ordinary Fortran variables. The next program sets the mode with
+``rocsparse_set_pointer_mode`` and reads it back with
+``rocsparse_get_pointer_mode``, going from host to device and back to host.
+
+.. literalinclude:: ../../test/f2008/rocsparse/rocsparse_pointer_mode.f08
+   :language: fortran
+
+The mode belongs to the handle, not to a call. Once it is
+``rocsparse_pointer_mode_device``, every routine called with that handle takes
+the scalar addresses as device addresses, including ``c_loc`` of a host
+variable. A program that switches modes has to move its scalars as well.
+
+The next program, in Fortran 2003, does the SpMV above in device pointer mode.
+It copies ``alpha`` and ``beta`` to ``hipMalloc`` buffers and passes these
+``type(c_ptr)`` to the three stages. Several other routines have a device
+pointer mode test in ``test/f2003/rocsparse`` too.
+:doc:`../how-to/fortran-interfaces` describes which interface forms accept
+device scalars.
+
+.. literalinclude:: ../../test/f2003/rocsparse/rocsparse_dspmv_devptr.f03
+   :language: fortran
+
 Sampled dense-dense matrix multiplication
 =========================================
 
@@ -136,6 +164,22 @@ exact LU, which the program checks.
 .. literalinclude:: ../../test/f2008/rocsparse/rocsparse_dcsrilu0.f08
    :language: fortran
 
+A zero pivot makes the factorization unusable. Numeric boost replaces the pivots
+that fall within ``boost_tol`` of zero by ``boost_val``. It is turned on with
+``rocsparse_dcsrilu0_numeric_boost``, between the analysis and the
+factorization. The program below, in Fortran 2003 only, factors a tridiagonal
+matrix whose first pivot is zero, with ``boost_tol = 1e-8`` and
+``boost_val = 2``. It checks that the factors are those of the same matrix with
+2 as first pivot.
+
+The library keeps the addresses of ``boost_tol`` and ``boost_val`` in the info
+object and reads them during ``rocsparse_dcsrilu0``, so both variables must
+still exist at that point. When boost is off, the program leaves the two
+optional arguments out.
+
+.. literalinclude:: ../../test/f2003/rocsparse/rocsparse_dcsrilu0_numeric_boost_opt.f03
+   :language: fortran
+
 ``csric0`` is the incomplete Cholesky factorization of a symmetric positive
 definite matrix.
 
@@ -147,6 +191,28 @@ API. It creates a descriptor, sets the input, runs the analysis and the
 factorization, then queries whether the matrix was found singular.
 
 .. literalinclude:: ../../test/f2008/rocsparse/rocsparse_spildlt0.f08
+   :language: fortran
+
+Graph coloring
+==============
+
+``csrcolor`` colors the graph of a matrix with a symmetric sparsity pattern.
+Two rows joined by an off-diagonal nonzero never get the same color, so the rows
+of one color are independent of each other. The routine returns ``ncolors`` and
+a 0-based color per row, and ``fraction_to_color`` sets the share of rows to
+color. The optional ``reordering`` output is a permutation that groups the rows
+by color.
+
+The program colors the 5-point Laplacian of a 3 by 3 grid with
+``fraction_to_color = 1``, using a color-info object from
+``rocsparse_create_color_info``. It runs twice, once with ``reordering`` set to
+``c_null_ptr`` and once with a device buffer. Each run checks that adjacent rows
+have different colors and that every color is below ``ncolors``. The second one
+also checks that ``reordering`` is a permutation. The matrix and ``coloring``
+are Fortran device arrays, ``fraction_to_color`` and ``ncolors`` are host
+variables, and ``reordering`` is a ``type(c_ptr)``.
+
+.. literalinclude:: ../../test/f2008/rocsparse/rocsparse_dcsrcolor_reordering_devptr.f08
    :language: fortran
 
 Tridiagonal and pentadiagonal solvers
@@ -204,4 +270,72 @@ indices of COO, the compressed and expanded forms of the same information.
    :language: fortran
 
 .. literalinclude:: ../../test/f2008/rocsparse/rocsparse_coo2csr.f08
+   :language: fortran
+
+``gebsr2gebsc`` is the block version of ``csr2csc``. It converts a general BSR
+matrix, here with 2 by 3 blocks, to BSC (block sparse column). The blocks are
+reordered by column and their values are copied unchanged, which the program
+checks. The workspace size comes from ``rocsparse_dgebsr2gebsc_buffer_size``,
+which writes it to a host ``integer(c_size_t)``.
+
+.. literalinclude:: ../../test/f2008/rocsparse/rocsparse_dgebsr2gebsc_buffer_size_host.f08
+   :language: fortran
+
+``dense_to_sparse`` goes from a dense matrix descriptor to a sparse one, here
+from a 3 by 4 column-major matrix to CSR. The number of nonzeros is not known in
+advance, so the CSR descriptor starts with its row pointers only. The program
+calls the routine three times, and the arguments select the stage.
+
+1. Without a buffer, it returns the buffer size.
+2. With a buffer and no ``buffer_size``, it runs the analysis. Then
+   ``rocsparse_spmat_get_size`` gives the number of nonzeros, and the program
+   allocates the column indices and values and attaches them with
+   ``rocsparse_csr_set_pointers``.
+3. With both, it fills the CSR arrays.
+
+There is only a Fortran 2003 program. ``buffer_size`` is an optional argument of
+its interface, so the analysis call leaves it out and passes ``temp_buffer`` by
+keyword.
+
+.. literalinclude:: ../../test/f2003/rocsparse/rocsparse_ddense_to_sparse_buffer_size_opt.f03
+   :language: fortran
+
+Sorting sparse matrices
+=======================
+
+``spsort`` sorts the indices of a sparse matrix and moves the values with them.
+It has its own descriptor, created with ``rocsparse_spsort_descr_create`` and
+configured with ``rocsparse_spsort_set_input``, which takes the address and size
+of each input. The descriptor has no default algorithm, so the program sets
+``rocsparse_spsort_alg_default`` on each one. A sort runs an analysis stage and
+a compute stage, each with a buffer sized by ``rocsparse_spsort_buffer_size``.
+
+The program sorts a CSR matrix whose column indices are scrambled within each
+row, in place, by passing the same matrix descriptor as source and target. It
+then sorts a COO matrix out of place, by column and then by row, with
+``rocsparse_direction_column`` as the direction input. It checks the indices and
+values of both, and that the COO source is unchanged. A stage that needs no
+workspace gets ``c_null_ptr``, because ``rocsparse_spsort`` rejects a non-null
+buffer of size zero. ``spsort`` was added in ROCm 10.2, and the test is Fortran
+2003 only.
+
+.. literalinclude:: ../../test/f2003/rocsparse/rocsparse_spsort.f03
+   :language: fortran
+
+Copying and transposing dense matrices
+======================================
+
+``rocsparse_dnmat_copy_data`` copies the data of one dense matrix descriptor into
+another, and ``rocsparse_dnmat_transpose`` writes the transpose. Both take a
+scaling factor ``alpha`` that is not a scalar but a dense vector descriptor of
+length 1, whose value is in device memory.
+
+Starting from a 2 by 3 column-major matrix ``X``, the program copies ``X``
+without scaling by passing ``c_null_ptr`` as ``alpha``. It then copies ``2*X``
+into a row-major descriptor over the same output buffer, so the layout changes
+during the copy, and finally writes ``-X^T`` into a 3 by 2 matrix. Like
+``spsort``, these routines came with ROCm 10.2 and the test is Fortran 2003
+only.
+
+.. literalinclude:: ../../test/f2003/rocsparse/rocsparse_dnmat_copy_transpose.f03
    :language: fortran

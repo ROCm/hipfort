@@ -38,6 +38,12 @@ these overloads only exist when the Fortran 2008 interfaces are enabled. A build
 with ``-DHIPFORT_USE_FPOINTER_INTERFACES=OFF`` only has the ``type(c_ptr)``
 forms.
 
+The array overloads also take lower bounds. ``hipMalloc(dp, dims=[m,n],
+lbounds=[0,0])`` returns a pointer indexed from ``(0,0)``, and ``hipFree(dp)``
+releases it. ``test/f2008/hip/malloc_lbounds.f08``, which has no Fortran 2003
+version, checks the bounds and frees both device and pinned host arrays
+indexed from zero.
+
 Status codes and callbacks
 ==========================
 
@@ -108,6 +114,19 @@ changing the pointer the program already holds.
 .. literalinclude:: ../../test/f2003/hip/virtual_memory.f03
    :language: fortran
 
+Stream-ordered allocation
+=========================
+
+``hipMallocAsync`` and ``hipFreeAsync`` allocate and free device memory in
+stream order, from a memory pool. Each device has a default pool, returned by
+``hipDeviceGetDefaultMemPool``. The program checks with ``hipMemPoolGetAccess``
+that device 0 has read and write access to its default pool. It then takes
+1 MiB on a stream, copies a pattern to it and back, and frees it on the same
+stream.
+
+.. literalinclude:: ../../test/f2003/hip/mem_pool.f03
+   :language: fortran
+
 Streams
 =======
 
@@ -162,6 +181,26 @@ A graph can also be built node by node, with explicit dependencies.
 builds a diamond shape that fans out from an empty node and rejoins at the
 device-to-host copy.
 
+Inspecting a stream capture
+===========================
+
+During a capture, the work queued on the stream is recorded into a graph
+instead of running. ``hipStreamIsCapturing`` and ``hipStreamGetCaptureInfo``
+return the capture status, and ``hipStreamGetCaptureInfo_v2`` also returns the
+graph being built and its current dependencies. The program queries the status
+before, during and after the capture of one memset. It then adds an empty node
+to the captured graph and checks the type of both nodes with
+``hipGraphNodeGetType``.
+
+.. literalinclude:: ../../test/f2003/hip/stream_capture_info.f03
+   :language: fortran
+
+The outputs of ``hipStreamGetCaptureInfo_v2`` after the status are optional
+arguments, and an omitted one is passed to HIP as a null pointer.
+``test/f2003/hip/stream_capture_info_spt_opt.f03`` calls it that way, together
+with the per-thread forms ``hipStreamGetCaptureInfo_spt`` and
+``hipStreamGetCaptureInfo_v2_spt``.
+
 Launching a kernel
 ==================
 
@@ -185,6 +224,11 @@ and look up the kernel by its mangled name.
 
 .. literalinclude:: ../../test/f2003/hip/module_kernel.f03
    :language: fortran
+
+``test/f2003/hip/library_module.f03`` loads the same code object with
+``hipLibraryLoadFromFile``. It gets the module behind the library with
+``hipLibraryGetModule``, lists its kernels with ``hipModuleEnumerateFunctions``
+and launches the one it finds.
 
 Occupancy
 =========
@@ -227,4 +271,19 @@ On a host with several GPUs, one device can address the memory of another
 once peer access is enabled between them.
 
 .. literalinclude:: ../../test/f2003/hip/peer_access.f03
+   :language: fortran
+
+Copies between GPUs
+===================
+
+``hipMemcpyPeer`` and ``hipMemcpyPeerAsync`` copy between the memory of two
+devices, with or without peer access. Peer access only changes the path the
+data takes. The program copies a buffer from GPU 0 to GPU 1 and back to a
+second buffer on GPU 0, checking the data each time. It also checks that
+``hipDeviceGetP2PAttribute`` agrees with ``hipDeviceCanAccessPeer``.
+
+With fewer than two GPUs, the program stops with exit code 77, which CTest
+reports as a skipped test.
+
+.. literalinclude:: ../../test/f2003/hip/peer_copy.f03
    :language: fortran

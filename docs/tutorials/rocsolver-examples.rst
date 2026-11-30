@@ -29,8 +29,9 @@ This is why the build needs the ``rocblas`` component as well:
    target_link_libraries(my_solver PRIVATE hipfort::rocsolver hipfort::rocblas hipfort::hip)
 
 The rest of the setup is common to all the libraries and is covered in
-:ref:`hipfort-examples`. Two programs on this page, ``getrf_batched`` and
-``getrf_64``, have no Fortran 2003 version.
+:ref:`hipfort-examples`. The ``getrf_batched``, ``getrf_64``, ``potri``,
+``gecon_lange`` and ``zhegvdx_nev`` programs on this page have no Fortran 2003
+version.
 
 Arguments and outputs
 =====================
@@ -123,6 +124,46 @@ known one.
 factorization and the solve in one call. See
 ``test/f2008/rocsolver/rocsolver_dpotrs.f08`` and ``rocsolver_dposv.f08``.
 
+Matrix inverse
+==============
+
+``getri`` computes ``inv(A)`` from the LU factors and pivots of ``getrf``, and
+writes it over ``A``. The program inverts a 3 by 3 matrix whose determinant is
+1, so the exact inverse has integer entries, and compares the result with it.
+
+.. literalinclude:: ../../test/f2008/rocsolver/rocsolver_dgetri.f08
+   :language: fortran
+
+``getri_npvt`` does the same from the factors of ``getrf_npvt`` and takes no
+``ipiv``. See ``test/f2008/rocsolver/rocsolver_dgetri_npvt.f08``, which inverts
+a diagonally dominant matrix and checks ``A * inv(A) == I``.
+
+For a symmetric positive definite matrix, ``potri`` computes the inverse from
+the Cholesky factor of ``potrf``. Only the triangle given by the fill mode is
+written. The program copies the upper triangle into the lower one before it
+checks ``A * inv(A) == I``.
+
+.. literalinclude:: ../../test/f2008/rocsolver/rocsolver_dpotri.f08
+   :language: fortran
+
+Condition number
+================
+
+``gecon`` estimates the reciprocal condition number ``rcond`` of ``A`` from its
+LU factors and the norm of the original matrix, which ``lange`` computes. Both
+routines write their result on the device, and ``gecon`` also reads ``anorm``
+there, so the norm goes from one call to the next without a copy. The program
+uses the 1-norm (``rocsolver_norm_type_one``) on a 2 by 2 matrix and compares
+``rcond`` with the value computed from the explicit inverse.
+
+The device scalars are rank-0 pointers allocated with ``hipMalloc``. The program
+makes the calls twice, first with the pointers themselves, then with ``c_loc``
+of them. The Fortran array overloads accept both forms for the scalar outputs of
+rocSOLVER, ``info`` included.
+
+.. literalinclude:: ../../test/f2008/rocsolver/rocsolver_dgecon_lange.f08
+   :language: fortran
+
 QR factorization
 ================
 
@@ -163,6 +204,58 @@ program asks for the eigenvalues only.
 ``syevd`` and ``heevd`` solve the same problem with a divide-and-conquer
 algorithm, and ``syevj`` and ``heevj`` with a Jacobi algorithm. See
 ``test/f2008/rocsolver/rocsolver_dsyevd.f08`` and ``rocsolver_dsyevj.f08``.
+``syevj`` also writes the final ``residual`` and the number of sweeps
+``n_sweeps`` on the device. ``rocsolver_dsyevj_sweeps.f08`` reads them back and
+checks them.
+
+Selected eigenvalues
+====================
+
+``syevdx`` (``heevdx`` for Hermitian matrices) computes a subset of the
+eigenvalues and, optionally, their eigenvectors. With ``rocblas_erange_value``
+the subset is the eigenvalues in ``(vl, vu]``. With ``rocblas_erange_index`` it
+is the ``il``-th to ``iu``-th, in increasing order. The eigenvectors go to a
+separate matrix ``Z``. The number of eigenvalues found, ``nev``, is written on
+the device, like ``info``.
+
+The program asks for indices 1 to ``N``, the full spectrum. It checks
+``nev == N``, ``A*z = lambda*z`` and ``||z|| = 1`` for each pair.
+
+.. literalinclude:: ../../test/f2008/rocsolver/rocsolver_dsyevdx.f08
+   :language: fortran
+
+``ssyevdx``, ``cheevdx`` and ``zheevdx`` cover the other precisions.
+
+Generalized symmetric eigenvalues
+=================================
+
+``sygvd`` (``hegvd`` for Hermitian matrices) solves ``A*x = lambda*B*x`` for a
+symmetric ``A`` and a symmetric positive definite ``B``. ``rocblas_eform_ax``
+selects this form. ``rocblas_eform_abx`` and ``rocblas_eform_bax`` select
+``A*B*x = lambda*x`` and ``B*A*x = lambda*x``. The eigenvalues go to ``D`` in
+increasing order. ``E`` is a device array of size ``n`` that the routine uses
+internally. On exit, ``B`` holds its Cholesky factor.
+
+With ``rocblas_evect_original``, the eigenvectors overwrite ``A``. The program
+checks ``A*v = lambda*B*v`` and ``v**T*B*v = 1`` for each pair.
+
+.. literalinclude:: ../../test/f2008/rocsolver/rocsolver_dsygvd.f08
+   :language: fortran
+
+``ssygvd``, ``chegvd`` and ``zhegvd`` cover the other precisions.
+
+``sygvdx`` and ``hegvdx`` combine the generalized problem with the selection of
+``syevdx``. This program asks ``zhegvdx`` for eigenvalues 2 to 4 of a 5 by 5
+Hermitian tridiagonal matrix, with ``B = I``. The matrix is unitarily similar
+to ``tridiag(-1, 2, -1)``, so the program knows the eigenvalues. It checks
+``nev == 3``, the three eigenvalues, and ``A*z = lambda*z``. ``nev`` and
+``info`` are rank-0 device pointers, passed both directly and as ``c_loc``.
+
+.. literalinclude:: ../../test/f2008/rocsolver/rocsolver_zhegvdx_nev.f08
+   :language: fortran
+
+``rocsolver_ssygvdx.f08``, ``rocsolver_dsygvdx.f08``, ``rocsolver_chegvdx.f08``
+and ``rocsolver_zhegvdx.f08`` use the same routines on the full spectrum.
 
 Singular value decomposition
 ============================

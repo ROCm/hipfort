@@ -30,6 +30,7 @@ The source code is at `<https://github.com/ROCm/hipfort>`_.
   .. grid-item-card:: Tutorials
 
      * :doc:`HIP runtime examples <./tutorials/hip-examples>`
+     * :doc:`ROCTx examples <./tutorials/roctx-examples>`
      * :doc:`rocBLAS examples <./tutorials/rocblas-examples>`
      * :doc:`rocFFT examples <./tutorials/rocfft-examples>`
      * :doc:`rocRAND examples <./tutorials/rocrand-examples>`

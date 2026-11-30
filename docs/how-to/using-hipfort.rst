@@ -286,7 +286,8 @@ Examples
 
 The tutorials walk through complete programs, one page per library:
 
-* the :doc:`HIP runtime examples <../tutorials/hip-examples>`,
+* the :doc:`HIP runtime examples <../tutorials/hip-examples>` and, for
+  profiler annotations, the :doc:`ROCTx examples <../tutorials/roctx-examples>`,
 * for the ROCm math libraries, the
   :doc:`rocBLAS examples <../tutorials/rocblas-examples>`, the
   :doc:`rocFFT examples <../tutorials/rocfft-examples>`, the
