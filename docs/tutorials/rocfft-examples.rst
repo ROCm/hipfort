@@ -6,23 +6,25 @@
 rocFFT examples
 ***************
 
-`rocFFT <https://rocm.docs.amd.com/projects/rocFFT/en/latest/>`_ is the AMD
-implementation of the fast Fourier transform for AMD GPUs. hipFORT exposes it
-through the ``hipfort_rocfft`` module, which mirrors the rocFFT C API one to
-one.
+`rocFFT <https://rocm.docs.amd.com/projects/rocFFT/en/latest/>`_ is the fast
+Fourier transform library of ROCm. The programs on this page start with a
+one-dimensional transform and end with callbacks and kernel caching. They also
+introduce the FFT conventions that the hipFFT and hipFFTW pages rely on.
 
-Every program on this page is complete and self-contained, and is built
-and run as part of the hipFORT test suite. The Fortran 2008 version of each
-program lives in ``test/f2008/rocfft``, and the equivalent Fortran 2003 version,
-which uses ``type(c_ptr)`` device pointers and explicit byte counts instead of
-Fortran array pointers, lives in ``test/f2003/rocfft``.
+hipFFT offers the same transforms through an API that follows cuFFT. See the
+:doc:`hipFFT examples <hipfft-examples>`, or the
+:doc:`hipFFTW examples <hipfftw-examples>` for FFTW3-compatible code.
 
-hipFFT offers the same functionality through an API that follows cuFFT; see the
-:doc:`hipFFT examples <hipfft-examples>` or, for FFTW3-compatible code, the
-:doc:`hipFFTW examples <hipfftw-examples>`.
+Using rocFFT from hipFORT
+=========================
 
-Most of the programs are Fortran counterparts of the C++ samples shipped with
-rocFFT in ``clients/samples/rocfft``:
+The ``hipfort_rocfft`` module follows the rocFFT C API one to one. The constants
+are in ``hipfort_rocfft_enums``. Every program below comes from
+``test/f2008/rocfft`` and has a Fortran 2003 twin in ``test/f2003/rocfft``.
+Building them is covered in :ref:`hipfort-examples`.
+
+Most programs are Fortran versions of the C++ samples shipped with rocFFT in
+``clients/samples/rocfft``:
 
 .. list-table::
    :header-rows: 1
@@ -42,90 +44,72 @@ rocFFT in ``clients/samples/rocfft``:
      - `Callbacks`_, in part: the sample registers a JIT callback compiled
        from HIP source with hipRTC, which this program does not do.
 
-The remaining programs cover material from the rocFFT how-to guides:
-`Normalizing with a scale factor`_, `Inspecting a plan`_ and
-`Reusing compiled kernels`_.
+The others follow the rocFFT how-to guides: `Normalizing with a scale factor`_,
+`Inspecting a plan`_ and `Reusing compiled kernels`_.
 
-The field and brick API, which decomposes a transform across several devices
-and is still an experimental preview, is covered by
-``test/f2008/rocfft/rocfft_field_brick_z.f08``, the Fortran counterpart of the
-``clients/samples/multi_gpu`` sample. That program splits a two-dimensional
-transform over two GPUs with ``rocfft_field_create``, ``rocfft_brick_create``,
+The field and brick API splits a transform across several devices. It is still
+an experimental preview in rocFFT. ``test/f2008/rocfft/rocfft_field_brick_z.f08``
+covers it and is the Fortran version of the ``clients/samples/multi_gpu``
+sample. It splits a two-dimensional transform over two GPUs with
+``rocfft_field_create``, ``rocfft_brick_create``,
 ``rocfft_plan_description_add_infield`` and
 ``rocfft_plan_description_add_outfield``. The test is skipped when fewer than
 two GPUs are visible.
 
-MPI transforms have no Fortran counterpart: they need a rocFFT built with MPI
-support, so ``rocfft_plan_description_set_comm`` and friends are generated and
-callable but are not exercised by the test suite.
+The MPI transforms have no Fortran program. They need a rocFFT built with MPI
+support, so ``rocfft_plan_description_set_comm`` and the related routines are
+generated and callable, but the test suite does not run them.
 
-Transform workflow
-==================
+Plans and execution
+===================
 
-A rocFFT transform always follows the same sequence:
+A rocFFT transform always goes through the same steps:
 
-#. Call ``rocfft_setup`` once before any other rocFFT call.
-#. Optionally create a plan description with ``rocfft_plan_description_create``
-   to set a data layout, a scale factor, or other advanced properties.
-#. Create a plan with ``rocfft_plan_create``, passing the placement
-   (in-place or not), the transform type, the precision, the rank, the
-   transform lengths, and the batch size.
-#. Optionally create an execution info handle with
-   ``rocfft_execution_info_create`` to supply a HIP stream or a work buffer.
+#. Call ``rocfft_setup`` once, before any other rocFFT call.
+#. Optionally, create a plan description with ``rocfft_plan_description_create``
+   to set a data layout, a scale factor or other advanced properties.
+#. Create a plan with ``rocfft_plan_create``. It takes the placement (in place
+   or not), the transform type, the precision, the rank, the transform lengths
+   and the batch size.
+#. Optionally, create an execution info handle with
+   ``rocfft_execution_info_create`` to give a HIP stream or a work buffer.
 #. Run the transform with ``rocfft_execute``.
-#. Release the plan with ``rocfft_plan_destroy`` and call ``rocfft_cleanup``
-   when the application is done with rocFFT.
+#. Release the plan with ``rocfft_plan_destroy``. Call ``rocfft_cleanup`` when
+   the application is done with rocFFT.
 
-Keep the following conventions in mind:
+The transforms are not normalized. A forward transform followed by an inverse
+transform of length ``N`` returns ``N`` times the original data, unless one of
+the plans has a scale factor. The output of a real forward transform is
+Hermitian symmetric, so only ``N/2 + 1`` complex values are stored. Size the
+complex buffer for that.
 
-* rocFFT transforms are **unnormalized**. A forward transform followed by an
-  inverse transform of length ``N`` returns ``N`` times the original data,
-  unless a scale factor is attached to one of the plans.
-* The ``lengths`` array passed to ``rocfft_plan_create`` starts with the
-  fastest-varying dimension, which matches Fortran's column-major storage:
-  for an ``Nx`` by ``Ny`` transform, ``lengths = [Nx, Ny]``.
-* Real forward transforms produce Hermitian-symmetric output, so only
-  ``N/2 + 1`` complex values are stored. Size the complex buffer accordingly.
-* ``rocfft_execute`` takes *arrays* of buffer pointers. In Fortran you pass a
-  ``type(c_ptr)`` expression, such as ``c_loc(dx)``, and the compiler passes
-  its address. For in-place transforms the output argument is ``c_null_ptr``.
-* Every rocFFT call returns a status code. The programs wrap them in
-  ``rocfftCheck`` from the ``hipfort_check`` module, which aborts on failure.
+The ``lengths`` array given to ``rocfft_plan_create`` starts with the
+fastest-varying dimension. This matches the column-major storage of Fortran: an
+``Nx`` by ``Ny`` transform has ``lengths = [Nx, Ny]``.
 
-Building and running
-====================
-
-The programs only need the ``rocfft`` and ``hip`` hipFORT components:
-
-.. code-block:: cmake
-
-   find_package(hipfort REQUIRED COMPONENTS hip rocfft)
-
-   add_executable(my_fft rocfft_c2c_1d_z.f08)
-   target_link_libraries(my_fft PRIVATE hipfort::rocfft hipfort::hip)
-
-See :doc:`../how-to/using-hipfort` for the full set of build options.
+``rocfft_execute`` takes *arrays* of buffer pointers. A Fortran program passes a
+``type(c_ptr)`` expression such as ``c_loc(dx)``, and the compiler passes its
+address. For an in-place transform the output argument is ``c_null_ptr``.
 
 Complex-to-complex transform
 ============================
 
-The simplest case: an in-place, single-batch, one-dimensional complex-to-complex
-transform in double precision. The program runs a forward transform followed by
-an inverse transform and checks that the result is ``N`` times the input, which
-demonstrates that rocFFT does not normalize.
+This program runs a one-dimensional complex-to-complex transform in double
+precision, in place and on one signal. It runs a forward then an inverse
+transform and checks that the result is ``N`` times the input.
 
 .. literalinclude:: ../../test/f2008/rocfft/rocfft_c2c_1d_z.f08
    :language: fortran
 
-Use ``rocfft_precision_single`` and ``complex(4)`` host data for a
-single-precision transform, as in ``test/f2008/rocfft/rocfft_c2c_1d_c.f08``.
+A single-precision transform uses ``rocfft_precision_single`` and
+``complex(4)`` host data, as in ``test/f2008/rocfft/rocfft_c2c_1d_c.f08``.
 
 Real-to-complex and complex-to-real transforms
 ==============================================
 
 Real transforms use ``rocfft_transform_type_real_forward`` and
-``rocfft_transform_type_real_inverse``. Because the spectrum of real data is
-Hermitian symmetric, the complex buffer holds ``N/2 + 1`` elements.
+``rocfft_transform_type_real_inverse``. The complex buffer holds ``N/2 + 1``
+elements.
 
 .. literalinclude:: ../../test/f2008/rocfft/rocfft_r2c_c2r_1d_d.f08
    :language: fortran
@@ -134,10 +118,11 @@ In-place real transforms
 ========================
 
 An in-place real transform reads real values and writes ``N/2 + 1`` complex
-values into the same allocation, so the real buffer must be padded to
-``2*(N/2 + 1)`` reals: two extra reals in the contiguous dimension when ``N``
-is even, one when it is odd. The input and output array types are declared on
-a plan description with ``rocfft_plan_description_set_data_layout``.
+values into the same allocation. The real buffer must therefore be padded to
+``2*(N/2 + 1)`` reals. That is two extra reals in the contiguous dimension when
+``N`` is even, and one when it is odd. The program sets the input and output
+array types on a plan description with
+``rocfft_plan_description_set_data_layout``.
 
 .. literalinclude:: ../../test/f2008/rocfft/rocfft_r2c_c2r_1d_inplace_d.f08
    :language: fortran
@@ -145,23 +130,21 @@ a plan description with ``rocfft_plan_description_set_data_layout``.
 Multi-dimensional transforms
 ============================
 
-A multi-dimensional transform only differs in the rank argument and the number
-of entries in the ``lengths`` array. The first entry is the fastest-varying
-dimension.
+A multi-dimensional transform only differs in the rank and in the size of the
+``lengths`` array. The first entry is the fastest-varying dimension.
 
 .. literalinclude:: ../../test/f2008/rocfft/rocfft_c2c_2d_z.f08
    :language: fortran
 
-``test/f2008/rocfft/rocfft_c2c_3d_z.f08`` extends the same pattern to three
-dimensions.
+``test/f2008/rocfft/rocfft_c2c_3d_z.f08`` does the same in three dimensions.
 
 Batched transforms
 ==================
 
-To transform many signals with one plan, pass the batch count as the
+One plan can transform many signals. Pass the batch count as the
 ``number_of_transforms`` argument and describe the memory layout with
-``rocfft_plan_description_set_data_layout``. The distance argument gives the
-number of elements between the start of consecutive signals.
+``rocfft_plan_description_set_data_layout``. The distance is the number of
+elements between the starts of two consecutive signals.
 
 .. literalinclude:: ../../test/f2008/rocfft/rocfft_c2c_1d_batched_z.f08
    :language: fortran
@@ -169,10 +152,9 @@ number of elements between the start of consecutive signals.
 Out-of-place transforms
 =======================
 
-With ``rocfft_placement_notinplace``, the result is written to a separate
-buffer that is passed as the third argument of ``rocfft_execute``. Note that
-rocFFT is allowed to overwrite the input buffer of an out-of-place transform,
-so do not rely on its contents afterwards.
+With ``rocfft_placement_notinplace``, the result goes to a separate buffer,
+the third argument of ``rocfft_execute``. rocFFT may overwrite the input buffer
+of an out-of-place transform, so do not rely on its contents afterwards.
 
 .. literalinclude:: ../../test/f2008/rocfft/rocfft_c2c_1d_notinplace_z.f08
    :language: fortran
@@ -180,9 +162,9 @@ so do not rely on its contents afterwards.
 Normalizing with a scale factor
 ===============================
 
-Instead of scaling the result with a separate kernel, attach a scale factor to
-a plan description. rocFFT multiplies every output element by that factor, so a
-factor of ``1/N`` on the inverse plan makes the round trip reproduce the input.
+A scale factor on a plan description avoids a separate scaling kernel. rocFFT
+multiplies every output element by the factor. With ``1/N`` on the inverse plan,
+the round trip gives back the input.
 
 .. literalinclude:: ../../test/f2008/rocfft/rocfft_scale_factor_z.f08
    :language: fortran
@@ -191,10 +173,10 @@ Managing the work buffer
 ========================
 
 Large transforms need scratch memory. rocFFT allocates and frees it on every
-``rocfft_execute`` call unless the application provides a buffer. Query the
-requirement with ``rocfft_plan_get_work_buffer_size`` and hand a buffer over
-with ``rocfft_execution_info_set_work_buffer`` to control its lifetime or to
-share one allocation between several plans.
+``rocfft_execute`` call, unless the application gives it a buffer. Query the
+size with ``rocfft_plan_get_work_buffer_size`` and pass the buffer with
+``rocfft_execution_info_set_work_buffer``. You then control when it is
+allocated, and several plans can share it.
 
 .. literalinclude:: ../../test/f2008/rocfft/rocfft_work_buffer_z.f08
    :language: fortran
@@ -202,11 +184,11 @@ share one allocation between several plans.
 Running on HIP streams
 ======================
 
-By default rocFFT executes on the null stream. Associate an application-owned
-stream with an execution info handle to overlap independent transforms. The
-handle must be passed to every ``rocfft_execute`` call that should use the
-stream, and each stream has to be synchronized before its results are read
-back. This program runs two independent transforms on two streams.
+rocFFT runs on the null stream by default. To overlap independent transforms,
+set your own stream on an execution info handle. Pass the handle to every
+``rocfft_execute`` call that should use the stream, and synchronize the stream
+before reading its results. This program runs two independent transforms on two
+streams.
 
 .. literalinclude:: ../../test/f2008/rocfft/rocfft_stream_z.f08
    :language: fortran
@@ -214,25 +196,24 @@ back. This program runs two independent transforms on two streams.
 Callbacks
 =========
 
-A load callback runs on every element rocFFT reads and a store callback on
-every element it writes, which folds pre- and post-processing into the
-transform. Both are registered on an execution info handle with
+A load callback runs on every element rocFFT reads, and a store callback on
+every element it writes. They put pre- and post-processing inside the
+transform. Both are set on an execution info handle with
 ``rocfft_execution_info_set_load_callback`` and
-``rocfft_execution_info_set_store_callback``, and both are given as arrays with
-exactly one function pointer. These function-pointer callbacks are deprecated
-in rocFFT, which recommends JIT callbacks set on a plan description with
-``rocfft_plan_description_set_load_callback`` and
-``rocfft_plan_description_set_store_callback``, and they cannot be combined
-with fields. A null array selects the default behavior, a plain load or store,
-and clears any previous registration.
-``shared_mem_bytes`` must be 0, since rocFFT allocates no shared memory for
-callbacks.
+``rocfft_execution_info_set_store_callback``, as arrays of exactly one function
+pointer. A null array selects the default plain load or store and clears any
+previous callback. ``shared_mem_bytes`` must be 0, because rocFFT allocates no
+shared memory for callbacks.
 
-The callback functions themselves have to be device code. A Fortran program
-cannot provide a function pointer to one, so this program only registers the
-default callbacks; the JIT interface instead takes the callback as a symbol
-name and a buffer of device bitcode compiled separately, for example from HIP
-source.
+These function-pointer callbacks are deprecated in rocFFT and cannot be combined
+with fields. rocFFT recommends JIT callbacks instead, set on a plan description
+with ``rocfft_plan_description_set_load_callback`` and
+``rocfft_plan_description_set_store_callback``.
+
+The callback functions have to be device code. A Fortran program cannot give a
+function pointer to one, so this program only sets the default callbacks. The
+JIT interface takes the callback as a symbol name and a buffer of device
+bitcode compiled separately, for example from HIP source.
 
 .. literalinclude:: ../../test/f2008/rocfft/rocfft_callback_z.f08
    :language: fortran
@@ -240,11 +221,11 @@ source.
 Inspecting a plan
 =================
 
-``rocfft_plan_get_print`` writes a summary of a plan to stdout: the precision,
-the transform type, the placement, the array types, and the strides, offsets
-and distances that rocFFT derived from the plan description. It is the quickest
-way to confirm that a layout was described as intended. The call writes from C,
-so flush the Fortran output unit first to keep both streams in order.
+``rocfft_plan_get_print`` prints a summary of a plan to stdout. It shows the
+precision, the transform type, the placement, the array types, and the strides,
+offsets and distances that rocFFT derived from the plan description. This is
+the quickest way to check a data layout. The call writes from C, so flush the
+Fortran output unit first to keep the two outputs in order.
 
 .. literalinclude:: ../../test/f2008/rocfft/rocfft_plan_print_z.f08
    :language: fortran
@@ -252,26 +233,27 @@ so flush the Fortran output unit first to keep both streams in order.
 Reusing compiled kernels
 ========================
 
-rocFFT ships kernels for common problems and compiles the rest when a plan is
-created. Those runtime-compiled kernels are cached in memory for the lifetime
-of the process. ``rocfft_cache_serialize`` copies the cache into a buffer that
-rocFFT allocates, which the application can store and hand to
-``rocfft_cache_deserialize`` in a later process to avoid compiling the same
-kernels again. Release the buffer with ``rocfft_cache_buffer_free``.
+rocFFT ships kernels for common problems and compiles the others when a plan
+is created. It keeps the compiled kernels in memory until the process ends.
+``rocfft_cache_serialize`` copies this cache into a buffer allocated by rocFFT.
+The application can save the buffer and give it to ``rocfft_cache_deserialize``
+in a later process, which then does not compile the same kernels again. Release
+the buffer with ``rocfft_cache_buffer_free``.
 
 .. literalinclude:: ../../test/f2008/rocfft/rocfft_cache_z.f08
    :language: fortran
 
-Setting the ``ROCFFT_RTC_CACHE_PATH`` environment variable to a writable file
-achieves the same result without any application code: rocFFT then persists
-compiled kernels there by itself.
+Without any code, you get the same result by setting the
+``ROCFFT_RTC_CACHE_PATH`` environment variable to a writable file. rocFFT then
+saves the compiled kernels there.
 
 Querying the rocFFT version
 ===========================
 
 ``rocfft_get_version_string`` fills a C string buffer of at least 30
-characters. Pass the address of the first element of a ``character(kind=c_char)``
-array and the buffer capacity, then copy the result up to the terminating NUL.
+characters. Pass the address of the first element of a
+``character(kind=c_char)`` array and its length, then copy the result up to the
+terminating NUL.
 
 .. literalinclude:: ../../test/f2008/rocfft/rocfft_version.f08
    :language: fortran

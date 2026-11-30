@@ -10,6 +10,13 @@
   `ncclCommInitAll` takes an array of communicators.
 * An *RCCL examples* tutorial page.
 
+### Changed
+
+* The documentation is rewritten in a plainer style, and the facts shared by
+  all the tutorials are stated once in *Using hipFORT*. The install page has an
+  example with the HPE Cray compiler, including several compilers installed in
+  one prefix.
+
 ## hipfort 0.11.0 for ROCm 10.2.0
 
 ### Added

@@ -7,151 +7,132 @@ rocRAND examples
 ****************
 
 `rocRAND <https://rocm.docs.amd.com/projects/rocRAND/en/latest/>`_ generates
-pseudo-random and quasi-random numbers directly into device memory on AMD
-GPUs. hipFORT exposes it through the ``hipfort_rocrand`` module, together with
-``hipfort_rocrand_enums`` for the generator enumerations
-(``ROCRAND_RNG_PSEUDO_PHILOX4_32_10`` and so on). The programs below import
-both explicitly.
+pseudo-random and quasi-random numbers directly in GPU memory. Below is one
+program per generator, followed by the Poisson and log-normal distributions.
+To build and run them, see :ref:`hipfort-examples`.
 
-Every program on this page is a complete, self-contained example that is built
-and run as part of the hipFORT test suite. The Fortran 2008 version of each
-program lives in ``test/f2008/rocrand``, and the equivalent Fortran 2003
-version, which uses ``type(c_ptr)`` device pointers and explicit byte counts
-instead of Fortran array pointers, lives in ``test/f2003/rocrand``.
+hipRAND offers the same generators through an API that follows cuRAND. See the
+:doc:`hipRAND examples <hiprand-examples>`.
 
-hipRAND offers the same functionality through an API that follows cuRAND; see
-the :doc:`hipRAND examples <hiprand-examples>`.
+Using rocRAND from hipFORT
+==========================
 
-The page is organized by generator, because that is the one choice a program
-makes up front. Each section shows one worked example and names the sibling
-programs that pair the same generator with the other distributions.
+The programs import two modules: ``hipfort_rocrand`` for the interfaces and
+``hipfort_rocrand_enums`` for the generator enumerators, such as
+``ROCRAND_RNG_PSEUDO_PHILOX4_32_10``. They are in ``test/f2008/rocrand``, and
+every one of them also exists in ``test/f2003/rocrand``.
 
-rocRAND call pattern
-====================
+.. _rocrand-program-steps:
 
-A rocRAND program always follows the same sequence:
+Steps of a rocRAND program
+==========================
 
-#. Create a generator with ``rocrand_create_generator``, passing the
-   enumerator that selects the algorithm.
-#. Configure it: pseudo-random generators take a seed via
-   ``rocrand_set_seed``, while quasi-random generators take a dimension count
-   via ``rocrand_set_quasi_random_generator_dimensions``.
-#. Allocate a device buffer to receive the numbers.
-#. Call the ``rocrand_generate_*`` routine for the distribution you want.
+A rocRAND program always takes the same steps:
+
+#. Create a generator with ``rocrand_create_generator``. The enumerator you pass
+   selects the algorithm.
+#. Configure it. A pseudo-random generator takes a seed with
+   ``rocrand_set_seed``. A quasi-random generator takes a number of dimensions
+   with ``rocrand_set_quasi_random_generator_dimensions``.
+#. Allocate a device buffer for the numbers.
+#. Call the ``rocrand_generate_*`` routine of the distribution you want.
 #. Call ``hipDeviceSynchronize`` before reading the results.
 #. Copy the buffer back to the host.
 #. Free the device memory and release the generator with
    ``rocrand_destroy_generator``.
 
-Keep the following conventions in mind:
+The numbers land directly in device memory. The C binding takes a
+``type(c_ptr)``, and the programs pass it ``c_loc(dx(1))``. An overload that
+takes the array ``dx`` itself also exists. rocRAND also has host generators,
+created with ``rocrand_create_generator_host``, but they are not covered here.
 
-* The programs generate **directly into device memory**. The C binding takes
-  ``type(c_ptr)``; the programs pass ``c_loc(dx(1))`` to it explicitly, although
-  an array overload that accepts ``dx`` directly also exists. (rocRAND also
-  provides host generators via ``rocrand_create_generator_host``, which are not covered
-  here.)
-* The count argument is the number of *elements*, typed
-  ``integer(c_size_t)``, not a byte count.
-* A fixed seed makes a pseudo-random sequence reproducible, which is what lets
-  these programs assert on sample statistics.
-* Every rocRAND call returns a status code. The examples wrap them in
-  ``rocrandCheck`` from the ``hipfort_check`` module, which aborts on failure.
+The count argument is a number of elements, not of bytes. Its type is
+``integer(c_size_t)``.
 
-Building an example
-===================
+A pseudo-random sequence with a fixed seed is reproducible. This is why the
+programs can check the statistics of their samples. Errors are caught by
+``rocrandCheck``.
 
-The examples only need the ``rocrand`` and ``hip`` hipFORT components:
-
-.. code-block:: cmake
-
-   find_package(hipfort REQUIRED COMPONENTS hip rocrand)
-
-   add_executable(my_rand philox_uniform.f08)
-   target_link_libraries(my_rand PRIVATE hipfort::rocrand hipfort::hip)
-
-See :doc:`../how-to/using-hipfort` for the full set of build options.
+.. _rocrand-output-distributions:
 
 Output distributions
 ====================
 
-Every generator on this page supports the same four combinations, which differ
-only in the routine called and the type of the output buffer:
+Each generator below is tested with the same four combinations of distribution
+and precision. Only the routine called and the type of the output buffer change.
 
-* ``rocrand_generate_uniform`` fills the buffer with ``real(c_float)`` values
-  distributed uniformly over ``(0, 1]``, so a correct sample has a mean near
-  0.5. ``rocrand_generate_uniform_double`` is the ``real(c_double)`` form.
-* ``rocrand_generate_normal`` takes a mean and a standard deviation in
-  addition to the buffer and count, and ``rocrand_generate_normal_double`` is
-  its double-precision form.
+* ``rocrand_generate_uniform`` fills the buffer with ``real(c_float)`` values,
+  uniformly distributed over ``(0, 1]``. A correct sample has a mean near 0.5.
+  ``rocrand_generate_uniform_double`` is the ``real(c_double)`` form.
+* ``rocrand_generate_normal`` also takes a mean and a standard deviation.
+  ``rocrand_generate_normal_double`` is its double-precision form.
 
-Two further distributions, Poisson and log-normal, are exercised only with the
-Philox generator and are covered in their own section at the end of the page.
+The Poisson and log-normal distributions are only tested with the Philox
+generator. They have their own section at the end of the page.
 
 Pseudo-random generators
 ========================
 
-The four pseudo-random generators are interchangeable in these programs: each
-is created with its own enumerator, seeded with ``rocrand_set_seed``, and then
-used identically.
+Apart from the enumerator passed at creation, the four pseudo-random programs
+are identical in structure. All of them are seeded with ``rocrand_set_seed``.
 
 XORWOW
 ------
 
-``ROCRAND_RNG_PSEUDO_XORWOW`` selects the xorshift-based XORWOW generator.
-This example generates uniform single-precision values and checks that they
-lie in ``(0, 1]`` and that the sample mean and standard deviation are close to
-0.5 and 1/sqrt(12).
+``ROCRAND_RNG_PSEUDO_XORWOW`` selects XORWOW, a generator based on xorshift.
+This program generates uniform single-precision values. It checks that they lie
+in ``(0, 1]`` and that the sample mean and standard deviation are close to 0.5
+and 1/sqrt(12).
 
 .. literalinclude:: ../../test/f2008/rocrand/xorwow_uniform.f08
    :language: fortran
    :start-at: program rocrand_xorwow_uniform_test
 
 ``test/f2008/rocrand/xorwow_uniform_double.f08``, ``xorwow_normal.f08`` and
-``xorwow_normal_double.f08`` cover the remaining distributions.
+``xorwow_normal_double.f08`` cover the other distributions.
 
 Philox
 ------
 
-``ROCRAND_RNG_PSEUDO_PHILOX4_32_10`` selects the counter-based Philox
-generator. This example uses the normal distribution, so it also shows the
-extra ``mean`` and ``stddev`` arguments; it checks both the sample mean and
-the sample standard deviation, since a generator producing the right mean with
-the wrong spread would otherwise pass.
+``ROCRAND_RNG_PSEUDO_PHILOX4_32_10`` selects Philox, a counter-based generator.
+This program uses the normal distribution, with its extra ``mean`` and
+``stddev`` arguments. It checks the sample standard deviation as well as the
+mean, because a generator with the right mean and the wrong spread would
+otherwise pass.
 
 .. literalinclude:: ../../test/f2008/rocrand/philox_normal.f08
    :language: fortran
    :start-at: program rocrand_philox_normal_test
 
 ``test/f2008/rocrand/philox_uniform.f08``,
-``philox_uniform_double.f08`` and ``philox_normal_double.f08`` cover the
-remaining distributions. Philox is also the generator used for the Poisson and
-log-normal programs below.
+``philox_uniform_double.f08`` and ``philox_normal_double.f08`` cover the other
+distributions. The Poisson and log-normal programs below also use Philox.
 
 MRG32K3A
 --------
 
-``ROCRAND_RNG_PSEUDO_MRG32K3A`` selects the combined multiple-recursive
-generator.
+``ROCRAND_RNG_PSEUDO_MRG32K3A`` selects the combined multiple recursive
+generator MRG32k3a.
 
 .. literalinclude:: ../../test/f2008/rocrand/mrg32k3a_uniform.f08
    :language: fortran
    :start-at: program rocrand_mrg32k3a_uniform_test
 
 ``test/f2008/rocrand/mrg32k3a_uniform_double.f08``, ``mrg32k3a_normal.f08``
-and ``mrg32k3a_normal_double.f08`` cover the remaining distributions.
+and ``mrg32k3a_normal_double.f08`` cover the other distributions.
 
 MTGP32
 ------
 
 ``ROCRAND_RNG_PSEUDO_MTGP32`` selects the Mersenne Twister for graphics
-processors. This example uses the normal distribution.
+processors. This program uses the normal distribution.
 
 .. literalinclude:: ../../test/f2008/rocrand/mtgp32_normal.f08
    :language: fortran
    :start-at: program rocrand_mtgp32_normal_test
 
 ``test/f2008/rocrand/mtgp32_uniform.f08``, ``mtgp32_uniform_double.f08`` and
-``mtgp32_normal_double.f08`` cover the remaining distributions.
+``mtgp32_normal_double.f08`` cover the other distributions.
 
 Quasi-random generators
 =======================
@@ -159,63 +140,62 @@ Quasi-random generators
 Sobol32
 -------
 
-``ROCRAND_RNG_QUASI_SOBOL32`` produces a low-discrepancy sequence, which fills
-the sample space more evenly than a pseudo-random stream. It is configured
-with a dimension count instead of a seed, so
-``rocrand_set_quasi_random_generator_dimensions`` replaces the
-``rocrand_set_seed`` call; everything else is unchanged.
+``ROCRAND_RNG_QUASI_SOBOL32`` produces a low-discrepancy sequence, which covers
+the sample space more evenly than a pseudo-random one. It takes a number of
+dimensions instead of a seed. The program calls
+``rocrand_set_quasi_random_generator_dimensions`` in place of
+``rocrand_set_seed``, and the rest is the same.
 
 .. literalinclude:: ../../test/f2008/rocrand/sobol32_uniform.f08
    :language: fortran
    :start-at: program rocrand_sobol32_uniform_test
 
 ``test/f2008/rocrand/sobol32_uniform_double.f08``, ``sobol32_normal.f08`` and
-``sobol32_normal_double.f08`` cover the remaining distributions.
+``sobol32_normal_double.f08`` cover the other distributions.
 
 Poisson and log-normal distributions
 ====================================
 
-These two distributions are exercised with the Philox generator only, so that
-a failure points at the distribution entry point rather than at the generator.
+Both distributions are tested with Philox only. If one of these programs fails,
+the fault is in the distribution routine, not in the generator.
 
 Poisson
 -------
 
 ``rocrand_generate_poisson`` draws from a Poisson distribution with parameter
-``lambda``. Unlike the other distributions it produces **unsigned 32-bit
-integers** rather than floating-point values, so the host and device buffers
-are ``integer(c_int)`` while ``lambda`` remains ``real(c_double)``. A Poisson
-distribution has both mean and variance ``lambda``, which is what the program
-checks.
+``lambda``. It produces **unsigned 32-bit integers**, not floating-point values.
+The host and device buffers are therefore ``integer(c_int)``, while ``lambda``
+is ``real(c_double)``. The mean and the variance of a Poisson distribution are
+both ``lambda``, and the program checks both.
 
 .. literalinclude:: ../../test/f2008/rocrand/philox_poisson.f08
    :language: fortran
    :start-at: program rocrand_philox_poisson_test
 
-This is the only rocRAND Poisson program; its Fortran 2003 version is
+This is the only rocRAND Poisson program. Its Fortran 2003 version is
 ``test/f2003/rocrand/philox_poisson.f03``.
 
 Log-normal
 ----------
 
-``rocrand_generate_log_normal`` produces values whose logarithm is normally
-distributed with the given mean and standard deviation. Every sample is
-therefore strictly positive, and the program verifies the distribution by
-taking logs and checking the resulting mean and standard deviation.
+``rocrand_generate_log_normal`` produces values whose logarithm follows a
+normal distribution with the given mean and standard deviation. All samples
+are therefore positive. The program takes their logarithm and checks the mean
+and standard deviation of the result.
 
 .. literalinclude:: ../../test/f2008/rocrand/philox_log_normal.f08
    :language: fortran
    :start-at: program rocrand_philox_log_normal_test
 
-``rocrand_generate_log_normal_double`` is the double-precision form; see
+``rocrand_generate_log_normal_double`` is the double-precision form, tested in
 ``test/f2008/rocrand/philox_log_normal_double.f08``.
 
 Querying the rocRAND version
 ============================
 
-``rocrand_get_version`` writes the library version to a plain ``integer(c_int)``
-argument, so the variable is passed directly rather than through ``c_loc``. The
-value is encoded as ``major*100000 + minor*100 + patch``.
+``rocrand_get_version`` writes the library version to an ``integer(c_int)``
+argument. The program passes the variable itself, not its ``c_loc``. The value
+is ``major*100000 + minor*100 + patch``.
 
 .. literalinclude:: ../../test/f2008/rocrand/rocrand_version.f08
    :language: fortran

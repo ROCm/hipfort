@@ -6,92 +6,69 @@
 hipSOLVER examples
 ******************
 
-`hipSOLVER <https://rocm.docs.amd.com/projects/hipSOLVER/en/latest/>`_ is a thin
-layer over rocSOLVER whose API follows cuSOLVER. hipFORT exposes it through the
-``hipfort_hipsolver`` module.
+`hipSOLVER <https://rocm.docs.amd.com/projects/hipSOLVER/en/latest/>`_ provides
+dense linear algebra through an API that follows cuSOLVER. On AMD GPUs, it calls
+rocSOLVER. This page covers LU and Cholesky factorizations, QR, and eigenvalue
+and singular value problems, all in double precision. The
+:doc:`rocSOLVER examples <rocsolver-examples>` have the same programs written
+with the ``hipfort_rocsolver`` module.
 
-Every program on this page is complete and self-contained, and is built
-and run as part of the hipFORT test suite. The Fortran 2008 programs live in
-``test/f2008/hipsolver``, and Fortran 2003 versions of most of them, which use
-``type(c_ptr)`` device pointers and explicit byte counts instead of Fortran
-array pointers, live in ``test/f2003/hipsolver``.
+Using hipSOLVER from hipFORT
+============================
 
-If you want direct access to rocSOLVER rather than a cuSOLVER-style interface,
-see the :doc:`rocSOLVER examples <rocsolver-examples>`, where the equivalent
-programs are written against the ``hipfort_rocsolver`` module.
+Use the ``hipfort_hipsolver`` module for the interfaces and
+``hipfort_hipsolver_enums`` for the constants. :ref:`hipfort-examples` explains
+how to build the programs and where the tests live. The double-precision
+``getrs``, ``potrf``, ``syevd`` and ``gesvd`` programs shown here have no Fortran
+2003 version.
 
-Many routines come in the four LAPACK precisions: ``s`` (real single), ``d``
-(real double), ``c`` (complex single), and ``z`` (complex double). Where several
-are provided, this page shows the double-precision program of the group; the
-other precisions differ only in the host data type and the ``hipsolver`` prefix
-letter.
+Workspace and info
+==================
 
-Solver workflow
-===============
-
-hipSOLVER routines need an explicit GPU workspace, sized by a separate query
-rather than by an ``lwork = -1`` call. A typical call follows the same sequence
-as cuSOLVER:
+hipSOLVER routines need a GPU workspace. Its size comes from a separate query,
+not from a call with ``lwork = -1``. A call follows the same steps as in
+cuSOLVER.
 
 #. Create a handle with ``hipsolverCreate``.
-#. Query the workspace size with the routine's ``_bufferSize`` companion (for
-   example ``hipsolverDgetrf_bufferSize``). The query returns a number of
-   *elements*, so allocate ``lwork * sizeof(element)`` bytes on the device —
-   ``lwork * 8`` for a double-precision routine.
-#. Run the routine, passing the workspace and its size.
-#. Read back the device ``info`` output to check for success.
+#. Query the workspace size with the ``_bufferSize`` routine that goes with the
+   routine, for example ``hipsolverDgetrf_bufferSize``. The query returns a
+   number of *elements*, so allocate ``lwork * sizeof(element)`` bytes on the
+   device. That is ``lwork * 8`` for a double-precision routine.
+#. Call the routine with the workspace and its size.
+#. Copy the device ``info`` output back to check for success.
 #. Release the handle with ``hipsolverDestroy``.
 
-Keep the following conventions in mind:
+The work buffer is a plain ``type(c_ptr)``, in the Fortran 2008 programs as well.
+``info`` is written to *device* memory, so allocate it on the device, not as a
+host scalar. In the batched routines, it is a device array of ``batch_count``
+integers.
 
-* **Column-major storage.** hipSOLVER matrices are column-major, which matches
-  Fortran's native array layout, so a Fortran 2-D array maps directly onto a
-  matrix with leading dimension ``lda = size(A, 1)``.
-* **An explicit workspace.** Most routines take a device work buffer and its
-  length. Size it with the matching ``_bufferSize`` query rather than guessing;
-  the buffer stays a bare ``type(c_ptr)`` in both dialects.
-* **The** ``info`` **output lives in device memory.** hipSOLVER writes the
-  factorization status to a *device* pointer, so it must be backed by a device
-  allocation, not a host scalar. For the batched routines ``info`` is an array of
-  ``batch_count`` integers on the device.
-* **Enumerators select variants.** ``HIPSOLVER_FILL_MODE_UPPER`` /
-  ``HIPSOLVER_FILL_MODE_LOWER`` choose the stored triangle, and
-  ``HIPSOLVER_EIG_MODE_NOVECTOR`` / ``HIPSOLVER_EIG_MODE_VECTOR`` choose whether
-  eigenvectors are computed. The ``gesvd`` job arguments are ``character(c_char)``
-  job codes (``'N'``, ``'A'``, ``'S'``, ``'O'``) passed by value.
-* **Every call returns a status code.** The programs wrap hipSOLVER calls in
-  ``hipsolverCheck`` and HIP calls in ``hipCheck`` from the ``hipfort_check``
-  module, both of which abort on failure.
+Other details:
 
-Building and running
-====================
-
-The programs only need the ``hipsolver`` and ``hip`` hipFORT components:
-
-.. code-block:: cmake
-
-   find_package(hipfort REQUIRED COMPONENTS hip hipsolver)
-
-   add_executable(my_solver hipsolver_dgetrf.f08)
-   target_link_libraries(my_solver PRIVATE hipfort::hipsolver hipfort::hip)
-
-See :doc:`../how-to/using-hipfort` for the full set of build options.
+* Matrices are column-major, like Fortran arrays. A two-dimensional Fortran
+  array is a matrix with leading dimension ``lda = size(A, 1)``.
+* The ``s``, ``c`` and ``z`` versions of a routine only differ in the host data
+  type and the letter after ``hipsolver``.
+* ``HIPSOLVER_FILL_MODE_UPPER`` and ``HIPSOLVER_FILL_MODE_LOWER`` choose the
+  stored triangle. ``HIPSOLVER_EIG_MODE_NOVECTOR`` and
+  ``HIPSOLVER_EIG_MODE_VECTOR`` choose whether eigenvectors are computed.
+* The job arguments of ``gesvd`` are ``character(c_char)`` codes (``'N'``,
+  ``'A'``, ``'S'``, ``'O'``) passed by value.
 
 LU factorization and solve
 ==========================
 
-``getrf`` computes the LU factorization ``A = P*L*U`` with partial pivoting,
-writing the factors in place over ``A`` and the pivot indices into ``ipiv``. The
-program queries the workspace with ``hipsolverDgetrf_bufferSize``, factorizes,
-and checks the packed factors and the pivot indices against reference values.
+``getrf`` computes the LU factorization ``A = P*L*U`` with partial pivoting.
+The factors overwrite ``A`` and the pivot indices go to ``ipiv``. The program
+queries the workspace size with ``hipsolverDgetrf_bufferSize``, factorizes, and
+checks the factors and pivots against reference values.
 
 .. literalinclude:: ../../test/f2008/hipsolver/hipsolver_dgetrf.f08
    :language: fortran
 
-``getrs`` uses the factors and pivots from ``getrf`` to solve ``A*X = B``. The
-program uses a right-hand side ``b = A*x`` for a known solution ``x``,
-factorizes, solves, and
-checks that the recovered ``X`` matches ``x``.
+``getrs`` solves ``A*X = B`` with the factors and pivots from ``getrf``. The
+program forms ``b = A*x`` for a known ``x``, factorizes, solves, and checks that
+it gets ``x`` back.
 
 .. literalinclude:: ../../test/f2008/hipsolver/hipsolver_dgetrs.f08
    :language: fortran
@@ -99,16 +76,16 @@ checks that the recovered ``X`` matches ``x``.
 Cholesky factorization and solve
 ================================
 
-``potrf`` computes the Cholesky factorization of a symmetric (or Hermitian)
-positive-definite matrix, writing the factor into the triangle chosen by the
-fill mode. The program uses ``HIPSOLVER_FILL_MODE_UPPER`` and checks the factor
-against the known Cholesky root.
+The Cholesky factorization of a symmetric or Hermitian positive definite matrix
+is done by ``potrf``. The factor goes into the triangle given by the fill
+mode. The program uses ``HIPSOLVER_FILL_MODE_UPPER`` and checks the factor
+against the known one.
 
 .. literalinclude:: ../../test/f2008/hipsolver/hipsolver_dpotrf.f08
    :language: fortran
 
-``potrs`` solves ``A*X = B`` from a ``potrf`` factorization. The program forms
-``b = A*x`` for a known ``x`` and confirms the solve recovers it.
+``potrs`` solves ``A*X = B`` with the factor from ``potrf``. The program forms
+``b = A*x`` for a known ``x`` and checks that it gets ``x`` back.
 
 .. literalinclude:: ../../test/f2008/hipsolver/hipsolver_dpotrs.f08
    :language: fortran
@@ -116,11 +93,11 @@ against the known Cholesky root.
 Batched Cholesky
 ================
 
-``potrfBatched`` factorizes many matrices with one call. The batched API takes
-``A`` as an array of device pointers that itself lives in *device* memory: each
-matrix is allocated on the device, their device addresses are collected in a
-host array, and that array is copied to a device buffer whose address is passed
-as ``A``. ``info`` is a device array indexed by batch.
+``potrfBatched`` factorizes many matrices in one call. It takes ``A`` as an
+array of device pointers, and that array is itself in *device* memory. The
+program allocates each matrix on the device and collects their addresses in a
+host array. It copies that array to a device buffer and passes the buffer as
+``A``. ``info`` is a device array with one entry per matrix.
 
 .. literalinclude:: ../../test/f2008/hipsolver/hipsolver_dpotrfbatched.f08
    :language: fortran
@@ -128,17 +105,16 @@ as ``A``. ``info`` is a device array indexed by batch.
 QR factorization
 ================
 
-``geqrf`` computes ``A = Q*R``, storing ``R`` in the upper triangle of ``A`` and
-the Householder vectors that represent ``Q`` below it, with their scalar factors
-in ``tau``.
+``geqrf`` computes ``A = Q*R``. ``R`` overwrites the upper triangle of ``A``,
+and the Householder vectors that represent ``Q`` go below it. Their scalar
+factors go to ``tau``.
 
 .. literalinclude:: ../../test/f2008/hipsolver/hipsolver_dgeqrf.f08
    :language: fortran
 
-``Q`` is never formed explicitly by ``geqrf``. Two follow-on routines use its
-compact representation: ``orgqr`` (``ungqr`` for complex) generates the explicit
-orthogonal matrix ``Q``, and ``ormqr`` (``unmqr`` for complex) multiplies a
-given matrix by ``Q`` or ``Q**T`` without forming it.
+``geqrf`` does not form ``Q``. ``orgqr`` (``ungqr`` for complex) builds it from
+the Householder vectors. ``ormqr`` (``unmqr`` for complex) multiplies a matrix by
+``Q`` or ``Q**T`` without forming it.
 
 .. literalinclude:: ../../test/f2008/hipsolver/hipsolver_dorgqr.f08
    :language: fortran
@@ -149,19 +125,19 @@ given matrix by ``Q`` or ``Q**T`` without forming it.
 Symmetric eigenvalues
 =====================
 
-``syevd`` (``heevd`` for Hermitian matrices) computes the eigenvalues, and
-optionally the eigenvectors, of a symmetric matrix with a divide-and-conquer
-algorithm. The ``HIPSOLVER_EIG_MODE_*`` argument selects whether eigenvectors are
-produced; the program requests eigenvalues only and checks their sum against the
-trace and the sum of their squares against ``||A||_F**2``.
+For a symmetric matrix, ``syevd`` (``heevd`` for Hermitian matrices) computes
+the eigenvalues, and optionally the eigenvectors, with a divide-and-conquer
+algorithm. The ``HIPSOLVER_EIG_MODE_*`` argument selects whether the
+eigenvectors are computed. The program asks for the eigenvalues only. It checks
+their sum against the trace and the sum of their squares against
+``||A||_F**2``.
 
 .. literalinclude:: ../../test/f2008/hipsolver/hipsolver_dsyevd.f08
    :language: fortran
 
-``syevj``/``heevj`` solve the same problem with a Jacobi algorithm, which is
-often faster for small matrices. With ``HIPSOLVER_EIG_MODE_VECTOR`` the matrix is
-overwritten with the eigenvectors; the program confirms each eigenpair satisfies
-``A*v = lambda*v``.
+``syevj`` and ``heevj`` solve the same problem with a Jacobi algorithm, often
+faster on small matrices. With ``HIPSOLVER_EIG_MODE_VECTOR``, the eigenvectors
+overwrite the matrix. The program checks ``A*v = lambda*v`` for each pair.
 
 .. literalinclude:: ../../test/f2008/hipsolver/hipsolver_dsyevj.f08
    :language: fortran
@@ -169,17 +145,18 @@ overwritten with the eigenvectors; the program confirms each eigenpair satisfies
 Singular value decomposition
 ============================
 
-``gesvd`` computes the singular value decomposition ``A = U*S*V**T``. The
-``character(c_char)`` job codes choose which singular-vector matrices are
-computed. The program requests singular values only (``'N'``) and checks the
-convention-independent invariant ``sum(sigma_i**2) == ||A||_F**2``.
+The singular value decomposition ``A = U*S*V**T`` comes from ``gesvd``. Its
+``character(c_char)`` job codes choose which singular vectors are computed. The
+program asks for the singular values only (``'N'``). It checks
+``sum(sigma_i**2) == ||A||_F**2``, which holds whatever the sign and order
+conventions.
 
 .. literalinclude:: ../../test/f2008/hipsolver/hipsolver_dgesvd.f08
    :language: fortran
 
 ``gesvdj`` computes the same decomposition with a Jacobi algorithm. The program
-requests all vectors and reconstructs ``A`` from the factors, which avoids the
-sign and order ambiguity of the singular vectors.
+asks for all the singular vectors and rebuilds ``A`` from the factors. This check
+does not depend on the sign or order of the singular vectors.
 
 .. literalinclude:: ../../test/f2008/hipsolver/hipsolver_dgesvdj.f08
    :language: fortran
