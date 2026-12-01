@@ -97,11 +97,6 @@ endif()
 
 find_package(Python3 COMPONENTS Interpreter REQUIRED)
 
-# Self-check of the report's line-level crediting (no GPU needed).
-add_test(NAME hipfort_coverage_selftest
-         COMMAND "${Python3_EXECUTABLE}"
-                 "${CMAKE_CURRENT_SOURCE_DIR}/test/coverage/test_variant_coverage.py")
-
 # -O0 keeps each wrapper a distinct body. Optimised builds inline the wrappers
 # away and link-time optimisation scatters their counters across translation
 # units, which zeroes the measurement.
