@@ -120,6 +120,7 @@ GROUPS = [
     ("hipfftw",  ["hipfort_hipfftw"]),
     ("hiprand",  ["hipfort_hiprand"]),
     ("roctx",    ["hipfort_roctx"]),
+    ("rccl",     ["hipfort_rccl"]),
     ("hip runtime", ["hipfort", "hipfort_hipmalloc", "hipfort_hipmemcpy",
                      "hipfort_hiphostregister", "hipfort_auxiliary"]),
 ]
@@ -509,7 +510,7 @@ def write_html(results, path):
 <p>{run}/{gen} wrapper variants ({percent(run, gen)})</p>
 <table>
  <tr><th>library</th><th>routines run/declared</th><th>coverage</th>
- <th>variants run/generated</th><th>coverage</th><th>wrapped routines tested</th></tr>
+ <th>variants run/generated</th><th>coverage</th><th>wrapped tested</th></tr>
  {chr(10) + ' '.join(rows)}
 </table>
 <p class="note"><b>Routines</b> counts every <code>bind(C)</code> interface
