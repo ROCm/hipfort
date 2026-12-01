@@ -131,13 +131,13 @@ program object_create_destroy
 
   ! 4. Destroying the node leaves the graph empty.
   numnodes = 0
-  call hipCheck(hipGraphGetNodes(graph, c_null_ptr, c_loc(numnodes)))
+  call hipCheck(hipGraphGetNodes(graph, numNodes=numnodes))
   if (numnodes /= 1) then
      write(*,*) "FAILED! graph node count before hipGraphDestroyNode =", numnodes
      call exit(1)
   end if
   call hipCheck(hipGraphDestroyNode(node))
-  call hipCheck(hipGraphGetNodes(graph, c_null_ptr, c_loc(numnodes)))
+  call hipCheck(hipGraphGetNodes(graph, numNodes=numnodes))
   if (numnodes /= 0) then
      write(*,*) "FAILED! graph node count after hipGraphDestroyNode =", numnodes
      call exit(1)
