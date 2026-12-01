@@ -29,7 +29,8 @@
 !
 ! Computes the eigenvalues of a Hermitian matrix. rocSOLVER writes `info` to
 ! DEVICE memory (passed as c_loc(dInfo)). A Hermitian matrix has a real trace
-! equal to the sum of its (real) eigenvalues, which is what we check.
+! equal to the sum of its (real) eigenvalues, and the sum of their squares
+! equals ||A||_F**2. The test checks both.
 !!!!!!!!!!!!!!
 !
 program zheev

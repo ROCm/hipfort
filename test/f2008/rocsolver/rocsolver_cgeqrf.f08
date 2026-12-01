@@ -25,7 +25,7 @@
 
 !!!!!!!!!!!!!/
 ! cgeqrf example (single-precision complex QR factorization)
-! see: http:!www.netlib.org/lapack/explore-html/df/dc5/group__variants_g_ecomputational_ga3766ea903391b5cf9008132f7440ec7b.html
+! see: https://rocm.docs.amd.com/projects/rocSOLVER/en/latest/reference/lapack.html
 !!!!!!!!!!!!!!/
 !
 program cgeqrf
@@ -83,7 +83,7 @@ program cgeqrf
   call hipCheck(hipMemcpy(hA,    dA,    hipMemcpyDeviceToHost))
   call hipCheck(hipMemcpy(hIpiv, dIpiv, hipMemcpyDeviceToHost))
 
-  ! Output results
+  ! Compare with the reference
   do j = 1,size(hA,2)
     do i = 1,size(hA,1)
         error = abs(hA(i,j) - hResult(i,j)) / max(abs(hResult(i,j)), 1.0)

@@ -41,7 +41,7 @@ program hip_sswap
   real, parameter :: error_max = 10*epsilon(error)
   
   integer(c_size_t) :: Nxbytes, Nybytes
-  integer, parameter :: bytes_per_element = 4 !float precision
+  integer, parameter :: bytes_per_element = 4 ! single precision
  
   Nxbytes = n * bytes_per_element
   Nybytes = n * bytes_per_element

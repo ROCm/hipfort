@@ -58,7 +58,7 @@ program test_rocfft_c2c_1d_z_host
                 write(*,*) "FFT bin", i-1, ":", x(i)
         end do
 
-        ! bin 0 should be (N, 0); all others (0, 0)
+        ! Bin 0 should be (N, 0), all others (0, 0).
         if (abs(x(1) - cmplx(real(N, r64), 0.0_r64, kind=r64)) > tol) then
                 write(*,*) "bin 0 wrong:", x(1)
                 error stop "FAILED"

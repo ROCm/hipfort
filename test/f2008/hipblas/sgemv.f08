@@ -70,7 +70,7 @@ program hip_sgemv
   do i = 1,m
     error = abs(5.0 - y(i))
       if( error > 10*epsilon(error) )then
-        write(*,*) "FAILED! Error bigger than max! Error = ", error, "y(i) = ", y(i)
+        write(*,*) "FAILED! Error bigger than max! Error = ", error, " y(i) = ", y(i)
         call exit(1)
      end if
   end do

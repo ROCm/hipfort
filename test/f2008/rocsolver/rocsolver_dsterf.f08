@@ -47,7 +47,7 @@ program dsterf
 
   real(c_double), pointer :: dD(:)   ! GPU buffer for D
   real(c_double), pointer :: dE(:)   ! GPU buffer for E
-  integer(c_int), pointer :: dInfo   ! GPU buffer for myInfo
+  integer(c_int), pointer :: dInfo   ! GPU buffer for info
 
   type(c_ptr) :: handle ! rocblas_handle
 
@@ -72,7 +72,7 @@ program dsterf
   call hipCheck(hipMemcpy(hD,    dD,    hipMemcpyDeviceToHost))
   call hipCheck(hipMemcpy(hInfo, dInfo, hipMemcpyDeviceToHost))
 
-  ! Check and output results
+  ! Check the results
   if(hInfo .gt. 0) then
     write(*,*) "FAILED! ", hInfo, " elements of E did not converge to 0."
     call exit(1)

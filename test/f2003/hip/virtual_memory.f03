@@ -79,7 +79,7 @@ program virtual_memory
   call hipCheck(hipMemCreate(handle, padded, prop, 0_c_int64_t))
   call hipCheck(hipMemMap(vptr, padded, 0_c_size_t, handle, 0_c_int64_t))
 
-  ! Mapped memory starts out inaccessible; the device needs read/write access.
+  ! Mapped memory starts out inaccessible. The device needs read/write access.
   desc%location%type = hipMemLocationTypeDevice
   desc%location%id = 0
   desc%flags = hipMemAccessFlagsProtReadWrite

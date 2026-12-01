@@ -44,7 +44,7 @@ program fortran_hip
   type(c_ptr) :: dout = c_null_ptr
 
   integer, parameter :: N = 1000000
-  integer, parameter :: bytes_per_element = 8 !double precision
+  integer, parameter :: bytes_per_element = 8 ! double precision
   integer(c_size_t), parameter :: Nbytes = N*bytes_per_element
 
   double precision,allocatable,target,dimension(:) :: a, b, out
@@ -58,7 +58,7 @@ program fortran_hip
   write(*,"(a)",advance="no") "-- Running test 'vecadd' (Fortran 2003 interfaces)"
   write(*,"(a)",advance="no") "- device: "
   i=1
-  do while ( iachar(props%name(i)) .ne. 0 ) ! print till end char
+  do while ( iachar(props%name(i)) .ne. 0 ) ! print up to the terminating null
     write(*,"(a)",advance="no") props%name(i)
     i = i+1
   end do 

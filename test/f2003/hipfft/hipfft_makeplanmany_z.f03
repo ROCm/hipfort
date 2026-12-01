@@ -67,7 +67,7 @@ program hipfft_makeplanmany_z
 
   allocate(hx(Ntot))
 
-  ! Batch b holds exp(2*pi*i*kb*j/N) with kb=b+1; forward FFT places N in bin kb.
+  ! Batch b holds exp(2*pi*i*kb*j/N) with kb=b+1. The forward FFT places N in bin kb.
   do b = 0, Nbatch - 1
     kb = b + 1
     do j = 0, N - 1
@@ -98,7 +98,7 @@ program hipfft_makeplanmany_z
     STOP 1
   end if
 
-  ! A plan needing no scratch is valid; skip alloc/set in that case.
+  ! A plan needing no scratch is valid. Skip alloc/set in that case.
   if (workSize > 0_c_size_t) then
     call hipCheck(hipMalloc(workBuf, workSize))
     call hipfftCheck(hipfftSetWorkArea(plan, workBuf))

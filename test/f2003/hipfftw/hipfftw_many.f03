@@ -31,7 +31,7 @@
 ! and fftw_plan_many_dft_c2r wrappers using GPU device memory.
 !
 ! KEY CONVENTION: These are the generated bindings to the FFTW C API, which
-! takes dimensions in C order (last index fastest, row-major) and does NOT
+! takes dimensions in C order (last index fastest, row-major) and does not
 ! reverse them. For a Fortran array z(NX, NY) with NX fastest, pass the
 ! reversed dimension list n = [NY, NX] (and likewise for the embed arrays).
 ! =============================================================================
@@ -82,7 +82,7 @@ contains
   end subroutine
 
   ! ===========================================================================
-  ! 1D C2C, interleaved batches (batch-major layout)
+  ! 1D C2C, interleaved batches (the batch index varies fastest)
   ! N=8, howmany=3, istride=howmany=3, idist=1
   ! Data layout: in(j*3+b+1) = signal(j) for transform b, element j
   ! Signal: x[j] = exp(2*pi*i*j/N) + 2*exp(2*pi*i*3*j/N)

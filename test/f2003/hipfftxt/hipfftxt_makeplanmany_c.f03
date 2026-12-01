@@ -55,7 +55,7 @@ program hipfftxt_makeplanmany_c
   call hipCheck(hipMalloc(dx, Nbytes))
   call hipCheck(hipMemcpy(dx, c_loc(hx), Nbytes, hipMemcpyHostToDevice))
 
-  ! The Xt plan names its data types (hipDataType) instead of an hipfftType.
+  ! The Xt plan names its data types (hipDataType) instead of a hipfftType.
   nn(1) = N
   call hipfftCheck(hipfftCreate(plan))
   call hipfftCheck(hipfftXtGetSizeMany(plan, 1, c_loc(nn), c_null_ptr, 1_c_int64_t, &

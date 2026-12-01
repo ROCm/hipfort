@@ -52,7 +52,7 @@ program pointer_attributes
 
   call hipCheck(hipSetDevice(0))
 
-  ! Device memory: device type, owned by device 0, no host address.
+  ! Device memory: device type, owned by device 0, not managed.
   call hipCheck(hipMalloc(dptr, nbytes))
   call hipCheck(hipPointerGetAttributes(attr, dptr))
   call expect_type(attr%type, hipMemoryTypeDevice, "hipMalloc")
@@ -69,7 +69,7 @@ program pointer_attributes
      call exit(1)
   end if
 
-  ! Managed memory: reported as managed and addressable from both sides.
+  ! Managed memory: reported as managed, with the allocation as host address.
   call hipCheck(hipMallocManaged(mptr, nbytes, hipMemAttachGlobal))
   call hipCheck(hipPointerGetAttributes(attr, mptr))
   call expect_type(attr%type, hipMemoryTypeManaged, "hipMallocManaged")
@@ -114,8 +114,8 @@ contains
   end subroutine expect_type
 
   ! Whether p and q hold the same address. The Cray compiler rejects
-  ! c_associated(attr%devicePointer, p) as if the component were not a c_ptr;
-  ! passed as dummy arguments, both are.
+  ! c_associated(attr%devicePointer, p) as if the component were not a c_ptr.
+  ! Passed as dummy arguments, both are.
   logical function same_address(p, q)
     type(c_ptr), intent(in) :: p, q
     same_address = c_associated(p, q)

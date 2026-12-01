@@ -30,7 +30,7 @@
 ! Forms the triangular factor T of a block Householder reflector
 ! H = I - V T V**T from the reflectors V and their scalar factors tau. This test
 ! passes V (matrix), tau (vector) and T (matrix) as native Fortran device
-! arrays; tau used to be declared as a scalar, blocking this typed-array call.
+! arrays.
 !!!!!!!!!!!!!!
 !
 program dlarft

@@ -32,8 +32,8 @@
 ! C = A*A, checked against the known product. The optional D term is unused
 ! (descr_D / arrays passed as null, beta = 0).
 !
-! NOTE: the mat-descr/array arguments are c_ptr-only, so device buffers are
-! passed via c_loc(...).
+! NOTE: device buffers are passed via c_loc(...), which selects the c_ptr
+! form of the generic.
 !!!!!!!!!!!!!!/
 !
 program dcsrgemm

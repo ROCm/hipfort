@@ -83,7 +83,7 @@ program rocfft_c2c_2d_z
   call hipCheck(hipDeviceSynchronize())
   call rocfftCheck(rocfft_plan_destroy(plan_fwd))
 
-  ! Inverse 2D transform (in-place). rocFFT unnormalized -> Ntot*input.
+  ! Inverse 2D transform (in-place). rocFFT is unnormalized, so this yields Ntot*input.
   call rocfftCheck(rocfft_plan_create(plan_bwd,&
                                       rocfft_placement_inplace,&
                                       rocfft_transform_type_complex_inverse,&

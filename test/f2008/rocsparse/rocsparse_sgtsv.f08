@@ -58,7 +58,7 @@ program rocsparse_sgtsv_test
   real(c_float) :: error
   real(c_float), parameter :: error_max = 100*epsilon(error)
 
-  write(*,"(a)",advance="no") "-- Running test 'SGTSV' (Fortran 2008 interfaces) - "
+  write(*,"(a)",advance="no") "-- Running test 'rocsparse_sgtsv' (Fortran 2008 interfaces) - "
 
   call rocsparseCheck(rocsparse_create_handle(handle))
 

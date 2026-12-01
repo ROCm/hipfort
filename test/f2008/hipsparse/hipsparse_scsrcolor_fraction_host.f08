@@ -28,7 +28,7 @@
 ! see: https://rocm.docs.amd.com/projects/hipSPARSE/en/latest/
 !
 ! Binding behaviour checked: fractionToColor of hipsparseScsrcolor is a host
-! real the library reads on the host (its _devptr form is gone), and ncolors a
+! real the library reads on the host (it has no _devptr form), and ncolors a
 ! host integer it writes. The generic resolves to hipsparseScsrcolor_rank_1
 ! with device arrays for the matrix, coloring and reordering, and plain host
 ! variables for fractionToColor and ncolors.

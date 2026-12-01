@@ -45,7 +45,7 @@ program hipfftw_guru64_test
   double precision :: error, max_error
   complex(c_double_complex) :: w, expected
 
-  write(*,"(a)",advance="no") "-- Running test 'hipfftw_guru64' (Fortran 2003) - "
+  write(*,"(a)",advance="no") "-- Running test 'hipfftw_guru64' (Fortran 2003 interfaces) - "
 
   ! 1D batched C2C: HOWMANY batches of length N, contiguous (stride=1, dist=N).
   ! Batch b (0-indexed): x[j] = exp(2*pi*i*(b+1)*j/N).
@@ -71,7 +71,7 @@ program hipfftw_guru64_test
 
   call hipCheck(hipMemcpy(c_loc(hresult(1)), dy, Nbytes, hipMemcpyDeviceToHost))
 
-  ! Verify: for batch b, output bin b+1 should equal N; all others zero.
+  ! Verify: for batch b, output bin b+1 should equal N and all others zero.
   max_error = 0.0d0
   do b = 0, HOWMANY-1
     do k = 0, N-1

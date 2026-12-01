@@ -57,7 +57,7 @@ program dgemvi_typed
   type(c_ptr) :: handle = c_null_ptr
   type(c_ptr) :: dA, dXval, dXind, dY, dBuf
   integer(c_size_t) :: bufSize
-  write(*,"(a)",advance="no") "-- Running test 'rocsparse_dgemvi typed' (Fortran 2003 interfaces) - "
+  write(*,"(a)",advance="no") "-- Running test 'rocsparse_dgemvi_typed' (Fortran 2003 interfaces) - "
 
   xDense = 0.0d0
   do i = 1, nnz

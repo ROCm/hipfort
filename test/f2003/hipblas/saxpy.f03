@@ -40,7 +40,7 @@ program hip_saxpy
   real, target :: alpha = 2.0
   type(c_ptr) :: dx = c_null_ptr, dy = c_null_ptr
 
-  integer, parameter :: bytes_per_element = 4 !float precision
+  integer, parameter :: bytes_per_element = 4 ! single precision
 
   integer(c_size_t) :: Nxbytes
   integer(c_size_t) :: Nybytes

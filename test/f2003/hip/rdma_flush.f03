@@ -30,7 +30,7 @@
 ! The flush is supported when hipDeviceAttributeGPUDirectRDMAFlushWritesOptions
 ! has the hipFlushGPUDirectRDMAWritesOptionHost bit. Flushes the current device
 ! to both scopes and expects hipSuccess if it is supported, hipErrorNotSupported
-! otherwise; an unknown scope must give hipErrorInvalidValue either way.
+! otherwise. An unknown scope must give hipErrorInvalidValue either way.
 !!!!!!!!!!!!!!
 !
 program rdma_flush

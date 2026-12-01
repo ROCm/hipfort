@@ -32,7 +32,7 @@ program hipfft_estimate_getsize_d
   implicit none
 
   ! hipfftEstimate1d/2d/3d vs hipfftGetSize1d/2d/3d vs hipfftGetSize.
-  ! Estimate is a pre-plan heuristic upper bound; GetSize* is accurate.
+  ! Estimate is a pre-plan heuristic upper bound. GetSize* is accurate.
   ! (Fortran 2008 interfaces)
 
   ! Sizes for the three dimension tests.
@@ -62,13 +62,14 @@ program hipfft_estimate_getsize_d
   call hipfftCheck(hipfftEstimate1d(N1, HIPFFT_D2Z, 1, estSz))
 
   call hipfftCheck(hipfftCreate(plan))
-  ! hipfftGetSize needs a made plan; hipfftGetSize1d does not configure the handle.
+  ! hipfftGetSize needs a plan that has been made. hipfftGetSize1d does not
+  ! configure the handle.
   call hipfftCheck(hipfftMakePlan1d(plan, N1, HIPFFT_D2Z, 1, mkSz))
   call hipfftCheck(hipfftGetSize1d(plan, N1, HIPFFT_D2Z, 1, gsSz))
   call hipfftCheck(hipfftGetSize(plan, mkSz))
   call hipfftCheck(hipfftDestroy(plan))
 
-  ! Estimate is an upper bound; strict equality is never guaranteed.
+  ! Estimate is an upper bound, so the two sizes need not be equal.
   if (estSz < gsSz) then
      write(*,*) "FAILED! 1D: Estimate < GetSize1d:", estSz, "<", gsSz
      STOP 1

@@ -56,7 +56,7 @@ program test_rocsolver_zhegvdx
         complex(r64), allocatable :: Z(:,:), Zref(:,:)
         real(r64),    allocatable :: W(:), Wref(:)
 
-        ! For the rocsolver
+        ! Device addresses for rocSOLVER
         integer(i32) :: device_id
         type(c_ptr)  :: dA, dB, dW, dZ, dInfo
 
@@ -135,7 +135,8 @@ program test_rocsolver_zhegvdx
                                  n, dA, n, dB, n, vl, vu, il, iu, c_loc(m), dW, dZ, n, dInfo)
         if (cerr /= rocblas_status_success) error stop "rocsolver_zhegvdx failed"
 
-        ! NOTE: it will be better to get the stream of the rocblas handler and sync that instead of the whole device
+        ! Synchronizing the stream of the rocBLAS handle would be enough. This
+        ! synchronizes the whole device for simplicity.
         cerr = hipDeviceSynchronize()
         if (cerr /= hipSuccess) error stop "hipDeviceSynchronize failed"
         !$omp end target data
@@ -151,7 +152,6 @@ program test_rocsolver_zhegvdx
         write(*,*) "Eigenvector 0 ", Z(:,1)
         write(*,*) "Eigenvector 1 ", Z(:,2)
 
-        !! We call our interface not the one provided
         cerr = rocblas_destroy_handle(handle)
         if (cerr /= rocblas_status_success) error stop "rocblas_destroy_handle failed"
 
@@ -163,13 +163,13 @@ program test_rocsolver_zhegvdx
         if (expected_m /= m) then
             error stop "Error(wrong number of states)"
         else
-            write(*,*) "Correct:  number of states"
+            write(*,*) "Correct: number of states"
         end if
 
         if (norm2(W(1:m) - Wref(1:m)) / norm2(Wref(1:m)) > rtol) then
             error stop "Error(wrong eigenvalues)"
         else
-            write(*,*) "Correct:  eigenvalues"
+            write(*,*) "Correct: eigenvalues"
         end if
 
         if (norm2(abs(Z(:,1:m)) - abs(Zref(:,1:m)))/norm2(abs(Zref(:,1:m))) > rtol) then

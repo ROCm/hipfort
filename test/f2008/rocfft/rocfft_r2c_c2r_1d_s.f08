@@ -76,7 +76,8 @@ program rocfft_r2c_c2r_1d_s
   call hipCheck(hipDeviceSynchronize())
   call rocfftCheck(rocfft_plan_destroy(plan_fwd))
 
-  ! Inverse complex-to-real (out-of-place): dc -> dr. rocFFT unnormalized -> N*input.
+  ! Inverse complex-to-real (out-of-place): dc -> dr. rocFFT is unnormalized,
+  ! so this yields N*input.
   call rocfftCheck(rocfft_plan_create(plan_bwd,&
                                       rocfft_placement_notinplace,&
                                       rocfft_transform_type_real_inverse,&

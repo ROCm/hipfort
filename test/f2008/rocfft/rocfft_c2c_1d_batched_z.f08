@@ -86,7 +86,8 @@ program rocfft_c2c_1d_batched_z
   call hipCheck(hipDeviceSynchronize())
   call rocfftCheck(rocfft_plan_destroy(plan_fwd))
 
-  ! Inverse batched transform (in-place). rocFFT unnormalized -> N*input per transform.
+  ! Inverse batched transform (in-place). rocFFT is unnormalized, so this
+  ! yields N*input per transform.
   call rocfftCheck(rocfft_plan_create(plan_bwd,&
                                       rocfft_placement_inplace,&
                                       rocfft_transform_type_complex_inverse,&

@@ -23,8 +23,8 @@
 !
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 
-! HIPBLAS, i.e. cuBLAS and rocBLAS, assumes column-major matrix memory layouts.
-! Hence, no matrix must be transposed when interfacing with Fortran.
+! hipBLAS, like cuBLAS and rocBLAS, assumes a column-major matrix layout.
+! Hence, no matrix needs to be transposed when interfacing with Fortran.
 program hip_sger
   use iso_c_binding
   use hipfort
@@ -48,7 +48,7 @@ program hip_sger
   type(c_ptr) :: da = c_null_ptr, dx = c_null_ptr, dy = c_null_ptr
   
   integer(c_size_t) :: Nabytes, Nxbytes, Nybytes
-  integer, parameter :: bytes_per_element = 4 !float precision
+  integer, parameter :: bytes_per_element = 4 ! single precision
   
   Nxbytes = m * bytes_per_element
   Nybytes = n * bytes_per_element
@@ -95,7 +95,7 @@ program hip_sger
   do j = 1,n
     error = abs(3.0 - a(i,j))
       if( error > 10*epsilon(error) )then
-        write(*,*) "FAILED! Error bigger than max! Error = ", error, "a(i,j) = ", a(i,j)
+        write(*,*) "FAILED! Error bigger than max! Error = ", error, " a(i,j) = ", a(i,j)
         call exit(1)
      end if
   end do

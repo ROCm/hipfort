@@ -69,7 +69,8 @@ program hipfft_estimate_getsize_d
   call hipfftCheck(hipfftGetSize1d(plan1d, N1d, HIPFFT_D2Z, one_i, workTmp))
   call hipfftCheck(hipfftGetSize(plan1d, workTmp))
 
-  ! hipfftEstimate* is a pre-plan upper bound; hipfftGetSize* is the accurate post-config value.
+  ! hipfftEstimate* is a pre-plan upper bound. hipfftGetSize* is the accurate
+  ! post-config value.
   if (workEst1d < workGS1d) then
     write(*,*) "FAILED! Estimate1d returned less than GetSize1d"
     STOP 1
@@ -109,7 +110,8 @@ program hipfft_estimate_getsize_d
   call hipCheck(hipMalloc(dx_c, Nbytes_c))
   call hipCheck(hipMemcpy(dx_r, c_loc(hrx(1)), Nbytes_r, hipMemcpyHostToDevice))
 
-  ! plan1d was configured by MakePlan1d (auto-alloc ON by default); ready to execute.
+  ! plan1d was configured by MakePlan1d, with auto-allocation on by default, so
+  ! it is ready to execute.
   call hipfftCheck(hipfftExecD2Z(plan1d, dx_r, dx_c))
   call hipCheck(hipDeviceSynchronize())
 

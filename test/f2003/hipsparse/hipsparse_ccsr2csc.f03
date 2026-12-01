@@ -33,7 +33,7 @@
 ! resulting csc_col_ptr / csc_row_ind / csc_val against the known transpose.
 !
 ! f2003 style: device buffers are type(c_ptr) allocated by byte count; host data
-! is moved with hipMemcpy + c_loc. csr2csc args are c_ptr-only.
+! is moved with hipMemcpy + c_loc.
 !!!!!!!!!!!!!!/
 !
 program hipsparse_ccsr2csc

@@ -33,7 +33,7 @@
 ! recovers x.
 !
 ! f2003 style: device buffers are type(c_ptr) allocated by byte count; host
-! data is moved with hipMemcpy + c_loc. devInfo is passed by reference through a
+! data is moved with hipMemcpy + c_loc. devInfo is passed as c_loc of a
 ! c_f_pointer view of its device allocation.
 !!!!!!!!!!!!!!/
 !

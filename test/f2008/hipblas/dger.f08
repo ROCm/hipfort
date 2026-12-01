@@ -63,7 +63,7 @@ program hip_dger
   call hipCheck(hipMalloc(dy,n))
   call hipCheck(hipMalloc(dA,m,n))
 
-  !Transfer from host to device
+  ! Transfer from host to device
   call hipCheck(hipMemcpy(dx, hx, hipMemcpyHostToDevice))
   call hipCheck(hipMemcpy(dy, hy, hipMemcpyHostToDevice))
   call hipCheck(hipMemcpy(dA, hA, hipMemcpyHostToDevice))
@@ -79,7 +79,7 @@ program hip_dger
     do i = 1,m
      error = abs(2.1d0 - hA(i,j))
      if( error > 10*epsilon(error) )then
-        write(*,*) "FAILED! Error bigger than max! Error = ", error, "hA(i,j) = ", hA(i,j)
+        write(*,*) "FAILED! Error bigger than max! Error = ", error, " hA(i,j) = ", hA(i,j)
         call exit(1)
      end if
    end do

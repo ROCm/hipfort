@@ -28,10 +28,10 @@
 ! see: https://rocm.docs.amd.com/projects/hipSPARSE/en/latest/
 !
 ! Binding behaviour checked: the alpha of hipsparseScsrsm2_bufferSizeExt and
-! the threshold of hipsparseSpruneDense2csr_bufferSize are single values (they
-! used to be one-element arrays). Through the generic name both resolve to
-! their _rank_1 form with a real scalar, device arrays and a host
-! integer(c_size_t) size. Each size is then used for the real computation:
+! the threshold of hipsparseSpruneDense2csr_bufferSize are single values.
+! Through the generic name both resolve to their _rank_1 form with a real
+! scalar, device arrays and a host integer(c_size_t) size. Each size is then
+! used for the real computation:
 !
 !   1. csrsm2: solve L*X = alpha*B for two right-hand sides, with
 !        L = [ 2 0 0 ]   X = [ 1 4 ]   alpha = 2
@@ -41,9 +41,9 @@
 !        A = [ 1  4  0 ]
 !            [ 2  1 -3 ]   -> CSR of [ . 4 . ; 2 . -3 ; . 5 2 ], nnz = 5
 !            [ 0  5  2 ]
-!      with pruneDense2csrNnz (host nnz) and pruneDense2csr. rocSPARSE needs no
-!      workspace here and reports 0 bytes (the C API does the same), so the
-!      size is checked to have been written (sentinel -1) rather than to be > 0.
+!      with pruneDense2csrNnz (host nnz) and pruneDense2csr. The library may need
+!      no workspace here and report 0 bytes, so the size is checked to have
+!      been written (sentinel -1) rather than to be > 0.
 !!!!!!!!!!!!!!
 !
 program hipsparse_size_query_scalars

@@ -27,7 +27,7 @@
 ! hipfftGetProperty.
 !
 ! hipfftGetVersion takes its output argument as a plain Fortran scalar
-! (integer(c_int) :: version), so the variable is passed DIRECTLY, not via
+! (integer(c_int) :: version), so the variable is passed directly, not via
 ! c_loc. hipfftGetProperty is reached through the generic interface, which
 ! accepts a target integer(c_int) scalar and applies c_loc internally.
 !
@@ -83,7 +83,7 @@ program hipfft_version
      STOP 1
   end if
 
-  ! hipFFT packs major*10000 + minor*100 + patch; on the CUDA backend these are
+  ! hipFFT packs major*10000 + minor*100 + patch. On the CUDA backend these are
   ! cuFFT's answers, packed major*1000 + minor*100 + patch (CUFFT_VERSION).
   if (version /= major * 10000 + minor * 100 + patch .and. &
       version /= major * 1000 + minor * 100 + patch) then

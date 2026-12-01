@@ -34,7 +34,7 @@
 ! f2003 style: device buffers are type(c_ptr) allocated by byte count; host
 ! data is moved with hipMemcpy + c_loc. syevj takes a syevjInfo params handle,
 ! an explicit workspace sized by _bufferSize, and a device devInfo (viewed with
-! c_f_pointer so it can be passed by reference).
+! c_f_pointer and passed as c_loc(dInfo_p(1))).
 !!!!!!!!!!!!!!/
 !
 program ssyevj

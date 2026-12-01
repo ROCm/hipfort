@@ -24,7 +24,7 @@
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 
 !!!!!!!!!!!!!!
-! HIP runtime module / kernel API (Fortran 2003 interfaces)
+! HIP runtime module kernel in a graph (Fortran 2003 interfaces)
 ! see: https://rocm.docs.amd.com/projects/HIP/en/latest/
 !
 ! Loads a separately compiled code object and looks up the kernel it contains,

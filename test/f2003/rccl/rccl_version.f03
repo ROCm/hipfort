@@ -27,9 +27,9 @@
 ! see: https://rocm.docs.amd.com/projects/rccl/en/latest/
 !
 ! Checks that ncclGetVersion writes a plausible NCCL version code, the same on
-! a second call, and that ncclGetErrorString gives ncclSuccess and an error code
-! two different, non-empty texts. Needs no GPU communication: it only checks
-! that the library is linked and answers.
+! a second call, and that ncclGetErrorString returns two different, non-empty
+! texts for ncclSuccess and ncclInvalidArgument. Needs no GPU communication: it
+! only checks that the library is linked and answers.
 !!!!!!!!!!!!!!
 !
 program rccl_version

@@ -88,8 +88,9 @@ program hipfft_planmany_2d_z2z
 
   call hipCheck(hipMalloc(dx, source=hx))
 
-  ! The rank_1 wrapper calls c_loc(nlen), c_loc(inembed_a), c_loc(onembed_a) internally;
-  ! no c_loc here. Non-VALUE scalars must be variables (not literals).
+  ! The rank_1 wrapper calls c_loc(nlen), c_loc(inembed_a) and c_loc(onembed_a)
+  ! internally, so there is no c_loc here. Non-VALUE scalars must be variables
+  ! (not literals).
   call hipfftCheck(hipfftPlanMany(plan, fft_rank, nlen, inembed_a, &
        istride_v, idist_v, onembed_a, ostride_v, odist_v, &
        HIPFFT_Z2Z, howmany_v))

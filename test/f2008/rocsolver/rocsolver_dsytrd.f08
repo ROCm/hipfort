@@ -29,8 +29,7 @@
 !
 ! Reduces a real symmetric matrix A to symmetric tridiagonal form
 ! (A = Q T Q**T). This test passes A, D, E and tau as native Fortran device
-! arrays; tau (the Householder scalar factors, dimension n-1) used to be
-! declared as a scalar, which made this typed-array call impossible.
+! arrays. tau holds the Householder scalar factors (dimension n-1).
 !!!!!!!!!!!!!!
 !
 program dsytrd

@@ -92,7 +92,7 @@ program hipfft_makeplanmany_z
        istride_v, idist_v, onembed_1d, ostride_v, odist_v, &
        fft_type, batch_v, workSzMake))
 
-  ! GetSizeMany queries the configured plan; must agree with MakePlanMany.
+  ! GetSizeMany queries the configured plan. It must agree with MakePlanMany.
   call hipfftCheck(hipfftGetSizeMany(plan, fft_rank, nlen, inembed_1d, &
        istride_v, idist_v, onembed_1d, ostride_v, odist_v, &
        fft_type, batch_v, gSzMany))

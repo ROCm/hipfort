@@ -62,7 +62,8 @@ program rocblas_zscal_test
     allocate(hres(N))
 
     ! Initialize host memory. Opposite signs on the components so a component
-    ! swap is caught. (1.5 + 0.5i)*(i - i*i) = 2i - i*i, exact in binary FP.
+    ! swap is caught. x(i) = (i, -i), so alpha*x(i) = (1.5, 0.5)*(i, -i) = (2i, -i),
+    ! exact in binary floating point.
     do i = 1, N
         hx(i) = cmplx(i, -i, kind=c_double_complex)
     end do

@@ -27,8 +27,9 @@
 ! HIP runtime hipPointerGetAttributes (Fortran 2008 interfaces)
 ! see: https://rocm.docs.amd.com/projects/HIP/en/latest/
 !
-! Same checks as the Fortran 2003 test, but the buffers are allocated through
-! the native-array interfaces, so this also confirms those hand back real
+! Checks the memory type, device and pointers as the Fortran 2003 test does
+! (a subset of its checks), but the buffers are allocated through the
+! native-array interfaces, so this also confirms those hand back real
 ! device / managed / pinned host allocations.
 !!!!!!!!!!!!!!
 !
@@ -96,8 +97,8 @@ contains
   end subroutine expect_type
 
   ! Whether p and q hold the same address. The Cray compiler rejects
-  ! c_associated(attr%devicePointer, p) as if the component were not a c_ptr;
-  ! passed as dummy arguments, both are.
+  ! c_associated(attr%devicePointer, p) as if the component were not a c_ptr.
+  ! Passed as dummy arguments, both are.
   logical function same_address(p, q)
     type(c_ptr), intent(in) :: p, q
     same_address = c_associated(p, q)

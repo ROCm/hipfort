@@ -94,7 +94,8 @@ program rocfft_field_brick_z
     c_null_ptr, c_null_ptr, 0_c_size_t, c_null_ptr, 0_c_size_t, &
     0_c_size_t, c_null_ptr, 0_c_size_t))
 
-  ! Build input field: split N1 across 2 devices (C++ sample formula)
+  ! Build input field: split N1 across 2 devices, as in the rocFFT sample
+  ! clients/samples/multi_gpu/mgpu_complex.cpp.
   call rocfftCheck(rocfft_field_create(infield))
   do idx = 0, 1
     brick_len1 = N1 / 2 + &
@@ -107,8 +108,8 @@ program rocfft_field_brick_z
     bupper  = [N0,           brick_upper1, 1_c_size_t]
     bstride = [1_c_size_t,  N0,           N0*brick_len1]
 
-    ! rocfft_brick_create takes c_ptr,value for lower/upper/stride; no f2008
-    ! rank-N wrapper exists, so c_loc is used in both dialect files.
+    ! rocfft_brick_create takes lower, upper and stride as c_ptr by value. There
+    ! is no Fortran 2008 rank-N wrapper, so both dialect files use c_loc.
     call rocfftCheck(rocfft_brick_create(abrick, &
       c_loc(blower(1)), c_loc(bupper(1)), c_loc(bstride(1)), &
       dim_wb, int(idx, c_int)))
@@ -176,7 +177,7 @@ program rocfft_field_brick_z
     rocfft_precision_double, &
     two, c_loc(lengths(1)), one, description))
 
-  ! Per-device work buffer allocation (mirrors C++ sample loop)
+  ! Per-device work buffer allocation (same loop as the sample)
   do idx = 0, 1
     call hipCheck(hipSetDevice(int(idx, c_int)))
     wbuf_size = 0_c_size_t

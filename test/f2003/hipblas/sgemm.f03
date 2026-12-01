@@ -44,7 +44,7 @@ program hip_sgemm
   type(c_ptr) :: da = c_null_ptr, db = c_null_ptr, dc = c_null_ptr
   type(c_ptr) :: handle = c_null_ptr
 
-  integer, parameter :: bytes_per_element = 4 !single precision
+  integer, parameter :: bytes_per_element = 4 ! single precision
   integer(c_size_t) :: Nabytes, Nbbytes, Ncbytes
 
   integer :: i
@@ -84,7 +84,7 @@ program hip_sgemm
   call hipCheck(hipMalloc(db,Nbbytes))
   call hipCheck(hipMalloc(dc,Ncbytes))
 
-  !Transfer from host to device
+  ! Transfer from host to device
   call hipCheck(hipMemcpy(da, c_loc(ha(1)), Nabytes, hipMemcpyHostToDevice))
   call hipCheck(hipMemcpy(db, c_loc(hb(1)), Nbbytes, hipMemcpyHostToDevice))
   call hipCheck(hipMemcpy(dc, c_loc(hc(1)), Ncbytes, hipMemcpyHostToDevice))

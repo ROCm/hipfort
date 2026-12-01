@@ -29,8 +29,8 @@
 !
 ! Reduces the first k columns of a symmetric matrix A to symmetric tridiagonal
 ! form (uplo = lower). The device buffers are passed as type(c_ptr), which
-! resolves to the raw bind(c) interface. tau is now a type(c_ptr) there (it used
-! to be a scalar by reference), so a device tau pointer can be supplied at all.
+! resolves to the raw bind(c) interface, where tau is a type(c_ptr) so a device
+! tau array can be supplied.
 !!!!!!!!!!!!!!
 !
 program dlatrd

@@ -31,8 +31,8 @@
 ! col_ind_C/val_C -> csrgeam (computes C). csrgeam needs no workspace buffer.
 ! Here C = A + B (alpha = beta = 1), checked against the known sum.
 !
-! NOTE: the mat-descr/array arguments are c_ptr-only, so device buffers are
-! passed via c_loc(...).
+! NOTE: device buffers are passed via c_loc(...), which selects the c_ptr
+! form of the generic.
 !!!!!!!!!!!!!!/
 !
 program dcsrgeam

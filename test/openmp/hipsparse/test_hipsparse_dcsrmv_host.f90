@@ -2,9 +2,10 @@
 ! indices, values, x and y are plain Fortran allocatables with no OpenMP
 ! mapping. hipSPARSE receives host addresses under HSA_XNACK=1 (USM).
 !
-! HIPSPARSE_SPMV_CSR_ALG2 is rocSPARSE's row-split kernel: the default, adaptive
-! one copies the row pointers with hipMemcpyDeviceToHost during its analysis,
-! which HIP rejects for memory it did not allocate or register.
+! The test uses HIPSPARSE_SPMV_CSR_ALG2, rocSPARSE's row-split kernel. The
+! default adaptive kernel copies the row pointers with hipMemcpyDeviceToHost
+! during its analysis, which HIP rejects for memory it did not allocate or
+! register.
 program test_hipsparse_dcsrmv_host
 
         use iso_fortran_env,       only: i32=>int32, r64=>real64
@@ -51,7 +52,7 @@ program test_hipsparse_dcsrmv_host
         cerr = hipsparseCreate(handle)
         if (cerr /= HIPSPARSE_STATUS_SUCCESS) error stop "hipsparseCreate failed"
 
-        ! Build CSR sparse-matrix descriptor; all three data pointers are host allocatables
+        ! Build the CSR sparse-matrix descriptor. All three data pointers are host allocatables.
         cerr = hipsparseCreateCsr(matA, int(m_dim,c_int64_t), int(n_dim,c_int64_t), int(nnz,c_int64_t), &
                 c_loc(csr_row_ptr(1)), c_loc(csr_col_ind(1)), c_loc(csr_val(1)), &
                 HIPSPARSE_INDEX_32I, HIPSPARSE_INDEX_32I, HIPSPARSE_INDEX_BASE_ZERO, HIP_R_64F)
@@ -76,7 +77,7 @@ program test_hipsparse_dcsrmv_host
                 buf_ptr = c_loc(ext_buf(1))
         end if
 
-        ! y = alpha*A*x + beta*y; every pointer is a host allocatable
+        ! y = alpha*A*x + beta*y. Every pointer is a host allocatable.
         cerr = hipsparseSpMV(handle, HIPSPARSE_OPERATION_NON_TRANSPOSE, &
                 c_loc(alpha), matA, vecX, c_loc(beta), vecY, &
                 HIP_R_64F, HIPSPARSE_SPMV_CSR_ALG2, buf_ptr)

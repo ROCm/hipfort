@@ -38,12 +38,10 @@
 ! How it decides pass/fail: every output variable is poisoned with a value the
 ! library can never legitimately return (-1, or -1.0d0), then the getter is
 ! called and the result is compared against the documented default. A variable
-! that still holds its poison proves the by-reference argument was not written,
-! which is exactly the regression this test guards against. The two-output
-! getters (matrix format, numeric properties, algorithms) additionally pin down
-! two distinct values -- hipsolverRfGet_Algs must return 0 for the
-! factorization algorithm and 1 for the triangular solve algorithm -- so the
-! second bare out-arg is demonstrably written independently of the first.
+! that still holds its poison shows that the getter did not write it.
+! hipsolverRfGet_Algs must return two distinct values, 0 for the factorization
+! algorithm and 1 for the triangular solve algorithm. This shows that its
+! second out-argument is written independently of the first.
 !
 ! NOTE: on ROCm the hipsolverRfSet* entry points return
 ! HIPSOLVER_STATUS_NOT_SUPPORTED, so a set/get round-trip is not possible and

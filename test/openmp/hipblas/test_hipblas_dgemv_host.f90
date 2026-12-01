@@ -1,5 +1,5 @@
 ! Calls hipBLAS dgemv on plain host allocatables with no OpenMP mapping.
-! Under unified shared memory this must work; without it the call fails.
+! Under unified shared memory this must work. Without it the call fails.
 program test_hipblas_dgemv_host
 
         use iso_fortran_env,       only: i32=>int32, r64=>real64

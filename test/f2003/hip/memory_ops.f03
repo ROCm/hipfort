@@ -72,7 +72,7 @@ program memory_ops
      call exit(1)
   end if
 
-  ! Pitched buffer COL_BYTES wide by NROWS rows; the driver picks pitch_a.
+  ! Pitched buffer COL_BYTES wide by NROWS rows. The driver picks pitch_a.
   call hipCheck(hipMallocPitch(dptr_a, pitch_a, int(COL_BYTES, c_size_t), int(NROWS, c_size_t)))
 
   call hipCheck(hipMemset2D(dptr_a, pitch_a, int(z'42', c_int), &
