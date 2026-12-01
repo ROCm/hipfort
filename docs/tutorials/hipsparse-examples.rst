@@ -8,9 +8,9 @@ hipSPARSE examples
 
 `hipSPARSE <https://rocm.docs.amd.com/projects/hipSPARSE/en/latest/>`_ runs on
 top of rocSPARSE, with an API that follows cuSPARSE. This page covers sparse
-products, triangular solves, an incomplete LU factorization and format
-conversions. The same operations written against rocSPARSE directly are in the
-:doc:`rocSPARSE examples <rocsparse-examples>`.
+products, the pointer mode, triangular solves, an incomplete LU factorization,
+graph coloring and format conversions. The same operations written against
+rocSPARSE directly are in the :doc:`rocSPARSE examples <rocsparse-examples>`.
 
 Using hipSPARSE from hipFORT
 ============================
@@ -58,12 +58,43 @@ describes ``A`` in CSR and ``x`` and ``y`` as dense vectors, then runs the
 
 .. literalinclude:: ../../test/f2008/hipsparse/hipsparse_dspmv.f08
    :language: fortran
+   :start-at: program hipsparse_dspmv
 
 For a dense matrix ``B`` instead of a vector, ``SpMM`` computes
 ``C = alpha*A*B + beta*C``.
 
 .. literalinclude:: ../../test/f2008/hipsparse/hipsparse_dspmm.f08
    :language: fortran
+   :start-at: program hipsparse_dspmm
+
+Scalars on the host or on the device
+====================================
+
+``alpha`` and ``beta`` are passed by address, and the pointer mode of the handle
+says where that address points. A handle starts in host pointer mode, so the
+programs on this page pass ``c_loc`` of host variables. This program checks
+that default, then switches to device mode with ``hipsparseSetPointerMode`` and
+back to host mode, reading the mode with ``hipsparseGetPointerMode`` after each
+step.
+
+.. literalinclude:: ../../test/f2008/hipsparse/hipsparse_pointer_mode.f08
+   :language: fortran
+   :start-at: program hipsparse_pointer_mode
+
+The trap is that the mode stays on the handle. After
+``HIPSPARSE_POINTER_MODE_DEVICE``, every later call with that handle reads its
+scalars at device addresses, and ``c_loc`` of a host variable is taken as one.
+The scalars have to move to the device with the mode.
+
+The next program, in Fortran 2003, does this for SpMV. It copies ``alpha`` and
+``beta`` into ``hipMalloc`` buffers and passes those ``type(c_ptr)`` to
+``SpMV_bufferSize`` and ``SpMV``. Several other routines have a device pointer
+mode test in ``test/f2003/hipsparse`` too. :doc:`../how-to/fortran-interfaces`
+lists the interface forms that take device scalars.
+
+.. literalinclude:: ../../test/f2003/hipsparse/hipsparse_dspmv_devptr.f03
+   :language: fortran
+   :start-at: program hipsparse_dspmv_devptr
 
 Sampled dense-dense matrix multiplication
 =========================================
@@ -75,6 +106,7 @@ descriptors and ``C`` a CSR descriptor. The program runs the
 
 .. literalinclude:: ../../test/f2008/hipsparse/hipsparse_dsddmm.f08
    :language: fortran
+   :start-at: program hipsparse_dsddmm
 
 Sparse triangular solves
 ========================
@@ -85,9 +117,11 @@ between the buffer size query and the solve.
 
 .. literalinclude:: ../../test/f2008/hipsparse/hipsparse_dsptrsv.f08
    :language: fortran
+   :start-at: program hipsparse_dsptrsv
 
 .. literalinclude:: ../../test/f2008/hipsparse/hipsparse_dsptrsm.f08
    :language: fortran
+   :start-at: program hipsparse_dsptrsm
 
 The older ``csrsv2`` solve uses an info handle instead. The program creates a
 matrix descriptor and a ``csrsv2`` info object, queries the buffer size, runs
@@ -95,6 +129,7 @@ the analysis, then solves.
 
 .. literalinclude:: ../../test/f2008/hipsparse/hipsparse_dcsrsv2.f08
    :language: fortran
+   :start-at: program hipsparse_dcsrsv2
 
 Sparse matrix-matrix multiplication
 ===================================
@@ -106,6 +141,7 @@ in its column indices and values.
 
 .. literalinclude:: ../../test/f2008/hipsparse/hipsparse_dcsrgemm.f08
    :language: fortran
+   :start-at: program hipsparse_dcsrgemm
 
 Incomplete-LU preconditioner
 ============================
@@ -113,10 +149,52 @@ Incomplete-LU preconditioner
 ``csrilu02`` computes an incomplete LU factorization without fill-in, to use as
 a preconditioner. It uses an info handle. The program queries the buffer size,
 runs the analysis of the sparsity pattern, then the factorization. After either
-phase, ``hipsparseXcsrilu02_zeroPivot`` reports a breakdown.
+phase, ``hipsparseXcsrilu02_zeroPivot`` reports a breakdown. This program does
+not call it. The numeric boost program below calls it after the factorization.
 
 .. literalinclude:: ../../test/f2008/hipsparse/hipsparse_dcsrilu02.f08
    :language: fortran
+   :start-at: program hipsparse_dcsrilu02
+
+``hipsparseDcsrilu02_numericBoost``, called between the analysis and the
+factorization, replaces small pivots. A pivot within ``tol`` of zero becomes
+``boost_val``, with the sign of the pivot. The program factors
+``tridiag(-1, 4, -1)`` of size 5 twice, comparing with an LU computed on the
+host. Boost is off the first time. The second time ``tol = 10`` and
+``boost_val = 8``, so every pivot is replaced.
+
+``tol`` and ``boost_val`` are optional arguments, left out when boost is off.
+hipSPARSE keeps their addresses and reads them during ``hipsparseDcsrilu02``,
+so they must outlive the factorization. This program is Fortran 2003 only.
+
+.. literalinclude:: ../../test/f2003/hipsparse/hipsparse_dcsrilu02_boost_optional.f03
+   :language: fortran
+   :start-at: program hipsparse_dcsrilu02_boost_optional
+
+Graph coloring
+==============
+
+``csrcolor`` assigns a color to each row of a matrix with a symmetric sparsity
+pattern, such that rows joined by an off-diagonal nonzero differ in color. Rows
+of the same color can then be updated independently. ``fractionToColor`` is the
+share of rows to color, ``ncolors`` the number of colors found, and the optional
+``reordering`` a permutation that groups rows by color.
+
+The double-precision program colors the 5-point Laplacian of a 3 by 3 grid with
+``fractionToColor = 1``. It calls ``hipsparseDcsrcolor`` once with
+``reordering`` set to ``c_null_ptr`` and once with a ``hipMalloc`` buffer,
+each time with a fresh color-info object. It checks the coloring after both
+calls, and that the reordering is a permutation of the rows. The matrix and the
+coloring are Fortran device arrays, ``fractionToColor`` and ``ncolors`` host
+variables.
+
+.. literalinclude:: ../../test/f2008/hipsparse/hipsparse_dcsrcolor_reordering_devptr.f08
+   :language: fortran
+   :start-at: program hipsparse_dcsrcolor_reordering_devptr
+
+The single-precision program, ``hipsparse_scsrcolor_fraction_host``, colors a
+5 by 5 tridiagonal matrix and passes ``reordering`` as a Fortran device array
+like the other outputs.
 
 Tridiagonal solver
 ==================
@@ -126,6 +204,7 @@ diagonals. The test suite only has it in single precision.
 
 .. literalinclude:: ../../test/f2008/hipsparse/hipsparse_sgtsv.f08
    :language: fortran
+   :start-at: program hipsparse_sgtsv
 
 Sparse vector operations
 ========================
@@ -136,15 +215,18 @@ one.
 
 .. literalinclude:: ../../test/f2008/hipsparse/hipsparse_dgthr.f08
    :language: fortran
+   :start-at: program hipsparse_dgthr
 
 .. literalinclude:: ../../test/f2008/hipsparse/hipsparse_dsctr.f08
    :language: fortran
+   :start-at: program hipsparse_dsctr
 
 ``gemvi`` computes ``y = alpha*A*x + beta*y`` for a dense ``A`` and a sparse
 ``x``. Its workspace size comes from a ``gemvi_bufferSize`` query.
 
 .. literalinclude:: ../../test/f2008/hipsparse/hipsparse_dgemvi.f08
    :language: fortran
+   :start-at: program hipsparse_dgemvi
 
 Format conversions
 ==================
@@ -153,6 +235,7 @@ Format conversions
 
 .. literalinclude:: ../../test/f2008/hipsparse/hipsparse_dcsr2csc.f08
    :language: fortran
+   :start-at: program hipsparse_dcsr2csc
 
 ``csr2coo`` and ``coo2csr`` convert between the row pointers of CSR and the row
 indices of COO, the compressed and expanded forms of the same information. They
@@ -161,6 +244,8 @@ precision.
 
 .. literalinclude:: ../../test/f2008/hipsparse/hipsparse_xcsr2coo.f08
    :language: fortran
+   :start-at: program hipsparse_xcsr2coo
 
 .. literalinclude:: ../../test/f2008/hipsparse/hipsparse_xcoo2csr.f08
    :language: fortran
+   :start-at: program hipsparse_xcoo2csr

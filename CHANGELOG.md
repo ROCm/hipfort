@@ -9,6 +9,11 @@
   `hipfort_rccl_types` and `ncclCheck` in `hipfort_check`.
   `ncclCommInitAll` takes an array of communicators.
 * An *RCCL examples* tutorial page.
+* A *ROCTx examples* tutorial page, and examples for tests the tutorials did
+  not show: matrix inverse, condition number, selected and generalized
+  eigenproblems and batched routines in rocSOLVER and hipSOLVER, memory pools,
+  stream capture and copies between GPUs in the HIP runtime, and pointer mode,
+  graph coloring, sorting and format conversions in rocSPARSE and hipSPARSE.
 
 ### Changed
 

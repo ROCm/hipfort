@@ -66,6 +66,7 @@ transform and checks that the result is ``N`` times the input.
 
 .. literalinclude:: ../../test/f2008/hipfft/hipfft_c2c_1d_z.f08
    :language: fortran
+   :start-at: program hipfft_c2c_1d_z
 
 A single-precision transform uses ``HIPFFT_C2C`` and ``complex(4)`` host data,
 as in ``test/f2008/hipfft/hipfft_c2c_1d_c.f08``.
@@ -78,6 +79,7 @@ Real transforms use ``HIPFFT_D2Z`` and ``HIPFFT_Z2D``. The complex buffer holds
 
 .. literalinclude:: ../../test/f2008/hipfft/hipfft_r2c_c2r_1d_d.f08
    :language: fortran
+   :start-at: program hipfft_r2c_c2r_1d_d
 
 ``test/f2008/hipfft/hipfft_r2c_c2r_1d_s.f08`` does the same in single
 precision, with ``HIPFFT_R2C`` and ``HIPFFT_C2R``.
@@ -91,6 +93,7 @@ fastest in memory.
 
 .. literalinclude:: ../../test/f2008/hipfft/hipfft_c2c_2d_z.f08
    :language: fortran
+   :start-at: program hipfft_c2c_2d_z
 
 ``test/f2008/hipfft/hipfft_c2c_3d_z.f08`` does the same in three dimensions,
 with ``hipfftPlan3d``.
@@ -104,6 +107,7 @@ pointers select the contiguous default.
 
 .. literalinclude:: ../../test/f2008/hipfft/hipfft_c2c_1d_batched_z.f08
    :language: fortran
+   :start-at: program hipfft_c2c_1d_batched_z
 
 Advanced data layout
 ====================
@@ -115,6 +119,7 @@ two-dimensional transform.
 
 .. literalinclude:: ../../test/f2008/hipfft/hipfft_planmany_2d_z2z.f08
    :language: fortran
+   :start-at: program hipfft_planmany_2d_z2z
 
 Querying the work area size
 ===========================
@@ -127,6 +132,7 @@ that is already made.
 
 .. literalinclude:: ../../test/f2008/hipfft/hipfft_estimate_getsize_d.f08
    :language: fortran
+   :start-at: program hipfft_estimate_getsize_d
 
 Managing the work area
 ======================
@@ -141,6 +147,7 @@ size is only known once ``hipfftMakePlanMany`` has returned it.
 
 .. literalinclude:: ../../test/f2008/hipfft/hipfft_makeplanmany_z.f08
    :language: fortran
+   :start-at: program hipfft_makeplanmany_z
 
 Running on HIP streams
 ======================
@@ -153,6 +160,7 @@ in the output.
 
 .. literalinclude:: ../../test/f2008/hipfft/hipfft_setstream_z.f08
    :language: fortran
+   :start-at: program hipfft_setstream_z
 
 Transforms on hipDataType with the Xt API
 =========================================
@@ -167,6 +175,7 @@ takes the direction of complex transforms.
 
 .. literalinclude:: ../../test/f2003/hipfftxt/hipfftxt_makeplanmany_c.f03
    :language: fortran
+   :start-at: program hipfftxt_makeplanmany_c
 
 Multi-GPU transforms
 ====================
@@ -207,6 +216,7 @@ test is skipped.
 
 .. literalinclude:: ../../test/f2003/hipfftxt/hipfftxt_descriptor_z.f03
    :language: fortran
+   :start-at: program hipfftxt_descriptor_z
 
 Multi-process transforms with MPI
 =================================

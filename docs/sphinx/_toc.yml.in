@@ -23,6 +23,8 @@ subtrees:
     entries:
       - file: tutorials/hip-examples.rst
         title: HIP runtime examples
+      - file: tutorials/roctx-examples.rst
+        title: ROCTx examples
       - file: tutorials/rocblas-examples.rst
         title: rocBLAS examples
       - file: tutorials/rocfft-examples.rst

@@ -25,9 +25,9 @@ re-exports ``hipfort_rocblas_enums``, where the constants such as
 programs are in ``test/f2008/rocblas``, and :ref:`hipfort-examples` explains how
 to build them.
 
-Two of them, ``dgemv_batched`` and ``stpsv``, have no Fortran 2003 version. A
-third, ``test/f2018/rocblas/saxpy.f90``, uses the Fortran 2018 assumed-rank
-interfaces and is shown in `Arrays of rank greater than one`_.
+Some of them, such as ``dgemv_batched`` and ``stpsv``, have no Fortran 2003
+version. One more, ``test/f2018/rocblas/saxpy.f90``, uses the Fortran 2018
+assumed-rank interfaces and is shown in `Arrays of rank greater than one`_.
 
 Structure of a rocBLAS program
 ==============================
@@ -88,7 +88,7 @@ all their elements.
    :language: fortran
    :start-at: ! Exercises the experimental F2018 assumed-rank interfaces: a rank-3 array is
 
-It is the only assumed-rank test, and it is skipped unless
+It is the only assumed-rank test, and it is only built when
 ``HIPFORT_ASSUMED_RANK`` is enabled.
 
 Vector scaling (scal)
@@ -195,6 +195,7 @@ copies them to the device.
 
 .. literalinclude:: ../../test/f2008/rocblas/dgemv_batched.f08
    :language: fortran
+   :start-at: program rocblas_dgemv_batched_test
 
 It is the only batched ``gemv`` test. There is no single-precision or complex
 version.
