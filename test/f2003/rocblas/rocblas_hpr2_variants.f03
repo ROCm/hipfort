@@ -1,0 +1,272 @@
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+! Copyright (C) 2026 Advanced Micro Devices, Inc. All rights reserved.
+!
+! SPDX-License-Identifier: MIT
+!
+! Permission is hereby granted, free of charge, to any person obtaining a copy
+! of this software and associated documentation files (the "Software"), to deal
+! in the Software without restriction, including without limitation the rights
+! to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+! copies of the Software, and to permit persons to whom the Software is
+! furnished to do so, subject to the following conditions:
+!
+! The above copyright notice and this permission notice shall be included in
+! all copies or substantial portions of the Software.
+!
+! THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+! IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+! FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+! AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+! LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+! OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+! THE SOFTWARE.
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+
+! Checks the c/z hpr2 routines, their _64, batched and strided batched forms:
+! A := A + alpha*x*y**H + conj(alpha)*y*x**H with A in upper packed storage.
+program rocblas_hpr2_variants
+
+  use iso_c_binding
+  use hipfort
+  use hipfort_check
+  use hipfort_rocblas
+
+  implicit none
+
+  integer, parameter :: NB = 3 ! batch count of the batched and strided batched forms
+  type(c_ptr) :: handle = c_null_ptr
+
+  write(*,"(a)",advance="no") "-- Running test 'rocblas_hpr2_variants' (Fortran 2003 interfaces) - "
+
+  call rocblasCheck(rocblas_create_handle(handle))
+  call rocblasCheck(rocblas_set_pointer_mode(handle, rocblas_pointer_mode_host))
+
+  call run_chpr2()
+  call run_zhpr2()
+
+  call rocblasCheck(rocblas_destroy_handle(handle))
+
+  write(*,*) "PASSED!"
+
+contains
+
+  ! Build a device array of NB device pointers into the NB consecutive entries of
+  ! a device buffer, entry_bytes apart, as the batched routines expect
+  subroutine make_ptr_array(base, entry_bytes, parr)
+    type(c_ptr), intent(in) :: base
+    integer(c_size_t), intent(in) :: entry_bytes
+    type(c_ptr), intent(out) :: parr
+    type(c_ptr), target :: hptr(NB)
+    integer(c_intptr_t) :: addr
+    integer :: b
+
+    addr = transfer(base, addr)
+    do b = 1, NB
+      hptr(b) = transfer(addr + int(b-1, c_intptr_t)*int(entry_bytes, c_intptr_t), hptr(b))
+    end do
+    call hipCheck(hipMalloc(parr, int(NB, c_size_t)*c_sizeof(hptr(1))))
+    call hipCheck(hipMemcpy(parr, c_loc(hptr(1)), int(NB, c_size_t)*c_sizeof(hptr(1)), hipMemcpyHostToDevice))
+  end subroutine make_ptr_array
+
+  subroutine run_chpr2()
+    integer, parameter :: L_x = 4
+    integer, parameter :: L_y = 4
+    integer, parameter :: L_AP = 10
+    complex(c_float_complex), parameter :: i_x(4) = [ (1.0_c_float,-1.0_c_float), (1.0_c_float,0.0_c_float), &
+        (2.0_c_float,0.0_c_float), (-1.0_c_float,2.0_c_float) ]
+    complex(c_float_complex), parameter :: i_y(4) = [ (1.0_c_float,0.0_c_float), (3.0_c_float,2.0_c_float), &
+        (-3.0_c_float,-2.0_c_float), (3.0_c_float,0.0_c_float) ]
+    complex(c_float_complex), parameter :: i_AP(10) = [ (2.0_c_float,0.0_c_float), (-1.0_c_float,1.0_c_float), &
+        (-4.0_c_float,0.0_c_float), (0.0_c_float,3.0_c_float), (3.0_c_float,-1.0_c_float), &
+        (-2.0_c_float,0.0_c_float), (-4.0_c_float,0.0_c_float), (-1.0_c_float,0.0_c_float), &
+        (3.0_c_float,0.0_c_float), (-2.0_c_float,0.0_c_float) ]
+    complex(c_float_complex), parameter :: e_AP(10) = [ (6.0_c_float,0.0_c_float), (6.0_c_float,-4.0_c_float), &
+        (6.0_c_float,0.0_c_float), (-4.0_c_float,5.0_c_float), (8.0_c_float,-4.0_c_float), &
+        (-22.0_c_float,0.0_c_float), (-1.0_c_float,-1.0_c_float), (-5.0_c_float,-6.0_c_float), &
+        (16.0_c_float,15.0_c_float), (-20.0_c_float,0.0_c_float) ]
+    complex(c_float_complex), target :: h_x(L_x*NB)
+    complex(c_float_complex), target :: h_y(L_y*NB)
+    complex(c_float_complex), target :: h_AP(L_AP*NB)
+    complex(c_float_complex), target :: alpha
+    type(c_ptr) :: d_x, p_x, d_y, p_y, d_AP, p_AP
+    integer :: v, b, i, nchk
+    character(len=64) :: rname
+
+    alpha = (1.0_c_float,1.0_c_float)
+    call hipCheck(hipMalloc(d_x, int(L_x*NB, c_size_t)*8_c_size_t))
+    call make_ptr_array(d_x, int(L_x, c_size_t)*8_c_size_t, p_x)
+    call hipCheck(hipMalloc(d_y, int(L_y*NB, c_size_t)*8_c_size_t))
+    call make_ptr_array(d_y, int(L_y, c_size_t)*8_c_size_t, p_y)
+    call hipCheck(hipMalloc(d_AP, int(L_AP*NB, c_size_t)*8_c_size_t))
+    call make_ptr_array(d_AP, int(L_AP, c_size_t)*8_c_size_t, p_AP)
+
+    do v = 1, 6
+      ! Reset every operand of every batch entry to its initial value
+      do b = 0, NB-1
+        h_x(b*L_x+1:(b+1)*L_x) = i_x
+        h_y(b*L_y+1:(b+1)*L_y) = i_y
+        h_AP(b*L_AP+1:(b+1)*L_AP) = i_AP
+      end do
+      call hipCheck(hipMemcpy(d_x, c_loc(h_x(1)), int(L_x*NB, c_size_t)*8_c_size_t, &
+                              hipMemcpyHostToDevice))
+      call hipCheck(hipMemcpy(d_y, c_loc(h_y(1)), int(L_y*NB, c_size_t)*8_c_size_t, &
+                              hipMemcpyHostToDevice))
+      call hipCheck(hipMemcpy(d_AP, c_loc(h_AP(1)), int(L_AP*NB, c_size_t)*8_c_size_t, &
+                              hipMemcpyHostToDevice))
+      select case (v)
+      case (1)
+        rname = "rocblas_chpr2"
+        nchk = 1
+        call rocblasCheck(rocblas_chpr2(handle, rocblas_fill_upper, 4_c_int, c_loc(alpha), d_x, 1_c_int, d_y, &
+            1_c_int, d_AP))
+      case (2)
+        rname = "rocblas_chpr2_64"
+        nchk = 1
+        call rocblasCheck(rocblas_chpr2_64(handle, rocblas_fill_upper, 4_c_int64_t, c_loc(alpha), d_x, 1_c_int64_t, &
+            d_y, 1_c_int64_t, d_AP))
+      case (3)
+        rname = "rocblas_chpr2_batched"
+        nchk = NB
+        call rocblasCheck(rocblas_chpr2_batched(handle, rocblas_fill_upper, 4_c_int, c_loc(alpha), p_x, 1_c_int, p_y, &
+            1_c_int, p_AP, 3_c_int))
+      case (4)
+        rname = "rocblas_chpr2_batched_64"
+        nchk = NB
+        call rocblasCheck(rocblas_chpr2_batched_64(handle, rocblas_fill_upper, 4_c_int64_t, c_loc(alpha), p_x, &
+            1_c_int64_t, p_y, 1_c_int64_t, p_AP, 3_c_int64_t))
+      case (5)
+        rname = "rocblas_chpr2_strided_batched"
+        nchk = NB
+        call rocblasCheck(rocblas_chpr2_strided_batched(handle, rocblas_fill_upper, 4_c_int, c_loc(alpha), d_x, &
+            1_c_int, 4_c_int64_t, d_y, 1_c_int, 4_c_int64_t, d_AP, 10_c_int64_t, 3_c_int))
+      case (6)
+        rname = "rocblas_chpr2_strided_batched_64"
+        nchk = NB
+        call rocblasCheck(rocblas_chpr2_strided_batched_64(handle, rocblas_fill_upper, 4_c_int64_t, c_loc(alpha), &
+            d_x, 1_c_int64_t, 4_c_int64_t, d_y, 1_c_int64_t, 4_c_int64_t, d_AP, 10_c_int64_t, 3_c_int64_t))
+      end select
+      call hipCheck(hipDeviceSynchronize())
+      call hipCheck(hipMemcpy(c_loc(h_AP(1)), d_AP, int(L_AP*NB, c_size_t)*8_c_size_t, &
+                              hipMemcpyDeviceToHost))
+      do b = 0, nchk-1
+        do i = 1, L_AP
+          if (abs(h_AP(b*L_AP+i) - e_AP(i)) > &
+              1.0e-4_c_float*max(1.0_c_float, abs(e_AP(i)))) then
+            write(*,*) "FAILED! ", trim(rname), " AP: batch ", b, " index ", i, &
+                       " got ", h_AP(b*L_AP+i), " expected ", e_AP(i)
+            call exit(1)
+          end if
+        end do
+      end do
+    end do
+
+    call hipCheck(hipFree(d_x))
+    call hipCheck(hipFree(p_x))
+    call hipCheck(hipFree(d_y))
+    call hipCheck(hipFree(p_y))
+    call hipCheck(hipFree(d_AP))
+    call hipCheck(hipFree(p_AP))
+  end subroutine run_chpr2
+
+  subroutine run_zhpr2()
+    integer, parameter :: L_x = 4
+    integer, parameter :: L_y = 4
+    integer, parameter :: L_AP = 10
+    complex(c_double_complex), parameter :: i_x(4) = [ (-1.0_c_double,-2.0_c_double), (1.0_c_double,0.0_c_double), &
+        (3.0_c_double,2.0_c_double), (1.0_c_double,2.0_c_double) ]
+    complex(c_double_complex), parameter :: i_y(4) = [ (1.0_c_double,1.0_c_double), (-2.0_c_double,-2.0_c_double), &
+        (1.0_c_double,-2.0_c_double), (1.0_c_double,0.0_c_double) ]
+    complex(c_double_complex), parameter :: i_AP(10) = [ (-4.0_c_double,0.0_c_double), (0.0_c_double,3.0_c_double), &
+        (2.0_c_double,0.0_c_double), (0.0_c_double,3.0_c_double), (3.0_c_double,-1.0_c_double), &
+        (2.0_c_double,0.0_c_double), (4.0_c_double,3.0_c_double), (-3.0_c_double,-1.0_c_double), &
+        (0.0_c_double,-1.0_c_double), (2.0_c_double,0.0_c_double) ]
+    complex(c_double_complex), parameter :: e_AP(10) = [ (-8.0_c_double,0.0_c_double), (6.0_c_double,11.0_c_double), &
+        (-6.0_c_double,0.0_c_double), (13.0_c_double,-2.0_c_double), (-10.0_c_double,10.0_c_double), &
+        (-16.0_c_double,0.0_c_double), (7.0_c_double,-4.0_c_double), (-6.0_c_double,8.0_c_double), &
+        (-6.0_c_double,3.0_c_double), (0.0_c_double,0.0_c_double) ]
+    complex(c_double_complex), target :: h_x(L_x*NB)
+    complex(c_double_complex), target :: h_y(L_y*NB)
+    complex(c_double_complex), target :: h_AP(L_AP*NB)
+    complex(c_double_complex), target :: alpha
+    type(c_ptr) :: d_x, p_x, d_y, p_y, d_AP, p_AP
+    integer :: v, b, i, nchk
+    character(len=64) :: rname
+
+    alpha = (1.0_c_double,1.0_c_double)
+    call hipCheck(hipMalloc(d_x, int(L_x*NB, c_size_t)*16_c_size_t))
+    call make_ptr_array(d_x, int(L_x, c_size_t)*16_c_size_t, p_x)
+    call hipCheck(hipMalloc(d_y, int(L_y*NB, c_size_t)*16_c_size_t))
+    call make_ptr_array(d_y, int(L_y, c_size_t)*16_c_size_t, p_y)
+    call hipCheck(hipMalloc(d_AP, int(L_AP*NB, c_size_t)*16_c_size_t))
+    call make_ptr_array(d_AP, int(L_AP, c_size_t)*16_c_size_t, p_AP)
+
+    do v = 1, 6
+      ! Reset every operand of every batch entry to its initial value
+      do b = 0, NB-1
+        h_x(b*L_x+1:(b+1)*L_x) = i_x
+        h_y(b*L_y+1:(b+1)*L_y) = i_y
+        h_AP(b*L_AP+1:(b+1)*L_AP) = i_AP
+      end do
+      call hipCheck(hipMemcpy(d_x, c_loc(h_x(1)), int(L_x*NB, c_size_t)*16_c_size_t, &
+                              hipMemcpyHostToDevice))
+      call hipCheck(hipMemcpy(d_y, c_loc(h_y(1)), int(L_y*NB, c_size_t)*16_c_size_t, &
+                              hipMemcpyHostToDevice))
+      call hipCheck(hipMemcpy(d_AP, c_loc(h_AP(1)), int(L_AP*NB, c_size_t)*16_c_size_t, &
+                              hipMemcpyHostToDevice))
+      select case (v)
+      case (1)
+        rname = "rocblas_zhpr2"
+        nchk = 1
+        call rocblasCheck(rocblas_zhpr2(handle, rocblas_fill_upper, 4_c_int, c_loc(alpha), d_x, 1_c_int, d_y, &
+            1_c_int, d_AP))
+      case (2)
+        rname = "rocblas_zhpr2_64"
+        nchk = 1
+        call rocblasCheck(rocblas_zhpr2_64(handle, rocblas_fill_upper, 4_c_int64_t, c_loc(alpha), d_x, 1_c_int64_t, &
+            d_y, 1_c_int64_t, d_AP))
+      case (3)
+        rname = "rocblas_zhpr2_batched"
+        nchk = NB
+        call rocblasCheck(rocblas_zhpr2_batched(handle, rocblas_fill_upper, 4_c_int, c_loc(alpha), p_x, 1_c_int, p_y, &
+            1_c_int, p_AP, 3_c_int))
+      case (4)
+        rname = "rocblas_zhpr2_batched_64"
+        nchk = NB
+        call rocblasCheck(rocblas_zhpr2_batched_64(handle, rocblas_fill_upper, 4_c_int64_t, c_loc(alpha), p_x, &
+            1_c_int64_t, p_y, 1_c_int64_t, p_AP, 3_c_int64_t))
+      case (5)
+        rname = "rocblas_zhpr2_strided_batched"
+        nchk = NB
+        call rocblasCheck(rocblas_zhpr2_strided_batched(handle, rocblas_fill_upper, 4_c_int, c_loc(alpha), d_x, &
+            1_c_int, 4_c_int64_t, d_y, 1_c_int, 4_c_int64_t, d_AP, 10_c_int64_t, 3_c_int))
+      case (6)
+        rname = "rocblas_zhpr2_strided_batched_64"
+        nchk = NB
+        call rocblasCheck(rocblas_zhpr2_strided_batched_64(handle, rocblas_fill_upper, 4_c_int64_t, c_loc(alpha), &
+            d_x, 1_c_int64_t, 4_c_int64_t, d_y, 1_c_int64_t, 4_c_int64_t, d_AP, 10_c_int64_t, 3_c_int64_t))
+      end select
+      call hipCheck(hipDeviceSynchronize())
+      call hipCheck(hipMemcpy(c_loc(h_AP(1)), d_AP, int(L_AP*NB, c_size_t)*16_c_size_t, &
+                              hipMemcpyDeviceToHost))
+      do b = 0, nchk-1
+        do i = 1, L_AP
+          if (abs(h_AP(b*L_AP+i) - e_AP(i)) > &
+              1.0e-10_c_double*max(1.0_c_double, abs(e_AP(i)))) then
+            write(*,*) "FAILED! ", trim(rname), " AP: batch ", b, " index ", i, &
+                       " got ", h_AP(b*L_AP+i), " expected ", e_AP(i)
+            call exit(1)
+          end if
+        end do
+      end do
+    end do
+
+    call hipCheck(hipFree(d_x))
+    call hipCheck(hipFree(p_x))
+    call hipCheck(hipFree(d_y))
+    call hipCheck(hipFree(p_y))
+    call hipCheck(hipFree(d_AP))
+    call hipCheck(hipFree(p_AP))
+  end subroutine run_zhpr2
+
+end program rocblas_hpr2_variants

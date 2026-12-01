@@ -117,6 +117,15 @@ if(BUILD_TESTING)
     f2003/hipsolver/hipsolver_dgelsbatched
     f2003/hipsolver/hipsolver_dgeqrfbatched
     f2003/hipsolver/hipsolver_dgetrfbatched
+    f2003/hipsolver/hipsolver_getrf_batched_variants
+    f2003/hipsolver/hipsolver_geqrf_gels_batched_variants
+    f2003/hipsolver/hipsolver_potrs_batched_variants
+    # The compat {SS,DD,CC,ZZ}gesv/gels size queries take no workspace argument;
+    # the batched Rf API is not implemented on ROCm (the test expects NOT_SUPPORTED);
+    # hipsolverSp{S,C}csrlsvqr take a double tolerance where cuSOLVER takes a float.
+    f2003/hipsolver/hipsolver_gesv_gels_variants
+    f2003/hipsolver/hipsolver_rf_batch_test
+    f2003/hipsolver/hipsolver_sp_csrlsvqr_sc_test
     f2008/hipsolver/hipsolver_cgesvd
     f2008/hipsolver/hipsolver_cgetrf
     f2008/hipsolver/hipsolver_cpotrfbatched
@@ -193,10 +202,101 @@ if(BUILD_TESTING)
     f2008/hipblas/srot_strided_batched_cs
     f2008/hipblas/sgeqrf_info_host
     f2008/hipblas/sgetrf_strided_batched_info
+    # hipBLAS *_variants / *_test: batched and _64 forms (no cuBLAS binding under
+    # USE_CUDA_NAMES), rocBLAS-only Ex routines and handle state
+    f2003/hipblas/csrot_variants
+    f2003/hipblas/csscal_variants
+    f2003/hipblas/dotcex_variants
+    f2003/hipblas/dotex_variants
+    f2003/hipblas/geru_variants
+    f2003/hipblas/get_aux_test
+    f2003/hipblas/getri_variants
+    f2003/hipblas/getrs_variants
+    f2003/hipblas/hbmv_variants
+    f2003/hipblas/hemm_variants
+    f2003/hipblas/hemv_variants
+    f2003/hipblas/her2_variants
+    f2003/hipblas/her2k_variants
+    f2003/hipblas/her_variants
+    f2003/hipblas/herk_variants
+    f2003/hipblas/herkx_variants
+    f2003/hipblas/hpmv_variants
+    f2003/hipblas/hpr2_variants
+    f2003/hipblas/hpr_variants
+    f2003/hipblas/iamin_variants
+    f2003/hipblas/nrm2ex_variants
+    f2003/hipblas/rotex_variants
+    f2003/hipblas/rotg_variants
+    f2003/hipblas/rotm_variants
+    f2003/hipblas/rotmg_variants
+    f2003/hipblas/sbmv_variants
+    f2003/hipblas/spmv_variants
+    f2003/hipblas/spr2_variants
+    f2003/hipblas/spr_variants
+    f2003/hipblas/symv_variants
+    f2003/hipblas/syr2_variants
+    f2003/hipblas/syr2k_variants
+    f2003/hipblas/syr_variants
+    f2003/hipblas/syrkex_test
+    f2003/hipblas/syrkx_variants
+    f2003/hipblas/tbmv_variants
+    f2003/hipblas/tbsv_variants
+    f2003/hipblas/tpmv_variants
+    f2003/hipblas/trmv_variants
+    f2003/hipblas/trsmex_variants
+    f2003/hipblas/trtri_variants
+    # hipBLAS variant tests: batched, strided batched, half, bfloat16, Ex, grouped and
+    # handle-state routines are hipBLAS-only (left out under USE_CUDA_NAMES).
+    f2003/hipblas/asum_variants
+    f2003/hipblas/nrm2_variants
+    f2003/hipblas/iamax_variants
+    f2003/hipblas/axpy_variants
+    f2003/hipblas/copy_variants
+    f2003/hipblas/dot_variants
+    f2003/hipblas/scal_variants
+    f2003/hipblas/swap_variants
+    f2003/hipblas/rot_variants
+    f2003/hipblas/gemv_variants
+    f2003/hipblas/ger_variants
+    f2003/hipblas/gbmv_variants
+    f2003/hipblas/trsv_variants
+    f2003/hipblas/tpsv_variants
+    f2003/hipblas/gemm_variants
+    f2003/hipblas/gemm_ex_variants
+    f2003/hipblas/geam_variants
+    f2003/hipblas/dgmm_variants
+    f2003/hipblas/symm_variants
+    f2003/hipblas/syrk_variants
+    f2003/hipblas/trmm_variants
+    f2003/hipblas/trsm_variants
+    f2003/hipblas/getrf_variants
+    f2003/hipblas/geqrf_variants
+    f2003/hipblas/gels_variants
+    f2003/hipblas/axpy_ex_test
+    f2003/hipblas/scal_ex_test
+    f2003/hipblas/gemm_grouped_test
+    f2003/hipblas/hipblas_set_test
     f2008/hipsparse/hipsparse_size_query_scalars
     # hipSPARSE HybMat, Csrgemm2Info and CooAoS have no CUDA binding, SpGEAM needs CUDA 13.3.
     f2003/hipsparse/hipsparse_rocm_only_create_destroy
     f2003/hipsparse/hipsparse_spgemm_spgeam_descr
+    # hipSPARSE routines the CUDA bindings leave out (legacy level 1/2/3, dense, HYB,
+    # csrsm2, csrgeam, csrgemm2, prune, size_t buffer sizes, copyMatDescr, CooAoS,
+    # SpSM_solve_ex) or that need CUDA 13.3 (SpGEAM).
+    f2003/hipsparse/hipsparse_level1_variants
+    f2003/hipsparse/hipsparse_descr_rocm_only_test
+    f2003/hipsparse/hipsparse_dense_conversion_variants
+    f2003/hipsparse/hipsparse_csrmv_csrmm_variants
+    f2003/hipsparse/hipsparse_hyb_variants
+    f2003/hipsparse/hipsparse_csrsm2_bufferext_variants
+    f2003/hipsparse/hipsparse_csrgeam_csrgemm2_variants
+    f2003/hipsparse/hipsparse_gebsr_rocm_only_variants
+    f2003/hipsparse/hipsparse_prune_variants
+    f2003/hipsparse/hipsparse_generic_rocm_only_test
+    # hipfftExtPlanScaleFactor, the hipRAND half/char/short generators: no CUDA counterpart.
+    f2003/hipfft/hipfft_many64_variants
+    f2003/hiprand/hiprand_generate_variants
+    f2003/hipfftxt/hipfftxt_callback_variants   # cuFFT callbacks need static linking
     # HIP runtime
     f2003/hip/device_management              # hipDeviceTotalMem typed form (driver API: c_ptr form only)
     f2003/hip/device_properties              # hipDeviceProp_t%clockRate (gone from CUDA 13)
@@ -213,6 +313,14 @@ if(BUILD_TESTING)
     f2003/hip/context_stream_ext             # hipCtxCreate, hipExtStreamCreateWithCUMask, hipGetStreamDeviceId: ROCm only
     f2003/hip/drv_error_strings              # hipDrvGetErrorName, hipDrvGetErrorString: ROCm only
     f2003/hip/ext_logging                    # hipExtEnableLogging and friends: ROCm only
+    f2003/hip/hip_device_variants                # hipCtx*, hipApiName, hipExtGetLastError: ROCm only
+    f2003/hip/hip_memcpy_variants                # hipMemcpyParam2D*, hipDrvMemcpy2DUnaligned, hipDrvMemcpy3D*: ROCm only
+    f2003/hip/hip_host_memory_variants           # hipExtMallocWithFlags, hipMemPtrGetInfo, hipDrvPointerGetAttributes: ROCm only
+    f2003/hip/hip_stream_value_variants          # hipExtMallocWithFlags: ROCm only
+    f2003/hip/hip_stream_capture_deps_variants   # hipStreamUpdateCaptureDependencies (CUDA 13 adds edgeData)
+    f2003/hip/hip_graph_node_variants            # hipGraphGetEdges & co (CUDA 13 adds edgeData), hipDrvGraph*
+    f2003/hip/hip_array_variants                 # hipArray*, hipMipmappedArray*: driver API
+    f2003/hip/hip_texture_query_variants         # hipTexObject*, hipResourceDesc: driver API
     f2008/hip/mem_advise                     # hipMemAdvise, hipMemPrefetchAsync (CUDA 13 takes a location)
     f2008/hip/pointer_attributes             # hipPointerAttribute_t%isManaged
   )
@@ -563,6 +671,37 @@ if(BUILD_TESTING)
     hipfort_add_test(hipblas hipblas_pointer_mode f2008)
     hipfort_add_test(hipblas hipblas_handle_state f2003)
     hipfort_add_test(hipblas hipblas_handle_state f2008)
+    # Every precision of a family in its plain, _64, batched, batched_64, strided_batched
+    # and strided_batched_64 forms, plus the Ex, grouped and data/handle helper routines.
+    hipfort_add_test(hipblas asum_variants f2003)
+    hipfort_add_test(hipblas nrm2_variants f2003)
+    hipfort_add_test(hipblas iamax_variants f2003)
+    hipfort_add_test(hipblas axpy_variants f2003)
+    hipfort_add_test(hipblas copy_variants f2003)
+    hipfort_add_test(hipblas dot_variants f2003)
+    hipfort_add_test(hipblas scal_variants f2003)
+    hipfort_add_test(hipblas swap_variants f2003)
+    hipfort_add_test(hipblas rot_variants f2003)
+    hipfort_add_test(hipblas gemv_variants f2003)
+    hipfort_add_test(hipblas ger_variants f2003)
+    hipfort_add_test(hipblas gbmv_variants f2003)
+    hipfort_add_test(hipblas trsv_variants f2003)
+    hipfort_add_test(hipblas tpsv_variants f2003)
+    hipfort_add_test(hipblas gemm_variants f2003)
+    hipfort_add_test(hipblas gemm_ex_variants f2003)
+    hipfort_add_test(hipblas geam_variants f2003)
+    hipfort_add_test(hipblas dgmm_variants f2003)
+    hipfort_add_test(hipblas symm_variants f2003)
+    hipfort_add_test(hipblas syrk_variants f2003)
+    hipfort_add_test(hipblas trmm_variants f2003)
+    hipfort_add_test(hipblas trsm_variants f2003)
+    hipfort_add_test(hipblas getrf_variants f2003)
+    hipfort_add_test(hipblas geqrf_variants f2003)
+    hipfort_add_test(hipblas gels_variants f2003)
+    hipfort_add_test(hipblas axpy_ex_test f2003)
+    hipfort_add_test(hipblas scal_ex_test f2003)
+    hipfort_add_test(hipblas gemm_grouped_test f2003)
+    hipfort_add_test(hipblas hipblas_set_test f2003)
     # rot's c and s per the pointer mode, geqrf's host info, getrf's info per batch entry
     hipfort_add_test(hipblas srot_strided_batched_cs f2008)
     hipfort_add_test(hipblas sgeqrf_info_host f2008)
@@ -573,6 +712,52 @@ if(BUILD_TESTING)
         hipfort_add_test(hipblas ${prec}gemm_trans ${std})
         hipfort_add_test(hipblas ${prec}gemv_trans ${std})
       endforeach()
+    endforeach()
+    # every precision and every form (_64, batched, strided batched) of the
+    # level 1-3 families, solvers and Ex routines; ROCm only, see HIPFORT_TESTS_ROCM_ONLY
+    foreach(hipblas_test IN ITEMS
+        csrot_variants
+        csscal_variants
+        dotcex_variants
+        dotex_variants
+        geru_variants
+        get_aux_test
+        getri_variants
+        getrs_variants
+        hbmv_variants
+        hemm_variants
+        hemv_variants
+        her2_variants
+        her2k_variants
+        her_variants
+        herk_variants
+        herkx_variants
+        hpmv_variants
+        hpr2_variants
+        hpr_variants
+        iamin_variants
+        nrm2ex_variants
+        rotex_variants
+        rotg_variants
+        rotm_variants
+        rotmg_variants
+        sbmv_variants
+        spmv_variants
+        spr2_variants
+        spr_variants
+        symv_variants
+        syr2_variants
+        syr2k_variants
+        syr_variants
+        syrkex_test
+        syrkx_variants
+        tbmv_variants
+        tbsv_variants
+        tpmv_variants
+        trmv_variants
+        trsmex_variants
+        trtri_variants)
+      hipfort_add_test(hipblas ${hipblas_test} f2003)
     endforeach()
   endif()
 
@@ -604,6 +789,7 @@ if(BUILD_TESTING)
     hipfort_add_test(hipfft hipfft_setstream_z f2008)
     hipfort_add_test(hipfft hipfft_version f2003)
     hipfort_add_test(hipfft hipfft_version f2008)
+    hipfort_add_test(hipfft hipfft_many64_variants f2003)
   endif()
 
   if(TARGET hipfort::hipfftxt)
@@ -616,6 +802,15 @@ if(BUILD_TESTING)
       set_tests_properties(hipfort_test_f2003_hipfftxt_hipfftxt_descriptor_z
         PROPERTIES SKIP_RETURN_CODE 77)
     endif()
+    hipfort_add_test(hipfftxt hipfftxt_callback_variants f2003)
+    hipfort_add_test(hipfftxt hipfftxt_descriptor_variants f2003)
+    # Needs two visible GPUs, else exits 77.
+    foreach(_t hipfort_test_f2003_hipfftxt_hipfftxt_descriptor_variants
+               hipfort_test_f2003_hipfftxt_hipfftxt_descriptor_variants_xnack)
+      if(TEST ${_t})
+        set_tests_properties(${_t} PROPERTIES SKIP_RETURN_CODE 77)
+      endif()
+    endforeach()
   endif()
 
   if(TARGET hipfort::hipfftw)
@@ -665,6 +860,8 @@ if(BUILD_TESTING)
       hipfort_add_test(hipfftw hipfftw_many_vs_individual f2003)
       hipfort_add_test(hipfftw hipfftw_guru f2003)
       hipfort_add_test(hipfftw hipfftw_guru64 f2003)
+      hipfort_add_test(hipfftw hipfftw_double_variants f2003)
+      hipfort_add_test(hipfftw hipfftw_float_variants f2003)
     else()
       message(STATUS "Skipping hipfftw_many/hipfftw_guru tests (requires hipfft >= 1.0.23)")
     endif()
@@ -795,6 +992,45 @@ if(BUILD_TESTING)
         set_tests_properties(${_t} PROPERTIES SKIP_RETURN_CODE 77)
       endif()
     endforeach()
+    # Every precision, size query and batched form of a family in one test
+    hipfort_add_test(hipsolver hipsolver_dn_getrf_variants f2003)
+    hipfort_add_test(hipsolver hipsolver_dn_potrf_variants f2003)
+    hipfort_add_test(hipsolver hipsolver_dn_geqrf_variants f2003)
+    hipfort_add_test(hipsolver hipsolver_dn_sytrd_variants f2003)
+    hipfort_add_test(hipsolver hipsolver_dn_gebrd_variants f2003)
+    hipfort_add_test(hipsolver hipsolver_dn_sytrf_variants f2003)
+    hipfort_add_test(hipsolver hipsolver_dn_syevd_variants f2003)
+    hipfort_add_test(hipsolver hipsolver_dn_sygvd_variants f2003)
+    hipfort_add_test(hipsolver hipsolver_dn_gesvd_variants f2003)
+    hipfort_add_test(hipsolver hipsolver_dn_gesv_gels_variants f2003)
+    hipfort_add_test(hipsolver hipsolver_dnx_variants f2003)
+    hipfort_add_test(hipsolver hipsolver_getrf_batched_variants f2003)
+    hipfort_add_test(hipsolver hipsolver_geqrf_gels_batched_variants f2003)
+    hipfort_add_test(hipsolver hipsolver_potrs_batched_variants f2003)
+    hipfort_add_test(hipsolver hipsolver_potri_variants f2003)
+    hipfort_add_test(hipsolver hipsolver_sytrd_variants f2003)
+    hipfort_add_test(hipsolver hipsolver_gebrd_variants f2003)
+    hipfort_add_test(hipsolver hipsolver_sytrf_variants f2003)
+    hipfort_add_test(hipsolver hipsolver_syevj_heevj_variants f2003)
+    hipfort_add_test(hipsolver hipsolver_gesvdj_batched_variants f2003)
+    hipfort_add_test(hipsolver hipsolver_gesv_gels_variants f2003)
+    hipfort_add_test(hipsolver hipsolver_rf_test f2003)
+    hipfort_add_test(hipsolver hipsolver_rf_batch_test f2003)
+    # The sparse solvers take a hipSPARSE matrix descriptor, and exit 77
+    # (skipped) when hipsolverSpCreate reports no sparse support.
+    if(TARGET hipfort::hipsparse)
+      foreach(_s hipsolver_sp_csrlsv_test hipsolver_sp_csrlsvqr_sc_test)
+        hipfort_add_test(hipsolver ${_s} f2003)
+        if(TARGET hipfort_test_f2003_hipsolver_${_s})
+          target_link_libraries(hipfort_test_f2003_hipsolver_${_s} PRIVATE hipfort::hipsparse)
+        endif()
+        foreach(_t hipfort_test_f2003_hipsolver_${_s} hipfort_test_f2003_hipsolver_${_s}_xnack)
+          if(TEST ${_t})
+            set_tests_properties(${_t} PROPERTIES SKIP_RETURN_CODE 77)
+          endif()
+        endforeach()
+      endforeach()
+    endif()
   endif()
 
   if(TARGET hipfort::hipsparse)
@@ -953,6 +1189,34 @@ if(BUILD_TESTING)
     hipfort_add_test(hipsparse hipsparse_const_vec_mat_create f2003)
     hipfort_add_test(hipsparse hipsparse_spgemm_spgeam_descr f2003)
     hipfort_add_test(hipsparse hipsparse_rocm_only_create_destroy f2003)
+    # Precision variants and the remaining routines: level 1, conversions, BSR/GEBSR,
+    # tridiagonal solvers, incomplete factorizations, sorting, generic API, accessors.
+    hipfort_add_test(hipsparse hipsparse_level1_variants f2003)
+    hipfort_add_test(hipsparse hipsparse_spvec_test f2003)
+    hipfort_add_test(hipsparse hipsparse_descr_accessors_test f2003)
+    hipfort_add_test(hipsparse hipsparse_descr_rocm_only_test f2003)
+    hipfort_add_test(hipsparse hipsparse_dense_conversion_variants f2003)
+    hipfort_add_test(hipsparse hipsparse_csrmv_csrmm_variants f2003)
+    hipfort_add_test(hipsparse hipsparse_hyb_variants f2003)
+    hipfort_add_test(hipsparse hipsparse_bsr_variants f2003)
+    hipfort_add_test(hipsparse hipsparse_csr_compress_variants f2003)
+    hipfort_add_test(hipsparse hipsparse_sort_test f2003)
+    hipfort_add_test(hipsparse hipsparse_csru2csr_variants f2003)
+    hipfort_add_test(hipsparse hipsparse_gtsv2_variants f2003)
+    hipfort_add_test(hipsparse hipsparse_interleaved_batch_variants f2003)
+    hipfort_add_test(hipsparse hipsparse_bsrsv2_bsrsm2_variants f2003)
+    hipfort_add_test(hipsparse hipsparse_bsric02_bsrilu02_variants f2003)
+    hipfort_add_test(hipsparse hipsparse_csric02_csrilu02_variants f2003)
+    hipfort_add_test(hipsparse hipsparse_csrcolor_variants f2003)
+    hipfort_add_test(hipsparse hipsparse_csrsm2_bufferext_variants f2003)
+    hipfort_add_test(hipsparse hipsparse_csrgeam2_variants f2003)
+    hipfort_add_test(hipsparse hipsparse_csrgeam_csrgemm2_variants f2003)
+    hipfort_add_test(hipsparse hipsparse_gebsr_variants f2003)
+    hipfort_add_test(hipsparse hipsparse_gebsr_rocm_only_variants f2003)
+    hipfort_add_test(hipsparse hipsparse_prune_variants f2003)
+    hipfort_add_test(hipsparse hipsparse_generic_conversion_test f2003)
+    hipfort_add_test(hipsparse hipsparse_spgemm_test f2003)
+    hipfort_add_test(hipsparse hipsparse_generic_rocm_only_test f2003)
   endif()
 
   if(TARGET hipfort::rocblas)
@@ -1201,6 +1465,84 @@ if(BUILD_TESTING)
         hipfort_add_test(rocblas ${prec}gemv_trans ${std})
       endforeach()
     endforeach()
+    # Every precision of a family in its plain, _64, batched, batched_64, strided_batched
+    # and strided_batched_64 forms, plus the ex routines and the handle memory setters.
+    hipfort_add_test(rocblas rocblas_asum_variants f2003)
+    hipfort_add_test(rocblas rocblas_nrm2_variants f2003)
+    hipfort_add_test(rocblas rocblas_iamax_variants f2003)
+    hipfort_add_test(rocblas rocblas_iamin_variants f2003)
+    hipfort_add_test(rocblas rocblas_axpy_variants f2003)
+    hipfort_add_test(rocblas rocblas_dot_variants f2003)
+    hipfort_add_test(rocblas rocblas_dotc_variants f2003)
+    hipfort_add_test(rocblas rocblas_bfdot_test f2003)
+    hipfort_add_test(rocblas rocblas_scal_variants f2003)
+    hipfort_add_test(rocblas rocblas_copy_test f2003)
+    hipfort_add_test(rocblas rocblas_zdrot_test f2003)
+    hipfort_add_test(rocblas rocblas_rotm_variants f2003)
+    hipfort_add_test(rocblas rocblas_gemv_variants f2003)
+    hipfort_add_test(rocblas rocblas_gbmv_test f2003)
+    hipfort_add_test(rocblas rocblas_ger_variants f2003)
+    hipfort_add_test(rocblas rocblas_tpsv_variants f2003)
+    hipfort_add_test(rocblas rocblas_trsv_variants f2003)
+    hipfort_add_test(rocblas rocblas_gemm_variants f2003)
+    hipfort_add_test(rocblas rocblas_gemm_ex_variants f2003)
+    hipfort_add_test(rocblas rocblas_gemm_grouped_test f2003)
+    hipfort_add_test(rocblas rocblas_geam_variants f2003)
+    hipfort_add_test(rocblas rocblas_geam_ex_test f2003)
+    hipfort_add_test(rocblas rocblas_dgmm_test f2003)
+    hipfort_add_test(rocblas rocblas_symm_variants f2003)
+    hipfort_add_test(rocblas rocblas_hemm_variants f2003)
+    hipfort_add_test(rocblas rocblas_syrk_variants f2003)
+    hipfort_add_test(rocblas rocblas_herk_variants f2003)
+    hipfort_add_test(rocblas rocblas_herk_ex_test f2003)
+    hipfort_add_test(rocblas rocblas_trmm_variants f2003)
+    hipfort_add_test(rocblas rocblas_trsm_variants f2003)
+    hipfort_add_test(rocblas rocblas_axpy_ex_test f2003)
+    hipfort_add_test(rocblas rocblas_scal_ex_test f2003)
+    hipfort_add_test(rocblas rocblas_set_vector_matrix_test f2003)
+    hipfort_add_test(rocblas rocblas_workspace_test f2003)
+    # Untested rocBLAS families (second half): every precision, _64, batched and strided
+    # batched form on one small exact problem, plus the _ex, utility and query routines
+    hipfort_add_test(rocblas rocblas_swap_variants f2003)
+    hipfort_add_test(rocblas rocblas_rot_variants f2003)
+    hipfort_add_test(rocblas rocblas_csrot_variants f2003)
+    hipfort_add_test(rocblas rocblas_rotg_variants f2003)
+    hipfort_add_test(rocblas rocblas_rotmg_variants f2003)
+    hipfort_add_test(rocblas rocblas_hemv_variants f2003)
+    hipfort_add_test(rocblas rocblas_symv_variants f2003)
+    hipfort_add_test(rocblas rocblas_hbmv_variants f2003)
+    hipfort_add_test(rocblas rocblas_sbmv_variants f2003)
+    hipfort_add_test(rocblas rocblas_hpmv_variants f2003)
+    hipfort_add_test(rocblas rocblas_spmv_variants f2003)
+    hipfort_add_test(rocblas rocblas_her_variants f2003)
+    hipfort_add_test(rocblas rocblas_her2_variants f2003)
+    hipfort_add_test(rocblas rocblas_syr_variants f2003)
+    hipfort_add_test(rocblas rocblas_syr2_variants f2003)
+    hipfort_add_test(rocblas rocblas_hpr_variants f2003)
+    hipfort_add_test(rocblas rocblas_hpr2_variants f2003)
+    hipfort_add_test(rocblas rocblas_spr_variants f2003)
+    hipfort_add_test(rocblas rocblas_spr2_variants f2003)
+    hipfort_add_test(rocblas rocblas_trmv_variants f2003)
+    hipfort_add_test(rocblas rocblas_tpmv_variants f2003)
+    hipfort_add_test(rocblas rocblas_tbmv_variants f2003)
+    hipfort_add_test(rocblas rocblas_tbsv_variants f2003)
+    hipfort_add_test(rocblas rocblas_trtri_variants f2003)
+    hipfort_add_test(rocblas rocblas_gemmt_variants f2003)
+    hipfort_add_test(rocblas rocblas_syr2k_variants f2003)
+    hipfort_add_test(rocblas rocblas_syrkx_variants f2003)
+    hipfort_add_test(rocblas rocblas_her2k_variants f2003)
+    hipfort_add_test(rocblas rocblas_herkx_variants f2003)
+    hipfort_add_test(rocblas rocblas_mixed_gemv_variants f2003)
+    hipfort_add_test(rocblas rocblas_dot_ex_variants f2003)
+    hipfort_add_test(rocblas rocblas_nrm2_ex_variants f2003)
+    hipfort_add_test(rocblas rocblas_rot_ex_variants f2003)
+    hipfort_add_test(rocblas rocblas_trsm_ex_variants f2003)
+    hipfort_add_test(rocblas rocblas_syrk_ex_test f2003)
+    hipfort_add_test(rocblas rocblas_gemm_strided_batched_ex_test f2003)
+    hipfort_add_test(rocblas rocblas_gemm_grouped_batched_ex_test f2003)
+    hipfort_add_test(rocblas rocblas_get_vector_matrix_test f2003)
+    hipfort_add_test(rocblas rocblas_device_memory_query_test f2003)
+    hipfort_add_test(rocblas rocblas_build_info_test f2003)
   endif()
 
   if(TARGET hipfort::rocrand)
@@ -1255,6 +1597,7 @@ if(BUILD_TESTING)
     hipfort_add_test(rocrand rocrand_version f2008)
     hipfort_add_test(rocrand rocrand_create_destroy f2003)
     hipfort_add_test(rocrand rocrand_stream f2003)
+    hipfort_add_test(rocrand rocrand_generate_variants f2003)
   endif()
 
   if(TARGET hipfort::hiprand)
@@ -1309,6 +1652,7 @@ if(BUILD_TESTING)
     hipfort_add_test(hiprand hiprand_version f2008)
     hipfort_add_test(hiprand hiprand_create_destroy f2003)
     hipfort_add_test(hiprand hiprand_stream f2003)
+    hipfort_add_test(hiprand hiprand_generate_variants f2003)
   endif()
 
   if(TARGET hipfort::rocfft)
@@ -1347,6 +1691,7 @@ if(BUILD_TESTING)
     hipfort_add_test(rocfft rocfft_cache_z f2008)
     hipfort_add_test(rocfft rocfft_callback_z f2003)
     hipfort_add_test(rocfft rocfft_callback_z f2008)
+    hipfort_add_test(rocfft rocfft_callback_variants f2003)
     # Single-process multi-GPU field/brick decomposition; skips on < 2 GPUs.
     hipfort_add_test(rocfft rocfft_field_brick_z f2003)
     hipfort_add_test(rocfft rocfft_field_brick_z f2008)
@@ -1564,6 +1909,102 @@ if(BUILD_TESTING)
         set_tests_properties(${_t} PROPERTIES SKIP_RETURN_CODE 77)
       endif()
     endforeach()
+    # Every precision, _64, batched and strided_batched form of the LAPACK
+    # families, each in one test per family
+    hipfort_add_test(rocsolver rocsolver_getf2_variants f2003)
+    hipfort_add_test(rocsolver rocsolver_getrf_variants f2003)
+    hipfort_add_test(rocsolver rocsolver_getf2_npvt_variants f2003)
+    hipfort_add_test(rocsolver rocsolver_getrf_npvt_variants f2003)
+    hipfort_add_test(rocsolver rocsolver_getrs_variants f2003)
+    hipfort_add_test(rocsolver rocsolver_potrs_variants f2003)
+    hipfort_add_test(rocsolver rocsolver_sytrs_variants f2003)
+    hipfort_add_test(rocsolver rocsolver_gesv_variants f2003)
+    hipfort_add_test(rocsolver rocsolver_posv_variants f2003)
+    hipfort_add_test(rocsolver rocsolver_getri_variants f2003)
+    hipfort_add_test(rocsolver rocsolver_getri_npvt_variants f2003)
+    hipfort_add_test(rocsolver rocsolver_potri_variants f2003)
+    hipfort_add_test(rocsolver rocsolver_trtri_variants f2003)
+    hipfort_add_test(rocsolver rocsolver_geqrf_variants f2003)
+    hipfort_add_test(rocsolver rocsolver_geqr2_variants f2003)
+    hipfort_add_test(rocsolver rocsolver_geqlf_variants f2003)
+    hipfort_add_test(rocsolver rocsolver_geql2_variants f2003)
+    hipfort_add_test(rocsolver rocsolver_gelqf_variants f2003)
+    hipfort_add_test(rocsolver rocsolver_gelq2_variants f2003)
+    hipfort_add_test(rocsolver rocsolver_gerq2_variants f2003)
+    hipfort_add_test(rocsolver rocsolver_potf2_variants f2003)
+    hipfort_add_test(rocsolver rocsolver_potrf_variants f2003)
+    hipfort_add_test(rocsolver rocsolver_cholqr_test f2003)
+    hipfort_add_test(rocsolver rocsolver_syev_variants f2003)
+    hipfort_add_test(rocsolver rocsolver_heev_variants f2003)
+    hipfort_add_test(rocsolver rocsolver_syevd_variants f2003)
+    hipfort_add_test(rocsolver rocsolver_heevd_variants f2003)
+    hipfort_add_test(rocsolver rocsolver_syevdx_variants f2003)
+    hipfort_add_test(rocsolver rocsolver_heevdx_variants f2003)
+    hipfort_add_test(rocsolver rocsolver_syevj_variants f2003)
+    hipfort_add_test(rocsolver rocsolver_heevj_variants f2003)
+    hipfort_add_test(rocsolver rocsolver_sygvd_variants f2003)
+    hipfort_add_test(rocsolver rocsolver_hegvd_variants f2003)
+    hipfort_add_test(rocsolver rocsolver_sygvdx_variants f2003)
+    hipfort_add_test(rocsolver rocsolver_hegvdx_variants f2003)
+    hipfort_add_test(rocsolver rocsolver_gesvd_variants f2003)
+    hipfort_add_test(rocsolver rocsolver_gesvdj_variants f2003)
+    hipfort_add_test(rocsolver rocsolver_gebrd_variants f2003)
+    hipfort_add_test(rocsolver rocsolver_gebd2_variants f2003)
+    hipfort_add_test(rocsolver rocsolver_gehrd_variants f2003)
+    hipfort_add_test(rocsolver rocsolver_gehd2_variants f2003)
+    hipfort_add_test(rocsolver rocsolver_sytrd_variants f2003)
+    hipfort_add_test(rocsolver rocsolver_gels_variants f2003)
+    hipfort_add_test(rocsolver rocsolver_sytf2_variants f2003)
+    hipfort_add_test(rocsolver rocsolver_sytrf_variants f2003)
+    hipfort_add_test(rocsolver rocsolver_lange_variants f2003)
+    hipfort_add_test(rocsolver rocsolver_gecon_variants f2003)
+    hipfort_add_test(rocsolver rocsolver_larft_variants f2003)
+    hipfort_add_test(rocsolver rocsolver_latrd_variants f2003)
+    hipfort_add_test(rocsolver rocsolver_stedc_variants f2003)
+    hipfort_add_test(rocsolver rocsolver_steqr_variants f2003)
+    hipfort_add_test(rocsolver rocsolver_sterf_variants f2003)
+    hipfort_add_test(rocsolver rocsolver_bdsqr_test f2003)
+    hipfort_add_test(rocsolver rocsolver_bdsvdx_test f2003)
+    hipfort_add_test(rocsolver rocsolver_geblttrf_npvt_test f2003)
+    hipfort_add_test(rocsolver rocsolver_csrrf_test f2003)
+    hipfort_add_test(rocsolver rocsolver_set_rfinfo_mode_test f2003)
+    # The refactorization info needs rocSPARSE; without it these exit with 77
+    foreach(_s rocsolver_csrrf_test rocsolver_set_rfinfo_mode_test)
+      foreach(_t hipfort_test_f2003_rocsolver_${_s} hipfort_test_f2003_rocsolver_${_s}_xnack)
+        if(TEST ${_t})
+          set_tests_properties(${_t} PROPERTIES SKIP_RETURN_CODE 77)
+        endif()
+      endforeach()
+    endforeach()
+    # Precisions and batched forms of the remaining LAPACK and auxiliary families
+    hipfort_add_test(rocsolver rocsolver_getrs_npvt_variants f2003)
+    hipfort_add_test(rocsolver rocsolver_getri_outofplace_variants f2003)
+    hipfort_add_test(rocsolver rocsolver_gerqf_variants f2003)
+    hipfort_add_test(rocsolver rocsolver_gesdd_variants f2003)
+    hipfort_add_test(rocsolver rocsolver_gesvdx_variants f2003)
+    hipfort_add_test(rocsolver rocsolver_sytd2_hetd2_variants f2003)
+    hipfort_add_test(rocsolver rocsolver_sygst_hegst_variants f2003)
+    hipfort_add_test(rocsolver rocsolver_sygv_hegv_variants f2003)
+    hipfort_add_test(rocsolver rocsolver_sygvj_hegvj_variants f2003)
+    hipfort_add_test(rocsolver rocsolver_sygvdj_hegvdj_variants f2003)
+    hipfort_add_test(rocsolver rocsolver_sygvx_hegvx_variants f2003)
+    hipfort_add_test(rocsolver rocsolver_syevx_heevx_variants f2003)
+    hipfort_add_test(rocsolver rocsolver_syevdj_heevdj_variants f2003)
+    hipfort_add_test(rocsolver rocsolver_stebz_stein_test f2003)
+    hipfort_add_test(rocsolver rocsolver_org2r_orm2r_variants f2003)
+    hipfort_add_test(rocsolver rocsolver_orgql_ormql_variants f2003)
+    hipfort_add_test(rocsolver rocsolver_orglq_ormlq_variants f2003)
+    hipfort_add_test(rocsolver rocsolver_orgbr_ormbr_variants f2003)
+    hipfort_add_test(rocsolver rocsolver_orgtr_ormtr_variants f2003)
+    hipfort_add_test(rocsolver rocsolver_labrd_variants f2003)
+    hipfort_add_test(rocsolver rocsolver_lacgv_variants f2003)
+    hipfort_add_test(rocsolver rocsolver_larf_variants f2003)
+    hipfort_add_test(rocsolver rocsolver_larfb_variants f2003)
+    hipfort_add_test(rocsolver rocsolver_larfg_variants f2003)
+    hipfort_add_test(rocsolver rocsolver_lasr_variants f2003)
+    hipfort_add_test(rocsolver rocsolver_laswp_variants f2003)
+    hipfort_add_test(rocsolver rocsolver_lasyf_variants f2003)
+    hipfort_add_test(rocsolver rocsolver_lauum_variants f2003)
   endif()
 
   if(TARGET hipfort::rocsparse)
@@ -1774,6 +2215,54 @@ if(BUILD_TESTING)
     hipfort_add_test(rocsparse rocsparse_algo_descr_create_destroy f2003)
     hipfort_add_test(rocsparse rocsparse_debug_toggles f2003)
     hipfort_add_test(rocsparse rocsparse_status_stream f2003)
+    # Other precisions, stages and aux routines of families with no test:
+    # level 1, descriptor accessors, check_matrix, conversions, legacy mv/mm
+    # and triangular solves, preconditioners, tridiagonal solvers, generic stages.
+    hipfort_add_test(rocsparse rocsparse_level1_variants f2003)
+    hipfort_add_test(rocsparse rocsparse_generic_level1_test f2003)
+    hipfort_add_test(rocsparse rocsparse_aux_test f2003)
+    hipfort_add_test(rocsparse rocsparse_spmat_accessors_test f2003)
+    hipfort_add_test(rocsparse rocsparse_blocked_accessors_test f2003)
+    hipfort_add_test(rocsparse rocsparse_dense_accessors_test f2003)
+    hipfort_add_test(rocsparse rocsparse_check_matrix_variants f2003)
+    hipfort_add_test(rocsparse rocsparse_check_matrix_block_variants f2003)
+    hipfort_add_test(rocsparse rocsparse_dense_conversion_variants f2003)
+    hipfort_add_test(rocsparse rocsparse_compress_variants f2003)
+    hipfort_add_test(rocsparse rocsparse_prune_variants f2003)
+    hipfort_add_test(rocsparse rocsparse_sort_test f2003)
+    hipfort_add_test(rocsparse rocsparse_generic_conversion_test f2003)
+    hipfort_add_test(rocsparse rocsparse_bsr_conversion_variants f2003)
+    hipfort_add_test(rocsparse rocsparse_gebsr_conversion_variants f2003)
+    hipfort_add_test(rocsparse rocsparse_ell_hyb_conversion_variants f2003)
+    hipfort_add_test(rocsparse rocsparse_bsrpad_value_variants f2003)
+    hipfort_add_test(rocsparse rocsparse_csrmv_variants f2003)
+    hipfort_add_test(rocsparse rocsparse_coo_ell_hyb_mv_variants f2003)
+    hipfort_add_test(rocsparse rocsparse_bsrxmv_variants f2003)
+    hipfort_add_test(rocsparse rocsparse_mm_variants f2003)
+    hipfort_add_test(rocsparse rocsparse_csrcolor_variants f2003)
+    hipfort_add_test(rocsparse rocsparse_csrsv_variants f2003)
+    hipfort_add_test(rocsparse rocsparse_csrsm_variants f2003)
+    hipfort_add_test(rocsparse rocsparse_bsrsv_variants f2003)
+    hipfort_add_test(rocsparse rocsparse_bsrsm_variants f2003)
+    hipfort_add_test(rocsparse rocsparse_csritsv_variants f2003)
+    hipfort_add_test(rocsparse rocsparse_bsric0_variants f2003)
+    hipfort_add_test(rocsparse rocsparse_bsrilu0_variants f2003)
+    hipfort_add_test(rocsparse rocsparse_csrilu0_boost_variants f2003)
+    hipfort_add_test(rocsparse rocsparse_csric0_csrilu0_aux_test f2003)
+    hipfort_add_test(rocsparse rocsparse_csritilu0_variants f2003)
+    hipfort_add_test(rocsparse rocsparse_gtsv_variants f2003)
+    hipfort_add_test(rocsparse rocsparse_gtsv_batch_variants f2003)
+    hipfort_add_test(rocsparse rocsparse_gpsv_variants f2003)
+    hipfort_add_test(rocsparse rocsparse_csrgemm_stages_variants f2003)
+    hipfort_add_test(rocsparse rocsparse_bsrgeam_variants f2003)
+    hipfort_add_test(rocsparse rocsparse_bsrgemm_variants f2003)
+    hipfort_add_test(rocsparse rocsparse_sptrsv_sptrsm_stage_test f2003)
+    hipfort_add_test(rocsparse rocsparse_spic0_spilu0_test f2003)
+    hipfort_add_test(rocsparse rocsparse_spgeam_test f2003)
+    hipfort_add_test(rocsparse rocsparse_spgemm_test f2003)
+    hipfort_add_test(rocsparse rocsparse_spitsv_test f2003)
+    hipfort_add_test(rocsparse rocsparse_v2_spmv_test f2003)
+    hipfort_add_test(rocsparse rocsparse_spmv_set_extra_test f2003)
   endif()
 
   # HIP runtime API tests: device management, streams, events, memset,
@@ -1850,6 +2339,29 @@ if(BUILD_TESTING)
     hipfort_add_test(hip context_stream_ext f2003)
     hipfort_add_test(hip drv_error_strings f2003)
     hipfort_add_test(hip ext_logging f2003)
+    hipfort_add_test(hip hip_device_variants f2003)
+    hipfort_add_test(hip hip_mem_pool_variants f2003)
+    hipfort_add_test(hip hip_memcpy_variants f2003)
+    hipfort_add_test(hip hip_memset_variants f2003)
+    hipfort_add_test(hip hip_host_memory_variants f2003)
+    hipfort_add_test(hip hip_managed_variants f2003)
+    hipfort_add_test(hip hip_stream_spt_variants f2003)
+    hipfort_add_test(hip hip_stream_event_variants f2003)
+    hipfort_add_test(hip hip_stream_value_variants f2003)
+    hipfort_add_test(hip hip_stream_capture_deps_variants f2003)
+    hipfort_add_test(hip hip_graph_exec_variants f2003)
+    hipfort_add_test(hip hip_graph_node_variants f2003)
+    hipfort_add_test(hip hip_array_variants f2003)
+    hipfort_add_test(hip hip_texture_query_variants f2003)
+    # Exit 77 when the device lacks memory pools, concurrent managed access,
+    # stream wait-value or image support: reported as skipped, not passed.
+    foreach(_t hip_mem_pool_variants hip_managed_variants hip_stream_value_variants hip_array_variants hip_texture_query_variants)
+      foreach(_n hipfort_test_f2003_hip_${_t} hipfort_test_f2003_hip_${_t}_xnack)
+        if(TEST ${_n})
+          set_tests_properties(${_n} PROPERTIES SKIP_RETURN_CODE 77)
+        endif()
+      endforeach()
+    endforeach()
 
     # The hipModule* entry points need a real GPU kernel, so this test loads a
     # standalone code object built from the existing vecadd source. hipcc builds
@@ -1951,6 +2463,7 @@ if(BUILD_TESTING)
 
   if(TARGET hipfort::roctx)
     hipfort_add_symbol_test(roctx)
+    hipfort_add_test(roctx roctx_variants f2003)
     include(CheckLanguage)
     check_language(HIP)
     if(CMAKE_HIP_COMPILER AND HIPFORT_OFFLOAD_ARCH)
