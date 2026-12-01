@@ -64,6 +64,11 @@ program hipfftxt_makeplanmany_c
   call hipfftCheck(hipfftXtMakePlanMany(plan, 1, c_loc(nn), c_null_ptr, 1_c_int64_t, &
        int(N,c_int64_t), HIP_C_32F, c_null_ptr, 1_c_int64_t, int(N,c_int64_t), HIP_C_32F, &
        int(batch,c_int64_t), work, HIP_C_32F))
+  ! The size queried before the plan is made must cover the size the plan uses.
+  if (work_query < work) then
+     write(*,*) "FAILED! XtGetSizeMany returned less than XtMakePlanMany: ", work_query, " < ", work
+     STOP 1
+  end if
 
   call hipfftCheck(hipfftXtExec(plan, dx, dx, HIPFFT_FORWARD))
   call hipfftCheck(hipfftXtExec(plan, dx, dx, HIPFFT_BACKWARD))

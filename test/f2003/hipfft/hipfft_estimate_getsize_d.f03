@@ -64,9 +64,9 @@ program hipfft_estimate_getsize_d
   call hipfftCheck(hipfftEstimate1d(N1d, HIPFFT_D2Z, one_i, workEst1d))
 
   call hipfftCheck(hipfftCreate(plan1d))
-  call hipfftCheck(hipfftMakePlan1d(plan1d, N1d, HIPFFT_D2Z, one_i, workGS1d))
+  call hipfftCheck(hipfftMakePlan1d(plan1d, N1d, HIPFFT_D2Z, one_i, workTmp))
   ! GetSize1d and GetSize provide alternative query paths on the same configured plan.
-  call hipfftCheck(hipfftGetSize1d(plan1d, N1d, HIPFFT_D2Z, one_i, workTmp))
+  call hipfftCheck(hipfftGetSize1d(plan1d, N1d, HIPFFT_D2Z, one_i, workGS1d))
   call hipfftCheck(hipfftGetSize(plan1d, workTmp))
 
   ! hipfftEstimate* is a pre-plan upper bound. hipfftGetSize* is the accurate
@@ -80,8 +80,8 @@ program hipfft_estimate_getsize_d
   call hipfftCheck(hipfftEstimate2d(Nx2, Ny2, HIPFFT_Z2Z, workEst2d))
 
   call hipfftCheck(hipfftCreate(plan2d))
-  call hipfftCheck(hipfftMakePlan2d(plan2d, Nx2, Ny2, HIPFFT_Z2Z, workGS2d))
-  call hipfftCheck(hipfftGetSize2d(plan2d, Nx2, Ny2, HIPFFT_Z2Z, workTmp))
+  call hipfftCheck(hipfftMakePlan2d(plan2d, Nx2, Ny2, HIPFFT_Z2Z, workTmp))
+  call hipfftCheck(hipfftGetSize2d(plan2d, Nx2, Ny2, HIPFFT_Z2Z, workGS2d))
 
   if (workEst2d < workGS2d) then
     write(*,*) "FAILED! Estimate2d returned less than GetSize2d"
@@ -92,8 +92,8 @@ program hipfft_estimate_getsize_d
   call hipfftCheck(hipfftEstimate3d(Nx3, Ny3, Nz3, HIPFFT_Z2Z, workEst3d))
 
   call hipfftCheck(hipfftCreate(plan3d))
-  call hipfftCheck(hipfftMakePlan3d(plan3d, Nx3, Ny3, Nz3, HIPFFT_Z2Z, workGS3d))
-  call hipfftCheck(hipfftGetSize3d(plan3d, Nx3, Ny3, Nz3, HIPFFT_Z2Z, workTmp))
+  call hipfftCheck(hipfftMakePlan3d(plan3d, Nx3, Ny3, Nz3, HIPFFT_Z2Z, workTmp))
+  call hipfftCheck(hipfftGetSize3d(plan3d, Nx3, Ny3, Nz3, HIPFFT_Z2Z, workGS3d))
 
   if (workEst3d < workGS3d) then
     write(*,*) "FAILED! Estimate3d returned less than GetSize3d"
