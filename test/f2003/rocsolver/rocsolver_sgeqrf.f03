@@ -25,7 +25,7 @@
 
 !!!!!!!!!!!!!/
 ! sgeqrf example (single-precision QR factorization, Fortran 2003 interfaces)
-! see: http:!www.netlib.org/lapack/explore-html/df/dc5/group__variants_g_ecomputational_ga3766ea903391b5cf9008132f7440ec7b.html
+! see: https://rocm.docs.amd.com/projects/rocSOLVER/en/latest/reference/lapack.html
 !
 ! f2003 style: device buffers are type(c_ptr) allocated by byte count; host
 ! data is moved with hipMemcpy + c_loc.
@@ -84,7 +84,7 @@ program sgeqrf
   call hipCheck(hipMemcpy(c_loc(hA(1,1)), dA, size_A * 4, hipMemcpyDeviceToHost))
   call hipCheck(hipMemcpy(c_loc(hIpiv(1)), dIpiv, size_Ipiv * 4, hipMemcpyDeviceToHost))
 
-  ! Output results
+  ! Check the packed QR output against the reference
   do j = 1,size(hA,2)
     do i = 1,size(hA,1)
         error = abs(hA(i,j) - hResult(i,j)) / max(abs(hResult(i,j)), 1.0)

@@ -248,7 +248,8 @@ file(GLOB_RECURSE hipfort_src
     "${CMAKE_SOURCE_DIR}/../../lib/hipfort/*.F90"
     "${CMAKE_SOURCE_DIR}/../../lib/hipfort/*.f90")
 
-# flang_rt.hostdevice was renamed flang_rt.runtime; pick whichever the toolchain has
+# The Flang runtime is flang_rt.hostdevice or flang_rt.runtime, depending on the
+# toolchain. Use whichever it has.
 include(CheckFortranSourceCompiles)
 set(FLANG_RT "flang_rt.hostdevice")
 find_library(FLANG_RT_HOSTDEVICE NAMES flang_rt.hostdevice

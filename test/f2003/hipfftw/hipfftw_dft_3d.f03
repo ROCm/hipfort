@@ -44,7 +44,7 @@ program hipfftw_dft_3d_test
   double precision :: error, max_error
   complex(c_double_complex) :: wx, wy, wz, expected
 
-  write(*,"(a)",advance="no") "-- Running test 'hipfftw_dft_3d' (Fortran 2003) - "
+  write(*,"(a)",advance="no") "-- Running test 'hipfftw_dft_3d' (Fortran 2003 interfaces) - "
 
   ! Signal: h[ix,iy,iz] = exp(2*pi*i*(kx*ix/NX + ky*iy/NY + kz*iz/NZ)).
   ! Layout: C row-major, NZ contiguous. Index: ix*NY*NZ + iy*NZ + iz (0-indexed).
@@ -66,14 +66,15 @@ program hipfftw_dft_3d_test
   call hipCheck(hipMalloc(dy, Nbytes))
   call hipCheck(hipMemcpy(dx, c_loc(hx(1)), Nbytes, hipMemcpyHostToDevice))
 
-  ! n0=NX (slowest), n1=NY, n2=NZ (fastest); C row-major, no reversal needed.
+  ! n0=NX (slowest), n1=NY, n2=NZ (fastest). The data is C row-major, so no
+  ! reversal is needed.
   plan = fftw_plan_dft_3d(NX, NY, NZ, dx, dy, FFTW_FORWARD, FFTW_ESTIMATE)
   call fftw_execute_dft(plan, dx, dy)
   call fftw_destroy_plan(plan)
 
   call hipCheck(hipMemcpy(c_loc(hresult(1)), dy, Nbytes, hipMemcpyDeviceToHost))
 
-  ! Verify: output bin (kx,ky,kz) should equal NX*NY*NZ; all others zero.
+  ! Verify: output bin (kx,ky,kz) should equal NX*NY*NZ and all others zero.
   max_error = 0.0d0
   do kxi = 0, NX-1
     do kyi = 0, NY-1

@@ -102,7 +102,7 @@ program hip_zgemm
   call hipCheck(hipMalloc(db,Nbbytes))
   call hipCheck(hipMalloc(dc,Ncbytes))
 
-  !Transfer from host to device
+  ! Transfer from host to device
   call hipCheck(hipMemcpy(da, c_loc(ha(1,1)), Nabytes, hipMemcpyHostToDevice))
   call hipCheck(hipMemcpy(db, c_loc(hb(1,1)), Nbbytes, hipMemcpyHostToDevice))
   call hipCheck(hipMemcpy(dc, c_loc(hc(1,1)), Ncbytes, hipMemcpyHostToDevice))

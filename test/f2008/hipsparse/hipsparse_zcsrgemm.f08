@@ -29,11 +29,11 @@
 ! see: https://rocm.docs.amd.com/projects/hipSPARSE/en/latest/
 !
 ! Two-phase flow with the classic hipSPARSE API: XcsrgemmNnz fills row_ptr_C and
-! the total nnz, then Xcsrgemm computes the values. Here B = A, so C = A*A;
+! the total nnz, then Zcsrgemm computes the values. Here B = A, so C = A*A;
 ! the expected values come from a dense matmul of the same A.
 !
-! NOTE: the mat-descr/array arguments are c_ptr-only, so device buffers are
-! passed via c_loc(...). nnzTotal is a host int (hipSPARSE default pointer mode).
+! NOTE: device buffers are passed via c_loc(...), which selects the c_ptr
+! form of the generic. nnzTotal is a host int (hipSPARSE default pointer mode).
 !!!!!!!!!!!!!!/
 !
 program hipsparse_zcsrgemm

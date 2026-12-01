@@ -33,7 +33,7 @@ program hip_dscal
   implicit none
 
   integer, parameter :: N = 10240;
-  integer, parameter :: bytes_per_element = 8 !double precision
+  integer, parameter :: bytes_per_element = 8 ! double precision
   integer(c_size_t), parameter :: Nbytes = N*bytes_per_element
 
   double precision, target :: alpha = 10.d0

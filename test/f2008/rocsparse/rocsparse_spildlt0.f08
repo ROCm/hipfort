@@ -34,8 +34,8 @@
 ! preconditioner (P), as required. Success is verified by the post-compute
 ! singularity output being rocsparse_singularity_none.
 !
-! The descriptor/spmat/config arguments are c_ptr-only, so device buffers are
-! passed via c_loc and scalar host inputs via c_loc(...).
+! The descriptor/spmat/config arguments are c_ptr-only, so device buffers and
+! scalar host inputs are both passed via c_loc(...).
 !!!!!!!!!!!!!!
 !
 program spildlt0

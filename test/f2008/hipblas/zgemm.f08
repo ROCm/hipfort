@@ -74,7 +74,7 @@ program hip_zgemm
   call hipCheck(hipMalloc(db,mold=hb))
   call hipCheck(hipMalloc(dc,mold=hc))
 
-  !Transfer from host to device
+  ! Transfer from host to device
   call hipCheck(hipMemcpy(da, ha, hipMemcpyHostToDevice))
   call hipCheck(hipMemcpy(db, hb, hipMemcpyHostToDevice))
   call hipCheck(hipMemcpy(dc, hc, hipMemcpyHostToDevice))

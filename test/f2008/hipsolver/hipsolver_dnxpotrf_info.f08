@@ -90,8 +90,8 @@ program dnxpotrf_info
   end if
 
   ! Triangular solves: info is on the device. hipSOLVER 10.2 on ROCm does not
-  ! write it in hipsolverDnXpotrs (a C program shows the same; cuSOLVER sets
-  ! it to 0), so preset it to 0 and check no error is reported.
+  ! write it in hipsolverDnXpotrs (cuSOLVER sets it to 0), so preset it to 0
+  ! and check that no error is reported.
   hInfo = 0
   call hipCheck(hipMemcpy(dInfo, hInfo, hipMemcpyHostToDevice))
   call hipsolverCheck(hipsolverDnXpotrs(handle, params, HIPSOLVER_FILL_MODE_UPPER, N, nrhs, &

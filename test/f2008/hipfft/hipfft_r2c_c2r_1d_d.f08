@@ -65,7 +65,8 @@ program hipfft_r2c_c2r_1d_d
   call hipCheck(hipDeviceSynchronize())
   call hipfftCheck(hipfftDestroy(plan_fwd))
 
-  ! Inverse complex-to-real (out-of-place): dc -> dr. hipFFT unnormalized -> N*input.
+  ! Inverse complex-to-real (out-of-place): dc -> dr. hipFFT is unnormalized,
+  ! so this yields N*input.
   call hipfftCheck(hipfftPlan1d(plan_bwd, N, HIPFFT_Z2D, 1))
   call hipfftCheck(hipfftExecZ2D(plan_bwd, dc, dr))
   call hipCheck(hipDeviceSynchronize())

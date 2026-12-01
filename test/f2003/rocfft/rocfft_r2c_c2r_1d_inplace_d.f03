@@ -122,7 +122,7 @@ program rocfft_r2c_c2r_1d_inplace_d
   call hipCheck(hipMemcpy(c_loc(hr(1)), dr, Nbytes, hipMemcpyDeviceToHost))
   call hipCheck(hipFree(dr))
 
-  ! Only the first N reals hold the signal; the padding is scratch space.
+  ! Only the first N reals hold the signal. The padding is scratch space.
   do i = 1, N
      error = abs(hr(i) - N * hr_input(i))
      if (error > error_max * N) then

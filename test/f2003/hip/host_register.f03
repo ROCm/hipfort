@@ -55,7 +55,8 @@ program host_register
 
   call hipCheck(hipSetDevice(0))
 
-  ! Page-lock the host array (mapped so it has a device address) and fetch it.
+  ! Page-lock the host array (mapped so it has a device address) and fetch that
+  ! device address.
   call hipCheck(hipHostRegister(c_loc(harr(1)), nbytes, hipHostRegisterMapped))
   call hipCheck(hipHostGetDevicePointer(dregdev, c_loc(harr(1)), 0))
 

@@ -33,8 +33,8 @@
 ! hipSPARSE flow: createDescr -> bufferSize -> analysis -> solve.
 !
 ! NOTE: descriptor/array arguments are c_ptr-only, so device buffers and the
-! attribute values are passed via c_loc(...). bufferSize is a c_ptr to a host
-! size_t.
+! attribute values are passed via c_loc(...). bufferSize is a host
+! integer(c_size_t), passed directly.
 !!!!!!!!!!!!!!/
 !
 program hipsparse_ssptrsv

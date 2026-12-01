@@ -60,7 +60,7 @@ contains
     integer(c_int) :: n
     real(c_float), target :: x(n), y(n)
 
-    ! Copy x and y to the device; y is copied back at the outer end.
+    ! Copy x and y to the device. y is copied back at the end of the outer region.
     !$omp target data map(to: x) map(tofrom: y)
     ! In this region, x and y refer to their device copies.
     !$omp target data use_device_addr(x, y)

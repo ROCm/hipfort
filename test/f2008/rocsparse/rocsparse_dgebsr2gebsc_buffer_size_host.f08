@@ -29,7 +29,7 @@
 !
 ! Binding behaviour checked: the p_buffer_size of
 ! rocsparse_dgebsr2gebsc_buffer_size is a size_t the library writes on the host
-! (it has no device-pointer form any more). The generic resolves to
+! (it has no device-pointer form). The generic resolves to
 ! rocsparse_dgebsr2gebsc_buffer_size_rank_1 with device arrays for the matrix
 ! and a plain host integer(c_size_t) variable for the size. The size is then
 ! used for rocsparse_dgebsr2gebsc (rank_1 form, buffer as a type(c_ptr)).

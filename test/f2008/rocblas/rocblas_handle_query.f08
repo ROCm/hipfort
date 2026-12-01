@@ -24,7 +24,7 @@
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 
 ! Exercises the rocBLAS handle query routines, i.e. the getters whose output
-! scalar is now a plain Fortran dummy argument instead of a type(c_ptr),value.
+! scalar is a plain Fortran dummy argument rather than a type(c_ptr),value.
 !
 ! Three independent properties are asserted:
 !   (a) rocblas_get_stream returns, bit for bit, the HIP stream that was handed

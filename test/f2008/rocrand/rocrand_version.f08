@@ -25,15 +25,14 @@
 
 ! Exercises rocrand_get_version, the rocRAND library version query.
 !
-! Since the recent argument reclassification, 'version' is a plain
-! integer(c_int) output dummy (see hipfort_rocrand.F90), so the variable is
-! passed directly rather than wrapped in c_loc().
+! 'version' is a plain integer(c_int) output dummy (see hipfort_rocrand.F90),
+! so the variable is passed directly rather than wrapped in c_loc().
 !
-! The test poisons the output variable first, so a binding that silently failed
-! to write through would be caught. It then checks that the returned code is a
+! The test poisons both output variables first, so a binding that silently
+! failed to write through would be caught. It then checks that the returned code is a
 ! plausible encoded version (ROCRAND_VERSION = major*100000 + minor*100 +
 ! patch, see rocrand_version.h) and that a second query returns the same value.
-! The exact version number is deliberately NOT hard-coded so the test survives
+! The exact version number is not hard-coded so the test survives
 ! ROCm upgrades.
 !
 ! This is a pure query routine that touches no device memory, so the Fortran

@@ -28,7 +28,7 @@
 !
 ! Creates one communicator per GPU from a single process with ncclCommInitAll,
 ! which fills an array of communicators. Each GPU holds a buffer filled with its
-! rank plus one; an in-place ncclAllReduce sum, issued for every GPU between
+! rank plus one. An in-place ncclAllReduce sum, issued for every GPU between
 ! ncclGroupStart and ncclGroupEnd, leaves ndev*(ndev+1)/2 everywhere. Needs two
 ! GPUs: with fewer it stops with 77, which CTest reports as skipped.
 !!!!!!!!!!!!!!

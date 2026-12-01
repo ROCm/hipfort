@@ -33,9 +33,9 @@
 !
 ! hipMemPoolGetAccess returns its hipMemAccessFlags through the FIRST argument,
 ! by reference. The device that owns a pool always has read/write access to it,
-! so unlike the cache-config getters this one has a single exact expected value
-! and the test asserts it: a binding that passed the enum by value (or wrote
-! through a stale address) would leave the -1 sentinel in place and fail here.
+! so unlike the cache-config getters this one has a single exact expected value,
+! and the test checks it. A binding that passed the enum by value would leave
+! the -1 sentinel in place and fail here.
 !
 ! The allocation round-trip that follows proves the queried pool is the one the
 ! allocator really uses: 1 MiB is taken from it on a stream, filled with a known
@@ -68,7 +68,7 @@ program mem_pool
 
   call hipCheck(hipSetDevice(0))
 
-  ! 1. Every device exposes a default pool; it must be a real handle.
+  ! 1. Every device exposes a default pool. It must be a real handle.
   call hipCheck(hipDeviceGetDefaultMemPool(pool, 0))
   if (.not. c_associated(pool)) then
      write(*,*) "FAILED! hipDeviceGetDefaultMemPool returned a null pool"

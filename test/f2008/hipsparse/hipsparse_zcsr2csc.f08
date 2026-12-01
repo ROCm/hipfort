@@ -31,7 +31,7 @@
 ! (structural transpose; values are permuted, not conjugated). We check the
 ! resulting csc_col_ptr / csc_row_ind / csc_val against the known transpose.
 !
-! NOTE: csr2csc args are c_ptr-only, so device buffers are passed via c_loc(...).
+! NOTE: device buffers are passed via c_loc(...), the c_ptr form of the generic.
 !!!!!!!!!!!!!!/
 !
 program hipsparse_zcsr2csc

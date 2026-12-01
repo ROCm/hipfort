@@ -30,20 +30,20 @@
 ! Exercises hipDeviceSetCacheConfig / hipDeviceGetCacheConfig and
 ! hipDeviceSetSharedMemConfig / hipDeviceGetSharedMemConfig. Both getters take
 ! their enum output by reference, so the variable is passed directly and HIP
-! writes into it -- the point of this test is that the write actually lands.
+! writes into it. The test checks that this write happens.
 !
 ! Each getter is primed with the sentinel -1 and must come back holding a legal
 ! member of its enum. AMD hardware has no configurable L1/shared split and no
 ! configurable shared-memory bank width, so the setters are accepted but may be
-! ignored; asserting a hard round-trip would be a false failure. Checking that
-! the sentinel was overwritten with a value inside the enum is what actually
-! distinguishes a working by-reference binding from a broken one.
+! ignored. Expecting the getter to return the value just set would fail there.
+! Checking that the sentinel was overwritten with a member of the enum is what
+! tells a working by-reference binding from a broken one.
 !
-! The hipCtx* twins of these four routines (hipCtxGetCacheConfig,
-! hipCtxGetSharedMemConfig) are deliberately not called here: they are ROCm-only
-! (#ifndef USE_CUDA_NAMES in hipfort.F90) and these hand-written tests are not
-! preprocessed, so referencing them would break the NVIDIA backend build. They
-! stay covered by the exhaustive symbol test test_hip.F03.
+! The hipCtx* versions of these getters (hipCtxGetCacheConfig,
+! hipCtxGetSharedMemConfig) are not called here. They exist on ROCm only
+! (#ifndef USE_CUDA_NAMES in hipfort.F90) and this test is not preprocessed, so
+! calling them would break the NVIDIA backend build. The symbol test
+! test_hip.F03 covers them.
 !!!!!!!!!!!!!!
 !
 program cache_config

@@ -108,7 +108,7 @@ program error_version
      call exit(1)
   end if
 
-  ! Both accessors describe the error the runtime just reported.
+  ! Both accessors describe the error provoked above.
   ename = c_string(hipGetErrorName(hipErrorInvalidDevice))
   ! On the CUDA backend the name comes from cudaGetErrorName.
   if (trim(ename) /= "hipErrorInvalidDevice" .and. &

@@ -59,7 +59,7 @@ program rocblas_ctrsm_test
 
   write(*,"(a)",advance="no") "-- Running test 'CTRSM_devptr' (Fortran 2003 interfaces) - "
 
-  ! Create rocblas handle and set host pointer mode for host alpha
+  ! Create rocblas handle
   call rocblasCheck(rocblas_create_handle(handle))
   
   ! Stage the scalars in device memory for device pointer mode

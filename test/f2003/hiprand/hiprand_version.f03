@@ -25,20 +25,20 @@
 
 ! Demonstrates hiprandGetVersion, the hipRAND library version query.
 !
-! 'version' is an OUTPUT scalar: the binding declares it as a bare
+! 'version' is an output scalar. The binding declares it as a bare
 ! 'integer(c_int)' dummy, so the variable is passed directly (no c_loc).
 !
 ! The test poisons both result variables with a sentinel, then:
-!   * checks the sentinel was overwritten, proving the library really wrote
-!     through the by-reference dummy;
+!   * checks the sentinel was overwritten, which proves the library wrote
+!     through the by-reference dummy.
 !   * checks the version code is positive and decodes (major/minor/patch, per
-!     the encoding documented in hiprand_version.h) to a plausible major;
+!     the encoding documented in hiprand_version.h) to a plausible major.
 !   * calls the query a second time and requires the same answer, so the
 !     result is a stable readback and not a stack address or stale slot.
 !
-! It deliberately does NOT compare against the compile-time HIPRAND_VERSION
-! macro: hipRAND on ROCm reports the underlying rocRAND version at runtime,
-! which legitimately differs from the installed header's value.
+! It does not compare against the compile-time HIPRAND_VERSION macro. hipRAND
+! on ROCm reports the underlying rocRAND version at runtime, which can differ
+! from the installed header's value.
 program hiprand_version_test
 
     use iso_c_binding
@@ -59,7 +59,7 @@ program hiprand_version_test
     version  = poison
     version2 = poison
 
-    ! Output scalar passed directly -- the dummy is 'integer(c_int) :: version'.
+    ! The output scalar is passed directly. The dummy is 'integer(c_int) :: version'.
     call hiprandCheck(hiprandGetVersion(version))
     call hiprandCheck(hiprandGetVersion(version2))
 

@@ -30,8 +30,8 @@
 ! Binding behaviour checked: the getters of a sparse-matrix descriptor write
 ! their int64 sizes and enum values on the host. Through the generic name,
 ! rocsparse_spmat_get_size and rocsparse_csr_get resolve to their _typed form,
-! which takes plain host integer(c_int64_t) / enum variables (the generator's
-! getter rule), while rocsparse_csr_get still hands back the three device
+! which takes plain host integer(c_int64_t) / enum variables, while
+! rocsparse_csr_get hands back the three device
 ! arrays as type(c_ptr) outputs. Every output is primed with a sentinel so a
 ! getter that does not write cannot pass.
 !!!!!!!!!!!!!!

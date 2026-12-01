@@ -31,9 +31,9 @@
 ! data is moved with hipMemcpy + c_loc.
 !
 ! NOTE: hipSOLVER getrf needs an explicit workspace (hipsolverDgetrf_bufferSize
-! -> hipMalloc(dWork)). Its devInfo output is written to DEVICE memory: the
-! binding types devInfo as an integer(c_int), so it is backed by a device
-! allocation (dInfo), viewed via c_f_pointer, and passed as dInfo_p(1).
+! -> hipMalloc(dWork)). Its devInfo output is written to DEVICE memory, so it
+! is backed by a device allocation (dInfo), viewed via c_f_pointer, and passed
+! as c_loc(dInfo_p(1)).
 !!!!!!!!!!!!!!/
 !
 program hipsolver_dgetrf
@@ -60,7 +60,7 @@ program hipsolver_dgetrf
   integer(c_size_t) :: size_A = 9
 
   type(c_ptr) :: dA, dIpiv, dWork, dInfo   ! dInfo: device memory for devInfo
-  integer(c_int), pointer :: dInfo_p(:)    ! typed view of dInfo for the by-ref arg
+  integer(c_int), pointer :: dInfo_p(:)    ! typed view of dInfo
   type(c_ptr) :: handle = c_null_ptr
   integer(c_int) :: lwork
 
@@ -75,7 +75,7 @@ program hipsolver_dgetrf
   call hipCheck(hipMalloc(dA, size_A * 8))
   call hipCheck(hipMalloc(dIpiv, int(N,c_size_t) * 4))
   call hipCheck(hipMalloc(dInfo, 4_c_size_t))
-  call c_f_pointer(dInfo, dInfo_p, shape=[1])   ! typed device view for the by-ref devInfo arg
+  call c_f_pointer(dInfo, dInfo_p, shape=[1])   ! typed device view of dInfo
   call hipCheck(hipMemcpy(dA, c_loc(hA(1,1)), size_A * 8, hipMemcpyHostToDevice))
 
   ! Query and allocate the workspace

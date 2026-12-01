@@ -50,7 +50,7 @@ program hip_sgemv
   type(c_ptr) :: da = c_null_ptr, dx = c_null_ptr, dy = c_null_ptr
 
   integer(c_size_t) :: Nabytes, Nxbytes, Nybytes
-  integer, parameter :: bytes_per_element = 4 !float precision
+  integer, parameter :: bytes_per_element = 4 ! single precision
 
   real :: error
   real, parameter :: error_max = 10*epsilon(error)
@@ -93,7 +93,7 @@ program hip_sgemv
   do i = 1,m
     error = abs(5.0 - y(i))
       if( error > 10*epsilon(error) )then
-        write(*,*) "FAILED! Error bigger than max! Error = ", error, "y(i) = ", y(i)
+        write(*,*) "FAILED! Error bigger than max! Error = ", error, " y(i) = ", y(i)
         call exit(1)
      end if
   end do

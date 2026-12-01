@@ -34,8 +34,8 @@
 ! reference matrix is needed.
 !
 ! f2003 style: device buffers are type(c_ptr) allocated by byte count; host
-! data is moved with hipMemcpy + c_loc. tau and devInfo are passed by reference
-! through c_f_pointer views of their device allocations.
+! data is moved with hipMemcpy + c_loc. tau and devInfo are passed as
+! c_loc of c_f_pointer views of their device allocations.
 !!!!!!!!!!!!!!/
 !
 program sormqr

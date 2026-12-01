@@ -44,7 +44,7 @@ program ccsrgeam
   implicit none
   integer :: i
 
-  ! A = [[1,0,2],[0,3,0],[4,0,5]] ; B = diag(10,20,30) ; C = A + B
+  ! A = [[1+i,0,2-i],[0,3,0],[4+2i,0,5-i]], B = diag(10+i,20-2i,30+3i), C = A + B
   integer(c_int), parameter :: M = 3, N = 3, nnz_A = 5, nnz_B = 3
 
   integer(c_int), target :: h_row_ptr_A(4) = (/0, 2, 3, 5/)

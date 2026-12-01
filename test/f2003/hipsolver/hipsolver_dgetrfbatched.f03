@@ -114,7 +114,7 @@ program dgetrfbatched
      end if
   end do
 
-  ! Solve A x = b with the factors (hInfo is a host scalar)
+  ! Solve A x = b with the factors (hInfoGetrs is a host scalar)
   hInfoGetrs = -1
   call hipsolverCheck(hipsolverDgetrsBatched(handle, HIPSOLVER_OP_N, N, nrhs, dAarray, lda, &
        dIpiv, strideP, dBarray, ldb, dWork, lwork, c_loc(hInfoGetrs), batch))

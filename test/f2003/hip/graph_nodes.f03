@@ -31,8 +31,8 @@
 ! (H2D then D2H) linked with an explicit dependency, then instantiated and
 ! launched. Exercises hipGraphCreate, hipGraphAddMemcpyNode1D,
 ! hipGraphAddDependencies, hipGraphGetNodes (with and without its optional
-! nodes argument), hipGraphInstantiate,
-! hipGraphLaunch, hipGraphExecDestroy and hipGraphDestroy.
+! nodes argument), hipGraphInstantiate, hipGraphLaunch, hipGraphExecDestroy and
+! hipGraphDestroy.
 !!!!!!!!!!!!!!
 !
 program graph_nodes
@@ -84,7 +84,7 @@ program graph_nodes
      call exit(1)
   end if
 
-  ! Then fetch the nodes: pass an array and its capacity in numnodes; on return
+  ! Then fetch the nodes: pass an array and its capacity in numnodes. On return
   ! numnodes holds the actual count.
   numnodes = size(nodes_out, kind=c_size_t)
   call hipCheck(hipGraphGetNodes(graph, nodes_out(1), numnodes))

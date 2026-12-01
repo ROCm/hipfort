@@ -30,15 +30,15 @@
 ! Binding behaviour checked: hipStreamGetCaptureInfo_v2_spt gets the optional
 ! arguments of its base routine hipStreamGetCaptureInfo_v2:
 !
-!   * _typed (status as an enum variable): called with only the status, the
+!   * _typed (status as an enum variable): called with only the status, so the
 !     id_out, graph_out, dependencies_out and numDependencies_out it omits are
-!     passed as NULL; called again with id_out present;
+!     passed as NULL. Called again with id_out present.
 !   * _opt (outputs as type(c_ptr) addresses, graph_out and dependencies_out
 !     optional): called with graph_out present and dependencies_out absent.
 !
 ! hipStreamGetCaptureInfo_spt (_typed, pId optional) is called both ways too.
 ! Inside a capture every query must report Active and the same capture id as
-! the base hipStreamGetCaptureInfo_v2; outputs are primed with sentinels.
+! the base hipStreamGetCaptureInfo_v2. Outputs are primed with sentinels.
 !!!!!!!!!!!!!!
 !
 program stream_capture_info_spt_opt

@@ -63,7 +63,7 @@ program hip_zgemm_strided_batched
 
   write(*,"(a)",advance="no") "-- Running test 'ZGEMM_STRIDED_BATCHED_devptr' (Fortran 2003 interfaces) - "
 
-  ! hipBLAS defaults to host pointer mode: no set-pointer-mode call needed
+  ! Create hipBLAS handle
   call hipblasCheck(hipblasCreate(handle))
   
   ! Switch to device pointer mode and stage the scalars in device memory

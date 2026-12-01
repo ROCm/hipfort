@@ -56,7 +56,7 @@ program test_rocsolver_zhegvdx
         complex(r64), allocatable :: Z(:,:), Zref(:,:)
         real(r64),    allocatable :: W(:), Wref(:)
 
-        ! For the rocsolver
+        ! Device addresses for rocSOLVER
         integer(i32) :: device_id
         type(c_ptr)  :: dA, dB, dW, dZ, dInfo
 
@@ -68,16 +68,28 @@ program test_rocsolver_zhegvdx
         allocate(A_lapack(n,n), B_lapack(n,n))
 
         A_lapack = reshape([ &
-                (12.952260828249717, 0.0), (-0.8136520598298568, -1.207368113317406), (6.021437566362058, -1.530839969546172), &
-                (-0.8136520598298568, 1.207368113317406), (4.084378436292846, 0.0), (0.862574753601529, -0.5636477131011359), &
-                (6.021437566362058, 1.530839969546172), (0.862574753601529, 0.5636477131011359), (13.110316501843691, 0.0) &
+                (12.952260828249717_r64, 0.0_r64), &
+                (-0.8136520598298568_r64, -1.207368113317406_r64), &
+                (6.021437566362058_r64, -1.530839969546172_r64), &
+                (-0.8136520598298568_r64, 1.207368113317406_r64), &
+                (4.084378436292846_r64, 0.0_r64), &
+                (0.862574753601529_r64, -0.5636477131011359_r64), &
+                (6.021437566362058_r64, 1.530839969546172_r64), &
+                (0.862574753601529_r64, 0.5636477131011359_r64), &
+                (13.110316501843691_r64, 0.0_r64) &
                 ], shape=[3,3], order=[2,1])
 
 
         B_lapack = reshape([ &
-                (4.769034939442435, 0.0), (2.9233910006323103, 2.248832817522154), (2.3758726221976016, 0.4747827863735063), &
-                (2.9233910006323103, -2.248832817522154), (13.323300302441238, 0.0), (3.5288683548091355, -1.5600560529683896), &
-                (2.3758726221976016, -0.4747827863735063), (3.5288683548091355, 1.5600560529683896), (13.826224543945107, 0.0) &
+                (4.769034939442435_r64, 0.0_r64), &
+                (2.9233910006323103_r64, 2.248832817522154_r64), &
+                (2.3758726221976016_r64, 0.4747827863735063_r64), &
+                (2.9233910006323103_r64, -2.248832817522154_r64), &
+                (13.323300302441238_r64, 0.0_r64), &
+                (3.5288683548091355_r64, -1.5600560529683896_r64), &
+                (2.3758726221976016_r64, -0.4747827863735063_r64), &
+                (3.5288683548091355_r64, 1.5600560529683896_r64), &
+                (13.826224543945107_r64, 0.0_r64) &
                 ], shape=[3,3], order=[2,1])
 
         ! rocsolver overwrites its inputs, so hand it device-resident copies.
@@ -135,7 +147,8 @@ program test_rocsolver_zhegvdx
                                  n, dA, n, dB, n, vl, vu, il, iu, c_loc(m), dW, dZ, n, dInfo)
         if (cerr /= rocblas_status_success) error stop "rocsolver_zhegvdx failed"
 
-        ! NOTE: it will be better to get the stream of the rocblas handler and sync that instead of the whole device
+        ! Synchronizing the stream of the rocBLAS handle would be enough. This
+        ! synchronizes the whole device for simplicity.
         cerr = hipDeviceSynchronize()
         if (cerr /= hipSuccess) error stop "hipDeviceSynchronize failed"
         !$omp end target data
@@ -151,7 +164,6 @@ program test_rocsolver_zhegvdx
         write(*,*) "Eigenvector 0 ", Z(:,1)
         write(*,*) "Eigenvector 1 ", Z(:,2)
 
-        !! We call our interface not the one provided
         cerr = rocblas_destroy_handle(handle)
         if (cerr /= rocblas_status_success) error stop "rocblas_destroy_handle failed"
 
@@ -163,13 +175,13 @@ program test_rocsolver_zhegvdx
         if (expected_m /= m) then
             error stop "Error(wrong number of states)"
         else
-            write(*,*) "Correct:  number of states"
+            write(*,*) "Correct: number of states"
         end if
 
         if (norm2(W(1:m) - Wref(1:m)) / norm2(Wref(1:m)) > rtol) then
             error stop "Error(wrong eigenvalues)"
         else
-            write(*,*) "Correct:  eigenvalues"
+            write(*,*) "Correct: eigenvalues"
         end if
 
         if (norm2(abs(Z(:,1:m)) - abs(Zref(:,1:m)))/norm2(abs(Zref(:,1:m))) > rtol) then

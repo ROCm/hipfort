@@ -45,7 +45,7 @@ program hipfftw_r2c_c2r_test
   integer :: j
   double precision :: error, max_error
 
-  write(*,"(a)",advance="no") "-- Running test 'hipfftw_r2c_c2r' (Fortran 2003) - "
+  write(*,"(a)",advance="no") "-- Running test 'hipfftw_r2c_c2r' (Fortran 2003 interfaces) - "
 
   ! Real signal: x[j] = 1 + 2*cos(2*pi*j/N) + 3*cos(2*pi*3*j/N)
   ! R2C output (Nc = N/2+1 complex values, 0-indexed):

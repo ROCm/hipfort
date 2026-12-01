@@ -38,7 +38,7 @@ program hip_dger
   ! Device-resident copies of the dual-mode scalars; the library reads them
   ! from device memory because the handle is in device pointer mode.
   type(c_ptr) :: d_alpha = c_null_ptr
-  integer, parameter :: bytes_per_element = 8 !double precision
+  integer, parameter :: bytes_per_element = 8 ! double precision
 
   double precision, allocatable, target, dimension(:) :: hx, hy, hA
 
@@ -72,7 +72,7 @@ program hip_dger
   call hipCheck(hipMalloc(dy,Nybytes))
   call hipCheck(hipMalloc(dA,Nbytes*n))
 
-  !Transfer from host to device
+  ! Transfer from host to device
   call hipCheck(hipMemcpy(dx, c_loc(hx(1)), Nbytes, hipMemcpyHostToDevice))
   call hipCheck(hipMemcpy(dy, c_loc(hy(1)), Nybytes, hipMemcpyHostToDevice))
   call hipCheck(hipMemcpy(dA, c_loc(hA(1)), Nbytes*n, hipMemcpyHostToDevice))
@@ -87,7 +87,7 @@ program hip_dger
   do i = 1,m*n
      error = abs(2.1d0 - hA(i))
      if( error > 10*epsilon(error) )then
-        write(*,*) "FAILED! Error bigger than max! Error = ", error, "hA(i) = ", hA(i)
+        write(*,*) "FAILED! Error bigger than max! Error = ", error, " hA(i) = ", hA(i)
         call exit(1)
      end if
   end do

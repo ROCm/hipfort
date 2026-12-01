@@ -60,7 +60,7 @@ program hipfft_c2c_2d_z
   call hipCheck(hipMalloc(dx, Nbytes))
   call hipCheck(hipMemcpy(dx, c_loc(hx(1)), Nbytes, hipMemcpyHostToDevice))
 
-  ! In-place 2D C2C plan over an Nx*Ny complex double grid; the direction is
+  ! In-place 2D C2C plan over an Nx*Ny complex double grid. The direction is
   ! supplied at exec time rather than at plan creation.
   call hipfftCheck(hipfftPlan2d(plan, Nx, Ny, HIPFFT_Z2Z))
 

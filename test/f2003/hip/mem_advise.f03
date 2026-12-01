@@ -28,8 +28,8 @@
 ! see: https://rocm.docs.amd.com/projects/HIP/en/latest/
 !
 ! Applies unified-memory hints to a managed allocation, reads them back with
-! hipMemRangeGetAttribute, then prefetches the range to the device and back to
-! the host and checks the data survives the migration.
+! hipMemRangeGetAttribute, then prefetches the range to the device, zeroes it
+! there, prefetches it back to the host and checks the host sees the zeros.
 !!!!!!!!!!!!!!
 !
 program mem_advise
@@ -82,7 +82,7 @@ program mem_advise
   call hipCheck(hipMemAdvise(mptr, nbytes, hipMemAdviseSetAccessedBy, 0))
   call check_range_attr(hipMemRangeAttributeAccessedBy, 0, "AccessedBy")
 
-  ! Migrate the range to the device, overwrite it there, then pull it back.
+  ! Migrate the range to the device, zero it there, then pull it back.
   call hipCheck(hipMemPrefetchAsync(mptr, nbytes, 0, stream))
   call hipCheck(hipStreamSynchronize(stream))
   call hipCheck(hipMemsetAsync(mptr, 0, nbytes, stream))

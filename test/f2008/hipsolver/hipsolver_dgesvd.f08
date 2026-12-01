@@ -30,9 +30,9 @@
 ! Computes the singular values of A (jobu = jobv = 'N', values only) and checks
 ! the convention-independent invariant sum(sigma_i^2) == ||A||_F^2.
 !
-! Note: jobu/jobv are `signed char` job codes passed by value; the hipfort
-! binding now types them as character(c_char) (they were previously type(c_ptr),
-! which made this routine uncallable). devInfo lives on the DEVICE.
+! Note: jobu/jobv are `signed char` job codes passed by value. The hipfort
+! binding types them as character(c_char), so a literal such as 'N' is passed
+! directly. devInfo lives on the DEVICE.
 !!!!!!!!!!!!!!
 !
 program hipsolver_dgesvd

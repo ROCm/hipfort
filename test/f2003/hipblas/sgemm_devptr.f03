@@ -28,9 +28,9 @@
 !
 ! Device-pointer-mode variant of sgemm.f03. The handle is switched to
 ! HIPBLAS_POINTER_MODE_DEVICE and alpha/beta are staged in device memory, so
-! hipBLAS reads the scalars with a device load rather than a host one. That is
-! what exercises the type(c_ptr),value scalar binding end to end; the host-mode
-! sibling only proves it compiles.
+! hipBLAS reads the scalars with a device load rather than a host one. This
+! exercises the type(c_ptr),value scalar binding with a device address.
+! sgemm.f03 covers the host address.
 !
 ! hc_exact is still computed from the HOST alpha/beta, so a library that read
 ! the scalars from host memory would produce a wrong answer rather than pass.
@@ -62,7 +62,7 @@ program hip_sgemm_devptr
   type(c_ptr) :: da = c_null_ptr, db = c_null_ptr, dc = c_null_ptr
   type(c_ptr) :: handle = c_null_ptr
 
-  integer, parameter :: bytes_per_element = 4 !single precision
+  integer, parameter :: bytes_per_element = 4 ! single precision
   integer(c_size_t) :: Nabytes, Nbbytes, Ncbytes
 
   integer :: i
@@ -109,7 +109,7 @@ program hip_sgemm_devptr
   call hipCheck(hipMalloc(db,Nbbytes))
   call hipCheck(hipMalloc(dc,Ncbytes))
 
-  !Transfer from host to device
+  ! Transfer from host to device
   call hipCheck(hipMemcpy(da, c_loc(ha(1)), Nabytes, hipMemcpyHostToDevice))
   call hipCheck(hipMemcpy(db, c_loc(hb(1)), Nbbytes, hipMemcpyHostToDevice))
   call hipCheck(hipMemcpy(dc, c_loc(hc(1)), Ncbytes, hipMemcpyHostToDevice))

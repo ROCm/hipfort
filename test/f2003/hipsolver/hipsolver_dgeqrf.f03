@@ -33,10 +33,10 @@
 ! output, form R**T * R, and compare against A0**T * A0 computed on the host.
 !
 ! f2003 style: device buffers are type(c_ptr) allocated by byte count; host
-! data is moved with hipMemcpy + c_loc. The generic hipsolverDgeqrf resolves
-! to the raw bind(c) interface, whose tau and devInfo arguments are passed by
-! reference; we view the device allocations with c_f_pointer so a scalar/array
-! target can be handed to those arguments.
+! data is moved with hipMemcpy + c_loc. The call passes type(c_ptr) values, so
+! the generic hipsolverDgeqrf resolves to the raw bind(c) interface. tau and
+! devInfo are viewed with c_f_pointer and passed as c_loc of their first
+! element.
 !!!!!!!!!!!!!!/
 !
 program dgeqrf
