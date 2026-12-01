@@ -10440,7 +10440,7 @@ module hipfort
   !> passed as nullptr. This API is marked as beta, meaning, while this is feature complete, it is
   !> still
   !> open to changes and may have outstanding issues.
-  interface hipStreamBeginCaptureToGraph
+  interface
 #ifdef USE_CUDA_NAMES
     function hipStreamBeginCaptureToGraph_(stream,graph,dependencies,dependencyData, &
         numDependencies,mode) &
@@ -10455,11 +10455,16 @@ module hipfort
       integer(c_int) :: hipStreamBeginCaptureToGraph_
       type(c_ptr),value :: stream
       type(c_ptr),value :: graph
-      type(c_ptr) :: dependencies
-      type(hipGraphEdgeData) :: dependencyData
+      type(c_ptr),value :: dependencies
+      type(c_ptr),value :: dependencyData
       integer(c_size_t),value :: numDependencies
       integer(c_int),value :: mode
     end function
+  end interface
+
+  interface hipStreamBeginCaptureToGraph
+
+    module procedure hipStreamBeginCaptureToGraph_opt
   end interface
 
   !>  @brief Ends capture on a stream, returning the captured graph.
@@ -12259,7 +12264,7 @@ module hipfort
   !>  @param [in] numDependencies  - The number of dependencies
   !>  @param [in] dev_ptr          - Pointer to the memory to be freed
   !>  @returns `hipSuccess`, `hipErrorInvalidValue`
-  interface hipGraphAddMemFreeNode
+  interface
 #ifdef USE_CUDA_NAMES
     function hipGraphAddMemFreeNode_(pGraphNode,graph,pDependencies,numDependencies,dev_ptr) &
         bind(c, name="cudaGraphAddMemFreeNode")
@@ -12272,10 +12277,15 @@ module hipfort
       integer(c_int) :: hipGraphAddMemFreeNode_
       type(c_ptr) :: pGraphNode
       type(c_ptr),value :: graph
-      type(c_ptr) :: pDependencies
+      type(c_ptr),value :: pDependencies
       integer(c_size_t),value :: numDependencies
       type(c_ptr),value :: dev_ptr
     end function
+  end interface
+
+  interface hipGraphAddMemFreeNode
+
+    module procedure hipGraphAddMemFreeNode_opt
   end interface
 
   !>  @brief Returns parameters for memory free node
@@ -12853,7 +12863,7 @@ module hipfort
   !>  @param [in]  dptr - Pointer to the memory to be freed
   !>  @returns `hipSuccess`, `hipErrorInvalidValue`
 #ifndef USE_CUDA_NAMES
-  interface hipDrvGraphAddMemFreeNode
+  interface
     function hipDrvGraphAddMemFreeNode_(phGraphNode,hGraph,dependencies,numDependencies,dptr) &
         bind(c, name="hipDrvGraphAddMemFreeNode")
       import
@@ -12861,10 +12871,15 @@ module hipfort
       integer(c_int) :: hipDrvGraphAddMemFreeNode_
       type(c_ptr) :: phGraphNode
       type(c_ptr),value :: hGraph
-      type(c_ptr) :: dependencies
+      type(c_ptr),value :: dependencies
       integer(c_size_t),value :: numDependencies
       type(c_ptr),value :: dptr
     end function
+  end interface
+
+  interface hipDrvGraphAddMemFreeNode
+
+    module procedure hipDrvGraphAddMemFreeNode_opt
   end interface
 #endif
 
@@ -15170,6 +15185,27 @@ module hipfort
     end function
 
 #endif
+    function hipStreamBeginCaptureToGraph_opt(stream,graph,dependencies,dependencyData, &
+        numDependencies,mode)
+      implicit none
+      integer(kind(hipSuccess)) :: hipStreamBeginCaptureToGraph_opt
+      type(c_ptr), value :: stream
+      type(c_ptr), value :: graph
+      type(c_ptr),optional,target :: dependencies(*)
+      type(hipGraphEdgeData),optional,target :: dependencyData(*)
+      integer(c_size_t) :: numDependencies
+      integer(kind(hipStreamCaptureModeGlobal)) :: mode
+      type(c_ptr) :: dependencies__p
+      type(c_ptr) :: dependencyData__p
+      !
+      dependencies__p = c_null_ptr
+      if (present(dependencies)) dependencies__p = c_loc(dependencies(1))
+      dependencyData__p = c_null_ptr
+      if (present(dependencyData)) dependencyData__p = c_loc(dependencyData(1))
+      hipStreamBeginCaptureToGraph_opt = hipStreamBeginCaptureToGraph_(stream,graph, &
+        dependencies__p,dependencyData__p,numDependencies,mode)
+    end function
+
 #ifndef USE_CUDA_NAMES
     function hipStreamGetCaptureInfo_typed(stream,pCaptureStatus,pId)
       implicit none
@@ -15257,16 +15293,16 @@ module hipfort
       implicit none
       integer(kind(hipSuccess)) :: hipGraphGetEdges_opt
       type(c_ptr), value :: graph
-      type(c_ptr),optional,target :: from
-      type(c_ptr),optional,target :: to
+      type(c_ptr),optional,target :: from(*)
+      type(c_ptr),optional,target :: to(*)
       type(c_ptr),value :: numEdges
       type(c_ptr) :: from__p
       type(c_ptr) :: to__p
       !
       from__p = c_null_ptr
-      if (present(from)) from__p = c_loc(from)
+      if (present(from)) from__p = c_loc(from(1))
       to__p = c_null_ptr
-      if (present(to)) to__p = c_loc(to)
+      if (present(to)) to__p = c_loc(to(1))
       hipGraphGetEdges_opt = hipGraphGetEdges_(graph,from__p,to__p,numEdges)
     end function
 
@@ -15274,16 +15310,16 @@ module hipfort
       implicit none
       integer(kind(hipSuccess)) :: hipGraphGetEdges_typed
       type(c_ptr), value :: graph
-      type(c_ptr),optional,target :: from
-      type(c_ptr),optional,target :: to
+      type(c_ptr),optional,target :: from(*)
+      type(c_ptr),optional,target :: to(*)
       integer(c_size_t),target :: numEdges
       type(c_ptr) :: from__p
       type(c_ptr) :: to__p
       !
       from__p = c_null_ptr
-      if (present(from)) from__p = c_loc(from)
+      if (present(from)) from__p = c_loc(from(1))
       to__p = c_null_ptr
-      if (present(to)) to__p = c_loc(to)
+      if (present(to)) to__p = c_loc(to(1))
       hipGraphGetEdges_typed = hipGraphGetEdges_(graph,from__p,to__p,c_loc(numEdges))
     end function
 
@@ -15292,12 +15328,12 @@ module hipfort
       implicit none
       integer(kind(hipSuccess)) :: hipGraphGetNodes_opt
       type(c_ptr), value :: graph
-      type(c_ptr),optional,target :: nodes
+      type(c_ptr),optional,target :: nodes(*)
       type(c_ptr),value :: numNodes
       type(c_ptr) :: nodes__p
       !
       nodes__p = c_null_ptr
-      if (present(nodes)) nodes__p = c_loc(nodes)
+      if (present(nodes)) nodes__p = c_loc(nodes(1))
       hipGraphGetNodes_opt = hipGraphGetNodes_(graph,nodes__p,numNodes)
     end function
 
@@ -15305,12 +15341,12 @@ module hipfort
       implicit none
       integer(kind(hipSuccess)) :: hipGraphGetNodes_typed
       type(c_ptr), value :: graph
-      type(c_ptr),optional,target :: nodes
+      type(c_ptr),optional,target :: nodes(*)
       integer(c_size_t),target :: numNodes
       type(c_ptr) :: nodes__p
       !
       nodes__p = c_null_ptr
-      if (present(nodes)) nodes__p = c_loc(nodes)
+      if (present(nodes)) nodes__p = c_loc(nodes(1))
       hipGraphGetNodes_typed = hipGraphGetNodes_(graph,nodes__p,c_loc(numNodes))
     end function
 
@@ -15318,12 +15354,12 @@ module hipfort
       implicit none
       integer(kind(hipSuccess)) :: hipGraphGetRootNodes_opt
       type(c_ptr), value :: graph
-      type(c_ptr),optional,target :: pRootNodes
+      type(c_ptr),optional,target :: pRootNodes(*)
       type(c_ptr),value :: pNumRootNodes
       type(c_ptr) :: pRootNodes__p
       !
       pRootNodes__p = c_null_ptr
-      if (present(pRootNodes)) pRootNodes__p = c_loc(pRootNodes)
+      if (present(pRootNodes)) pRootNodes__p = c_loc(pRootNodes(1))
       hipGraphGetRootNodes_opt = hipGraphGetRootNodes_(graph,pRootNodes__p,pNumRootNodes)
     end function
 
@@ -15331,12 +15367,12 @@ module hipfort
       implicit none
       integer(kind(hipSuccess)) :: hipGraphGetRootNodes_typed
       type(c_ptr), value :: graph
-      type(c_ptr),optional,target :: pRootNodes
+      type(c_ptr),optional,target :: pRootNodes(*)
       integer(c_size_t),target :: pNumRootNodes
       type(c_ptr) :: pRootNodes__p
       !
       pRootNodes__p = c_null_ptr
-      if (present(pRootNodes)) pRootNodes__p = c_loc(pRootNodes)
+      if (present(pRootNodes)) pRootNodes__p = c_loc(pRootNodes(1))
       hipGraphGetRootNodes_typed = hipGraphGetRootNodes_(graph,pRootNodes__p,c_loc(pNumRootNodes))
     end function
 
@@ -15345,12 +15381,12 @@ module hipfort
       implicit none
       integer(kind(hipSuccess)) :: hipGraphNodeGetDependencies_opt
       type(c_ptr), value :: node
-      type(c_ptr),optional,target :: pDependencies
+      type(c_ptr),optional,target :: pDependencies(*)
       type(c_ptr),value :: pNumDependencies
       type(c_ptr) :: pDependencies__p
       !
       pDependencies__p = c_null_ptr
-      if (present(pDependencies)) pDependencies__p = c_loc(pDependencies)
+      if (present(pDependencies)) pDependencies__p = c_loc(pDependencies(1))
       hipGraphNodeGetDependencies_opt = hipGraphNodeGetDependencies_(node,pDependencies__p, &
         pNumDependencies)
     end function
@@ -15359,12 +15395,12 @@ module hipfort
       implicit none
       integer(kind(hipSuccess)) :: hipGraphNodeGetDependencies_typed
       type(c_ptr), value :: node
-      type(c_ptr),optional,target :: pDependencies
+      type(c_ptr),optional,target :: pDependencies(*)
       integer(c_size_t),target :: pNumDependencies
       type(c_ptr) :: pDependencies__p
       !
       pDependencies__p = c_null_ptr
-      if (present(pDependencies)) pDependencies__p = c_loc(pDependencies)
+      if (present(pDependencies)) pDependencies__p = c_loc(pDependencies(1))
       hipGraphNodeGetDependencies_typed = hipGraphNodeGetDependencies_(node,pDependencies__p, &
         c_loc(pNumDependencies))
     end function
@@ -15375,12 +15411,12 @@ module hipfort
       implicit none
       integer(kind(hipSuccess)) :: hipGraphNodeGetDependentNodes_opt
       type(c_ptr), value :: node
-      type(c_ptr),optional,target :: pDependentNodes
+      type(c_ptr),optional,target :: pDependentNodes(*)
       type(c_ptr),value :: pNumDependentNodes
       type(c_ptr) :: pDependentNodes__p
       !
       pDependentNodes__p = c_null_ptr
-      if (present(pDependentNodes)) pDependentNodes__p = c_loc(pDependentNodes)
+      if (present(pDependentNodes)) pDependentNodes__p = c_loc(pDependentNodes(1))
       hipGraphNodeGetDependentNodes_opt = hipGraphNodeGetDependentNodes_(node,pDependentNodes__p, &
         pNumDependentNodes)
     end function
@@ -15389,12 +15425,12 @@ module hipfort
       implicit none
       integer(kind(hipSuccess)) :: hipGraphNodeGetDependentNodes_typed
       type(c_ptr), value :: node
-      type(c_ptr),optional,target :: pDependentNodes
+      type(c_ptr),optional,target :: pDependentNodes(*)
       integer(c_size_t),target :: pNumDependentNodes
       type(c_ptr) :: pDependentNodes__p
       !
       pDependentNodes__p = c_null_ptr
-      if (present(pDependentNodes)) pDependentNodes__p = c_loc(pDependentNodes)
+      if (present(pDependentNodes)) pDependentNodes__p = c_loc(pDependentNodes(1))
       hipGraphNodeGetDependentNodes_typed = hipGraphNodeGetDependentNodes_(node, &
         pDependentNodes__p,c_loc(pNumDependentNodes))
     end function
@@ -15432,6 +15468,22 @@ module hipfort
     end function
 
 #endif
+    function hipGraphAddMemFreeNode_opt(pGraphNode,graph,pDependencies,numDependencies,dev_ptr)
+      implicit none
+      integer(kind(hipSuccess)) :: hipGraphAddMemFreeNode_opt
+      type(c_ptr) :: pGraphNode
+      type(c_ptr), value :: graph
+      type(c_ptr),optional,target :: pDependencies(*)
+      integer(c_size_t) :: numDependencies
+      type(c_ptr), value :: dev_ptr
+      type(c_ptr) :: pDependencies__p
+      !
+      pDependencies__p = c_null_ptr
+      if (present(pDependencies)) pDependencies__p = c_loc(pDependencies(1))
+      hipGraphAddMemFreeNode_opt = hipGraphAddMemFreeNode_(pGraphNode,graph,pDependencies__p, &
+        numDependencies,dev_ptr)
+    end function
+
     function hipGraphNodeGetEnabled_typed(hGraphExec,hNode,isEnabled)
       implicit none
       integer(kind(hipSuccess)) :: hipGraphNodeGetEnabled_typed
@@ -15442,6 +15494,24 @@ module hipfort
       hipGraphNodeGetEnabled_typed = hipGraphNodeGetEnabled_(hGraphExec,hNode,c_loc(isEnabled))
     end function
 
+#ifndef USE_CUDA_NAMES
+    function hipDrvGraphAddMemFreeNode_opt(phGraphNode,hGraph,dependencies,numDependencies,dptr)
+      implicit none
+      integer(kind(hipSuccess)) :: hipDrvGraphAddMemFreeNode_opt
+      type(c_ptr) :: phGraphNode
+      type(c_ptr), value :: hGraph
+      type(c_ptr),optional,target :: dependencies(*)
+      integer(c_size_t) :: numDependencies
+      type(c_ptr), value :: dptr
+      type(c_ptr) :: dependencies__p
+      !
+      dependencies__p = c_null_ptr
+      if (present(dependencies)) dependencies__p = c_loc(dependencies(1))
+      hipDrvGraphAddMemFreeNode_opt = hipDrvGraphAddMemFreeNode_(phGraphNode,hGraph, &
+        dependencies__p,numDependencies,dptr)
+    end function
+
+#endif
 #ifndef USE_CUDA_NAMES
     function hipMemGetAccess_typed(flags,location,ptr)
       implicit none

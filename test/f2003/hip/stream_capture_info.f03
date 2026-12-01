@@ -141,7 +141,7 @@ program stream_capture_info
   call hipCheck(hipGraphAddEmptyNode(emptynode, graph, c_null_ptr, 0_c_size_t))
 
   numnodes = size(nodes_out, kind=c_size_t)
-  call hipCheck(hipGraphGetNodes(graph, nodes_out(1), numnodes))
+  call hipCheck(hipGraphGetNodes(graph, nodes_out, numnodes))
   if (numnodes /= 2) then
      write(*,*) "FAILED! captured graph holds ", numnodes, " nodes (expected 2)"
      call exit(1)

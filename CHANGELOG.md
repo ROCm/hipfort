@@ -21,6 +21,14 @@
   all the tutorials are stated once in *Using hipFORT*. The install page has an
   example with the HPE Cray compiler, including several compilers installed in
   one prefix.
+* The arrays of `hipGraphGetNodes`, `hipGraphGetEdges`, `hipGraphGetRootNodes`,
+  `hipGraphNodeGetDependencies`, `hipGraphNodeGetDependentNodes`,
+  `hipGraphAddMemFreeNode`, `hipDrvGraphAddMemFreeNode` and
+  `hipStreamBeginCaptureToGraph` are optional arrays. Omit the argument to pass
+  NULL (a count query, or no dependencies). Passing `c_null_ptr` in its place
+  no longer compiles: by reference, it reached HIP as a non-NULL address.
+  `hipStreamBeginCaptureToGraph` could not be called before, since HIP requires
+  a NULL `dependencyData`.
 
 ## hipfort 0.11.0 for ROCm 10.2.0
 

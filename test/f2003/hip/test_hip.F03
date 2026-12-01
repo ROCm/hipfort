@@ -86,17 +86,16 @@ program test_hip
   type(textureReference) :: v46
   real(c_float) :: v47
   type(hipMipmappedArray) :: v48
-  type(hipGraphEdgeData) :: v49
-  type(hipGraphInstantiateParams) :: v50
-  type(hipGraphNodeParams) :: v51
-  type(hipKernelNodeParams) :: v52
-  type(hipMemsetParams) :: v53
-  type(hipHostNodeParams) :: v54
-  type(hipMemAllocNodeParams) :: v55
-  type(hipExternalSemaphoreWaitNodeParams) :: v56
-  type(hipExternalSemaphoreSignalNodeParams) :: v57
-  type(hipMemAllocationProp) :: v58
-  type(hipArrayMapInfo) :: v59
+  type(hipGraphInstantiateParams) :: v49
+  type(hipGraphNodeParams) :: v50
+  type(hipKernelNodeParams) :: v51
+  type(hipMemsetParams) :: v52
+  type(hipHostNodeParams) :: v53
+  type(hipMemAllocNodeParams) :: v54
+  type(hipExternalSemaphoreWaitNodeParams) :: v55
+  type(hipExternalSemaphoreSignalNodeParams) :: v56
+  type(hipMemAllocationProp) :: v57
+  type(hipArrayMapInfo) :: v58
 
   ! Always .false., but not foldable by the compiler, so every guarded
   ! call is compiled and linked yet never run (no null-pointer segfaults).
@@ -477,7 +476,7 @@ program test_hip
     if (never) v0 = hipGetStreamDeviceId_(v2)
 #endif
     if (never) v0 = hipStreamBeginCapture_(v2, v0)
-    if (never) v0 = hipStreamBeginCaptureToGraph_(v2, v2, v2, v49, v4, v0)
+    if (never) v0 = hipStreamBeginCaptureToGraph_(v2, v2, v2, v2, v4, v0)
     if (never) v0 = hipStreamEndCapture_(v2, v2)
 #ifndef USE_CUDA_NAMES
     if (never) v0 = hipStreamGetCaptureInfo_(v2, v2, v2)
@@ -507,25 +506,25 @@ program test_hip
     if (never) v0 = hipGraphNodeFindInClone_(v2, v2, v2)
     if (never) v0 = hipGraphInstantiate_(v2, v2, v2, v2, v4)
     if (never) v0 = hipGraphInstantiateWithFlags_(v2, v2, v10)
-    if (never) v0 = hipGraphInstantiateWithParams_(v2, v2, v50)
+    if (never) v0 = hipGraphInstantiateWithParams_(v2, v2, v49)
     if (never) v0 = hipGraphLaunch_(v2, v2)
     if (never) v0 = hipGraphUpload_(v2, v2)
 #ifndef USE_CUDA_NAMES
-    if (never) v0 = hipGraphAddNode_(v2, v2, v2, v4, v51)
+    if (never) v0 = hipGraphAddNode_(v2, v2, v2, v4, v50)
 #endif
     if (never) v0 = hipGraphExecGetFlags_(v2, v2)
 #ifndef USE_CUDA_NAMES
-    if (never) v0 = hipGraphNodeSetParams_(v2, v51)
-    if (never) v0 = hipGraphExecNodeSetParams_(v2, v2, v51)
+    if (never) v0 = hipGraphNodeSetParams_(v2, v50)
+    if (never) v0 = hipGraphExecNodeSetParams_(v2, v2, v50)
 #endif
     if (never) v0 = hipGraphExecDestroy_(v2)
 #ifndef USE_CUDA_NAMES
     if (never) v0 = hipGraphExecUpdate_(v2, v2, v2, v2)
 #endif
-    if (never) v0 = hipGraphAddKernelNode_(v2, v2, v2, v4, v52)
-    if (never) v0 = hipGraphKernelNodeGetParams_(v2, v52)
-    if (never) v0 = hipGraphKernelNodeSetParams_(v2, v52)
-    if (never) v0 = hipGraphExecKernelNodeSetParams_(v2, v2, v52)
+    if (never) v0 = hipGraphAddKernelNode_(v2, v2, v2, v4, v51)
+    if (never) v0 = hipGraphKernelNodeGetParams_(v2, v51)
+    if (never) v0 = hipGraphKernelNodeSetParams_(v2, v51)
+    if (never) v0 = hipGraphExecKernelNodeSetParams_(v2, v2, v51)
 #ifndef USE_CUDA_NAMES
     if (never) v0 = hipDrvGraphAddMemcpyNode_(v2, v2, v2, v4, v30, v2)
 #endif
@@ -544,14 +543,14 @@ program test_hip
     if (never) v0 = hipGraphAddMemcpyNodeToSymbol_(v2, v2, v2, v4, v2, v2, v4, v4, v0)
     if (never) v0 = hipGraphMemcpyNodeSetParamsToSymbol_(v2, v2, v2, v4, v4, v0)
     if (never) v0 = hipGraphExecMemcpyNodeSetParamsToSymbol_(v2, v2, v2, v2, v4, v4, v0)
-    if (never) v0 = hipGraphAddMemsetNode_(v2, v2, v2, v4, v53)
-    if (never) v0 = hipGraphMemsetNodeGetParams_(v2, v53)
-    if (never) v0 = hipGraphMemsetNodeSetParams_(v2, v53)
-    if (never) v0 = hipGraphExecMemsetNodeSetParams_(v2, v2, v53)
-    if (never) v0 = hipGraphAddHostNode_(v2, v2, v2, v4, v54)
-    if (never) v0 = hipGraphHostNodeGetParams_(v2, v54)
-    if (never) v0 = hipGraphHostNodeSetParams_(v2, v54)
-    if (never) v0 = hipGraphExecHostNodeSetParams_(v2, v2, v54)
+    if (never) v0 = hipGraphAddMemsetNode_(v2, v2, v2, v4, v52)
+    if (never) v0 = hipGraphMemsetNodeGetParams_(v2, v52)
+    if (never) v0 = hipGraphMemsetNodeSetParams_(v2, v52)
+    if (never) v0 = hipGraphExecMemsetNodeSetParams_(v2, v2, v52)
+    if (never) v0 = hipGraphAddHostNode_(v2, v2, v2, v4, v53)
+    if (never) v0 = hipGraphHostNodeGetParams_(v2, v53)
+    if (never) v0 = hipGraphHostNodeSetParams_(v2, v53)
+    if (never) v0 = hipGraphExecHostNodeSetParams_(v2, v2, v53)
     if (never) v0 = hipGraphAddChildGraphNode_(v2, v2, v2, v4, v2)
     if (never) v0 = hipGraphChildGraphNodeGetGraph_(v2, v2)
     if (never) v0 = hipGraphExecChildGraphNodeSetParams_(v2, v2, v2)
@@ -564,8 +563,8 @@ program test_hip
     if (never) v0 = hipGraphEventWaitNodeGetEvent_(v2, v2)
     if (never) v0 = hipGraphEventWaitNodeSetEvent_(v2, v2)
     if (never) v0 = hipGraphExecEventWaitNodeSetEvent_(v2, v2, v2)
-    if (never) v0 = hipGraphAddMemAllocNode_(v2, v2, v2, v4, v55)
-    if (never) v0 = hipGraphMemAllocNodeGetParams_(v2, v55)
+    if (never) v0 = hipGraphAddMemAllocNode_(v2, v2, v2, v4, v54)
+    if (never) v0 = hipGraphMemAllocNodeGetParams_(v2, v54)
     if (never) v0 = hipGraphAddMemFreeNode_(v2, v2, v2, v4, v2)
     if (never) v0 = hipGraphMemFreeNodeGetParams_(v2, v2)
     if (never) v0 = hipDeviceGetGraphMemAttribute_(v0, v0, v2)
@@ -580,32 +579,32 @@ program test_hip
     if (never) v0 = hipGraphKernelNodeCopyAttributes_(v2, v2)
     if (never) v0 = hipGraphNodeSetEnabled_(v2, v2, v0)
     if (never) v0 = hipGraphNodeGetEnabled_(v2, v2, v2)
-    if (never) v0 = hipGraphAddExternalSemaphoresWaitNode_(v2, v2, v2, v4, v56)
-    if (never) v0 = hipGraphAddExternalSemaphoresSignalNode_(v2, v2, v2, v4, v57)
-    if (never) v0 = hipGraphExternalSemaphoresSignalNodeSetParams_(v2, v57)
-    if (never) v0 = hipGraphExternalSemaphoresWaitNodeSetParams_(v2, v56)
-    if (never) v0 = hipGraphExternalSemaphoresSignalNodeGetParams_(v2, v57)
-    if (never) v0 = hipGraphExternalSemaphoresWaitNodeGetParams_(v2, v56)
-    if (never) v0 = hipGraphExecExternalSemaphoresSignalNodeSetParams_(v2, v2, v57)
-    if (never) v0 = hipGraphExecExternalSemaphoresWaitNodeSetParams_(v2, v2, v56)
+    if (never) v0 = hipGraphAddExternalSemaphoresWaitNode_(v2, v2, v2, v4, v55)
+    if (never) v0 = hipGraphAddExternalSemaphoresSignalNode_(v2, v2, v2, v4, v56)
+    if (never) v0 = hipGraphExternalSemaphoresSignalNodeSetParams_(v2, v56)
+    if (never) v0 = hipGraphExternalSemaphoresWaitNodeSetParams_(v2, v55)
+    if (never) v0 = hipGraphExternalSemaphoresSignalNodeGetParams_(v2, v56)
+    if (never) v0 = hipGraphExternalSemaphoresWaitNodeGetParams_(v2, v55)
+    if (never) v0 = hipGraphExecExternalSemaphoresSignalNodeSetParams_(v2, v2, v56)
+    if (never) v0 = hipGraphExecExternalSemaphoresWaitNodeSetParams_(v2, v2, v55)
 #ifndef USE_CUDA_NAMES
     if (never) v0 = hipDrvGraphMemcpyNodeGetParams_(v2, v30)
     if (never) v0 = hipDrvGraphMemcpyNodeSetParams_(v2, v30)
-    if (never) v0 = hipDrvGraphAddMemsetNode_(v2, v2, v2, v4, v53, v2)
+    if (never) v0 = hipDrvGraphAddMemsetNode_(v2, v2, v2, v4, v52, v2)
     if (never) v0 = hipDrvGraphAddMemFreeNode_(v2, v2, v2, v4, v2)
     if (never) v0 = hipDrvGraphExecMemcpyNodeSetParams_(v2, v2, v30, v2)
-    if (never) v0 = hipDrvGraphExecMemsetNodeSetParams_(v2, v2, v53, v2)
+    if (never) v0 = hipDrvGraphExecMemsetNodeSetParams_(v2, v2, v52, v2)
 #endif
     if (never) v0 = hipMemAddressFree_(v2, v4)
     if (never) v0 = hipMemAddressReserve_(v2, v4, v4, v2, v10)
-    if (never) v0 = hipMemCreate_(v2, v4, v58, v10)
+    if (never) v0 = hipMemCreate_(v2, v4, v57, v10)
     if (never) v0 = hipMemExportToShareableHandle_(v2, v2, v0, v10)
     if (never) v0 = hipMemGetAccess_(v2, v18, v2)
-    if (never) v0 = hipMemGetAllocationGranularity_(v2, v58, v0)
-    if (never) v0 = hipMemGetAllocationPropertiesFromHandle_(v58, v2)
+    if (never) v0 = hipMemGetAllocationGranularity_(v2, v57, v0)
+    if (never) v0 = hipMemGetAllocationPropertiesFromHandle_(v57, v2)
     if (never) v0 = hipMemImportFromShareableHandle_(v2, v2, v0)
     if (never) v0 = hipMemMap_(v2, v4, v4, v2, v10)
-    if (never) v0 = hipMemMapArrayAsync_(v59, v0, v2)
+    if (never) v0 = hipMemMapArrayAsync_(v58, v0, v2)
     if (never) v0 = hipMemRelease_(v2)
     if (never) v0 = hipMemRetainAllocationHandle_(v2, v2)
     if (never) v0 = hipMemSetAccess_(v2, v4, v19, v4)

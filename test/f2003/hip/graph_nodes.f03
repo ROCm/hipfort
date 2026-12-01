@@ -87,7 +87,7 @@ program graph_nodes
   ! Then fetch the nodes: pass an array and its capacity in numnodes. On return
   ! numnodes holds the actual count.
   numnodes = size(nodes_out, kind=c_size_t)
-  call hipCheck(hipGraphGetNodes(graph, nodes_out(1), numnodes))
+  call hipCheck(hipGraphGetNodes(graph, nodes_out, numnodes))
   if (numnodes /= 2) then
      write(*,*) "FAILED! graph node count = ", numnodes, " (expected 2)"
      call exit(1)
