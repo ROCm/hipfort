@@ -11,5 +11,5 @@
   tests in `test/`, which use the HIP binding). Found with `find_package(rccl-fortran)`; the
   archive and `.mod` files install per compiler under `<libdir>/fortran/<compiler>` and
   `<includedir>/fortran/<compiler>`, the tests under `<bindir>/rccl-fortran`.
-  The package sets `rccl_FORTRAN_LIBRARIES`, the target to link (`roc::rccl_fortran`), and
-  `rccl_FORTRAN_INCLUDE_DIRS`, the directory of its `.mod` files.
+  The package sets `rccl_Fortran_LIBRARIES`, the target to link (`roc::rccl_fortran`), and
+  `rccl_Fortran_INCLUDE_DIRS`, the directory of its `.mod` files.

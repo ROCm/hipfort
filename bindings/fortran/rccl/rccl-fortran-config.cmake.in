@@ -13,7 +13,7 @@ set(_rccl_built_dir "@RCCL_FORTRAN_COMPILER_DIR@")
 set(_rccl_libdir "@PACKAGE_RCCL_FORTRAN_LIBDIR@")
 set(_rccl_incdir "@PACKAGE_RCCL_FORTRAN_INCLUDEDIR@")
 
-set(rccl_FORTRAN_FOUND FALSE)
+set(rccl_Fortran_FOUND FALSE)
 
 if(NOT CMAKE_Fortran_COMPILER_LOADED)
   set(rccl-fortran_FOUND FALSE)
@@ -118,9 +118,9 @@ endif()
 
 # The target and the .mod directory, for a project that does not want to spell
 # the target's namespace or that passes the paths to another build system.
-set(rccl_FORTRAN_LIBRARIES roc::rccl_fortran)
-set(rccl_FORTRAN_INCLUDE_DIRS "${_rccl_incdir}/${_rccl_dir}")
+set(rccl_Fortran_LIBRARIES roc::rccl_fortran)
+set(rccl_Fortran_INCLUDE_DIRS "${_rccl_incdir}/${_rccl_dir}")
 
-set(rccl_FORTRAN_FOUND TRUE)
+set(rccl_Fortran_FOUND TRUE)
 
 check_required_components(rccl-fortran)
