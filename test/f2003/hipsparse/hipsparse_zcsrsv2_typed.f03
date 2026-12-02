@@ -30,7 +30,7 @@
 ! Solves the lower-triangular system L*x = alpha*f for x using the legacy
 ! csrsv2 API (bufferSize -> analysis -> solve, with a mat descriptor and a
 ! csrsv2Info object). The right-hand side f is built on the host from a known
-! complex solution (f = L*x) so the recovered x can be checked directly.
+! complex solution (f = L*x), so the solver must return alpha times it.
 !
 !   L (lower, CSR) has entries: (1,1), (2,1),(2,2), (3,1),(3,2),(3,3)
 !

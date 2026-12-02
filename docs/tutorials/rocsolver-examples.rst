@@ -6,63 +6,20 @@
 rocSOLVER examples
 ******************
 
-`rocSOLVER <https://rocm.docs.amd.com/projects/rocSOLVER/en/latest/>`_ is the AMD
-implementation of LAPACK for AMD GPUs. hipFORT exposes it through the
-``hipfort_rocsolver`` module, which mirrors the rocSOLVER C API one to one.
-rocSOLVER is built on rocBLAS and reuses its handle type, so every program also
-uses the ``hipfort_rocblas`` module for ``rocblas_create_handle`` and the rocBLAS
-enumerators.
+`rocSOLVER <https://rocm.docs.amd.com/projects/rocSOLVER/en/latest/>`_ is the
+LAPACK library of ROCm. The programs on this page go from LU and Cholesky
+factorizations to eigenvalue and singular value problems. For the same
+operations through an API that follows cuSOLVER, see the
+:doc:`hipSOLVER examples <hipsolver-examples>`.
 
-Every program on this page is complete and self-contained, and is built
-and run as part of the hipFORT test suite. The Fortran 2008 version of each
-program lives in ``test/f2008/rocsolver``. Most programs also have an
-equivalent Fortran 2003 version, which uses ``type(c_ptr)`` device pointers and
-explicit byte counts instead of Fortran array pointers, in
-``test/f2003/rocsolver``.
+Using rocSOLVER from hipFORT
+============================
 
-hipSOLVER offers the same functionality through an API that follows cuSOLVER;
-see the :doc:`hipSOLVER examples <hipsolver-examples>`.
-
-Each routine is provided in the four LAPACK precisions where it has
-them: ``s`` (real single), ``d`` (real double), ``c`` (complex single), and
-``z`` (complex double). This page shows the double-precision program of each
-group; the other precisions differ only in the host data type and the
-``rocsolver_`` prefix letter.
-
-Conventions
-===========
-
-rocSOLVER follows a small number of conventions that recur in every program:
-
-* **Column-major storage.** rocSOLVER matrices are column-major, which matches
-  Fortran's native array layout, so a Fortran 2-D array maps directly onto a
-  rocSOLVER matrix with leading dimension ``lda = size(A, 1)``.
-* **The** ``info`` **output lives in device memory.** rocSOLVER writes the
-  factorization status ``info`` to a *device* pointer, so the hipFORT binding
-  types that argument as ``type(c_ptr)``. Back it with a device allocation and
-  pass ``c_loc(dInfo)``; passing a host scalar faults on the GPU. For the
-  batched routines ``info`` is an array of ``batch_count`` integers on the
-  device.
-* **Pivots and scalar factors are device arrays.** Arguments such as ``ipiv``,
-  which holds the pivot indices or, for the QR routines, the Householder scalars
-  that LAPACK calls ``tau``, are outputs written on the device and are passed as
-  device buffers.
-* **Enumerators select variants.** ``rocblas_operation_none`` /
-  ``rocblas_operation_transpose`` choose whether a routine works on ``A`` or
-  ``A**T``, and ``rocblas_fill_upper`` / ``rocblas_fill_lower`` choose the
-  stored triangle; both come from ``hipfort_rocblas_enums``. The
-  ``rocblas_evect_*`` and ``rocblas_svect_*`` selectors, which choose whether
-  vectors are computed, are rocSOLVER enumerators from
-  ``hipfort_rocsolver_enums`` despite their prefix.
-* **Every call returns a status code.** The ``hipfort_check`` module provides
-  ``hipCheck`` for HIP calls, ``rocblasCheck`` for the rocBLAS handle calls, and
-  ``rocsolverCheck`` for rocSOLVER calls; all abort on failure.
-
-Building and running
-====================
-
-The programs need the ``rocsolver``, ``rocblas``, and ``hip`` hipFORT
-components:
+The interfaces are in ``hipfort_rocsolver``, which follows the rocSOLVER C API
+one to one, and the constants are in ``hipfort_rocsolver_enums``. rocSOLVER is
+built on rocBLAS and uses its handle type, so every program also uses
+``hipfort_rocblas`` for ``rocblas_create_handle`` and the rocBLAS constants.
+This is why the build needs the ``rocblas`` component as well:
 
 .. code-block:: cmake
 
@@ -71,174 +28,309 @@ components:
    add_executable(my_solver rocsolver_dgetrf.f08)
    target_link_libraries(my_solver PRIVATE hipfort::rocsolver hipfort::rocblas hipfort::hip)
 
-See :doc:`../how-to/using-hipfort` for the full set of build options.
+The rest of the setup is common to all the libraries and is covered in
+:ref:`hipfort-examples`. The ``getrf_batched``, ``getrf_64``, ``potri``,
+``gecon_lange`` and ``zhegvdx_nev`` programs on this page have no Fortran 2003
+version.
+
+Arguments and outputs
+=====================
+
+All the programs here are in double precision. The ``s``, ``c`` and ``z``
+versions only differ in the host data type and the letter after
+``rocsolver_``. Matrices are column-major, like Fortran arrays, so a
+two-dimensional Fortran array is a rocSOLVER matrix with leading dimension
+``lda = size(A, 1)``.
+
+rocSOLVER writes the status ``info`` to *device* memory, so the binding declares
+it as ``type(c_ptr)``. Allocate it on the device and pass ``c_loc(dInfo)``. A
+host scalar makes the GPU fault. In the batched routines, ``info`` is a device
+array of ``batch_count`` integers.
+
+Other outputs such as ``ipiv`` are also written on the device and passed as
+device buffers. ``ipiv`` holds the pivot indices or, in the QR routines, the
+Householder scalars that LAPACK calls ``tau``.
+
+The constants that choose between ``A`` and ``A**T``
+(``rocblas_operation_none``, ``rocblas_operation_transpose``) and the stored
+triangle (``rocblas_fill_upper``, ``rocblas_fill_lower``) come from
+``hipfort_rocblas_enums``. The ``rocblas_evect_*`` and ``rocblas_svect_*``
+values, which choose whether vectors are computed, belong to rocSOLVER despite
+their prefix. They are in ``hipfort_rocsolver_enums``.
 
 LU factorization and solve
 ==========================
 
-``getrf`` computes the LU factorization ``A = P*L*U`` with partial pivoting,
-writing the factors in place over ``A`` and the pivot indices into ``ipiv``.
-The program factorizes a matrix and checks the packed factors and the pivot
-indices against reference values.
+``getrf`` computes the LU factorization ``A = P*L*U`` with partial pivoting.
+The factors overwrite ``A`` and the pivot indices go to ``ipiv``. The program
+checks both against reference values.
 
 .. literalinclude:: ../../test/f2008/rocsolver/rocsolver_dgetrf.f08
    :language: fortran
+   :start-at: program dgetrf
 
-``getrs`` uses the factors and pivots from ``getrf`` to solve ``A*X = B``. The
-program picks a known solution ``x``, forms ``b = A*x``, factorizes, solves, and
-checks that the recovered ``X`` matches ``x``.
+``getrs`` solves ``A*X = B`` with the factors and pivots from ``getrf``. The
+program forms ``b = A*x`` for a known ``x``, factorizes, solves, and checks that
+it gets ``x`` back.
 
 .. literalinclude:: ../../test/f2008/rocsolver/rocsolver_dgetrs.f08
    :language: fortran
+   :start-at: program dgetrs
 
-The ``getrf_npvt`` variant factorizes without pivoting (valid when no row
-interchanges are needed, as for a diagonally dominant matrix), and ``getf2`` is
-the unblocked kernel with the same interface. See
+``getrf_npvt`` factorizes without pivoting, which is valid when no row
+interchanges are needed, as for a diagonally dominant matrix. ``getf2`` is the
+unblocked kernel, with the same interface. See
 ``test/f2008/rocsolver/rocsolver_dgetrf_npvt.f08`` and
 ``rocsolver_dgetf2.f08``.
 
 Batched LU
 ==========
 
-rocSOLVER factorizes many matrices with one call in two forms. The
-*array-of-pointers* form, ``getrf_batched``, takes ``A`` as a device array of
-per-matrix device pointers, ``ipiv`` as one device buffer with a per-matrix
-stride (``strideP``), and ``info`` as a device array indexed by batch.
+rocSOLVER can factorize many matrices in one call, in two forms. The batched
+form, ``getrf_batched``, takes ``A`` as a device array of device pointers, one
+per matrix. ``ipiv`` is a single device buffer with a stride ``strideP`` between
+matrices, and ``info`` is a device array with one entry per matrix.
 
 .. literalinclude:: ../../test/f2008/rocsolver/rocsolver_dgetrf_batched.f08
    :language: fortran
+   :start-at: program dgetrf_batched
 
-The *strided-batched* form, ``getrf_strided_batched``, instead stores the
-matrices contiguously in one device buffer and locates each by a fixed stride,
-which avoids building a pointer array. See
+The strided batched form, ``getrf_strided_batched``, stores the matrices one
+after the other in a single device buffer, at a fixed stride. There is no
+pointer array to build. See
 ``test/f2008/rocsolver/rocsolver_dgetrf_strided_batched.f08``.
 
 The 64-bit integer API
 ======================
 
-The ``_64`` routines accept 64-bit problem dimensions, pivots, and ``info`` for
-problems that exceed the 32-bit range. ``getrf_64`` performs the same
-factorization as ``getrf`` with ``integer(c_int64_t)`` dimensions. The ``_64``
-routines have the same Fortran array overloads as the 32-bit ones; this example
-passes all its device buffers, including the int64 ``ipiv`` and ``info``, as
-``type(c_ptr)``, so it calls the C binding.
+The ``_64`` routines take 64-bit dimensions, pivots and ``info``, for problems
+beyond the 32-bit range. ``getrf_64`` is ``getrf`` with ``integer(c_int64_t)``
+dimensions. The ``_64`` routines have the same Fortran array overloads as the
+32-bit ones. This program passes all its device buffers as ``type(c_ptr)``,
+including the 64-bit ``ipiv`` and ``info``, so it calls the C binding.
 
 .. literalinclude:: ../../test/f2008/rocsolver/rocsolver_dgetrf_64.f08
    :language: fortran
+   :start-at: program dgetrf_64
 
 Cholesky factorization and solve
 ================================
 
-``potrf`` computes the Cholesky factorization of a symmetric (or Hermitian)
-positive-definite matrix, writing the factor into the triangle chosen by the
-fill mode. The program uses ``rocblas_fill_upper`` and checks the factor against
-the known Cholesky root.
+For a symmetric or Hermitian positive definite matrix, ``potrf`` computes the
+Cholesky factorization. The factor goes into the triangle given by the fill
+mode. The program uses ``rocblas_fill_upper`` and checks the factor against the
+known one.
 
 .. literalinclude:: ../../test/f2008/rocsolver/rocsolver_dpotrf.f08
    :language: fortran
+   :start-at: program dpotrf
 
-``potrs`` solves ``A*X = B`` from a ``potrf`` factorization, and ``posv``
-combines the factorization and the solve in a single call. See
+``potrs`` solves ``A*X = B`` with the factor from ``potrf``. ``posv`` does the
+factorization and the solve in one call. See
 ``test/f2008/rocsolver/rocsolver_dpotrs.f08`` and ``rocsolver_dposv.f08``.
+
+Matrix inverse
+==============
+
+``getri`` computes ``inv(A)`` from the LU factors and pivots of ``getrf``, and
+writes it over ``A``. The program inverts a 3 by 3 matrix whose determinant is
+1, so the exact inverse has integer entries, and compares the result with it.
+
+.. literalinclude:: ../../test/f2008/rocsolver/rocsolver_dgetri.f08
+   :language: fortran
+   :start-at: program dgetri
+
+``getri_npvt`` does the same from the factors of ``getrf_npvt`` and takes no
+``ipiv``. See ``test/f2008/rocsolver/rocsolver_dgetri_npvt.f08``, which inverts
+a diagonally dominant matrix and checks ``A * inv(A) == I``.
+
+For a symmetric positive definite matrix, ``potri`` computes the inverse from
+the Cholesky factor of ``potrf``. Only the triangle given by the fill mode is
+written. The program copies the upper triangle into the lower one before it
+checks ``A * inv(A) == I``.
+
+.. literalinclude:: ../../test/f2008/rocsolver/rocsolver_dpotri.f08
+   :language: fortran
+   :start-at: program dpotri
+
+Condition number
+================
+
+``gecon`` estimates the reciprocal condition number ``rcond`` of ``A`` from its
+LU factors and the norm of the original matrix, which ``lange`` computes. Both
+routines write their result on the device, and ``gecon`` also reads ``anorm``
+there, so the norm goes from one call to the next without a copy. The program
+uses the 1-norm (``rocsolver_norm_type_one``) on a 2 by 2 matrix and compares
+``rcond`` with the value computed from the explicit inverse.
+
+The device scalars are rank-0 pointers allocated with ``hipMalloc``. The program
+makes the calls twice, first with the pointers themselves, then with ``c_loc``
+of them. The Fortran array overloads accept both forms for the scalar outputs of
+rocSOLVER, ``info`` included.
+
+.. literalinclude:: ../../test/f2008/rocsolver/rocsolver_dgecon_lange.f08
+   :language: fortran
+   :start-at: program dgecon_lange
 
 QR factorization
 ================
 
-``geqrf`` computes ``A = Q*R``, storing ``R`` in the upper triangle of ``A`` and
-the Householder vectors that represent ``Q`` below it, with their scalar factors
-in the argument rocSOLVER names ``ipiv`` (``tau`` in LAPACK).
+``geqrf`` computes ``A = Q*R``. ``R`` overwrites the upper triangle of ``A``,
+and the Householder vectors that represent ``Q`` go below it. Their scalar
+factors go to the argument that rocSOLVER calls ``ipiv`` (``tau`` in LAPACK).
 
 .. literalinclude:: ../../test/f2008/rocsolver/rocsolver_dgeqrf.f08
    :language: fortran
+   :start-at: program dgeqrf
 
-``Q`` is never formed explicitly by ``geqrf``. Two follow-on routines use its
-compact representation: ``orgqr`` (``ungqr`` for complex) generates the explicit
-orthogonal matrix ``Q``, and ``ormqr`` (``unmqr`` for complex) multiplies a
-given matrix by ``Q`` or ``Q**T`` without forming it. See
+``geqrf`` does not form ``Q``. ``orgqr`` (``ungqr`` for complex) builds it from
+the Householder vectors. ``ormqr`` (``unmqr`` for complex) multiplies a matrix by
+``Q`` or ``Q**T`` without forming it. See
 ``test/f2008/rocsolver/rocsolver_dorgqr.f08`` and ``rocsolver_dormqr.f08``.
 
 Linear least squares
 ====================
 
-``gels`` solves the least-squares problem ``min || A*X - B ||`` (or the
-minimum-norm problem for underdetermined systems) using a QR or LQ
-factorization. The program solves a square nonsingular system and confirms the
-overwritten ``B`` recovers the known solution.
+To solve the least squares problem ``min || A*X - B ||``, ``gels`` uses a QR or
+LQ factorization. For an underdetermined system, it solves the minimum norm
+problem. The program solves a square nonsingular system and checks that ``B`` is
+overwritten with the known solution.
 
 .. literalinclude:: ../../test/f2008/rocsolver/rocsolver_dgels.f08
    :language: fortran
+   :start-at: program dgels
 
 Symmetric eigenvalues
 =====================
 
-``syev`` (``heev`` for Hermitian matrices) computes the eigenvalues, and
-optionally the eigenvectors, of a symmetric matrix. The
-``rocblas_evect_none``/``rocblas_evect_original`` argument selects whether
-eigenvectors are produced; the program requests eigenvalues only.
+The eigenvalues of a symmetric matrix, and optionally its eigenvectors, come
+from ``syev`` (``heev`` for Hermitian matrices). ``rocblas_evect_none`` or
+``rocblas_evect_original`` selects whether the eigenvectors are computed. The
+program asks for the eigenvalues only.
 
 .. literalinclude:: ../../test/f2008/rocsolver/rocsolver_dsyev.f08
    :language: fortran
+   :start-at: program dsyev
 
-``syevd``/``heevd`` solve the same problem with a divide-and-conquer algorithm,
-and ``syevj``/``heevj`` with a Jacobi algorithm. See
+``syevd`` and ``heevd`` solve the same problem with a divide-and-conquer
+algorithm, and ``syevj`` and ``heevj`` with a Jacobi algorithm. See
 ``test/f2008/rocsolver/rocsolver_dsyevd.f08`` and ``rocsolver_dsyevj.f08``.
+``syevj`` also writes the final ``residual`` and the number of sweeps
+``n_sweeps`` on the device. ``rocsolver_dsyevj_sweeps.f08`` reads them back and
+checks them.
+
+Selected eigenvalues
+====================
+
+``syevdx`` (``heevdx`` for Hermitian matrices) computes a subset of the
+eigenvalues and, optionally, their eigenvectors. With ``rocblas_erange_value``
+the subset is the eigenvalues in ``(vl, vu]``. With ``rocblas_erange_index`` it
+is the ``il``-th to ``iu``-th, in increasing order. The eigenvectors go to a
+separate matrix ``Z``. The number of eigenvalues found, ``nev``, is written on
+the device, like ``info``.
+
+The program asks for indices 1 to ``N``, the full spectrum. It checks
+``nev == N``, ``A*z = lambda*z`` and ``||z|| = 1`` for each pair.
+
+.. literalinclude:: ../../test/f2008/rocsolver/rocsolver_dsyevdx.f08
+   :language: fortran
+   :start-at: program dsyevdx
+
+``ssyevdx``, ``cheevdx`` and ``zheevdx`` cover the other precisions.
+
+Generalized symmetric eigenvalues
+=================================
+
+``sygvd`` (``hegvd`` for Hermitian matrices) solves ``A*x = lambda*B*x`` for a
+symmetric ``A`` and a symmetric positive definite ``B``. ``rocblas_eform_ax``
+selects this form. ``rocblas_eform_abx`` and ``rocblas_eform_bax`` select
+``A*B*x = lambda*x`` and ``B*A*x = lambda*x``. The eigenvalues go to ``D`` in
+increasing order. ``E`` is a device array of size ``n`` that the routine uses
+internally. On exit, ``B`` holds its Cholesky factor.
+
+With ``rocblas_evect_original``, the eigenvectors overwrite ``A``. The program
+checks ``A*v = lambda*B*v`` and ``v**T*B*v = 1`` for each pair.
+
+.. literalinclude:: ../../test/f2008/rocsolver/rocsolver_dsygvd.f08
+   :language: fortran
+   :start-at: program dsygvd
+
+``ssygvd``, ``chegvd`` and ``zhegvd`` cover the other precisions.
+
+``sygvdx`` and ``hegvdx`` combine the generalized problem with the selection of
+``syevdx``. This program asks ``zhegvdx`` for eigenvalues 2 to 4 of a 5 by 5
+Hermitian tridiagonal matrix, with ``B = I``. The matrix is unitarily similar
+to ``tridiag(-1, 2, -1)``, so the program knows the eigenvalues. It checks
+``nev == 3``, the three eigenvalues, and ``A*z = lambda*z``. ``nev`` and
+``info`` are rank-0 device pointers, passed both directly and as ``c_loc``.
+
+.. literalinclude:: ../../test/f2008/rocsolver/rocsolver_zhegvdx_nev.f08
+   :language: fortran
+   :start-at: program zhegvdx_nev
+
+``rocsolver_ssygvdx.f08``, ``rocsolver_dsygvdx.f08``, ``rocsolver_chegvdx.f08``
+and ``rocsolver_zhegvdx.f08`` use the same routines on the full spectrum.
 
 Singular value decomposition
 ============================
 
-``gesvd`` computes the singular value decomposition ``A = U*S*V**T``. The
-``rocblas_svect_*`` arguments choose which of the singular-vector matrices are
-computed. The program requests all vectors and reconstructs ``A`` from the
-factors (rocSOLVER returns ``V**T``).
+The singular value decomposition ``A = U*S*V**T`` is computed by ``gesvd``. The
+``rocblas_svect_*`` arguments choose which singular vectors are computed. The
+program asks for all of them and rebuilds ``A`` from the factors. rocSOLVER
+returns ``V**T``, not ``V``.
 
 .. literalinclude:: ../../test/f2008/rocsolver/rocsolver_dgesvd.f08
    :language: fortran
+   :start-at: program dgesvd
 
-``gesvdj`` computes the same decomposition with a Jacobi algorithm, which is
-often faster for small matrices. See
+``gesvdj`` computes the same decomposition with a Jacobi algorithm, often
+faster on small matrices. See
 ``test/f2008/rocsolver/rocsolver_dgesvdj.f08``.
 
 Symmetric indefinite factorization
 ==================================
 
 ``sytrf`` computes the Bunch-Kaufman factorization of a symmetric indefinite
-matrix, and ``sytrs`` uses that factorization to solve ``A*X = B``. The program
-factorizes with ``rocblas_fill_upper`` and checks the recovered solution.
+matrix, and ``sytrs`` solves ``A*X = B`` with it. The program factorizes with
+``rocblas_fill_upper`` and checks the solution.
 
 .. literalinclude:: ../../test/f2008/rocsolver/rocsolver_dsytrs.f08
    :language: fortran
+   :start-at: program dsytrs
 
 Triangular inverse
 ==================
 
-``trtri`` inverts a triangular matrix in place. The program inverts an
-upper-triangular matrix and checks ``U * U^-1 == I``.
+``trtri`` inverts a triangular matrix in place. The program inverts an upper
+triangular matrix and checks ``U * U^-1 == I``.
 
 .. literalinclude:: ../../test/f2008/rocsolver/rocsolver_dtrtri.f08
    :language: fortran
+   :start-at: program dtrtri
 
 Reductions to condensed form
 ============================
 
-Several rocSOLVER routines reduce a matrix to a condensed form used inside the
-eigenvalue and SVD algorithms, or solve the condensed problem itself. These are
-lower-level building blocks:
+Some routines reduce a matrix to a condensed form, or solve the condensed
+problem. They are the building blocks of the eigenvalue and SVD algorithms.
 
 * ``gebrd`` reduces a general matrix to bidiagonal form.
 * ``sytrd`` reduces a symmetric matrix to tridiagonal form, and ``latrd``
   reduces a leading block of it.
 * ``sterf`` computes the eigenvalues of a symmetric tridiagonal matrix, and
-  ``steqr``/``stedc`` compute its eigenvalues and eigenvectors.
+  ``steqr`` and ``stedc`` compute its eigenvalues and eigenvectors.
 * ``larft`` forms the triangular factor of a block of Householder reflectors.
 
 .. literalinclude:: ../../test/f2008/rocsolver/rocsolver_dgebrd.f08
    :language: fortran
+   :start-at: program dgebrd
 
-The tridiagonal eigenvalue solver ``sterf`` takes only the diagonal and
-off-diagonal of the tridiagonal matrix:
+``sterf`` only takes the diagonal and the off-diagonal of the tridiagonal
+matrix.
 
 .. literalinclude:: ../../test/f2008/rocsolver/rocsolver_dsterf.f08
    :language: fortran
+   :start-at: program dsterf
 
 See ``test/f2008/rocsolver`` for the ``sytrd``, ``latrd``, ``steqr``,
 ``stedc``, and ``larft`` programs.

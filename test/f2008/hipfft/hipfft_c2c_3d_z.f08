@@ -53,7 +53,7 @@ program hipfft_c2c_3d_z
 
   call hipCheck(hipMalloc(dx, source=hx))
 
-  ! In-place 3D C2C plan over an Nx*Ny*Nz complex double volume; the direction
+  ! In-place 3D C2C plan over an Nx*Ny*Nz complex double volume. The direction
   ! is supplied at exec time rather than at plan creation.
   call hipfftCheck(hipfftPlan3d(plan, Nx, Ny, Nz, HIPFFT_Z2Z))
 

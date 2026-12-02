@@ -38,7 +38,7 @@ program rocrand_philox_poisson_test
     integer(c_int64_t), parameter :: seed = 12345_c_int64_t
     real(c_double), parameter :: lambda = 10.0_c_double
     real(c_double), parameter :: delta = 0.1_c_double
-    ! Poisson variance is lambda; allow 5% of lambda, but at least 0.5.
+    ! Poisson variance is lambda. Allow 5% of lambda, but at least 0.5.
     real(c_double), parameter :: var_delta = max(0.05_c_double * lambda, 0.5_c_double)
 
     type(c_ptr) :: gen = c_null_ptr

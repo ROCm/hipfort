@@ -26,7 +26,7 @@
 ! Exercises the hipBLAS version/property query API:
 !   hipblasCreate / hipblasGetVersion / hipblasGetProperty / hipblasDestroy.
 !
-! hipblasGetVersion now takes an `integer(c_int) :: version` output dummy by
+! hipblasGetVersion takes an `integer(c_int) :: version` output dummy by
 ! reference, so the variable is passed DIRECTLY (no c_loc).
 ! The variable is likewise passed directly to hipblasGetProperty, through the generic's _typed form.
 !
@@ -55,8 +55,7 @@ program hipblas_version
 
   call hipblasCheck(hipblasCreate(handle))
 
-  ! Sentinel: if the binding were still `type(c_ptr),value`, the integer would
-  ! be reinterpreted as an address and `version` would stay at -1 (or crash).
+  ! Sentinel: hipblasGetVersion must overwrite it with a positive version.
   version = -1
   call hipblasCheck(hipblasGetVersion(handle, version))
 

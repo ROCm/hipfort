@@ -43,7 +43,7 @@ program hipfftw_c2c_test
   double precision :: error, max_error
   complex(c_double_complex) :: w
 
-  write(*,"(a)",advance="no") "-- Running test 'hipfftw_c2c' (Fortran 2003) - "
+  write(*,"(a)",advance="no") "-- Running test 'hipfftw_c2c' (Fortran 2003 interfaces) - "
 
   ! Signal: x[j] = exp(2*pi*i*1*j/N) + 2*exp(2*pi*i*5*j/N)
   ! Expected DFT: X[1]=N, X[5]=2*N, all other bins zero (0-indexed)

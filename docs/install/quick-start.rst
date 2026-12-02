@@ -1,27 +1,24 @@
 .. meta::
-  :description: Quick start installation guide for hipFORT.
+  :description: Quick start guide to build hipFORT from source.
   :keywords: install, hipFORT, AMD, ROCm, quick start
 
 
 Quick start installation guide
 ******************************
 
-This topic discusses how to quickly build hipFORT from source.
+This page shows the shortest way to build hipFORT from source.
 
 Prerequisites
 =============
 
-hipFORT requires a Fortran compiler that supports at least the Fortran 2003 standard.
-AMD ``amdflang`` (ROCm's LLVM Flang, bundled with ROCm) is the recommended default;
-``gfortran`` version 7.5.0 or newer (see the `GFortran website
-<https://fortran-lang.org/learn/os_setup/install_gfortran/>`_) is also supported.
-Please open an issue at https://github.com/ROCm/hipfort/issues if you run into problems.
+``amdflang``, the LLVM Flang shipped with ROCm, is the recommended compiler.
+:ref:`hipfort-prerequisites` lists the other supported compilers.
 
 Building and testing hipFORT from source
 ========================================
 
-1. Ensure you have installed a Fortran compiler and a matching C compiler (``amdflang``/``amdclang`` or ``gfortran``/``gcc``), ``git``, ``cmake``, and :doc:`HIP <hip:index>`.
-2. Build, install, and test hipFORT from source using the following commands:
+1. Install a Fortran compiler and the matching C compiler (``amdflang``/``amdclang``, ``gfortran``/``gcc`` or the Cray ``ftn``/``cc``), ``git``, ``cmake`` and :doc:`HIP <hip:index>`.
+2. Build, install and test hipFORT:
 
    .. code-block:: shell
 
@@ -32,6 +29,7 @@ Building and testing hipFORT from source
       cmake --install build
       ctest --test-dir build
 
-To build with a specific compiler, pass one of the provided toolchain files, for
-example ``-DCMAKE_TOOLCHAIN_FILE=cmake/toolchains/amdflang.cmake``. The available toolchain
-files are in ``cmake/toolchains/``; see :ref:`hipfort-toolchain-files` for details.
+To build with a given compiler, pass one of the toolchain files in
+``cmake/toolchains/``, for example
+``-DCMAKE_TOOLCHAIN_FILE=cmake/toolchains/amdflang.cmake``. See
+:ref:`hipfort-toolchain-files`.

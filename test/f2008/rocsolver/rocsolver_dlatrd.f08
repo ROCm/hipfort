@@ -30,8 +30,6 @@
 ! Reduces the first k columns of a symmetric matrix A to symmetric tridiagonal
 ! form (uplo = lower). This test passes A, E, tau and W as native Fortran device
 ! arrays: W is a 2-D matrix (dimension(:,:)) and tau a 1-D vector (dimension(:)).
-! Before the binding fix, W was a bare type(c_ptr) and tau a scalar, so this
-! call could not be expressed with typed arrays at all.
 !!!!!!!!!!!!!!
 !
 program dlatrd

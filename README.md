@@ -12,6 +12,7 @@ hipfort provides Fortran interfaces to the HIP runtime and the ROCm libraries:
 * **HIP math libraries (`hip*`):** hipBLAS, hipFFT, hipFFTXt, hipRAND, hipSOLVER, hipSPARSE
 * **FFTW3-compatible interface:** hipFFTW
 * **ROCm math libraries (`roc*`):** rocBLAS, rocFFT, rocRAND, rocSOLVER, rocSPARSE
+* **Communication:** RCCL
 
 The interfaces are derived from ROCm 10.2.0. They take `type(c_ptr)` arguments, and
 with a Fortran 2008 compiler, hipfort also provides interfaces that take Fortran
@@ -20,9 +21,9 @@ arrays directly.
 ## Documentation
 
 > [!NOTE]
-> The published hipfort documentation is available at [hipfort](https://rocm.docs.amd.com/projects/hipfort/en/latest/index.html) in an organized, easy-to-read format, with search and a table of contents. The documentation source files reside in the hipfort/docs folder of this repository. As with all ROCm projects, the documentation is open source. For more information, see [Contribute to ROCm documentation](https://rocm.docs.amd.com/en/latest/contribute/contributing.html).
+> The documentation is published at [hipfort](https://rocm.docs.amd.com/projects/hipfort/en/latest/index.html), and its sources are in the `docs` folder. To contribute, see [Contribute to ROCm documentation](https://rocm.docs.amd.com/en/latest/contribute/contributing.html).
 
-It covers:
+The main pages:
 
 * [Installing hipfort](https://rocm.docs.amd.com/projects/hipfort/en/develop/install/install.html), including the CMake options, the toolchain files and the tests
 * [Using hipfort](https://rocm.docs.amd.com/projects/hipfort/en/develop/how-to/using-hipfort.html): linking with and without CMake, and the supported API of each library
@@ -31,10 +32,10 @@ It covers:
 
 ## Build and test hipfort from source
 
-Install `git`, `cmake`, HIP, a Fortran compiler, and a matching C compiler, if not yet
-installed. `amdflang`/`amdclang` (ROCm's LLVM Flang and Clang, bundled with ROCm) is the
-recommended default, and `gfortran`/`gcc` (version 7.5.0 or newer) is also supported.
-Then build, install, and test hipfort from source with the commands below:
+You need `git`, `cmake`, HIP, a Fortran compiler and the matching C compiler. The
+recommended compilers are `amdflang` and `amdclang`, the LLVM Flang and Clang shipped
+with ROCm. `gfortran` and `gcc`, and the HPE Cray compiler wrappers `ftn` and `cc`,
+are also supported. To build, install and test hipfort:
 
 ```shell
 git clone https://github.com/ROCm/hipfort.git
@@ -49,8 +50,8 @@ The tests need an AMD GPU and the libraries listed above, from your ROCm install
 
 ## Using hipfort with CMake
 
-hipfort exports one CMake target per library (such as `hipfort::hip`, `hipfort::rocblas`,
-and `hipfort::hipblas`):
+hipfort exports one CMake target per library, such as `hipfort::hip`, `hipfort::rocblas`
+and `hipfort::hipblas`:
 
 ```cmake
 # C is required by the CMake package of HIP, which finds Threads.
@@ -65,7 +66,7 @@ List each library you use as a `COMPONENTS` entry. On Linux, also link with
 `-Wl,--gc-sections` to keep only the wrappers you call. See
 [Using hipfort](https://rocm.docs.amd.com/projects/hipfort/en/develop/how-to/using-hipfort.html) for the details and for building without CMake.
 
-Please [open an issue](https://github.com/ROCm/hipfort/issues) if you run into problems.
+If you run into problems, [open an issue](https://github.com/ROCm/hipfort/issues).
 
 ## License
 

@@ -96,10 +96,10 @@ program dsygvd
             write(*,*) "FAILED! Error bigger than max! Error = ", error, " eigenpair ", k; call exit(1)
         end if
     end do
-    ! Eigenvectors are B-normalised (itype 1): v_k^H*B0*v_k = 1
+    ! Eigenvectors are B-normalised (itype 1): v_k^T*B0*v_k = 1
     error = abs(dot_product(hA(:,k), matmul(hB0, hA(:,k))) - 1)
     if(error .gt. error_max) then
-        write(*,*) "FAILED! v^H*B*v - 1 = ", error, " eigenvector ", k; call exit(1)
+        write(*,*) "FAILED! v^T*B*v - 1 = ", error, " eigenvector ", k; call exit(1)
     end if
   end do
 

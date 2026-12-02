@@ -30,9 +30,8 @@
 !
 ! rocsolver_get_version_string_size declares its `len` dummy as a bare
 ! `integer(c_size_t)` (by reference), so the Fortran variable is passed
-! DIRECTLY -- not wrapped in c_loc. The test seeds that variable with the
-! sentinel -1 and checks it really was written through, which is exactly the
-! regression an incorrect out-argument classification would cause.
+! DIRECTLY, not wrapped in c_loc. The test seeds that variable with the
+! sentinel -1 and checks that the library wrote it.
 !
 ! rocsolver_get_version_string takes `type(c_ptr),value :: buf` and
 ! `integer(c_size_t),value :: len`, so the buffer address and the capacity are

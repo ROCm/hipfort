@@ -69,7 +69,7 @@ program hip_cgemm
   call hipCheck(hipMalloc(db,mold=hb))
   call hipCheck(hipMalloc(dc,mold=hc))
 
-  !Transfer from host to device
+  ! Transfer from host to device
   call hipCheck(hipMemcpy(da, ha, hipMemcpyHostToDevice))
   call hipCheck(hipMemcpy(db, hb, hipMemcpyHostToDevice))
   call hipCheck(hipMemcpy(dc, hc, hipMemcpyHostToDevice))
@@ -83,7 +83,6 @@ program hip_cgemm
 
   do j = 1,n
     do i = 1,m
-      !write(*,*) "hc(i,j)=",hc(i,j),",hc_exact(i,j)=",hc_exact(i,j)
       error = abs((hc_exact(i,j) - hc(i,j))/hc_exact(i,j))
       if( error > error_max )then
          write(*,*) "FAILED! Error bigger than max! Error = ", error

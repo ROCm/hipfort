@@ -27,10 +27,10 @@
 ! rocsparse cgebsrmv example (general block-sparse matrix-vector multiply, single complex)
 ! see: https://rocm.docs.amd.com/projects/rocSPARSE/en/latest/
 !
-! Computes y = alpha * A * x + beta * y for a BSR matrix A. Here A is
+! Computes y = alpha * A * x + beta * y for a general BSR matrix A. Here A is
 ! block-diagonal with mb=nb=2 blocks of block_dim=2 (a 4x4 dense equivalent):
-!   A = [ B1  0  ]   B1 = [1 2]   B2 = [5 6]
-!       [ 0   B2 ]        [3 4]        [7 8]
+!   A = [ B1  0  ]   B1 = [1+i     2-i ]   B2 = [5+2i  6-0.5i]
+!       [ 0   B2 ]        [3+0.5i  4-2i]        [7+i   8-3i  ]
 ! Blocks are stored row-major (rocsparse_direction_row). The result is checked
 ! against the dense reference y = A_dense * x.
 !!!!!!!!!!!!!!

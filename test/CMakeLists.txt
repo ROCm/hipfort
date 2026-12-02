@@ -194,6 +194,9 @@ if(BUILD_TESTING)
     f2008/hipblas/sgeqrf_info_host
     f2008/hipblas/sgetrf_strided_batched_info
     f2008/hipsparse/hipsparse_size_query_scalars
+    # hipSPARSE HybMat, Csrgemm2Info and CooAoS have no CUDA binding, SpGEAM needs CUDA 13.3.
+    f2003/hipsparse/hipsparse_rocm_only_create_destroy
+    f2003/hipsparse/hipsparse_spgemm_spgeam_descr
     # HIP runtime
     f2003/hip/device_management              # hipDeviceTotalMem typed form (driver API: c_ptr form only)
     f2003/hip/device_properties              # hipDeviceProp_t%clockRate (gone from CUDA 13)
@@ -206,6 +209,10 @@ if(BUILD_TESTING)
     f2003/hip/stream_capture_info            # hipStreamGetCaptureInfo (CUDA 13 takes 6 arguments)
     f2003/hip/stream_capture_info_spt_opt    # hipStreamGetCaptureInfo_v2_spt: driver API only (cuStreamGetCaptureInfo_v2_ptsz)
     f2003/hip/virtual_memory                 # typed hipMemGetAllocationGranularity (driver API)
+    f2003/hip/array_texture_surface          # hipArray*, hipTexObject*, hipMipmappedArray*: driver API
+    f2003/hip/context_stream_ext             # hipCtxCreate, hipExtStreamCreateWithCUMask, hipGetStreamDeviceId: ROCm only
+    f2003/hip/drv_error_strings              # hipDrvGetErrorName, hipDrvGetErrorString: ROCm only
+    f2003/hip/ext_logging                    # hipExtEnableLogging and friends: ROCm only
     f2008/hip/mem_advise                     # hipMemAdvise, hipMemPrefetchAsync (CUDA 13 takes a location)
     f2008/hip/pointer_attributes             # hipPointerAttribute_t%isManaged
   )
@@ -616,6 +623,7 @@ if(BUILD_TESTING)
 
     if(HIPFFTW_HAS_PLAN_MANY_DFT)
       hipfort_add_test(hipfftw hipfftw_many f2003)
+      hipfort_add_test(hipfftw hipfftw_many_vs_individual f2003)
       hipfort_add_test(hipfftw hipfftw_guru f2003)
       hipfort_add_test(hipfftw hipfftw_guru64 f2003)
     else()
@@ -741,6 +749,13 @@ if(BUILD_TESTING)
     hipfort_add_test(hipsolver hipsolver_dgeqrfbatched f2003)
     hipfort_add_test(hipsolver hipsolver_dgelsbatched f2003)
     hipfort_add_test(hipsolver hipsolver_dnxtrtri f2003)
+    hipfort_add_test(hipsolver hipsolver_dn_info_create_destroy f2003)
+    hipfort_add_test(hipsolver hipsolver_sp_handle f2003)
+    foreach(_t hipfort_test_f2003_hipsolver_hipsolver_sp_handle hipfort_test_f2003_hipsolver_hipsolver_sp_handle_xnack)
+      if(TEST ${_t})
+        set_tests_properties(${_t} PROPERTIES SKIP_RETURN_CODE 77)
+      endif()
+    endforeach()
   endif()
 
   if(TARGET hipfort::hipsparse)
@@ -891,6 +906,14 @@ if(BUILD_TESTING)
     # numericBoost's optional tol and boost_val; csrcolor's reordering as a device pointer
     hipfort_add_test(hipsparse hipsparse_dcsrilu02_boost_optional f2003)
     hipfort_add_test(hipsparse hipsparse_dcsrcolor_reordering_devptr f2008)
+    # Simple API: error strings, stream, and create/destroy of info structures and descriptors
+    hipfort_add_test(hipsparse hipsparse_error_strings f2003)
+    hipfort_add_test(hipsparse hipsparse_stream f2003)
+    hipfort_add_test(hipsparse hipsparse_info_create_destroy f2003)
+    hipfort_add_test(hipsparse hipsparse_spmat_create f2003)
+    hipfort_add_test(hipsparse hipsparse_const_vec_mat_create f2003)
+    hipfort_add_test(hipsparse hipsparse_spgemm_spgeam_descr f2003)
+    hipfort_add_test(hipsparse hipsparse_rocm_only_create_destroy f2003)
   endif()
 
   if(TARGET hipfort::rocblas)
@@ -1191,6 +1214,8 @@ if(BUILD_TESTING)
     hipfort_add_test(rocrand philox_normal_double  f2008)
     hipfort_add_test(rocrand rocrand_version f2003)
     hipfort_add_test(rocrand rocrand_version f2008)
+    hipfort_add_test(rocrand rocrand_create_destroy f2003)
+    hipfort_add_test(rocrand rocrand_stream f2003)
   endif()
 
   if(TARGET hipfort::hiprand)
@@ -1243,6 +1268,8 @@ if(BUILD_TESTING)
     hipfort_add_test(hiprand philox_normal_double  f2008)
     hipfort_add_test(hiprand hiprand_version f2003)
     hipfort_add_test(hiprand hiprand_version f2008)
+    hipfort_add_test(hiprand hiprand_create_destroy f2003)
+    hipfort_add_test(hiprand hiprand_stream f2003)
   endif()
 
   if(TARGET hipfort::rocfft)
@@ -1491,6 +1518,13 @@ if(BUILD_TESTING)
     hipfort_add_test(rocsolver rocsolver_dgehrd f2003)
     hipfort_add_test(rocsolver rocsolver_zgehrd f2003)
     hipfort_add_test(rocsolver rocsolver_dgehrd_batched f2003)
+    hipfort_add_test(rocsolver rocsolver_log_toggles f2003)
+    hipfort_add_test(rocsolver rocsolver_rfinfo_create_destroy f2003)
+    foreach(_t hipfort_test_f2003_rocsolver_rocsolver_rfinfo_create_destroy hipfort_test_f2003_rocsolver_rocsolver_rfinfo_create_destroy_xnack)
+      if(TEST ${_t})
+        set_tests_properties(${_t} PROPERTIES SKIP_RETURN_CODE 77)
+      endif()
+    endforeach()
   endif()
 
   if(TARGET hipfort::rocsparse)
@@ -1696,6 +1730,11 @@ if(BUILD_TESTING)
     # Added in ROCm 10.2
     hipfort_add_test(rocsparse rocsparse_spsort f2003)
     hipfort_add_test(rocsparse rocsparse_dnmat_copy_transpose f2003)
+    # Descriptor create/destroy, debug toggles, status names and handle stream
+    hipfort_add_test(rocsparse rocsparse_spmat_create_destroy f2003)
+    hipfort_add_test(rocsparse rocsparse_algo_descr_create_destroy f2003)
+    hipfort_add_test(rocsparse rocsparse_debug_toggles f2003)
+    hipfort_add_test(rocsparse rocsparse_status_stream f2003)
   endif()
 
   # HIP runtime API tests: device management, streams, events, memset,
@@ -1763,6 +1802,15 @@ if(BUILD_TESTING)
     if(TEST hipfort_test_f2008_hip_mem_advise)
       set_tests_properties(hipfort_test_f2008_hip_mem_advise PROPERTIES SKIP_RETURN_CODE 77)
     endif()
+    hipfort_add_test(hip object_create_destroy f2003)
+    # Arrays, textures and surfaces exit 77 (skipped) without image support.
+    hipfort_add_test(hip array_texture_surface f2003)
+    if(TEST hipfort_test_f2003_hip_array_texture_surface)
+      set_tests_properties(hipfort_test_f2003_hip_array_texture_surface PROPERTIES SKIP_RETURN_CODE 77)
+    endif()
+    hipfort_add_test(hip context_stream_ext f2003)
+    hipfort_add_test(hip drv_error_strings f2003)
+    hipfort_add_test(hip ext_logging f2003)
 
     # The hipModule* entry points need a real GPU kernel, so this test loads a
     # standalone code object built from the existing vecadd source. hipcc builds
@@ -1797,11 +1845,16 @@ if(BUILD_TESTING)
                 "${CMAKE_CURRENT_SOURCE_DIR}/f2003/vecadd/hip_implementation.cpp"
                 -o "${_hipfort_code_object}"
         DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/f2003/vecadd/hip_implementation.cpp"
-        COMMENT "Building the HIP code object used by the module_kernel test")
+        COMMENT "Building the HIP code object used by the module_kernel tests")
       add_custom_target(hipfort_test_code_object DEPENDS "${_hipfort_code_object}")
       hipfort_add_test(hip module_kernel f2003)
       add_dependencies(hipfort_test_f2003_hip_module_kernel hipfort_test_code_object)
       set_tests_properties(hipfort_test_f2003_hip_module_kernel PROPERTIES
+        ENVIRONMENT "HIPFORT_TEST_CODE_OBJECT=${_hipfort_code_object}")
+      # The same kernel in a graph kernel node and launched cooperatively
+      hipfort_add_test(hip module_kernel_graph f2003)
+      add_dependencies(hipfort_test_f2003_hip_module_kernel_graph hipfort_test_code_object)
+      set_tests_properties(hipfort_test_f2003_hip_module_kernel_graph PROPERTIES
         ENVIRONMENT "HIPFORT_TEST_CODE_OBJECT=${_hipfort_code_object}")
       # hipLibrary* on the same code object, and the module behind the library
       hipfort_add_test(hip library_module f2003)
@@ -1890,6 +1943,21 @@ if(BUILD_TESTING)
           POSITION_INDEPENDENT_CODE ON
       )
     endif()
+  endif()
+
+  if(TARGET hipfort::rccl)
+    hipfort_add_symbol_test(rccl)
+    hipfort_add_test(rccl rccl_version f2003)
+    hipfort_add_test(rccl rccl_allreduce_single f2003)
+    # Needs two GPUs, else exits 77 (skipped).
+    hipfort_add_test(rccl rccl_allreduce_multi f2003)
+    hipfort_add_test(rccl rccl_allreduce_multi f2008)
+    foreach(_t f2003_rccl_rccl_allreduce_multi f2003_rccl_rccl_allreduce_multi_xnack
+               f2008_rccl_rccl_allreduce_multi f2008_rccl_rccl_allreduce_multi_xnack)
+      if(TEST hipfort_test_${_t})
+        set_tests_properties(hipfort_test_${_t} PROPERTIES SKIP_RETURN_CODE 77)
+      endif()
+    endforeach()
   endif()
 
   # Regression test for SWDEV-427498: installing hipfort and calling

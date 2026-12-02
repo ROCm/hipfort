@@ -27,23 +27,23 @@
 ! HIP runtime stream-capture introspection (Fortran 2003 interfaces)
 ! see: https://rocm.docs.amd.com/projects/HIP/en/latest/
 !
-! Exercises the three capture-status queries -- hipStreamIsCapturing,
-! hipStreamGetCaptureInfo and hipStreamGetCaptureInfo_v2 -- plus
+! Exercises the three capture-status queries (hipStreamIsCapturing,
+! hipStreamGetCaptureInfo and hipStreamGetCaptureInfo_v2) and
 ! hipGraphNodeGetType, all of which return an enum through a by-reference dummy
 ! argument.
 !
-! graph.f03 already covers hipStreamIsCapturing around a capture; this test adds
+! graph.f03 already covers hipStreamIsCapturing around a capture. This test adds
 ! the two GetCaptureInfo flavours and the node-type query, and is written so a
 ! getter that never writes to its output cannot pass:
 !
-!   * every query is primed with the sentinel -1 before the call;
-!   * the status is checked both OUTSIDE a capture (must read None) and INSIDE
-!     one (must read Active), so a getter stuck on a constant fails one of them;
-!   * _v2 must additionally hand back a non-null graph and a capture id matching
-!     the one the v1 call reported;
+!   * Every query is primed with the sentinel -1 before the call.
+!   * The status is checked both OUTSIDE a capture (must read None) and INSIDE
+!     one (must read Active), so a getter stuck on a constant fails one of them.
+!   * _v2 must also hand back a non-null graph and a capture id matching the
+!     one the v1 call reported.
 !   * hipGraphNodeGetType is asked about two nodes of DIFFERENT kinds in the
 !     same graph (the captured memset and an explicitly added empty node), so it
-!     has to discriminate rather than return a fixed value.
+!     has to tell them apart rather than return a fixed value.
 !!!!!!!!!!!!!!
 !
 program stream_capture_info
@@ -136,7 +136,7 @@ program stream_capture_info
   call hipCheck(hipStreamIsCapturing(stream, capstat))
   call expect_status(capstat, hipStreamCaptureStatusNone, "hipStreamIsCapturing after capture")
 
-  ! 4. The captured graph holds exactly the memset node; add an empty node so
+  ! 4. The captured graph holds exactly the memset node. Add an empty node so
   !    hipGraphNodeGetType has two different kinds to tell apart.
   call hipCheck(hipGraphAddEmptyNode(emptynode, graph, c_null_ptr, 0_c_size_t))
 

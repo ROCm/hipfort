@@ -29,7 +29,7 @@
 !
 ! 'version' is an output scalar, so it is declared as a plain
 ! integer(c_int) and passed directly (NOT wrapped in c_loc). 'rev' is a
-! caller-supplied character buffer that the C API fills in, so it is still
+! caller-supplied character buffer that the C API fills in, so it is
 ! declared type(c_ptr),value and c_loc() IS required for it.
 !
 ! The test passes if the encoded version decomposes into a plausible

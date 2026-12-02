@@ -1,33 +1,36 @@
 .. meta::
-  :description: Install guide for hipFORT
+  :description: Build, install and test hipFORT from source with CMake
   :keywords: install, hipFORT, AMD, ROCm, building, tests
 
 *******************************
 Installing and building hipFORT
 *******************************
 
-This topic discusses how to build and install hipFORT from source with CMake.
-It also provides information on how to build and run the tests.
+hipFORT is built from source with CMake. This page covers the build options, the
+installed CMake package and the test suite.
+
+.. _hipfort-prerequisites:
 
 Prerequisites
 =============
 
-hipFORT requires a Fortran compiler that supports at least the Fortran 2003 standard.
-AMD ``amdflang`` (ROCm's LLVM Flang, bundled with ROCm) is the recommended default;
-``gfortran`` version 7.5.0 or newer (see the `GFortran website
-<https://fortran-lang.org/learn/os_setup/install_gfortran/>`_) is also supported.
-A C compiler is also required: hipFORT enables the C language in CMake so that
-``hip-config.cmake`` can be used.
-Please open an issue at https://github.com/ROCm/hipfort/issues if you run into problems.
-Ready-made CMake toolchain files are provided; see :ref:`hipfort-toolchain-files`.
+hipFORT needs a Fortran compiler that supports at least Fortran 2003. The
+recommended compiler is ``amdflang``, the LLVM Flang shipped with ROCm.
+``gfortran`` (see the `GFortran website
+<https://fortran-lang.org/learn/os_setup/install_gfortran/>`_) and the HPE Cray
+Fortran compiler are also supported. You also need a C compiler, because hipFORT
+enables the C language in CMake to use ``hip-config.cmake``. CMake toolchain
+files are provided for the common compilers. See :ref:`hipfort-toolchain-files`.
+If you run into problems, open an issue at
+https://github.com/ROCm/hipfort/issues.
 
 .. _build-test-hipfort-from-source:
 
 Building and testing hipFORT from source
 ========================================
 
-#. Ensure you have installed a Fortran compiler and a C compiler (``amdflang`` and ``amdclang``, or ``gfortran`` and ``gcc``), ``git``, ``cmake``, and :doc:`HIP <hip:index>`.
-#. Build, install, and test hipFORT from source using the following commands:
+#. Install a Fortran compiler and a C compiler (``amdflang`` and ``amdclang``, ``gfortran`` and ``gcc``, or the Cray ``ftn`` and ``cc``), ``git``, ``cmake`` and :doc:`HIP <hip:index>`.
+#. Build, install and test hipFORT:
 
    .. code-block:: shell
 
@@ -40,22 +43,21 @@ Building and testing hipFORT from source
 
    .. note::
 
-      ``-DHIPFORT_BUILD_NVPTX=OFF`` restricts the build to the ROCm backend
-      (``hipfort-amdgcn``). The CUDA backend archive (``hipfort-nvptx``) is built by
-      default, so omit the option if you also want it. ``HIPFORT_BUILD_AMDGCN`` is
-      the mirror switch: the two are independent, so ``-DHIPFORT_BUILD_AMDGCN=OFF``
-      gives a CUDA-only build. Turning both off is an error.
-      When installing hipFORT from source, you do not need to specify the ``HIP_PLATFORM`` environment variable.
+      ``-DHIPFORT_BUILD_NVPTX=OFF`` builds only the ROCm backend
+      (``hipfort-amdgcn``). The CUDA backend archive (``hipfort-nvptx``) is built
+      by default, so leave the option out if you also want it.
+      ``HIPFORT_BUILD_AMDGCN`` is the matching switch for the ROCm backend. The
+      two are independent, so ``-DHIPFORT_BUILD_AMDGCN=OFF`` gives a CUDA-only
+      build. Turning both off is an error.
+      You do not need to set the ``HIP_PLATFORM`` environment variable to build
+      hipFORT from source.
 
 Customizing the build
 ---------------------
 
-You can customize the build by setting the following environment variables:
-
-*  ``FC``: The Fortran compiler to use
-*  ``FFLAGS``: Compiler flags for building hipFORT
-
-or by setting the CMake cache variables:
+The ``FC`` environment variable selects the Fortran compiler, and ``FFLAGS``
+holds the flags used to build hipFORT. These CMake cache variables are also
+useful:
 
 *  ``CMAKE_BUILD_TYPE``: Set to ``RELEASE``, ``TESTING``, or ``DEBUG``
 *  ``CMAKE_AR``: Static archive command
@@ -74,22 +76,64 @@ or by setting the CMake cache variables:
 Toolchain files
 ---------------
 
-Rather than setting the compiler cache variables by hand, you can select a
-ready-made CMake toolchain file from ``cmake/toolchains/`` with ``-DCMAKE_TOOLCHAIN_FILE``:
+Instead of setting the compiler cache variables by hand, you can pass one of the
+toolchain files in ``cmake/toolchains/`` with ``-DCMAKE_TOOLCHAIN_FILE``:
 
 .. code-block:: shell
 
    cmake -S . -Bbuild -DHIPFORT_BUILD_NVPTX=OFF -DCMAKE_TOOLCHAIN_FILE=cmake/toolchains/amdflang.cmake
 
-Each file only sets the Fortran and C compilers, so they compose with the other build
-options above. hipFORT is pure Fortran, so no C++ compiler is required.
+Each file only sets the Fortran and C compilers, so you can combine it with the
+options above. hipFORT is pure Fortran and needs no C++ compiler.
+
+.. _hipfort-cray-example:
+
+Example with the HPE Cray compiler
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+On an HPE Cray system, the ``cray.cmake`` toolchain file uses the compiler
+wrappers ``ftn`` and ``cc``. Load the Cray programming environment and ROCm as
+your site documents first, so that the wrappers and ``ROCM_PATH`` are set.
+``ctest`` needs a node with an AMD GPU.
+
+.. code-block:: shell
+
+   cmake -S . -B build-cray -DHIPFORT_BUILD_NVPTX=OFF -DBUILD_TESTING=ON \
+         -DCMAKE_TOOLCHAIN_FILE=cmake/toolchains/cray.cmake \
+         -DCMAKE_INSTALL_PREFIX=$HOME/hipfort
+   cmake --build build-cray -j 8
+   ctest --test-dir build-cray
+   cmake --install build-cray
+
+The modules and the library are installed for this compiler only, in
+``$HOME/hipfort/include/fortran/ftn`` and
+``$HOME/hipfort/<libdir>/fortran/ftn``, where ``<libdir>`` is ``lib`` or
+``lib64`` depending on the platform. The directory is named after the compiler
+executable. You can install a build with another compiler in the same prefix,
+for example ``amdflang``, which lands in ``fortran/amdflang`` next to it.
+
+An application then finds hipFORT with its own Fortran compiler. The CMake
+package installed in ``$HOME/hipfort/<libdir>/cmake/hipfort`` reads the name of
+the application's Fortran compiler and loads the matching installation.
+Configure the application with the same wrappers:
+
+.. code-block:: shell
+
+   cmake -S my_app -B my_app/build \
+         -DCMAKE_Fortran_COMPILER=ftn -DCMAKE_C_COMPILER=cc \
+         -DCMAKE_PREFIX_PATH=$HOME/hipfort
+
+If hipFORT was not built with that compiler, ``find_package(hipfort)`` fails and
+lists the compilers that are installed. The ``HIPFORT_MULTITOOLCHAIN_LAYOUT``
+option, ``ON`` by default, controls this layout. See
+:doc:`../how-to/using-hipfort` for the application side.
 
 Linking against hipFORT
 =======================
 
-To use hipFORT in your project, compile your code with your Fortran compiler and link
-against hipFORT and the appropriate ROCm libraries. hipFORT provides exported CMake targets (such as
-``hipfort::hip``, ``hipfort::rocblas``, and ``hipfort::hipblas``) to make this straightforward:
+To use hipFORT, compile your code with your Fortran compiler and link it against
+hipFORT and the ROCm libraries it calls. hipFORT exports CMake targets such as
+``hipfort::hip``, ``hipfort::rocblas`` and ``hipfort::hipblas``:
 
 .. code-block:: cmake
 
@@ -100,53 +144,55 @@ against hipFORT and the appropriate ROCm libraries. hipFORT provides exported CM
    add_executable(my_app main.f08)
    target_link_libraries(my_app PRIVATE hipfort::hipblas hipfort::hip)
 
-List each library you use as a ``COMPONENTS`` entry: a ``hipfort::<component>`` target
-is only defined when that component is requested. The Fortran language must be enabled
+List each library you use under ``COMPONENTS``. A ``hipfort::<component>`` target
+is only defined when its component is requested. Enable the Fortran language
 before ``find_package(hipfort)``. See :doc:`../how-to/using-hipfort` for the full
-component list.
+list of components.
 
-On Linux, link your executable with ``-Wl,--gc-sections``. It keeps only the
-hipFORT wrappers your program calls, and lets the program link against a ROCm
-release older than hipFORT as long as it does not call the newer routines. See
-:ref:`hipfort-gc-sections`.
+On Linux, link your executable with ``-Wl,--gc-sections``. The linker then keeps
+only the hipFORT wrappers your program calls. Your program can also link against
+a ROCm release older than hipFORT, as long as it does not call the newer
+routines. See :ref:`hipfort-gc-sections`.
 
-The installed CMake package follows the backend the components were exported for.
-On ROCm, ``hipfort-config.cmake`` pulls in ``libhipfort-amdgcn`` and resolves each
-component against its ROCm package. On a host where HIP does not target
-the AMD platform, and provided the CUDA Toolkit is found and the ``nvptx`` archive is
-built, it pulls in ``libhipfort-nvptx`` instead, offers only the ``hip``,
-``hipblas``, ``hipfft``, ``hipfftxt``, ``hiprand``, ``hipsolver`` and ``hipsparse`` components, and
-resolves them against ``CUDAToolkit``.
+The installed CMake package uses the backend the components were exported for.
+On ROCm, ``hipfort-config.cmake`` pulls in ``libhipfort-amdgcn`` and finds each
+component in its ROCm package. On a host where HIP does not target the AMD
+platform, it pulls in ``libhipfort-nvptx`` instead, provided the CUDA Toolkit is
+found and the ``nvptx`` archive is built. It then offers only the ``hip``,
+``hipblas``, ``hipfft``, ``hipfftxt``, ``hiprand``, ``hipsolver`` and
+``hipsparse`` components, and resolves them against ``CUDAToolkit``.
 
-With the ``nvptx`` archive, a ``complex(8)`` host scalar passed by address, such as
-``alpha`` or ``beta`` given as ``c_loc(alpha)``, must be 16-byte aligned: the CUDA
-libraries access a ``cuDoubleComplex`` with an aligned load or store, and a Fortran
-``complex(8)`` variable is only guaranteed 8-byte alignment. Declaring the scalar
-``allocatable`` places it on the heap, which is 16-byte aligned.
-
+With the ``nvptx`` archive, a ``complex(8)`` host scalar passed by address, such
+as ``alpha`` or ``beta`` given as ``c_loc(alpha)``, must be 16-byte aligned. The
+CUDA libraries read and write a ``cuDoubleComplex`` with aligned loads and
+stores, but a Fortran ``complex(8)`` variable is only guaranteed 8-byte
+alignment. Declare the scalar ``allocatable`` to place it on the heap, which is
+16-byte aligned.
 
 Examples and tests
 ==================
 
-The examples in the ``f2003`` and ``f2008`` subdirectories of the ``test`` folder in the repository
-also serve as tests. The two collections largely overlap, but they are not identical: some tests exist
-only in one of them. The ``f2008`` tests require the Fortran compiler to support the Fortran 2008
-standard or newer. The ``f2003`` tests only require support for the Fortran 2003 standard.
-The ``f2003`` and ``f2008`` subdirectories are further subdivided into tests for the various ``hip*`` and ``roc*`` libraries.
-The ``test`` folder also contains an ``f2018`` subdirectory holding an experimental example built on the
-Fortran 2018 assumed-rank interfaces. That example is only registered with CTest when hipFORT is configured
-with ``-DHIPFORT_ASSUMED_RANK=ON`` (off by default). The ``openmp`` subdirectory holds OpenMP target-offload
-tests, which require an offload-capable compiler (LLVM Flang) and a host LAPACK.
+The programs in the ``f2003`` and ``f2008`` subdirectories of ``test`` are both
+examples and tests. The two sets largely overlap, but some tests exist in only
+one of them. The ``f2008`` tests need a compiler that supports Fortran 2008 or
+newer. The ``f2003`` tests only need Fortran 2003. Both directories have one
+subdirectory per library.
+
+The ``f2018`` subdirectory holds an experimental example of the Fortran 2018
+assumed-rank interfaces. CTest only registers it when hipFORT is configured with
+``-DHIPFORT_ASSUMED_RANK=ON`` (off by default). The ``openmp`` subdirectory holds
+OpenMP target-offload tests. They need a compiler that can offload (LLVM Flang).
+The two ``rocsolver_zhegvdx`` tests also need a host LAPACK.
 
 Building and running the tests
 ------------------------------
 
-The tests are driven by CTest. Configure the build with ``-DBUILD_TESTING=ON``,
-build hipFORT, and run the suite with ``ctest``
-(see :ref:`build-test-hipfort-from-source`).
+The tests run with CTest. Configure the build with ``-DBUILD_TESTING=ON``, build
+hipFORT, and run ``ctest`` (see :ref:`build-test-hipfort-from-source`).
 
-The commands below need the ROCm math libraries. The ROCm root is detected from
-``ROCM_PATH`` or from ``hipcc`` on your ``PATH``; override with ``-DROCM_PATH=``.
+The tests need the ROCm math libraries. CMake finds the ROCm root from
+``ROCM_PATH`` or from ``hipcc`` on your ``PATH``. Set ``-DROCM_PATH=`` to
+override it.
 
 .. code-block:: shell
 
@@ -154,7 +200,7 @@ The commands below need the ROCm math libraries. The ROCm root is detected from
    cmake --build build
    ctest --test-dir build
 
-To run a single test, pass its name to ``ctest`` using the ``-R`` filter:
+To run a single test, give its name to the ``-R`` filter of ``ctest``:
 
 .. code-block:: shell
 

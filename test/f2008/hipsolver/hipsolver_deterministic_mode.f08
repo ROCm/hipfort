@@ -35,8 +35,7 @@
 !   hipsolverDnSetStream / hipsolverDnGetStream
 !
 ! This test touches no device memory, so the Fortran 2003 and Fortran 2008
-! sources are identical apart from the banner (same as the rocfft_version
-! precedent).
+! sources differ only in the interface label.
 !
 ! The getters take their output argument BY REFERENCE (a bare
 ! integer(kind(HIPSOLVER_DETERMINISTIC_RESULTS)) and a bare type(c_ptr)),

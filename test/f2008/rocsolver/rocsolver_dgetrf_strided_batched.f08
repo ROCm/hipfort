@@ -28,11 +28,10 @@
 !
 ! Computes the LU factorization of a batch of matrices on the GPU.
 !
-! This test guards the fix for the batched LU "info" argument (myInfo):
-! in rocSOLVER the batched routines write an array of `batch_count` integers
-! to a *device* pointer, so the Fortran binding must declare `myInfo` as
-! type(c_ptr). Previously it was `integer(c_int)`, which can only represent a
-! single scalar passed by reference and cannot point at a device array.
+! The batched routines write an array of `batch_count` integers to the
+! `info` argument, on the DEVICE. The binding takes it as type(c_ptr), so a
+! device array is allocated and passed as c_loc(dInfo). A scalar passed by
+! reference could not hold one value per batch entry.
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !
 program dgetrf_strided_batched
@@ -83,8 +82,7 @@ program dgetrf_strided_batched
   call hipCheck(hipMalloc(dInfo, mold=hInfo))
 
   ! Compute the batched LU factorization on the device.
-  ! `dInfo` is passed as a device pointer to an array of `batch_count` ints,
-  ! which is exactly what the myInfo -> c_ptr binding fix enables.
+  ! `dInfo` is passed as a device pointer to an array of `batch_count` integers.
   call rocsolverCheck(rocsolver_dgetrf_strided_batched(handle, M, N, dA, lda, strideA, &
                                                  dIpiv, strideP, c_loc(dInfo), batch_count))
 

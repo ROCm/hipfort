@@ -55,7 +55,7 @@ program fortran_hip
   write(*,"(a)",advance="no") "-- Running test 'roctx' (Fortran 2003 interfaces)"
   write(*,"(a)",advance="no") "- device: "
   i=1
-  do while ( iachar(props%name(i)) .ne. 0 ) ! print till end char
+  do while ( iachar(props%name(i)) .ne. 0 ) ! print up to the terminating null
     write(*,"(a)",advance="no") props%name(i)
     i = i+1
   end do

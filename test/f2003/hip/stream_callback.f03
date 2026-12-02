@@ -28,9 +28,9 @@
 ! see: https://rocm.docs.amd.com/projects/HIP/en/latest/
 !
 ! Exercises hipStreamAddCallback and hipLaunchHostFunc. Queues an async memset
-! on a stream, then registers one callback of each kind via c_funloc. After
-! synchronize: asserts both callbacks fired (counter == 2) and device data from
-! the preceding memset is intact (ordering: callbacks trail enqueued device work).
+! on a stream, then registers one callback of each kind via c_funloc. After the
+! synchronize, checks that both callbacks ran (counter == 2) and that the memset
+! filled the device buffer.
 !!!!!!!!!!!!!!
 !
 program stream_callback
@@ -72,7 +72,7 @@ program stream_callback
   call hipCheck(hipMalloc(dptr, nbytes))
   call hipCheck(hipStreamCreate(stream))
 
-  ! Queue device work; the callbacks below must not fire until this completes.
+  ! Queue device work. The callbacks below run after it completes.
   call hipCheck(hipMemsetAsync(dptr, 7, nbytes, stream))
 
   call hipCheck(hipStreamAddCallback(stream, c_funloc(stream_cb), c_loc(counter), 0_c_int))
@@ -85,7 +85,7 @@ program stream_callback
     call exit(1)
   end if
 
-  ! Copy device data back; proves memset completed before either callback ran.
+  ! Copy the device data back and check the memset result.
   hbuf = 0_c_int8_t
   call hipCheck(hipMemcpy(c_loc(hbuf(1)), dptr, nbytes, hipMemcpyDeviceToHost))
   if (any(hbuf /= 7_c_int8_t)) then

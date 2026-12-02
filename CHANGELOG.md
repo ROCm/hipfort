@@ -1,16 +1,36 @@
 # Changelog for hipfort
 
-## Unreleased
+## hipfort (unreleased)
+
+### Added
+
+* RCCL, the ROCm Communication Collectives Library, in the new `hipfort_rccl`
+  module (`hipfort::rccl` CMake component), with `hipfort_rccl_enums`,
+  `hipfort_rccl_types` and `ncclCheck` in `hipfort_check`.
+  `ncclCommInitAll` takes an array of communicators.
+* An *RCCL examples* tutorial page.
+* A *ROCTx examples* tutorial page, and examples for tests the tutorials did
+  not show: matrix inverse, condition number, selected and generalized
+  eigenproblems and batched routines in rocSOLVER and hipSOLVER, memory pools,
+  stream capture and copies between GPUs in the HIP runtime, and pointer mode,
+  graph coloring, sorting and format conversions in rocSPARSE and hipSPARSE.
+
+### Changed
+
+* The documentation is rewritten in a plainer style, and the facts shared by
+  all the tutorials are stated once in *Using hipFORT*. The install page has an
+  example with the HPE Cray compiler, including several compilers installed in
+  one prefix.
 
 ### Deprecated
 
 * hipFORT is deprecated. It is maintained through the ROCm 10.x series and
-  removed no earlier than ROCm 11.0. From ROCm 10.4, ROCm ships Fortran
-  bindings for HIP, ROCTx and the math libraries, one module and one CMake
-  package per library (`use hip`, `use rocblas`,
-  `find_package(rocblas-fortran)`), and the migration guide explains how to
-  move to them. Configuring hipFORT now prints a CMake deprecation warning
-  saying so, which `-Wno-deprecated` silences.
+  removed no earlier than ROCm 11.0. From the tech preview of the Fortran
+  bindings in ROCm (currently targeted for ROCm 10.4), ROCm ships bindings for
+  HIP, ROCTx and the math libraries, one module and one CMake package per
+  library (`use hip`, `use rocblas`, `find_package(rocblas-fortran)`), and the
+  migration guide explains how to move to them. Configuring hipFORT now prints
+  a CMake deprecation warning saying so, which `-Wno-deprecated` silences.
 
 ## hipfort 0.11.0 for ROCm 10.2.0
 

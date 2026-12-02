@@ -30,7 +30,7 @@
 ! Forms the triangular factor T of a block Householder reflector
 ! H = I - V T V**T from the reflectors V and their scalar factors tau. The
 ! device buffers are passed as type(c_ptr), which resolves to the raw bind(c)
-! interface. tau is now a type(c_ptr) there (it used to be a scalar).
+! interface, where tau is a type(c_ptr) to the device array of scalar factors.
 !!!!!!!!!!!!!!
 !
 program dlarft

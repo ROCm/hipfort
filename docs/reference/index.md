@@ -6,7 +6,7 @@
 
 # API reference
 
-This section provides technical descriptions and important information about the different hipFORT APIs and library components.
+Each page lists the routines of one library that hipFORT supports.
 
 - {doc}`/doxygen/html/md_input_2supported__api__hip`
 - {doc}`/doxygen/html/md_input_2supported__api__hipblas`
@@ -22,3 +22,4 @@ This section provides technical descriptions and important information about the
 - {doc}`/doxygen/html/md_input_2supported__api__rocsolver`
 - {doc}`/doxygen/html/md_input_2supported__api__rocsparse`
 - {doc}`/doxygen/html/md_input_2supported__api__roctx`
+- {doc}`/doxygen/html/md_input_2supported__api__rccl`

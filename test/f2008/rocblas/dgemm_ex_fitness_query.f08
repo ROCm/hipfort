@@ -95,7 +95,7 @@ program rocblas_dgemm_ex_fitness_query_test
         call exit(1)
     end if
 
-    ! 2. fitness absent: NULL turns the query off; fitness is no longer written
+    ! 2. fitness absent: NULL turns the query off, so fitness is not written
     fitness = sentinel
     call rocblasCheck(rocblas_set_solution_fitness_query(handle))
     hD = marker

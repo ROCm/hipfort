@@ -63,7 +63,8 @@ program event_timing
   call hipCheck(hipMalloc(dptr,  bytes_big))
   call hipCheck(hipMalloc(dptr2, bytes_small))
 
-  ! estart: default flags; estop: blocking-sync so hipEventSynchronize is efficient
+  ! estart and emark use the default flags. estop uses blocking sync, so
+  ! hipEventSynchronize waits without spinning.
   call hipCheck(hipEventCreateWithFlags(estart, hipEventDefault))
   call hipCheck(hipEventCreateWithFlags(estop,  hipEventBlockingSync))
   call hipCheck(hipEventCreateWithFlags(emark,  hipEventDefault))

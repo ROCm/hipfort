@@ -51,7 +51,7 @@ program dsterf
 
   type(c_ptr) :: dD     ! GPU buffer for D
   type(c_ptr) :: dE     ! GPU buffer for E
-  type(c_ptr) :: dInfo  ! GPU buffer for myInfo
+  type(c_ptr) :: dInfo  ! GPU buffer for info
 
   type(c_ptr) :: handle ! rocblas_handle
 

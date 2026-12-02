@@ -1,7 +1,8 @@
-! Host-buffer variant: A and W are plain Fortran allocatables accessed by the
-! GPU via XNACK-1 page-fault recovery.  The workspace is hipHostMalloc'd
-! (host-pinned) because hipSOLVER validates the work pointer for GPU
-! reachability before launching the kernel.  No OpenMP mapping, no hipMalloc.
+! Host-buffer hipSOLVER dsyevd test: A and W are plain Fortran allocatables
+! accessed by the GPU via XNACK=1 page-fault recovery. The workspace is
+! allocated with hipHostMalloc (host-pinned) because hipSOLVER checks that the
+! work pointer is reachable by the GPU before launching the kernel. No OpenMP
+! mapping, no hipMalloc.
 program test_hipsolver_dsyevd_host
 
         use iso_fortran_env,       only: i32=>int32, r64=>real64

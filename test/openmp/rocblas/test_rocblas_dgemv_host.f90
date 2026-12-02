@@ -1,7 +1,7 @@
 ! Calls rocBLAS on plain host allocatables, with no OpenMP mapping and no device
 ! copy, so the library receives host pointers directly. Under unified shared memory
-! this must work; where the GPU cannot reach pageable host memory the call fails and
-! the test reports that rather than asserting a result.
+! this must work. Where the GPU cannot reach pageable host memory the call fails,
+! and the test says so before it stops.
 program test_rocblas_dgemv_host
 
         use iso_fortran_env,  only: i32=>int32, r64=>real64

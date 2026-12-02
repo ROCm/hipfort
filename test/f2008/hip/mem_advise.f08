@@ -29,7 +29,8 @@
 !
 ! Applies unified-memory hints to a managed allocation obtained as a native
 ! Fortran array pointer, reads them back with hipMemRangeGetAttribute, then
-! prefetches the range device-ward and back and checks the data migrated.
+! prefetches the range to the device, zeroes it there, prefetches it back to the
+! host and checks the host sees the zeros.
 !!!!!!!!!!!!!!
 !
 program mem_advise

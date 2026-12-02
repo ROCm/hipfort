@@ -29,13 +29,13 @@
 !
 ! Exercises the Jacobi-convergence getters hipsolverXsyevjGetResidual and
 ! hipsolverXsyevjGetSweeps (plus their hipsolverDnXsyevj* aliases), whose
-! output arguments are now plain Fortran scalars passed directly, not
+! output arguments are plain Fortran scalars passed directly, not
 ! c_loc(...) wrappers.
 !
 ! The same 3x3 symmetric system is solved twice with hipsolverDsyevj, the two
 ! runs differing only in hipsolverXsyevjSetMaxSweeps. That makes the getters'
 ! outputs provably data-dependent rather than constant:
-!   run 1 caps the solver at 1 sweep  -> few sweeps, a large residual
+!   run 1 caps the solver at 1 sweep  -> 1 sweep, a large residual
 !   run 2 allows up to 100 sweeps     -> more sweeps, a residual near zero
 ! Both out-arguments are poisoned (-1) before every read so a binding that
 ! failed to write them would be caught. We then assert sweeps/residual order,
@@ -113,7 +113,7 @@ program hipsolver_syevj_info
   call hipsolverCheck(hipsolverXsyevjGetResidual(handle, params, res1))
   call hipsolverCheck(hipsolverXsyevjGetSweeps(handle, params, sweeps1))
 
-  ! ---- Run 2: the same solve, now allowed to converge -----------------------
+  ! ---- Run 2: the same solve, this time allowed to converge -----------------
   call hipsolverCheck(hipsolverXsyevjSetMaxSweeps(params, 100))
   call hipCheck(hipMemcpy(dA, hA, hipMemcpyHostToDevice))
   call hipsolverCheck(hipsolverDsyevj(handle, HIPSOLVER_EIG_MODE_VECTOR, &

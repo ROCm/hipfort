@@ -27,7 +27,7 @@
 !
 ! rocsolver_get_alg_mode takes its `mode` argument by reference (a bare
 ! `integer(kind(rocsolver_alg_mode_gpu))` dummy, not `type(c_ptr),value`), so
-! the variable must be passed DIRECTLY -- never wrapped in c_loc().
+! the variable must be passed DIRECTLY, never wrapped in c_loc().
 !
 ! The test sets a mode for a function, resets the local variable to the
 ! sentinel -1, reads the mode back and requires an exact match.  Because the

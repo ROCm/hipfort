@@ -78,7 +78,7 @@ program graph_empty_node
   call hipCheck(hipStreamCreate(stream))
   call hipCheck(hipGraphCreate(graph, 0))
 
-  ! The 1-D array is laid out as an n x 1 x 1 volume; extent%width is in bytes.
+  ! The 1-D array is laid out as an n x 1 x 1 volume. extent%width is in bytes.
   cp%srcArray = c_null_ptr
   cp%srcPos   = hipPos(0_c_size_t, 0_c_size_t, 0_c_size_t)
   cp%srcPtr   = hipPitchedPtr(c_loc(hsrc(1)), nbytes, int(n, c_size_t), 1_c_size_t)

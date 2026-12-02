@@ -27,10 +27,10 @@
 ! rocsolver_zhegvdx: `nev` and `info` as device-only scalars (Fortran 2008
 ! interfaces)
 !
-! nev and info are single values the GPU writes (the array overloads took them
-! as one-element arrays before). They are taken as one integer that lives on
-! the device (a rank-0 pointer allocated with hipMalloc): with A, B and Z as
-! 2-D device arrays the call resolves to rocsolver_zhegvdx_full_rank, and with
+! nev and info are single values the GPU writes. The array overloads take each
+! as one integer that lives on the device (a rank-0 pointer allocated with
+! hipMalloc): with A, B and Z as 2-D device arrays the call resolves to
+! rocsolver_zhegvdx_full_rank, and with
 ! nev and info as type(c_ptr) to rocsolver_zhegvdx_full_rank_devptr.
 ! A is the Hermitian tridiagonal matrix with 2 on the diagonal and -i / +i
 ! off it, unitarily similar to tridiag(-1, 2, -1): its eigenvalues are

@@ -87,7 +87,7 @@ program rocfft_example
   do i = 1, int(N)
      error = abs(hx(i) - x_ref(i))
      if(error > error_max * sum(abs(x_in)))then
-        write(*,*) "FAILED! Error = ", error, "hx(i)=",hx(i)
+        write(*,*) "FAILED! error = ", error, " hx(i) = ", hx(i)
         STOP 1
      end if
   end do

@@ -55,7 +55,7 @@ program rocrand_philox_normal_test
     call hipCheck(hipMalloc(dx, mold=hx))
 
     ! Generate normally distributed floats on the device.
-    ! output_data is type(c_ptr); take the address of the device pointer target.
+    ! output_data is type(c_ptr), so pass the address of the first device element.
     call rocrandCheck(rocrand_generate_normal(gen, c_loc(dx(1)), N, mean, stddev))
     call hipCheck(hipDeviceSynchronize())
 

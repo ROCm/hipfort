@@ -87,7 +87,7 @@ program rocfft_work_buffer_z
                                       c_null_ptr))
 
   ! Ask each plan how much scratch memory it needs. rocFFT allocates the work
-  ! buffer itself when none is supplied; providing one explicitly lets the
+  ! buffer itself when none is supplied. Providing one explicitly lets the
   ! application control its lifetime and share a single buffer between plans.
   call rocfftCheck(rocfft_plan_get_work_buffer_size(plan_fwd, work_fwd))
   call rocfftCheck(rocfft_plan_get_work_buffer_size(plan_bwd, work_bwd))

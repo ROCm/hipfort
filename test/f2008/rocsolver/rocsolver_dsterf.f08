@@ -47,7 +47,7 @@ program dsterf
 
   real(c_double), pointer :: dD(:)   ! GPU buffer for D
   real(c_double), pointer :: dE(:)   ! GPU buffer for E
-  integer(c_int), pointer :: dInfo   ! GPU buffer for myInfo
+  integer(c_int), pointer :: dInfo   ! GPU buffer for info
 
   type(c_ptr) :: handle ! rocblas_handle
 
@@ -65,15 +65,14 @@ program dsterf
   call rocblasCheck(rocblas_create_handle(handle))
 
   ! Compute eigenvalues.
-  ! `dInfo` is passed as a device pointer (c_loc), which is what the
-  ! myInfo -> c_ptr binding fix enables.
+  ! `dInfo` is passed as a device pointer (c_loc).
   call rocsolverCheck(rocsolver_dsterf(handle, n, dD, dE, c_loc(dInfo)))
 
   ! Copy result from device to host
   call hipCheck(hipMemcpy(hD,    dD,    hipMemcpyDeviceToHost))
   call hipCheck(hipMemcpy(hInfo, dInfo, hipMemcpyDeviceToHost))
 
-  ! Check and output results
+  ! Check the results
   if(hInfo .gt. 0) then
     write(*,*) "FAILED! ", hInfo, " elements of E did not converge to 0."
     call exit(1)

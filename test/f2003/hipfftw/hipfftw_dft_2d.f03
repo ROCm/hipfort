@@ -44,7 +44,7 @@ program hipfftw_dft_2d_test
   double precision :: error, max_error
   complex(c_double_complex) :: wx, wy, expected
 
-  write(*,"(a)",advance="no") "-- Running test 'hipfftw_dft_2d' (Fortran 2003) - "
+  write(*,"(a)",advance="no") "-- Running test 'hipfftw_dft_2d' (Fortran 2003 interfaces) - "
 
   ! Signal: h[ii,jj] = exp(2*pi*i*(kx*ii/NX + ky*jj/NY)), C row-major (jj contiguous).
   ! Linear index: ii*NY + jj (0-indexed).
@@ -62,14 +62,15 @@ program hipfftw_dft_2d_test
   call hipCheck(hipMalloc(dy, Nbytes))
   call hipCheck(hipMemcpy(dx, c_loc(hx(1)), Nbytes, hipMemcpyHostToDevice))
 
-  ! n0=NX (slow), n1=NY (fast); C row-major, no dimension reversal needed.
+  ! n0=NX (slow), n1=NY (fast). The data is C row-major, so no dimension
+  ! reversal is needed.
   plan = fftw_plan_dft_2d(NX, NY, dx, dy, FFTW_FORWARD, FFTW_ESTIMATE)
   call fftw_execute_dft(plan, dx, dy)
   call fftw_destroy_plan(plan)
 
   call hipCheck(hipMemcpy(c_loc(hresult(1)), dy, Nbytes, hipMemcpyDeviceToHost))
 
-  ! Verify: output bin (kx,ky) should equal NX*NY; all others zero.
+  ! Verify: output bin (kx,ky) should equal NX*NY and all others zero.
   max_error = 0.0d0
   do kxi = 0, NX-1
     do kyi = 0, NY-1

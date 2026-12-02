@@ -49,7 +49,7 @@ program hipfftw_alloc_test
   integer :: j
   double precision :: error, max_error
 
-  write(*,"(a)",advance="no") "-- Running test 'hipfftw_alloc' (Fortran 2003) - "
+  write(*,"(a)",advance="no") "-- Running test 'hipfftw_alloc' (Fortran 2003 interfaces) - "
 
   ! Real signal: x[j] = 1 + 2*cos(2*pi*j/N) + 3*cos(2*pi*3*j/N)
   ! R2C output (0-indexed): X[0] = N, X[1] = N, X[3] = 3*N/2, rest zero.

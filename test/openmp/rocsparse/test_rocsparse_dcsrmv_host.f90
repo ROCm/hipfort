@@ -47,7 +47,7 @@ program test_rocsparse_dcsrmv_host
         cerr = rocsparse_create_mat_descr(descr)
         if (cerr /= rocsparse_status_success) error stop "rocsparse_create_mat_descr failed"
 
-        ! y = alpha*A*x + beta*y; all buffers are host allocatables
+        ! y = alpha*A*x + beta*y. All buffers are host allocatables.
         cerr = rocsparse_dcsrmv(handle, rocsparse_operation_none, &
                 m_dim, n_dim, nnz, alpha, descr, &
                 c_loc(csr_val(1)), c_loc(csr_row_ptr(1)), c_loc(csr_col_ind(1)), c_null_ptr, &

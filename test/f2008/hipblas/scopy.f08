@@ -35,7 +35,7 @@ program hip_scopy
   type(c_ptr) :: handle = c_null_ptr
   integer :: j
   real, allocatable, target, dimension(:) :: x, y
-  integer, parameter :: bytes_per_element = 4 !float precision
+  integer, parameter :: bytes_per_element = 4 ! single precision
  
   real, pointer, dimension(:) :: dx,dy
 
@@ -47,7 +47,6 @@ program hip_scopy
 
   do j = 1,n
     x(j) = j
-   ! write(*,*) "value of x(j)" , x(j)
   end do
 
   write(*,"(a)",advance="no") "-- Running test 'Scopy' (Fortran 2008 interfaces) - "

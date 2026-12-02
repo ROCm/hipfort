@@ -37,7 +37,7 @@
 ! mismatch prints "FAILED! ..." and stops with a non-zero exit code.
 !
 ! No device memory is involved, so this file is identical to its Fortran 2003
-! counterpart apart from the banner.
+! counterpart apart from the interface name it prints.
 
 program rocblas_handle_modes_test
 

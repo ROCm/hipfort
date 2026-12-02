@@ -31,8 +31,8 @@
 ! nnz_C) -> allocate col_ind_C/val_C -> csrgemm (computes C). Here B = A, so
 ! C = A*A; the expected values are computed on the host via a dense product.
 !
-! NOTE: the mat-descr/array arguments are c_ptr-only, so device buffers are
-! passed via c_loc(...).
+! NOTE: device buffers are passed via c_loc(...), which selects the c_ptr
+! form of the generic.
 !!!!!!!!!!!!!!/
 !
 program ccsrgemm

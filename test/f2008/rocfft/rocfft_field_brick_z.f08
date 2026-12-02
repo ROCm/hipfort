@@ -94,7 +94,8 @@ program rocfft_field_brick_z
     c_null_ptr, c_null_ptr, 0_c_size_t, c_null_ptr, 0_c_size_t, &
     0_c_size_t, c_null_ptr, 0_c_size_t))
 
-  ! Build input field: split N1 across 2 devices (C++ sample formula)
+  ! Build input field: split N1 across 2 devices, as in the rocFFT sample
+  ! clients/samples/multi_gpu/mgpu_complex.cpp.
   call rocfftCheck(rocfft_field_create(infield))
   do idx = 0, 1
     brick_len1 = N1 / 2 + &
@@ -107,8 +108,8 @@ program rocfft_field_brick_z
     bupper  = [N0,           brick_upper1, 1_c_size_t]
     bstride = [1_c_size_t,  N0,           N0*brick_len1]
 
-    ! rocfft_brick_create has no rank-N array wrapper;
-    ! c_loc is used for the coordinate arrays in both dialect files.
+    ! rocfft_brick_create has no rank-N array wrapper, so both dialect files
+    ! use c_loc for the coordinate arrays.
     call rocfftCheck(rocfft_brick_create(abrick, &
       c_loc(blower(1)), c_loc(bupper(1)), c_loc(bstride(1)), &
       dim_wb, int(idx, c_int)))
@@ -170,14 +171,14 @@ program rocfft_field_brick_z
   allocate(lengths(2))
   lengths(1) = N0
   lengths(2) = N1
-  ! f2008: c_loc on the whole rank-1 array (rank_1 wrapper uses c_loc(lengths))
+  ! Fortran 2008 allows c_loc on the whole rank-1 lengths array.
   call rocfftCheck(rocfft_plan_create(gpu_plan, &
     rocfft_placement_notinplace, &
     rocfft_transform_type_complex_forward, &
     rocfft_precision_double, &
     two, c_loc(lengths), one, description))
 
-  ! Per-device work buffer allocation (mirrors C++ sample loop)
+  ! Per-device work buffer allocation (same loop as the sample)
   do idx = 0, 1
     call hipCheck(hipSetDevice(int(idx, c_int)))
     wbuf_size = 0_c_size_t

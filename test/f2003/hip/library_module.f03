@@ -28,9 +28,9 @@
 ! see: https://rocm.docs.amd.com/projects/HIP/en/latest/
 !
 ! Loads a separately compiled code object as a library, then:
-!   - hipLibraryGetModule gives the module backing it; hipModuleGetFunctionCount
+!   - hipLibraryGetModule gives the module behind it. hipModuleGetFunctionCount
 !     and hipModuleEnumerateFunctions list its kernels, and the enumerated
-!     handle is launched with hipModuleLaunchKernel;
+!     handle is launched with hipModuleLaunchKernel.
 !   - hipKernelSetAttributeForDevice sets the maximum dynamic shared memory of
 !     the library kernel on device 0, read back with hipKernelGetAttribute.
 ! CTest passes the code object path in HIPFORT_TEST_CODE_OBJECT.
