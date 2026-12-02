@@ -112,7 +112,7 @@ program module_kernel
   ! Zero the output first so a launch that never runs cannot pass.
   call hipCheck(hipMemset(dout, 0, nbytes))
   call hipCheck(hipModuleLaunchKernel(kfunc, n/256, 1, 1, 256, 1, 1, 0, c_null_ptr, &
-                                      args(1), c_null_ptr))
+                                      args, c_null_ptr))
   call hipCheck(hipDeviceSynchronize())
   call check_result("hipModuleLaunchKernel", dout)
 

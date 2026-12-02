@@ -21,14 +21,21 @@
   all the tutorials are stated once in *Using hipFORT*. The install page has an
   example with the HPE Cray compiler, including several compilers installed in
   one prefix.
-* The arrays of `hipGraphGetNodes`, `hipGraphGetEdges`, `hipGraphGetRootNodes`,
-  `hipGraphNodeGetDependencies`, `hipGraphNodeGetDependentNodes`,
-  `hipGraphAddMemFreeNode`, `hipDrvGraphAddMemFreeNode` and
-  `hipStreamBeginCaptureToGraph` are optional arrays. Omit the argument to pass
-  NULL (a count query, or no dependencies). Passing `c_null_ptr` in its place
-  no longer compiles: by reference, it reached HIP as a non-NULL address.
-  `hipStreamBeginCaptureToGraph` could not be called before, since HIP requires
-  a NULL `dependencyData`.
+* The HIP arguments that are arrays, with their count in another argument, are
+  arrays in the generic interfaces: pass the whole array (`nodes`, `args`)
+  instead of its first element (`nodes(1)`, `args(1)`). This covers the
+  dependencies of the graph routines, the kernel arguments of the launch
+  routines, the option values, the external semaphores, the batch memory
+  operations, the multi-device launches, the memory access descriptors, the
+  module and library enumerations, the graphics resources and the results of
+  the SM splits. Where HIP accepts NULL, the argument is optional: omit it for a
+  count query (`hipGraphGetNodes`, `hipDevSmResourceSplitByCount`), a node
+  without dependencies, a kernel without parameters or launched with `extra`,
+  or no options. Passing `c_null_ptr` in its place no longer compiles. By
+  reference, it reached HIP as a non-NULL address, which
+  `hipGraphAddMemFreeNode` and `hipStreamBeginCaptureToGraph` reject, and which
+  a debug build of HIP aborts on for a launch with `extra`.
+  `hipStreamBeginCaptureToGraph` could not be called before.
 
 ## hipfort 0.11.0 for ROCm 10.2.0
 
