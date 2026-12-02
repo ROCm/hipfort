@@ -284,6 +284,9 @@ elseif(_archs)
         COMMENT "Building the HIP code object used by the module_kernel test"
     )
     add_custom_target(hip_fortran_test_code_object DEPENDS "${_code_object}")
+    # The object file alone gives no target-level dependency, so a parallel build
+    # could run the copy before the object library is built.
+    add_dependencies(hip_fortran_test_code_object hip_fortran_test_kernel_object)
     install(
         FILES "${_code_object}"
         DESTINATION "${CMAKE_INSTALL_BINDIR}/hip-fortran"
