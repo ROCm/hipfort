@@ -2756,7 +2756,7 @@ module hipfort
       integer(c_int) :: hipDrvPointerGetAttributes_
       integer(c_int),value :: numAttributes
       type(c_ptr),value :: attributes
-      type(c_ptr) :: myData
+      type(c_ptr) :: myData(*)
       type(c_ptr),value :: ptr
     end function
 
@@ -3490,7 +3490,7 @@ module hipfort
       import
       implicit none
       integer(c_int) :: hipMemRangeGetAttributes_
-      type(c_ptr) :: myData
+      type(c_ptr) :: myData(*)
       type(c_ptr),value :: data_sizes
       type(c_ptr),value :: attributes
       integer(c_size_t),value :: num_attributes
@@ -16658,7 +16658,7 @@ module hipfort
       integer(kind(hipSuccess)) :: hipDrvPointerGetAttributes_assumed_rank
       integer(c_int) :: numAttributes
       integer(kind(HIP_POINTER_ATTRIBUTE_CONTEXT)),target,dimension(..) :: attributes
-      type(c_ptr) :: myData
+      type(c_ptr) :: myData(*)
       type(c_ptr), value :: ptr
       !
       hipDrvPointerGetAttributes_assumed_rank = hipDrvPointerGetAttributes_(numAttributes, &
@@ -16671,7 +16671,7 @@ module hipfort
       integer(kind(hipSuccess)) :: hipDrvPointerGetAttributes_rank_0
       integer(c_int) :: numAttributes
       integer(kind(HIP_POINTER_ATTRIBUTE_CONTEXT)),target :: attributes
-      type(c_ptr) :: myData
+      type(c_ptr) :: myData(*)
       type(c_ptr), value :: ptr
       !
       hipDrvPointerGetAttributes_rank_0 = hipDrvPointerGetAttributes_(numAttributes, &
@@ -16683,7 +16683,7 @@ module hipfort
       integer(kind(hipSuccess)) :: hipDrvPointerGetAttributes_rank_1
       integer(c_int) :: numAttributes
       integer(kind(HIP_POINTER_ATTRIBUTE_CONTEXT)),target,dimension(:) :: attributes
-      type(c_ptr) :: myData
+      type(c_ptr) :: myData(*)
       type(c_ptr), value :: ptr
       !
       hipDrvPointerGetAttributes_rank_1 = hipDrvPointerGetAttributes_(numAttributes, &
@@ -16947,7 +16947,7 @@ module hipfort
         dev_ptr,count)
       implicit none
       integer(kind(hipSuccess)) :: hipMemRangeGetAttributes_assumed_rank
-      type(c_ptr) :: myData
+      type(c_ptr) :: myData(*)
       integer(c_size_t),target,dimension(..) :: data_sizes
       integer(kind(hipMemRangeAttributeReadMostly)),target,dimension(..) :: attributes
       integer(c_size_t) :: num_attributes
@@ -16963,7 +16963,7 @@ module hipfort
         count)
       implicit none
       integer(kind(hipSuccess)) :: hipMemRangeGetAttributes_rank_0
-      type(c_ptr) :: myData
+      type(c_ptr) :: myData(*)
       integer(c_size_t),target :: data_sizes
       integer(kind(hipMemRangeAttributeReadMostly)),target :: attributes
       integer(c_size_t) :: num_attributes
@@ -16978,7 +16978,7 @@ module hipfort
         count)
       implicit none
       integer(kind(hipSuccess)) :: hipMemRangeGetAttributes_rank_1
-      type(c_ptr) :: myData
+      type(c_ptr) :: myData(*)
       integer(c_size_t),target,dimension(:) :: data_sizes
       integer(kind(hipMemRangeAttributeReadMostly)),target,dimension(:) :: attributes
       integer(c_size_t) :: num_attributes

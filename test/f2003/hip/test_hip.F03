@@ -50,8 +50,8 @@ program test_hip
   integer(c_int64_t) :: v10
   type(hipBatchMemOpNodeParams) :: v11
   type(hipPointerAttribute_t) :: v12
-  type(hipExternalSemaphoreHandleDesc) :: v13
-  type(c_ptr) :: v14(1)
+  type(c_ptr) :: v13(1)
+  type(hipExternalSemaphoreHandleDesc) :: v14
   type(hipExternalSemaphoreSignalParams) :: v15(1)
   type(hipExternalSemaphoreWaitParams) :: v16(1)
   type(hipExternalMemoryHandleDesc) :: v17
@@ -201,11 +201,11 @@ program test_hip
     if (never) v0 = hipPointerGetAttributes_(v12, v2)
     if (never) v0 = hipPointerGetAttribute_(v2, v0, v2)
 #ifndef USE_CUDA_NAMES
-    if (never) v0 = hipDrvPointerGetAttributes_(v0, v2, v2, v2)
+    if (never) v0 = hipDrvPointerGetAttributes_(v0, v2, v13, v2)
 #endif
-    if (never) v0 = hipImportExternalSemaphore_(v2, v13)
-    if (never) v0 = hipSignalExternalSemaphoresAsync_(v14, v15, v0, v2)
-    if (never) v0 = hipWaitExternalSemaphoresAsync_(v14, v16, v0, v2)
+    if (never) v0 = hipImportExternalSemaphore_(v2, v14)
+    if (never) v0 = hipSignalExternalSemaphoresAsync_(v13, v15, v0, v2)
+    if (never) v0 = hipWaitExternalSemaphoresAsync_(v13, v16, v0, v2)
     if (never) v0 = hipDestroyExternalSemaphore_(v2)
     if (never) v0 = hipImportExternalMemory_(v2, v17)
     if (never) v0 = hipExternalMemoryGetMappedBuffer_(v2, v2, v18)
@@ -224,7 +224,7 @@ program test_hip
     if (never) v0 = hipMemAdvise_(v2, v4, v0, v0)
 #endif
     if (never) v0 = hipMemRangeGetAttribute_(v2, v4, v0, v2, v4)
-    if (never) v0 = hipMemRangeGetAttributes_(v2, v2, v2, v4, v2, v4)
+    if (never) v0 = hipMemRangeGetAttributes_(v13, v2, v2, v4, v2, v4)
     if (never) v0 = hipStreamAttachMemAsync_(v2, v2, v4, v0)
     if (never) v0 = hipMallocAsync_(v2, v4, v2)
     if (never) v0 = hipFreeAsync_(v2, v2)
@@ -319,7 +319,7 @@ program test_hip
 #endif
     if (never) v0 = hipMemGetAddressRange_(v2, v2, v2)
 #ifndef USE_CUDA_NAMES
-    if (never) v0 = hipMemcpyBatchAsync_(v14, v14, v2, v4, v32, v2, v4, v2, v2)
+    if (never) v0 = hipMemcpyBatchAsync_(v13, v13, v2, v4, v32, v2, v4, v2, v2)
     if (never) v0 = hipMemcpy3DBatchAsync_(v4, v33, v2, v10, v2)
 #endif
     if (never) v0 = hipMemcpy3DPeer_(v34)
@@ -357,14 +357,14 @@ program test_hip
     if (never) v0 = hipModuleUnload_(v2)
     if (never) v0 = hipModuleGetFunction_(v2, v2, v2)
     if (never) v0 = hipModuleGetFunctionCount_(v2, v2)
-    if (never) v0 = hipModuleEnumerateFunctions_(v14, v0, v2)
+    if (never) v0 = hipModuleEnumerateFunctions_(v13, v0, v2)
     if (never) v0 = hipLibraryLoadData_(v2, v2, v2, v2, v0, v2, v2, v0)
     if (never) v0 = hipLibraryLoadFromFile_(v2, v2, v2, v2, v0, v2, v2, v0)
     if (never) v0 = hipLibraryUnload_(v2)
     if (never) v0 = hipLibraryGetKernel_(v2, v2, v2)
     if (never) v0 = hipLibraryGetKernelCount_(v2, v2)
     if (never) v0 = hipLibraryGetModule_(v2, v2)
-    if (never) v0 = hipLibraryEnumerateKernels_(v14, v0, v2)
+    if (never) v0 = hipLibraryEnumerateKernels_(v13, v0, v2)
     if (never) v0 = hipKernelGetLibrary_(v2, v2)
     if (never) v0 = hipKernelGetName_(v2, v2)
     if (never) v0 = hipFuncGetAttributes_(v35, v2)
@@ -610,10 +610,10 @@ program test_hip
     if (never) v0 = hipMemRetainAllocationHandle_(v2, v2)
     if (never) v0 = hipMemSetAccess_(v2, v4, v20, v4)
     if (never) v0 = hipMemUnmap_(v2, v4)
-    if (never) v0 = hipGraphicsMapResources_(v0, v14, v2)
+    if (never) v0 = hipGraphicsMapResources_(v0, v13, v2)
     if (never) v0 = hipGraphicsSubResourceGetMappedArray_(v2, v2, v0, v0)
     if (never) v0 = hipGraphicsResourceGetMappedPointer_(v2, v2, v2)
-    if (never) v0 = hipGraphicsUnmapResources_(v0, v14, v2)
+    if (never) v0 = hipGraphicsUnmapResources_(v0, v13, v2)
     if (never) v0 = hipGraphicsUnregisterResource_(v2)
     if (never) v0 = hipCreateSurfaceObject_(v2, v41)
     if (never) v0 = hipDestroySurfaceObject_(v2)

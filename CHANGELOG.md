@@ -28,8 +28,9 @@
   routines, the option values, the external semaphores, the batch memory
   operations, the multi-device launches, the memory access descriptors, the
   module and library enumerations, the graphics resources and the results of
-  the SM splits. Where HIP accepts NULL, the argument is optional: omit it for a
-  count query (`hipGraphGetNodes`, `hipDevSmResourceSplitByCount`), a node
+  the SM splits, and the attribute data of `hipDrvPointerGetAttributes` and
+  `hipMemRangeGetAttributes`. Where HIP accepts NULL, the argument is optional:
+  omit it for a count query (`hipGraphGetNodes`, `hipDevSmResourceSplitByCount`), a node
   without dependencies, a kernel without parameters or launched with `extra`,
   or no options. Passing `c_null_ptr` in its place no longer compiles. By
   reference, it reached HIP as a non-NULL address, which
