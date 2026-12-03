@@ -10,8 +10,8 @@ Who this is for
 ===============
 
 You compile with ``nvfortran`` and call NVIDIA's libraries through the CUDA
-Fortran interface modules: ``use cublas_v2``, ``use cufft``, ``use curand``.
-NVIDIA documents these modules in its
+Fortran interface modules, such as ``use cublas_v2``, ``use cufft`` and
+``use curand``. NVIDIA documents these modules in its
 `Fortran CUDA Interfaces <https://docs.nvidia.com/hpc-sdk/compilers/fortran-cuda-interfaces/>`_
 guide.
 
@@ -19,11 +19,11 @@ The Fortran bindings shipped in ROCm (see :doc:`migration-guide`) have one
 module per HIP library, and their module, routine and constant names follow
 CUDA Fortran's, with ``hip`` in place of ``cu``. The library calls therefore
 port by renaming. CUDA Fortran's language extensions (device arrays, kernels)
-do not: they are not library calls, and the code that uses them has to be
-rewritten.
+do not port this way. They are not library calls, and the code that uses them
+has to be rewritten.
 
-There is no automatic tool: HIPIFY does not process Fortran. The renames below
-are regular enough for ``sed``, but read the result.
+There is no automatic tool, because HIPIFY does not process Fortran. The
+renames below are regular enough for ``sed``, but read the result.
 
 Modules
 =======
@@ -82,9 +82,9 @@ memory or synchronizes, as ``cudafor`` did. How to compile and link against the
 bindings is in the *Compile and link* section of :doc:`migration-guide`.
 
 Before the bindings ship in ROCm (see the timeline in :doc:`migration-guide`),
-hipFORT provides the same interfaces under ``hipfort_`` names: ``hipfort`` for
+hipFORT provides the same interfaces under ``hipfort_`` names (``hipfort`` for
 ``hip``, ``hipfort_hipblas`` for ``hipblas``, ``hipfort_hipfftxt`` for
-``hipfftxt``, and so on, with the enumerations in ``hipfort_<lib>_enums`` and
+``hipfftxt``, and so on), with the enumerations in ``hipfort_<lib>_enums`` and
 the check routines in ``hipfort_check``.
 
 Routines and constants
@@ -113,17 +113,17 @@ Routine and constant names map by replacing the ``cu`` or ``CU`` prefix with
      - ``hipMemcpy``, ``hipMemcpyDeviceToHost``
 
 The arguments are in the same order. Every library routine takes its handle
-first, as in ``cublas_v2``; a call written against the legacy ``cublas``
+first, as in ``cublas_v2``. A call written against the legacy ``cublas``
 module, which takes no handle, needs one added.
 
 ``cusolverDn*`` routines become ``hipsolverDn*``, which is hipSOLVER's
 compatibility API. Once the code runs, AMD recommends moving to hipSOLVER's
-regular ``hipsolver*`` API, which performs better; it is in the same
+regular ``hipsolver*`` API, which performs better. It is in the same
 ``hipsolver`` module.
 
 Each library module also has a check routine, ``hipCheck``, ``hipblasCheck``,
 ``hipfftCheck`` and so on, which prints the name of a failed status and stops
-with ``stop 1``. They are ROCm additions with no NVIDIA counterpart; where your
+with ``stop 1``. They are ROCm additions with no NVIDIA counterpart. Where your
 code tests ``istat`` itself, you can keep doing so.
 
 What you rewrite
@@ -136,7 +136,7 @@ What you rewrite
    ``type(c_ptr)``, from ``iso_c_binding``.
 *  **Device memory.** CUDA Fortran allocates arrays with the ``device``
    attribute with ``allocate``, and copies them with assignment
-   (``a_d = a``). HIP Fortran has no device attribute: a device array is a
+   (``a_d = a``). HIP Fortran has no device attribute. A device array is a
    Fortran pointer, allocated with ``hipMalloc`` (``hipMalloc(a_d, m, n)``, or
    ``hipMalloc(a_d, source=a)`` to allocate and copy in one call), copied with
    ``hipMemcpy``, and freed with ``hipFree``. The library routines accept these
@@ -147,8 +147,8 @@ What you rewrite
    (``!$omp target teams distribute parallel do``), or write the kernel in HIP
    C++ and call a ``bind(C)`` launcher from Fortran.
 *  **Profiling ranges.** The ``nvtx`` module's ``nvtxStartRange`` and
-   ``nvtxEndRange`` helpers become ROCTx calls, which follow the C API instead:
-   ``roctxRangePush('zone'//c_null_char)`` and ``roctxRangePop()``.
+   ``nvtxEndRange`` helpers become ROCTx calls, which follow the C API instead,
+   such as ``roctxRangePush('zone'//c_null_char)`` and ``roctxRangePop()``.
 
 A cuBLAS call, before and after:
 
@@ -205,7 +205,8 @@ These CUDA Fortran modules have no ROCm Fortran counterpart:
    inside device code.
 *  ``cutensor_v2`` and ``cutensorex``. hipTensor has no Fortran binding.
 *  ``nccl`` and ``nvshmem``. Their ROCm counterparts, RCCL and rocSHMEM, have
-   no Fortran binding.
+   no Fortran binding in ROCm. hipFORT's next release has a ``hipfort_rccl``
+   module, which RCCL users keep until ROCm ships an RCCL binding.
 
 Code that needs one of these keeps a C or C++ layer for it, called through
 ``bind(C)``. If a binding would help your code,

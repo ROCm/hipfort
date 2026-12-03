@@ -13,11 +13,12 @@ You call a ROCm math library from Fortran through the module **that library
 ships itself**, ``use rocblas`` compiled against
 ``/opt/rocm/include/rocblas/rocblas_module.f90``, ``use rocsparse``,
 ``use rocrand_m``. Several ROCm libraries have shipped a hand-written Fortran
-module next to their C API for years. From ROCm 10.4 a generated binding
-supersedes them: they are deprecated, and removed no earlier than ROCm 11.0.
+module next to their C API for years. From the tech preview of the new bindings
+(see `When to move`_), a generated binding supersedes them. They are
+deprecated, and removed no earlier than ROCm 11.0.
 
 If instead you build **hipFORT** yourself and write ``use hipfort_rocblas``,
-this page is not yours: see :doc:`migration-guide`. The two migrations share a
+this page is not for you. See :doc:`migration-guide`. The two migrations share a
 destination and almost nothing else. Different deadlines, different edits, and
 a different answer to whether your call sites change.
 
@@ -25,16 +26,16 @@ a different answer to whether your call sites change.
 
    **Your call sites change in a few places.** A ``use <lib>_enums`` line to
    delete wherever you have one, and a short, per-library list of signature
-   changes. A few of them still compile but go wrong at run time: creating a
-   handle or reading a stream in rocBLAS, hipBLAS and hipSOLVER, and the
-   argument order of rocSPARSE's ``csr2csr_compress``. Read
+   changes. A few of them still compile but go wrong at run time. These are
+   creating a handle or reading a stream in rocBLAS, hipBLAS and hipSOLVER, and
+   the argument order of rocSPARSE's ``csr2csr_compress``. Read
    `What changes at your call sites`_ before you rebuild.
 
 Why the modules are being replaced
 ==================================
 
 Each of these modules was written and maintained by hand next to its library,
-and it shows: they cover a subset of the C API, they lag behind it, and every
+and it shows. They cover a subset of the C API, they lag behind it, and every
 library delivered its module differently (a source file to compile, a ``.mod``,
 a shared library, or nothing installed at all). The generated binding that
 replaces them is generated from the library's own headers and committed in the
@@ -45,15 +46,18 @@ example, goes from 224 entry points to 546.
 When to move
 ============
 
-ROCm 10.4 ships the generated binding beside the hand-written module, which is
-deprecated from then on and removed no earlier than ROCm 11.0, announced in
-the library's CHANGELOG. Move during that window.
+The generated bindings come in two stages, a tech preview, currently targeted
+for ROCm 10.4, and then production. From the tech preview, the generated binding
+is in the library's repository beside the hand-written module, which is
+deprecated from then on and removed no earlier than ROCm 11.0, announced in the
+library's CHANGELOG. Move during that window.
 
-In 10.4 the generated bindings are a tech preview: they ship in TheRock's
-tarballs and, if they are ready, in the OS packages, and their interfaces can
-still change. From 10.5 they are production and ship in the OS packages, one
-``amdrocm-<family>-fortran-devel`` package per library family (for example
-``amdrocm-blas-fortran-devel``).
+In the tech preview, the generated bindings ship in neither TheRock's tarballs
+nor the OS packages. You build them from the library's repository, and their
+interfaces can still change. From production, they ship in TheRock's tarballs
+and in the OS packages, one ``amdrocm-<family>-fortran-devel`` package per
+library family (for example ``amdrocm-blas-fortran-devel``), once that packaging
+is approved.
 
 **One program uses one or the other.** For five of the seven libraries the two
 carry the same module name (the old module is already called ``rocblas``, not
@@ -77,52 +81,52 @@ What you are coming from
    * - rocBLAS
      - ``rocblas``, ``rocblas_enums``
      - ``.f90`` source in ``include/rocblas/``, compiled by you
-     - None: always installed (``BUILD_FORTRAN_CLIENTS`` only built the
+     - None. Always installed (``BUILD_FORTRAN_CLIENTS`` only built the
        in-tree Fortran clients)
    * - hipBLAS
      - ``hipblas``, ``hipblas_enums``
      - ``.f90`` source in ``include/hipblas/``, compiled by you
-     - None: always installed (``BUILD_FORTRAN_CLIENTS`` only built the
+     - None. Always installed (``BUILD_FORTRAN_CLIENTS`` only built the
        in-tree Fortran clients)
    * - rocSPARSE
      - ``rocsparse``, ``rocsparse_enums``
      - ``.f90`` source in ``include/rocsparse/``, compiled by you
-     - None: always installed (``BUILD_FORTRAN_CLIENTS`` only built the
+     - None. Always installed (``BUILD_FORTRAN_CLIENTS`` only built the
        in-tree Fortran clients)
    * - hipSPARSE
      - ``hipsparse``, ``hipsparse_enums``
-     - Nothing installed; compiled only into hipSPARSE's own samples
+     - Nothing installed, compiled only into hipSPARSE's own samples
      - ``HIPSPARSE_ENABLE_FORTRAN`` (``ON``, but only declared under
        ``HIPSPARSE_ENABLE_CLIENT``, itself ``OFF``)
    * - hipSOLVER
      - ``hipsolver``, ``hipsolver_enums``
-     - Nothing installed; only ``roc::hipsolver_fortran`` (a ``.so``). See
+     - Nothing installed, only ``roc::hipsolver_fortran`` (a ``.so``). See
        `Special cases`_
      - ``BUILD_FORTRAN_BINDINGS`` (``${UNIX}``),
        ``EXPORT_FORTRAN_BINDINGS`` (``ON``)
    * - rocRAND
      - ``rocrand_m``, ``hipfor``
      - ``.f90`` sources under ``rocrand/src/fortran/``, installed only by a
-       rocRAND built with the option; ROCm packages never shipped them
+       rocRAND built with the option. ROCm packages never shipped them
      - ``BUILD_FORTRAN_WRAPPER`` (``OFF``)
    * - hipRAND
      - ``hiprand_m``, ``hipfor``
      - ``.f90`` sources under ``hiprand/src/fortran/``, installed only by a
-       hipRAND built with the option; ROCm packages never shipped them
+       hipRAND built with the option. ROCm packages never shipped them
      - ``BUILD_FORTRAN_WRAPPER`` (``OFF``)
    * - rocFFT, hipFFT, hipFFTW, rocSOLVER
      - *none*
      - n/a
      - n/a
 
-If your library is in the last row, there is no in-tree migration to make: those
+If your library is in the last row, there is no in-tree migration to make. Those
 libraries never shipped a Fortran module, so the generated binding is new surface
 rather than a replacement. The same is true in practice of hipSPARSE and
-hipSOLVER, whose ``.f90`` and ``.mod`` never reached an install tree: only a
-build of the library itself could use them.
+hipSOLVER, whose ``.f90`` and ``.mod`` never reached an install tree, so only
+a build of the library itself could use them.
 
-Note how little of that is uniform, which is much of the point of the move:
-three libraries installed a source file unconditionally, one compiled its module
+Note how little of that is uniform, which is much of the point of the move.
+Three libraries installed a source file unconditionally, one compiled its module
 only into its own samples, one exported a shared library without its module, and
 two installed sources only behind an option that is off by default. All of it
 gives way to one binding project per library, in rocm-libraries'
@@ -164,9 +168,10 @@ Stop compiling the library's source
 The build change catches people precisely because the ``use`` line often does
 not move. rocBLAS, hipBLAS and rocSPARSE installed their module as a **source**
 file (``/opt/rocm/include/rocblas/rocblas_module.f90``), so you almost certainly
-compile it as part of your own build today. Stop: the file is deprecated from
-10.4 and goes away no earlier than ROCm 11.0, and a compiled module ships with
-ROCm from 10.4 (as a tech preview, see `When to move`_). Drop it from your source list and link the archive instead.
+compile it as part of your own build today. Stop doing that. The file is
+deprecated from the tech preview and goes away no earlier than ROCm 11.0, and a
+compiled module ships with ROCm from production (see `When to move`_).
+Drop it from your source list and link the archive instead.
 
 rocRAND and hipRAND did the same thing one level further out, installing their
 sources under ``<lib>/src/fortran/`` and pointing at them from the config
@@ -174,12 +179,12 @@ package with ``<lib>_FORTRAN_SRC_DIR`` and ``<lib>_FORTRAN_SRC_DIRS``.
 Those variables are deprecated with the wrappers. ``find_package(rocrand-fortran)``
 (``roc::rocrand_fortran``) and ``find_package(hiprand-fortran)``
 (``hip::hiprand_fortran``) now hand you the binding directly, and set
-``<lib>_FORTRAN_FOUND``. Nothing of yours is left to compile.
+``<lib>_Fortran_FOUND``. Nothing of yours is left to compile.
 
 The generated source is still installed, at
 ``<datadir>/<library>/fortran/<library>.F90``
 (``/opt/rocm/share/rocblas/fortran/rocblas.F90``), for compilers other than
-``amdflang``; see :doc:`migration-guide`, **The installed sources**.
+``amdflang``. See :doc:`migration-guide`, **The installed sources**.
 
 Link the per-library Fortran archive
 ------------------------------------
@@ -213,7 +218,7 @@ modules did. Every routine ``X`` is a generic around its raw ``bind(C)``
 interface, named ``X_``, and typed forms. An output scalar can therefore be
 passed as a typed variable, and the old ``c_loc(x)`` spelling still compiles and
 still works. The exception is a pointer the library writes, such as a new
-handle, a stream or an info object: that is a ``type(c_ptr)`` passed by
+handle, a stream or an info object. That is a ``type(c_ptr)`` passed by
 reference, and the old ``c_loc(...)`` spelling still compiles but leaves your
 variable unset. Most other differences are compile errors that point at the
 line to fix. **The pointer outputs are not**, so start there.
@@ -263,7 +268,7 @@ The same applies to ``rocblas_get_stream``, ``hipblasCreate``,
 rather than waiting for a crash:
 ``grep -rniE '(rocblas_create_handle|rocblas_get_stream|hipblasCreate|hipblasGetStream|hipsolverCreate[a-z]*|hipsolverGetStream)[[:space:]]*\([^)]*c_loc' .``
 
-Scalar arguments such as ``alpha`` and ``beta`` do **not** change: the
+Scalar arguments such as ``alpha`` and ``beta`` do **not** change. The
 generated generic still accepts ``c_loc(alpha)`` (a ``type(c_ptr)``), and it
 also accepts the host scalar itself, for host pointer mode, whatever
 ``FORTRAN_ARRAY_INTERFACES`` is set to.
@@ -276,14 +281,14 @@ These are compile errors when they hit:
 *  **Modes and other output scalars.** ``hipblasGetPointerMode``,
    ``hipblasGetAtomicsMode``, ``hipblasGetBatchAlphaStride`` and
    ``hipblasGetBatchBetaStride`` now also accept a typed variable passed by
-   reference; ``c_loc(x)`` still works.
+   reference, and ``c_loc(x)`` still works.
 *  hipBLAS: the stride arguments of the strided-batched solver routines
    (``hipblasSgetrfStridedBatched`` and its family) are
    ``integer(c_int64_t)``, as in the C API.
 *  hipBLAS: the ``HIP_R_*`` / ``HIP_C_*`` datatype enumerators used by the
    ``_ex`` routines are no longer re-exported by ``hipblas``. They come from
-   ``use hip``, HIP's own binding: ``find_package(hip-fortran)`` and
-   ``hip::hip_fortran``.
+   ``use hip``, HIP's own binding, which you get with
+   ``find_package(hip-fortran)`` and ``hip::hip_fortran``.
 
 rocSPARSE
 ---------
@@ -291,40 +296,43 @@ rocSPARSE
 rocSPARSE has the longest list. The ones you are likely to meet:
 
 *  **Buffer sizes.** The 69 ``*_buffer_size`` routines also accept the size as
-   an ``integer(c_size_t)`` passed by reference; ``c_loc`` of it still works.
+   an ``integer(c_size_t)`` passed by reference, and ``c_loc`` of it still
+   works.
    The four ``rocsparse_Xgebsr2gebsc_buffer_size`` routines name it
    ``p_buffer_size``.
 *  **Git revision.** ``rocsparse_get_git_rev`` takes ``type(c_ptr), value``
-   rather than ``character(c_char) :: rev(*)``: declare the buffer ``target``
+   rather than ``character(c_char) :: rev(*)``. Declare the buffer ``target``
    and pass ``c_loc(rev)``. ``rocsparse_get_version`` is unchanged.
 *  **Sorting.** ``rocsparse_csrsort`` and ``rocsparse_cscsort`` take the
    matrix descriptor, as in the C API (one argument more).
 *  **Argument order.** ``rocsparse_Xcsr2csr_compress`` has its row-pointer and
    column-index arguments in the C order. Both have the same type, so **a call
    in the old order still compiles** and passes the row pointer where the
-   column indices are read: check each call by hand.
+   column indices are read. Check each call by hand.
 *  **Handle creation with an error object.** ``rocsparse_handle_create``'s
    ``p_error`` is an optional ``type(c_ptr)`` passed by reference. Omit it
    where you passed ``c_null_ptr``, which now hands over the address of a null
    pointer, and pass your ``type(c_ptr)`` variable itself rather than ``c_loc``
    of it.
-*  **Keyword arguments.** Beyond the general rule above: ``info`` is
+*  **Keyword arguments.** Beyond the general rule above, ``info`` is
    ``myInfo``, ``result`` is ``myResult``, ``mat_type`` is ``myType``, and a few
    routine-specific renames such as ``bsr_dim`` to ``block_dim`` in
-   ``rocsparse_Xbsrmv``; the CHANGELOG lists them all.
-*  **ILP64.** A rocSPARSE built with ``BUILD_ROCSPARSE_ILP64`` ships no Fortran
-   binding.
+   ``rocsparse_Xbsrmv``. The CHANGELOG lists them all.
+*  **ILP64.** A rocSPARSE built with ``BUILD_ROCSPARSE_ILP64`` has no Fortran
+   binding. An installed rocSPARSE does not record that option, so configure
+   the binding with ``-DROCSPARSE_ILP64=ON`` against such a build, and it then
+   builds nothing.
 
 hipSPARSE and hipSOLVER
 -----------------------
 
 Their hand-written modules were never installed, so only code built inside the
 library's own tree can have used them. For hipSPARSE nothing changes beyond the
-``use hipsparse_enums`` line and keyword names: pointer-mode scalars stay
+``use hipsparse_enums`` line and keyword names. Pointer-mode scalars stay
 ``type(c_ptr), value``. For hipSOLVER, handle and info creation is the trap
 described above. Outputs such as ``lwork``, sweep counts and residuals also
 accept a typed variable by reference, and ``c_loc`` still works. Two changes are
-compile errors: ``jobu`` and ``jobv`` of ``hipsolverXgesvd`` are
+compile errors. ``jobu`` and ``jobv`` of ``hipsolverXgesvd`` are
 ``character(c_char)``, and ``lwork`` of ``hipsolverXXgels`` and
 ``hipsolverXXgesv`` is ``integer(c_size_t)``.
 
@@ -332,36 +340,38 @@ rocRAND and hipRAND
 -------------------
 
 Rename the module (`Rename what little moves`_) and replace ``use hipfor``
-with ``use hip``, which comes from HIP's binding: add
+with ``use hip``, which comes from HIP's binding. Add
 ``find_package(hip-fortran)`` and link ``hip::hip_fortran``.
 
 .. note::
 
    Apart from the pointer outputs (handle, stream and info creation,
    rocSPARSE's ``p_error``) and the argument order in
-   ``rocsparse_Xcsr2csr_compress``, these differences are visible to the compiler but not to the linker: the
-   generated interfaces bind the same C symbols, so no symbol or link check
-   sees them. They show up when real client code is compiled, which is why it
-   is worth building your code against the new bindings early.
+   ``rocsparse_Xcsr2csr_compress``, these differences are visible to the
+   compiler but not to the linker, because the generated interfaces bind the
+   same C symbols. No symbol or link check sees them. They show up when real
+   client code is compiled, which is why it is worth building your code against
+   the new bindings early.
 
 If you hit a difference not described here, report it at
 `hipfort issues <https://github.com/ROCm/hipfort/issues>`_ rather than working
-around it locally: these are generator differences, and a fix there fixes it for
-everyone.
+around it locally. These are generator differences, and a fix there fixes it
+for everyone.
 
-Building on ROCm versions before and after 10.4
-===============================================
+Building on ROCm versions before and after the tech preview
+===========================================================
 
 Because the module name stays the same, a code that has to build on both sides
-of 10.4 does not need a wrapper module; only the build differs. Compile the
-hand-written source where it exists, and link the generated binding otherwise:
+of the tech preview does not need a wrapper module. Only the build differs.
+Compile the hand-written source where it exists, and link the generated binding
+otherwise:
 
 .. code-block:: cmake
 
    find_package(rocblas-fortran CONFIG QUIET)
-   if(TARGET roc::rocblas_fortran)          # ROCm 10.4 or later
+   if(TARGET roc::rocblas_fortran)          # with the bindings
      target_link_libraries(app PRIVATE roc::rocblas roc::rocblas_fortran)
-   else()                                   # before 10.4
+   else()                                   # without the bindings
      find_package(rocblas REQUIRED)
      find_file(ROCBLAS_MODULE_F90 rocblas_module.f90
                HINTS /opt/rocm PATH_SUFFIXES include/rocblas REQUIRED)
@@ -370,10 +380,11 @@ hand-written source where it exists, and link the generated binding otherwise:
    endif()
 
 The call sites are the harder part. The handle and stream calls and the
-``rocblas_enums`` line differ on each side, so guard them: define a macro in the
-10.4 branch above, ``target_compile_definitions(app PRIVATE
-ROCBLAS_FORTRAN_GENERATED)``, use a preprocessed ``.F90`` file, and guard the
-``use`` line and the call separately (a ``use`` must come first in its scope):
+``rocblas_enums`` line differ on each side, so guard them. Define a macro in
+the branch above that finds the bindings,
+``target_compile_definitions(app PRIVATE ROCBLAS_FORTRAN_GENERATED)``, use a
+preprocessed ``.F90`` file, and guard the ``use`` line and the call separately
+(a ``use`` must come first in its scope):
 
 .. code-block:: fortran
 
@@ -399,18 +410,18 @@ is the one library that already exported ``roc::hipsolver_fortran``, and it was
 a *shared* library built from the hand-written ``hipsolver_module.f90``. The
 generated binding takes the same public name, but it is a *static* archive,
 ``libhipsolver_fortran.a``, with a regenerated ``hipsolver`` module, and it
-comes from its own package: link it with
+comes from its own package. Link it with
 ``find_package(hipsolver-fortran REQUIRED)``, then re-check your call sites
 (`hipSPARSE and hipSOLVER`_). ROCm's packages build hipSOLVER without exporting
 the old target, so the two never meet there. If you build hipSOLVER yourself,
-configure it with ``-DEXPORT_FORTRAN_BINDINGS=OFF``: the generated binding's
-configure stops with an error when the installed hipSOLVER still exports
-``roc::hipsolver_fortran``. ``libhipsolver_fortran.so`` goes away with the
+configure it with ``-DEXPORT_FORTRAN_BINDINGS=OFF``, because the generated
+binding's configure stops with an error when the installed hipSOLVER still
+exports ``roc::hipsolver_fortran``. ``libhipsolver_fortran.so`` goes away with the
 hand-written module, which matters if you link it by filename or depend on its
 soversion.
 
 Few builds should actually be affected, because that module was never
-installable: the guard that installs ``hipsolver_module.f90`` is never defined
+installable. The guard that installs ``hipsolver_module.f90`` is never defined
 anywhere, so no ``.f90`` and no ``.mod`` ever reached an install tree, and the
 backward-compatibility symlinks beside it point at a file that is not there.
 Only an in-tree hipSOLVER build could consume it.
@@ -423,10 +434,10 @@ and ``OFF`` on Windows.
 
 **rocRAND and hipRAND keep** ``BUILD_FORTRAN_WRAPPER`` while their deprecated
 hand-written wrappers (``rocrand_m.f90``, ``hiprand_m.f90``, and the small
-``hipfor`` module beside each) remain, and both go away together in a later
-release. The generated binding is a package of its own,
+``hipfor`` module beside each) remain, and both go away together, no earlier
+than ROCm 11.0. The generated binding is a package of its own,
 ``find_package(rocrand-fortran)`` (``roc::rocrand_fortran``) or
-``find_package(hiprand-fortran)`` (``hip::hiprand_fortran``): switch to
+``find_package(hiprand-fortran)`` (``hip::hiprand_fortran``). Switch to
 ``use rocrand`` or ``use hiprand``, and leave ``BUILD_FORTRAN_WRAPPER`` at its
 default, ``OFF``.
 
@@ -437,8 +448,8 @@ What ``BUILD_FORTRAN_CLIENTS`` still means
 **not** the switch that builds the bindings and is not renamed. It means "build
 the Fortran part of ``clients/``" (rocSPARSE's Fortran samples, rocBLAS and
 hipBLAS's ``*_fortran_client`` wrappers), it keeps its ``ON`` default, and
-nothing about it changes while the hand-written modules are deprecated: those
-clients still compile them.
+nothing about it changes while the hand-written modules are deprecated, because
+those clients still compile them.
 
 The generated bindings are not part of the library builds. Each is a project of
 its own, ``bindings/fortran/<library>`` in rocm-libraries, whose own
