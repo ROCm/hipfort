@@ -109,14 +109,14 @@ program hip_graph_exec_variants
   ! Graph 1.
   call hipCheck(hipGraphCreate(graph, 0))
   mp = memset_params(dA, 1)
-  call hipCheck(hipGraphAddMemsetNode(node_set, graph, c_null_ptr, 0_c_size_t, mp))
-  call hipCheck(hipGraphAddMemcpyNode1D(node_cpy, graph, node_set, 1_c_size_t, &
+  call hipCheck(hipGraphAddMemsetNode(node_set, graph, numDependencies=0_c_size_t, pMemsetParams=mp))
+  call hipCheck(hipGraphAddMemcpyNode1D(node_cpy, graph, [node_set], 1_c_size_t, &
                                         dC, dA, nbytes, hipMemcpyDeviceToDevice))
   hp%fn = c_funloc(graph_host_fn)
   hp%userData = c_loc(counter1)
-  call hipCheck(hipGraphAddHostNode(node_host, graph, node_cpy, 1_c_size_t, hp))
-  call hipCheck(hipGraphAddEventRecordNode(node_rec, graph, node_host, 1_c_size_t, ev1))
-  call hipCheck(hipGraphAddEventWaitNode(node_wait, graph, c_null_ptr, 0_c_size_t, ev3))
+  call hipCheck(hipGraphAddHostNode(node_host, graph, [node_cpy], 1_c_size_t, hp))
+  call hipCheck(hipGraphAddEventRecordNode(node_rec, graph, [node_host], 1_c_size_t, ev1))
+  call hipCheck(hipGraphAddEventWaitNode(node_wait, graph, numDependencies=0_c_size_t, event=ev3))
 
   call hipCheck(hipGraphMemsetNodeGetParams(node_set, mp_out))
   if (.not. c_associated(mp_out%dst, dA) .or. mp_out%value /= 1 .or. mp_out%width /= nbytes &
@@ -219,13 +219,13 @@ program hip_graph_exec_variants
   ! Graph 2: child graphs.
   call hipCheck(hipGraphCreate(child1, 0))
   mp = memset_params(dD, 4)
-  call hipCheck(hipGraphAddMemsetNode(child_node, child1, c_null_ptr, 0_c_size_t, mp))
+  call hipCheck(hipGraphAddMemsetNode(child_node, child1, numDependencies=0_c_size_t, pMemsetParams=mp))
   call hipCheck(hipGraphCreate(child2, 0))
   mp = memset_params(dD, 5)
-  call hipCheck(hipGraphAddMemsetNode(child_node, child2, c_null_ptr, 0_c_size_t, mp))
+  call hipCheck(hipGraphAddMemsetNode(child_node, child2, numDependencies=0_c_size_t, pMemsetParams=mp))
 
   call hipCheck(hipGraphCreate(parent, 0))
-  call hipCheck(hipGraphAddChildGraphNode(node_child, parent, c_null_ptr, 0_c_size_t, child1))
+  call hipCheck(hipGraphAddChildGraphNode(node_child, parent, numDependencies=0_c_size_t, childGraph=child1))
   call hipCheck(hipGraphChildGraphNodeGetGraph(node_child, embedded))
   if (.not. c_associated(embedded)) then
      write(*,*) "FAILED! hipGraphChildGraphNodeGetGraph returned a null graph"
@@ -265,7 +265,7 @@ program hip_graph_exec_variants
      ap%accessDescCount = 0
      ap%bytesize = nbytes
      ap%dptr = c_null_ptr
-     call hipCheck(hipGraphAddMemAllocNode(node_alloc, galloc, c_null_ptr, 0_c_size_t, ap))
+     call hipCheck(hipGraphAddMemAllocNode(node_alloc, galloc, numDependencies=0_c_size_t, pNodeParams=ap))
      if (.not. c_associated(ap%dptr)) then
         write(*,*) "FAILED! hipGraphAddMemAllocNode returned a null address"
         call exit(1)
@@ -275,7 +275,7 @@ program hip_graph_exec_variants
         write(*,*) "FAILED! hipGraphMemAllocNodeGetParams returned other parameters"
         call exit(1)
      end if
-     call hipCheck(hipGraphAddMemFreeNode(node_free, galloc, node_alloc, 1_c_size_t, ap%dptr))
+     call hipCheck(hipGraphAddMemFreeNode(node_free, galloc, [node_alloc], 1_c_size_t, ap%dptr))
      call hipCheck(hipGraphMemFreeNodeGetParams(node_free, c_loc(freed_ptr)))
      call expect_same(freed_ptr, ap%dptr, "hipGraphMemFreeNodeGetParams")
 

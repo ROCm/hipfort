@@ -110,52 +110,52 @@ program hip_graph_node_variants
   ! Graph 1: topology.
   call hipCheck(hipGraphCreate(graph, 0))
   mp = memset_params(dA, 1)
-  call hipCheck(hipGraphAddMemsetNode(n1, graph, c_null_ptr, 0_c_size_t, mp))
+  call hipCheck(hipGraphAddMemsetNode(n1, graph, numDependencies=0_c_size_t, pMemsetParams=mp))
   mp = memset_params(dB, 2)
-  call hipCheck(hipGraphAddMemsetNode(n2, graph, c_null_ptr, 0_c_size_t, mp))
-  call hipCheck(hipGraphAddMemcpyNode1D(n3, graph, n1, 1_c_size_t, dC, dA, nbytes, &
+  call hipCheck(hipGraphAddMemsetNode(n2, graph, numDependencies=0_c_size_t, pMemsetParams=mp))
+  call hipCheck(hipGraphAddMemcpyNode1D(n3, graph, [n1], 1_c_size_t, dC, dA, nbytes, &
                                         hipMemcpyDeviceToDevice))
   deps(1) = n2
   deps(2) = n3
-  call hipCheck(hipGraphAddEmptyNode(n4, graph, deps(1), 2_c_size_t))
+  call hipCheck(hipGraphAddEmptyNode(n4, graph, deps, 2_c_size_t))
 
   count = size(list, kind=c_size_t)
-  call hipCheck(hipGraphGetRootNodes(graph, list(1), count))
+  call hipCheck(hipGraphGetRootNodes(graph, list, count))
   if (count /= 2 .or. .not. (has(list, count, n1) .and. has(list, count, n2))) then
      write(*,*) "FAILED! hipGraphGetRootNodes: ", count, " roots (expected n1 and n2)"
      call exit(1)
   end if
 
   count = size(from, kind=c_size_t)
-  call hipCheck(hipGraphGetEdges(graph, from(1), to(1), count))
+  call hipCheck(hipGraphGetEdges(graph, from, to, count))
   if (count /= 3 .or. .not. (has_edge(n1, n3) .and. has_edge(n2, n4) .and. has_edge(n3, n4))) then
      write(*,*) "FAILED! hipGraphGetEdges: ", count, " edges (expected n1->n3, n2->n4, n3->n4)"
      call exit(1)
   end if
 
   count = size(list, kind=c_size_t)
-  call hipCheck(hipGraphNodeGetDependencies(n4, list(1), count))
+  call hipCheck(hipGraphNodeGetDependencies(n4, list, count))
   if (count /= 2 .or. .not. (has(list, count, n2) .and. has(list, count, n3))) then
      write(*,*) "FAILED! hipGraphNodeGetDependencies: ", count, " dependencies (expected n2 and n3)"
      call exit(1)
   end if
 
   count = size(list, kind=c_size_t)
-  call hipCheck(hipGraphNodeGetDependentNodes(n1, list(1), count))
+  call hipCheck(hipGraphNodeGetDependentNodes(n1, list, count))
   if (count /= 1 .or. .not. has(list, count, n3)) then
      write(*,*) "FAILED! hipGraphNodeGetDependentNodes: ", count, " dependents (expected n3)"
      call exit(1)
   end if
 
-  call hipCheck(hipGraphRemoveDependencies(graph, n2, n4, 1_c_size_t))
+  call hipCheck(hipGraphRemoveDependencies(graph, [n2], [n4], 1_c_size_t))
   count = size(from, kind=c_size_t)
-  call hipCheck(hipGraphGetEdges(graph, from(1), to(1), count))
+  call hipCheck(hipGraphGetEdges(graph, from, to, count))
   if (count /= 2 .or. has_edge(n2, n4)) then
      write(*,*) "FAILED! hipGraphRemoveDependencies: ", count, " edges left (expected 2)"
      call exit(1)
   end if
   count = size(list, kind=c_size_t)
-  call hipCheck(hipGraphNodeGetDependencies(n4, list(1), count))
+  call hipCheck(hipGraphNodeGetDependencies(n4, list, count))
   if (count /= 1 .or. .not. has(list, count, n3)) then
      write(*,*) "FAILED! after hipGraphRemoveDependencies n4 has ", count, " dependencies"
      call exit(1)
@@ -178,7 +178,7 @@ program hip_graph_node_variants
 
   ! Graph 2: generic node parameters.
   call hipCheck(hipGraphCreate(graph, 0))
-  call hipCheck(hipGraphAddNode(node, graph, c_null_ptr, 0_c_size_t, memset_node_params(dD, 6)))
+  call hipCheck(hipGraphAddNode(node, graph, numDependencies=0_c_size_t, nodeParams=memset_node_params(dD, 6)))
   call hipCheck(hipGraphNodeSetParams(node, memset_node_params(dD, 7)))
   ip%errNode_out = c_null_ptr
   ip%flags = int(hipGraphInstantiateFlagUpload, c_int64_t)
@@ -202,7 +202,7 @@ program hip_graph_node_variants
   ! Graph 3: update of an executable graph from its graph.
   call hipCheck(hipGraphCreate(graph, 0))
   mp = memset_params(dD, 9)
-  call hipCheck(hipGraphAddMemsetNode(node, graph, c_null_ptr, 0_c_size_t, mp))
+  call hipCheck(hipGraphAddMemsetNode(node, graph, numDependencies=0_c_size_t, pMemsetParams=mp))
   call hipCheck(hipGraphInstantiate(gexec, graph, errnode, c_null_ptr, 0_c_size_t))
   mp = memset_params(dD, 10)
   call hipCheck(hipGraphMemsetNodeSetParams(node, mp))
@@ -221,7 +221,7 @@ program hip_graph_node_variants
   ! Graph 4: 3-D memcpy node parameters.
   call hipCheck(hipGraphCreate(graph, 0))
   cp = copy_params(s1, dF)
-  call hipCheck(hipGraphAddMemcpyNode(node, graph, c_null_ptr, 0_c_size_t, cp))
+  call hipCheck(hipGraphAddMemcpyNode(node, graph, numDependencies=0_c_size_t, pCopyParams=cp))
   call hipCheck(hipGraphMemcpyNodeGetParams(node, cp_out))
   if (.not. c_associated(cp_out%srcPtr%ptr, s1) .or. .not. c_associated(cp_out%dstPtr%ptr, dF) &
       .or. cp_out%extent%width /= nbytes .or. cp_out%kind /= hipMemcpyDeviceToDevice) then
@@ -247,7 +247,7 @@ program hip_graph_node_variants
   ! Graph 5: driver-style memset node.
   call hipCheck(hipGraphCreate(graph, 0))
   mp = memset_params(dD, 30)
-  call hipCheck(hipDrvGraphAddMemsetNode(node, graph, c_null_ptr, 0_c_size_t, mp, c_null_ptr))
+  call hipCheck(hipDrvGraphAddMemsetNode(node, graph, numDependencies=0_c_size_t, memsetParams=mp, ctx=c_null_ptr))
   call hipCheck(hipGraphInstantiate(gexec, graph, errnode, c_null_ptr, 0_c_size_t))
   mp = memset_params(dD, 31)
   call hipCheck(hipDrvGraphExecMemsetNodeSetParams(gexec, node, mp, c_null_ptr))
@@ -289,8 +289,8 @@ program hip_graph_node_variants
      ap%accessDescCount = 0
      ap%bytesize = nbytes
      ap%dptr = c_null_ptr
-     call hipCheck(hipGraphAddMemAllocNode(node, graph, c_null_ptr, 0_c_size_t, ap))
-     call hipCheck(hipDrvGraphAddMemFreeNode(node2, graph, node, 1_c_size_t, ap%dptr))
+     call hipCheck(hipGraphAddMemAllocNode(node, graph, numDependencies=0_c_size_t, pNodeParams=ap))
+     call hipCheck(hipDrvGraphAddMemFreeNode(node2, graph, [node], 1_c_size_t, ap%dptr))
      count = 0
      call hipCheck(hipGraphGetNodes(graph, numNodes=count))
      if (count /= 2) then

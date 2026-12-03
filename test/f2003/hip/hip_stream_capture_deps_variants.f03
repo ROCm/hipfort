@@ -47,7 +47,6 @@ program hip_stream_capture_deps_variants
   integer(c_int8_t), target :: hbuf(n)
   type(c_ptr) :: stream = c_null_ptr, da = c_null_ptr, db = c_null_ptr
   type(c_ptr) :: graph = c_null_ptr, gexec = c_null_ptr, errnode = c_null_ptr
-  type(c_ptr) :: no_deps = c_null_ptr
   integer(c_size_t) :: nbytes, nroot
 
   write(*,"(a)",advance="no") "-- Running test 'hip_stream_capture_deps_variants' (Fortran 2003 interfaces) - "
@@ -61,9 +60,9 @@ program hip_stream_capture_deps_variants
 
   call hipCheck(hipStreamBeginCapture(stream, hipStreamCaptureModeGlobal))
   call hipCheck(hipMemsetAsync(da, 1, nbytes, stream))
-  ! Zero dependencies: the address of no_deps is passed but no entry is read.
-  call hipCheck(hipStreamUpdateCaptureDependencies(stream, no_deps, 0_c_size_t, &
-                                                   hipStreamSetCaptureDependencies))
+  ! Zero dependencies: omit the array, which passes NULL.
+  call hipCheck(hipStreamUpdateCaptureDependencies(stream, numDependencies=0_c_size_t, &
+                                                   flags=hipStreamSetCaptureDependencies))
   call hipCheck(hipMemsetAsync(db, 2, nbytes, stream))
   call hipCheck(hipStreamEndCapture(stream, graph))
 

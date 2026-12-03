@@ -106,7 +106,7 @@ program hip_mem_pool_variants
 
   access%location = location
   access%flags = hipMemAccessFlagsProtReadWrite
-  call hipCheck(hipMemPoolSetAccess(pool, access, 1_c_size_t))
+  call hipCheck(hipMemPoolSetAccess(pool, [access], 1_c_size_t))
   flags = -1
   call hipCheck(hipMemPoolGetAccess(flags, pool, location))
   if (flags /= hipMemAccessFlagsProtReadWrite) then
