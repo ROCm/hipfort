@@ -178,6 +178,8 @@ contains
        hist = -1.0
        niter = 0
        call rocsparseCheck(rocsparse_scsritilu0_history(handle, alg, c_loc(niter), c_loc(hist(1)), bufSize, dBuf))
+       ! The history is copied to the host with hipMemcpyAsync and no stream synchronization.
+       call hipCheck(hipDeviceSynchronize())
        call check_history(niter, real(hist(min(max(2*niter, 1), 2*maxiter)), c_double), "scsritilu0_history")
     end do
     call release(dVal, dIlu, dBuf)
@@ -211,6 +213,8 @@ contains
        hist = -1.0d0
        niter = 0
        call rocsparseCheck(rocsparse_dcsritilu0_history(handle, alg, c_loc(niter), c_loc(hist(1)), bufSize, dBuf))
+       ! The history is copied to the host with hipMemcpyAsync and no stream synchronization.
+       call hipCheck(hipDeviceSynchronize())
        call check_history(niter, hist(min(max(2*niter, 1), 2*maxiter)), "dcsritilu0_history")
     end do
     call release(dVal, dIlu, dBuf)
@@ -245,6 +249,8 @@ contains
        hist = -1.0
        niter = 0
        call rocsparseCheck(rocsparse_ccsritilu0_history(handle, alg, c_loc(niter), c_loc(hist(1)), bufSize, dBuf))
+       ! The history is copied to the host with hipMemcpyAsync and no stream synchronization.
+       call hipCheck(hipDeviceSynchronize())
        call check_history(niter, real(hist(min(max(2*niter, 1), 2*maxiter)), c_double), "ccsritilu0_history")
     end do
     call release(dVal, dIlu, dBuf)
@@ -279,6 +285,8 @@ contains
        hist = -1.0d0
        niter = 0
        call rocsparseCheck(rocsparse_zcsritilu0_history(handle, alg, c_loc(niter), c_loc(hist(1)), bufSize, dBuf))
+       ! The history is copied to the host with hipMemcpyAsync and no stream synchronization.
+       call hipCheck(hipDeviceSynchronize())
        call check_history(niter, hist(min(max(2*niter, 1), 2*maxiter)), "zcsritilu0_history")
     end do
     call release(dVal, dIlu, dBuf)

@@ -72,6 +72,7 @@ program rocsparse_sptrsv_sptrsm_stage_test
   integer(kind(rocsparse_operation_none)), target :: op = rocsparse_operation_none
   integer(kind(rocsparse_datatype_f64_r)), target :: dt = rocsparse_datatype_f64_r
   integer(kind(rocsparse_analysis_policy_reuse)), target :: apol = rocsparse_analysis_policy_reuse
+  integer(kind(rocsparse_analysis_policy_force)), target :: apol_force = rocsparse_analysis_policy_force
   integer(c_int64_t), target :: pivot
   integer(c_size_t) :: buf_size
   integer :: i, j
@@ -176,8 +177,12 @@ program rocsparse_sptrsv_sptrsm_stage_test
        c_loc(dt), int(c_sizeof(dt), c_size_t)))
   call rocsparseCheck(rocsparse_sptrsm_set_input(handle, trsm, rocsparse_sptrsm_input_compute_datatype, &
        c_loc(dt), int(c_sizeof(dt), c_size_t)))
+  ! The SpTRSM analysis must be forced: with the reuse policy, rocSPARSE finds the
+  ! SpTRSV analysis of matA, links it into the SpTRSM info and returns without
+  ! allocating the SpTRSM zero pivot, which the compute stage then reads through a
+  ! NULL device pointer (hipErrorIllegalAddress in assign_device_kernel).
   call rocsparseCheck(rocsparse_sptrsm_set_input(handle, trsm, rocsparse_sptrsm_input_analysis_policy, &
-       c_loc(apol), int(c_sizeof(apol), c_size_t)))
+       c_loc(apol_force), int(c_sizeof(apol_force), c_size_t)))
 
   call rocsparseCheck(rocsparse_sptrsm_buffer_size(handle, trsm, matA, matB, matC, &
        rocsparse_sptrsm_stage_analysis, buf_size))
