@@ -9,10 +9,10 @@ Migrating to the Fortran bindings shipped in ROCm
 Who this is for
 ===============
 
-You build **hipFORT** yourself and call ROCm through it: ``use hipfort_rocblas``,
-``hipMalloc``, ``rocblas_dgemm``.
+You build **hipFORT** yourself and call ROCm through it, with lines such as
+``use hipfort_rocblas`` and calls such as ``hipMalloc`` or ``rocblas_dgemm``.
 
-In one line: **the bindings move into ROCm itself (rocm-systems and
+In short, **the bindings move into ROCm itself (rocm-systems and
 rocm-libraries), you rename your** ``use`` **statements and link a per-library
 Fortran archive, and nothing else in your code changes.**
 
@@ -31,42 +31,45 @@ Why the bindings are moving
 ===========================
 
 hipFORT is a separate repository that you build and install next to ROCm. It
-has always lagged behind ROCm: a routine added to rocBLAS reached Fortran only
+has always lagged behind ROCm. A routine added to rocBLAS reached Fortran only
 when hipFORT was regenerated, which for several years did not happen at all, and
 a hipFORT build had to be matched by hand to the ROCm it ran against. Moving the
 bindings into ROCm fixes that at the root:
 
 *  **Always complete and current.** Each binding is generated from the headers
    of the library it ships with, committed in the ``bindings/fortran/`` tree
-   of the same repository, and kept in sync by CI whenever a header changes. Every entry point the ``.so`` exports is
-   declared, and none that it does not.
-*  **Nothing extra to build.** The bindings arrive precompiled with ROCm: in
-   TheRock's tarballs from the 10.4 tech preview, and in the
-   ``amdrocm-<family>-fortran-devel`` packages from 10.5. There is no separate
-   project to clone, configure, and keep in step.
+   of the same repository, and kept in sync by CI whenever a header changes.
+   Every entry point the ``.so`` exports is declared, and none that it does
+   not.
+*  **Nothing extra to build.** From production, the bindings arrive
+   precompiled with ROCm, in TheRock's tarballs and, once their packaging is
+   approved, in the proposed ``amdrocm-<family>-fortran-devel`` packages (see
+   `Timeline`_). There is no
+   separate project to clone, configure, and keep in step.
 *  **Pay for what you use.** One module and one archive per library, built
    against that library in a separate stage and shipped in the family's Fortran
    package, instead of one hipFORT build for everything, so a code that only
    calls rocBLAS needs only rocBLAS's binding.
 *  **One way to build and find them.** The same CMake options, install layout,
-   and ``find_package`` pattern across all thirteen bindings, where today each
+   and ``find_package`` pattern across all twelve bindings, where today each
    library that has a Fortran module does it differently.
 *  **Easier to improve.** Because the bindings are generated, a request such as
    a typed overload, a missing routine, or a corrected argument type becomes a
    generator change that reaches every library at once, instead of a hand edit
    that has to be repeated in each.
 
-The price is the migration on this page: two mechanical edits, done once.
+The price is the migration on this page, which is two mechanical edits, done
+once.
 
 Are there breaking changes?
 ===========================
 
-Yes, but they are limited and mechanical: your code will not compile or link
+Yes, but they are limited and mechanical. Your code will not compile or link
 unchanged. Two edits are required, and the CUDA backend is dropped.
 
-*  **Source.** The module names change: ``use hipfort_rocblas`` becomes
+*  **Source.** The module names change, so ``use hipfort_rocblas`` becomes
    ``use rocblas``.
-*  **Build.** The link target changes: ``find_package(hipfort)`` and
+*  **Build.** The link target changes, so ``find_package(hipfort)`` and
    ``hipfort::rocblas`` become ``find_package(rocblas-fortran)`` and
    ``roc::rocblas_fortran``.
 *  **NVIDIA users.** The CUDA (``nvptx``) backend is not carried into the new
@@ -79,21 +82,27 @@ are in `What you change`_.
 Timeline
 ========
 
+The new bindings come in two stages. A *tech preview* comes in one ROCm
+release, currently targeted for ROCm 10.4, and *production* is expected one or
+two releases later.
+
 .. list-table::
    :header-rows: 1
    :widths: 20 80
 
    * - ROCm
      - What happens
-   * - **≤ 10.3**
+   * - **Before the tech preview**
      - Nothing changes. Keep using hipFORT as today.
-   * - **10.4**
-     - The new bindings ship as a tech preview, in TheRock's tarballs and, if
-       they are ready, in the OS packages. Their interfaces can still change.
+   * - **Tech preview**
+     - The new bindings are in the libraries' repositories as a tech preview.
+       They ship in neither TheRock's tarballs nor the OS packages, so you
+       build the ones you use. Their interfaces can still change.
        **hipFORT is still maintained beside them.**
-   * - **10.5 to 10.x**
-     - The new bindings are production: they ship in the OS packages, with the
-       full documentation and the compatibility promise below. hipFORT is still
+   * - **Production to the end of 10.x**
+     - The new bindings are production. They ship in TheRock's tarballs and in
+       the OS packages, with the full documentation and the compatibility
+       promise below. hipFORT is still
        maintained, so both work and you can migrate at any point in this window.
        Aim for the start of it rather than the end.
    * - **11.0 or later**
@@ -102,30 +111,32 @@ Timeline
 
 **Do I need to do anything now?** No. Today's hipFORT keeps working until it is
 removed, no earlier than ROCm 11.0, and old and new share the same interfaces
-underneath, so you migrate on your own schedule. Migrate early anyway: the edit is mechanical,
-but if something does behave differently you want releases to spare, and an
-early report gets fixed for everyone.
+underneath, so you migrate on your own schedule. Migrate early anyway. The edit
+is mechanical, but if something does behave differently you want releases to
+spare, and an early report gets fixed for everyone.
 
-From 10.5, a binding is versioned with its library and stays valid across a
-major ROCm series in one direction: a binding built for 10.5 still links against
+From production, a binding is versioned with its library and stays valid across
+a major ROCm series in one direction. A production binding still links against
 the libraries of any later 10.x, and the CMake package accepts any version with
-the same major number. The 10.4 tech preview carries no such promise. A binding newer than the libraries it links against is
-another matter (`Binding and library versions`_). You revisit your build at a
-major release, not at every point release.
+the same major number. The tech preview carries no such promise. A binding
+newer than the libraries it links against is another matter
+(`Binding and library versions`_). You revisit your build at a major release,
+not at every point release.
 
 Codes that build on several ROCm versions
 -----------------------------------------
 
-If one code base has to build on systems that will not reach ROCm 10.4 for a
-while (a production machine frozen on ROCm 6.x, for example) and on newer ones,
-you have two options:
+If one code base has to build on systems that will not reach the release with
+the tech preview for a while (a production machine frozen on ROCm 6.x, for
+example) and on newer ones, you have two options:
 
-*  **Stay on hipFORT until your oldest system reaches 10.4.** hipFORT keeps
-   working through the 10.x series, so a single hipFORT-based build covers
-   everything until then. On each system, use the hipFORT release that matches
-   its ROCm (hipFORT tags them ``rocm-<version>``, for example ``rocm-6.3.3``):
-   a binding declares the entry points of the ROCm it was generated from, and a
-   newer one can reference routines an older ``.so`` does not export.
+*  **Stay on hipFORT until your oldest system reaches the tech preview.**
+   hipFORT keeps working through the 10.x series, so a single hipFORT-based
+   build covers everything until then. On each system, use the hipFORT release
+   that matches its ROCm (hipFORT tags them ``rocm-<version>``, for example
+   ``rocm-6.3.3``). A binding declares the entry points of the ROCm it was
+   generated from, and a newer one can reference routines an older ``.so``
+   does not export.
    hipFORT's ``develop`` branch is compiled with one section per procedure, so
    a program linked with ``-Wl,--gc-sections`` also builds against an older
    ROCm, as long as it calls only routines that ROCm exports.
@@ -156,13 +167,14 @@ you have two options:
         target_link_libraries(app PRIVATE hipfort::rocblas)
       endif()
 
-   Test the target rather than ``rocblas-fortran_FOUND``: the package can be
-   found but have nothing installed for your compiler.
+   Test the target rather than ``rocblas-fortran_FOUND``, because the target
+   is defined however the binding was found, by ``find_package(rocblas-fortran)``
+   or by ``find_package(rocblas)`` when rocBLAS's config loads it.
 
-If you need the new bindings on a ROCm older than 10.4, `open an issue
-<https://github.com/ROCm/hipfort/issues>`_ saying which release: the bindings
-are generated from a release's headers, and an older release can be generated
-on request.
+If you need the new bindings on a ROCm older than the release with the tech
+preview, `open an issue <https://github.com/ROCm/hipfort/issues>`_ saying which
+release. The bindings are generated from a release's headers, and an older
+release can be generated on request.
 
 Do I need to build anything?
 ============================
@@ -175,23 +187,27 @@ Usually not. Find your case:
 
    * - Your situation
      - What you build
-   * - ROCm 10.4 or later, compiling with ``amdflang``
+   * - ROCm with the new bindings in production, compiling with ``amdflang``
      - **Nothing.** The ``.mod`` and ``.a`` files are installed with ROCm.
        Point your build at them (`Compile and link`_).
-   * - ROCm 10.4 or later, compiling with ``gfortran``, Cray ``ftn``, or any
-       other compiler
+   * - ROCm with the new bindings in production, compiling with
+       ``gfortran``, Cray ``ftn``, or any other compiler
      - **Each binding you use, once per compiler.** A ``.mod`` only works
        with the compiler that wrote it. The sources are installed with ROCm,
        so this is one short build per library (`Building a binding with your
        compiler`_). The C libraries are not rebuilt.
+   * - ROCm with the new bindings as a tech preview
+     - **Each binding you use.** ROCm does not ship them yet. Take them from
+       the repository of your ROCm and build them as for another compiler
+       (`Building a binding with your compiler`_).
    * - You build ROCm itself from source (Spack, EasyBuild, a distribution
        package)
      - **One more project per binding.** The bindings are not built with
-       the libraries: each is a project of its own, in the
+       the libraries. Each is a project of its own, in the
        ``bindings/fortran/`` tree of the repository that holds its library,
        built after the library and against it (`Building a binding with
        your compiler`_). TheRock builds them all.
-   * - ROCm older than 10.4
+   * - ROCm older than the tech preview
      - **hipFORT, as today.** See `Codes that build on several ROCm versions`_.
    * - Windows
      - **Each binding you use, from the repository.** ROCm for Windows ships
@@ -201,7 +217,7 @@ Usually not. Find your case:
 Compile and link
 ================
 
-Each library you ``use`` needs two things from the bindings: its ``.mod`` file
+Each library you ``use`` needs two things from the bindings, its ``.mod`` file
 at compile time and its ``lib<lib>_fortran.a`` archive at link time. Both are
 installed under a subdirectory named after the compiler that built them:
 
@@ -219,7 +235,7 @@ installed under a subdirectory named after the compiler that built them:
      - ``/opt/rocm/share/<library>/fortran/``, the sources (see
        `The installed sources`_)
 
-No C header is involved: Fortran reads only the ``.mod``.
+No C header is involved, because Fortran reads only the ``.mod``.
 
 With CMake
 ----------
@@ -241,18 +257,18 @@ and pulls in the C library:
 If ROCm is not in ``/opt/rocm``, add its prefix to ``CMAKE_PREFIX_PATH``. If
 you built a binding into a prefix of your own, add that prefix too.
 
-Each target is in the namespace of its C library, next to it:
-``roc::rocblas_fortran`` next to ``roc::rocblas``, but ``hip::hiprand_fortran``
-next to ``hip::hiprand``. To avoid spelling it, each package also sets
-``<library>_FORTRAN_LIBRARIES``, the target to link, and
-``<library>_FORTRAN_INCLUDE_DIRS``, the directory of its ``.mod`` files, for a
+Each target is in the namespace of its C library, next to it. For example,
+``roc::rocblas_fortran`` sits next to ``roc::rocblas``, but
+``hip::hiprand_fortran`` next to ``hip::hiprand``. To avoid spelling it, each
+package also sets ``<library>_Fortran_LIBRARIES``, the target to link, and
+``<library>_Fortran_INCLUDE_DIRS``, the directory of its ``.mod`` files, for a
 build that passes the paths to another tool:
 
 .. code-block:: cmake
 
    find_package(rocblas-fortran REQUIRED)
-   target_link_libraries(app PRIVATE ${rocblas_FORTRAN_LIBRARIES})
-   message(STATUS "rocBLAS modules: ${rocblas_FORTRAN_INCLUDE_DIRS}")
+   target_link_libraries(app PRIVATE ${rocblas_Fortran_LIBRARIES})
+   message(STATUS "rocBLAS modules: ${rocblas_Fortran_INCLUDE_DIRS}")
 
 Without CMake
 -------------
@@ -269,8 +285,9 @@ archive of each library you ``use`` before the C libraries:
      -o app
 
 With another compiler, replace ``amdflang`` in both paths with that compiler's
-directory (``gfortran``, ``ftn``, and so on; see `Where the files install`_)
-and use the prefix you installed your build of the bindings into.
+directory (``gfortran``, ``ftn``, and so on, as listed in
+`Where the files install`_) and use the prefix you installed your build of the
+bindings into.
 
 Binding and library versions
 ----------------------------
@@ -278,8 +295,9 @@ Binding and library versions
 A binding declares the routines of the headers it was generated from. Linked
 against the libraries of its own release, or of a later 10.x, every routine it
 declares exists. Linked against older libraries, it can declare routines they
-do not export: a binding built from a newer branch, for example, or a newer
-``<library>-fortran`` package found first on ``CMAKE_PREFIX_PATH``. Each
+do not export. This happens with a binding built from a newer branch, for
+example, or with a newer ``<library>-fortran`` package found first on
+``CMAKE_PREFIX_PATH``. Each
 library's binding compiles to one object, and a linker takes whole objects
 from an archive, so a single such routine makes every link against that
 library fail, even if your program never calls it. Take a binding and its
@@ -287,11 +305,12 @@ library from the same release.
 
 If you have to mix them, link your program with ``-Wl,--gc-sections``. The
 archives ROCm ships are compiled with one section per procedure, so the linker
-then keeps only the wrappers you call: the program links as long as it calls
+then keeps only the wrappers you call. The program links as long as it calls
 only routines the libraries export, and it is smaller. A binding you build
-with its CMake project is compiled the same way; one you compile by hand needs
-``-ffunction-sections -fdata-sections`` (`Building a binding with your
-compiler`_).
+with its CMake project is compiled the same way with ``amdflang`` and
+``gfortran``. With another compiler, or by hand, add
+``-ffunction-sections -fdata-sections`` or your compiler's equivalent
+(`Building a binding with your compiler`_).
 
 .. code-block:: cmake
 
@@ -299,8 +318,8 @@ compiler`_).
      target_link_options(app PRIVATE -Wl,--gc-sections)
    endif()
 
-Write ``-Wl,--gc-sections`` rather than ``LINKER:--gc-sections``: CMake 3.27
-passes the latter to ``amdflang`` without the ``-Wl,`` prefix, and the link
+Write ``-Wl,--gc-sections`` rather than ``LINKER:--gc-sections``, because CMake
+3.27 passes the latter to ``amdflang`` without the ``-Wl,`` prefix, and the link
 fails. Without CMake, add ``-Wl,--gc-sections`` to the command that links your
 program.
 
@@ -323,8 +342,8 @@ so the unused ones can be removed.
 What you change
 ===============
 
-Two things: the modules you ``use``, and the Fortran library you link. Your
-actual calls (routine names, arguments, calling style) do not change.
+You change two things, the modules you ``use`` and the Fortran library you
+link. Your actual calls (routine names, arguments, calling style) do not change.
 
 Rename your ``use`` statements
 ------------------------------
@@ -341,7 +360,7 @@ for its Xt API (see below).
      - New ``use``
      - Link (CMake target)
      - CMake package
-   * - ``use hipfort`` (HIP runtime; plus ``hipfort_types``, ``hipfort_enums``)
+   * - ``use hipfort`` (HIP runtime, plus ``hipfort_types`` and ``hipfort_enums``)
      - ``use hip``
      - ``hip::hip_fortran``
      - ``hip-fortran``
@@ -411,7 +430,7 @@ The HIP memory helpers you might ``use`` directly (``hipfort_hipmalloc``,
 ``hipfort_hipmemcpy``, ``hipfort_hiphostregister``) fold into ``use hip`` as
 well.
 
-The shared helper modules go away. Delete these ``use`` lines; their symbols
+The shared helper modules go away. Delete these ``use`` lines. Their symbols
 now come from the library module you already ``use``:
 
 .. list-table::
@@ -426,10 +445,14 @@ now come from the library module you already ``use``:
    * - ``use hipfort_auxiliary``
      - In ``hip`` (``hipGetDeviceProperties``)
 
-Only ``hipfort_cuda_errors`` (the CUDA-backend error enum) has no new
-equivalent: it is tied to the dropped CUDA backend and retires with hipFORT.
+``hipfort_cuda_errors`` (the CUDA-backend error enum) has no new equivalent.
+It is tied to the dropped CUDA backend and retires with hipFORT.
 
-A rename looks like this; the calls in between are untouched:
+``hipfort_rccl`` (in hipFORT's next release) has no counterpart either, because
+ROCm has no RCCL binding yet. RCCL users keep ``use hipfort_rccl`` until ROCm
+ships an RCCL binding.
+
+A rename looks like this, and the calls in between are untouched:
 
 .. code-block:: fortran
 
@@ -442,13 +465,13 @@ A rename looks like this; the calls in between are untouched:
    use hip          ! runtime + hipCheck
    use rocblas
 
-This is a replacement, not an addition: delete the old ``use hipfort_rocblas``
+This is a replacement, not an addition. Delete the old ``use hipfort_rocblas``
 line.
 
 .. warning::
 
    Do **not** keep ``use hipfort_rocblas`` and ``use rocblas`` in the same
-   scope: both export the same public names (``rocblas_dgemm``,
+   scope. Both export the same public names (``rocblas_dgemm``,
    ``rocblasCheck``, the enums, and so on), so the compiler cannot tell which
    one you mean and the file will not compile.
 
@@ -476,12 +499,12 @@ codebase by hand. On a Git tree, this rewrites every ``use`` line in place:
 The first two rules delete the modules that fold away, and the last three
 rename what is left.
 
-The recipe needs GNU ``sed``: ``\b`` and the ``I`` flag are GNU extensions, and
-BSD ``sed -i`` takes a suffix argument. On macOS, install GNU sed
+The recipe needs GNU ``sed``, because ``\b`` and the ``I`` flag are GNU
+extensions and BSD ``sed -i`` takes a suffix argument. On macOS, install GNU sed
 (``brew install gnu-sed``) and run the same command with ``gsed``.
 
-The rules cannot step on each other, because ``_`` is a word character:
-``hipfort_rocblas_enums`` is deleted by rule 1 rather than renamed to
+The rules cannot step on each other, because ``_`` is a word character. For
+example, ``hipfort_rocblas_enums`` is deleted by rule 1 rather than renamed to
 ``rocblas_enums`` by rule 3. The ``I`` flag covers ``USE HIPFORT_ROCBLAS`` as
 well, and ``only:`` clauses survive the rename
 (``use hipfort_rocblas, only: rocblas_dgemm`` becomes
@@ -491,16 +514,19 @@ Then read the diff, because a few things are deliberately left to you:
 
 *  A file might end up with two ``use hip`` lines (from ``use hipfort`` and
    ``use hipfort_hipmalloc``, for example). That is valid Fortran and compiles
-   fine; collapse them if you prefer.
+   fine. Collapse them if you prefer.
 *  A file that used ``hipfort_check``, ``hipfort_auxiliary``,
    ``hipfort_types`` or ``hipfort_enums`` without ever using ``hipfort`` itself
    loses those symbols, because the delete rules take
    the whole line. Add ``use hip`` there.
-*  ``use hipfort_cuda_errors`` is left untouched on purpose; it has no new
-   equivalent (see above).
+*  ``use hipfort_cuda_errors`` and ``use hipfort_rccl`` are left untouched on
+   purpose. Neither has a new equivalent (see above).
 *  A file that calls hipFFT's Xt API through ``use hipfort_hipfft`` becomes
    ``use hipfft``, which does not have it. Change that line to
    ``use hipfftxt``.
+*  ``HIPFFT_INVERSE`` is gone. hipFORT dropped it in ROCm 7.13, and ``use
+   hipfft`` does not have it either. Write ``HIPFFT_BACKWARD``, which has the
+   same value.
 *  Fixed-form sources, continuation lines, and ``use`` lines behind
    preprocessor guards are not covered.
    ``grep -rniE 'use[[:space:]]+hipfort' .`` finds whatever the rules missed.
@@ -527,10 +553,10 @@ you:
    find_package(rocblas-fortran REQUIRED)   # find_dependency()s rocblas itself
    target_link_libraries(app PRIVATE roc::rocblas roc::rocblas_fortran)
 
-The two spellings are deliberate: ROCm hyphenates *package* names
+The two spellings are deliberate. ROCm hyphenates *package* names
 (``hipblas-common``) and underscores *targets* and archives
 (``librocblas_fortran.a``). ``find_package(rocblas)`` alone does not define
-``roc::rocblas_fortran``; ask for ``rocblas-fortran``.
+``roc::rocblas_fortran``. Ask for ``rocblas-fortran``.
 
 The package and target for each library are in the table under
 `Rename your use statements`_, and the raw archive is
@@ -543,20 +569,20 @@ Compiler support
 Which compiler?
 ---------------
 
-The supported compilers are ``amdflang`` (ROCm's bundled LLVM Flang, the
-recommended default) and ``gfortran``. Intel ``ifx`` and ``ifort`` and NVIDIA
-``nvfortran`` also build the bindings, checked by hand but not in CI: with
-``ifx`` and ``ifort``, the tests need ``-DCMAKE_Fortran_FLAGS=-free``, and with
-``nvfortran``, one HIP test does not compile because of a compiler bug. hipFORT
-builds with Cray Fortran (``ftn``), and the bindings come from the same
-generator, but they have not been checked with it yet. Each binding's project
-carries a toolchain file for each of these compilers. Any compiler with Fortran 2003 ``iso_c_binding`` should
-work for the raw ``type(c_ptr)`` forms; the default array overloads need
-Fortran 2008.
+``amdflang`` (ROCm's bundled LLVM Flang) is the reference compiler and the
+recommended default, and ``gfortran`` is supported. The bindings also build
+with Cray CCE (``ftn``), which is tested locally but not in CI. Each binding's
+project carries toolchain files for Intel (``ifx``, ``ifort``) and NVIDIA HPC
+(``nvfortran``) as a convenience, but these compilers are not supported. If you
+use them anyway, the tests need ``-DCMAKE_Fortran_FLAGS=-free`` with ``ifx``
+and ``ifort``, and one HIP test does not compile with ``nvfortran`` because of
+a compiler bug. Any compiler with Fortran 2003 ``iso_c_binding`` should work
+for the raw ``type(c_ptr)`` forms. The default array overloads need Fortran
+2008.
 
-One catch is worth knowing: there is no portable Fortran ABI, so a ``.mod``
+One catch is worth knowing. There is no portable Fortran ABI, so a ``.mod``
 (and its compiled ``.a``) is tied to one compiler, and even one compiler
-version; two compilers cannot share a ``.mod``. ROCm therefore ships the
+version. Two compilers cannot share a ``.mod``. ROCm therefore ships the
 bindings precompiled for ``amdflang`` only, and with any other compiler you
 build the bindings you use (see `Do I need to build anything?`_).
 
@@ -566,12 +592,12 @@ build the bindings you use (see `Do I need to build anything?`_).
    too. From ROCm 10.1, the opt-in ``-fmodule-mismatch-check=warn`` lets
    ``amdflang`` read a ``.mod`` written by another ``amdflang`` version,
    warning instead of erroring. It covers version skew inside ``amdflang``
-   only: nothing lets ``gfortran`` read an ``amdflang`` ``.mod``. Rebuild when
+   only. Nothing lets ``gfortran`` read an ``amdflang`` ``.mod``. Rebuild when
    you can, because the warning means the two artifacts were not built
    together.
 
 The C libraries you link (``libamdhip64.so``, ``librocblas.so``, and so on) are
-the stable, compiler-agnostic ABI; only the thin Fortran layer is
+the stable, compiler-agnostic ABI. Only the thin Fortran layer is
 compiler-specific.
 
 Windows
@@ -580,27 +606,27 @@ Windows
 The bindings are Linux-first. ROCm for Windows ships no Fortran compiler, so
 ``BUILD_FORTRAN_BINDINGS`` defaults to ``OFF`` there, and a Windows install
 contains no ``.mod``, no ``lib<lib>_fortran`` archive, and no installed
-``.F90``. Nothing in the bindings is Linux-specific, though: they are plain
-``iso_c_binding`` code. With a Fortran compiler of your own (Intel ``ifx``, for
-example), take the binding's directory, ``bindings/fortran/<library>`` (in
-rocm-libraries for the math libraries, in rocm-systems for HIP and ROCTx), from
-the repository at the tag of your ROCm and build it as in
-`Building a binding with your compiler`_. This
-path is not tested yet; if you try it, please
-`report how it went <https://github.com/ROCm/hipfort/issues>`_.
+``.F90``. Nothing in the bindings is Linux-specific, though, because they are
+plain ``iso_c_binding`` code. With a Fortran compiler of your own, take the
+binding's directory,
+``bindings/fortran/<library>`` (in rocm-libraries for the math libraries, in
+rocm-systems for HIP and ROCTx), from the repository at the tag of your ROCm and
+build it as in
+`Building a binding with your compiler`_. This path is not tested yet. If you
+try it, please `report how it went <https://github.com/ROCm/hipfort/issues>`_.
 
 Where the files install
 -----------------------
 
 Because the artifacts are compiler-specific, they install under a per-compiler
-subdirectory: the ``.mod`` files in ``<includedir>/fortran/<compiler>/`` and the
-``.a`` files in ``<libdir>/fortran/<compiler>/``. Several compilers can
+subdirectory. The ``.mod`` files go in ``<includedir>/fortran/<compiler>/`` and
+the ``.a`` files in ``<libdir>/fortran/<compiler>/``. Several compilers can
 therefore share one prefix, and a CMake ``find_package`` picks your compiler's
-subdirectory automatically; if you link with raw flags, point ``-I`` and ``-L``
+subdirectory automatically. If you link with raw flags, point ``-I`` and ``-L``
 at it.
 
-``<libdir>`` and ``<includedir>`` are the platform's own: ``lib64`` on Fedora,
-RHEL and SUSE, ``lib/<triplet>`` on Debian multiarch. A stock ROCm install
+``<libdir>`` and ``<includedir>`` are the platform's own, for example ``lib64``
+on Fedora, RHEL and SUSE, and ``lib/<triplet>`` on Debian multiarch. A stock ROCm install
 gives ``/opt/rocm/include/fortran/amdflang/`` and
 ``/opt/rocm/lib/fortran/amdflang/``. Elsewhere, check the packager's
 ``CMAKE_INSTALL_LIBDIR`` before writing a path by hand.
@@ -626,7 +652,7 @@ gives ``/opt/rocm/include/fortran/amdflang/`` and
 
 Anything else falls back to the basename of ``CMAKE_Fortran_COMPILER``,
 lowercased. The name ignores the compiler version, so two versions of one
-compiler would share a directory; ``<LIB>_FORTRAN_COMPILER_DIR`` (for example
+compiler would share a directory. ``<LIB>_FORTRAN_COMPILER_DIR`` (for example
 ``-DROCBLAS_FORTRAN_COMPILER_DIR=gfortran-13``) gives a build its own, and the
 CMake package finds it.
 
@@ -674,7 +700,7 @@ which on a stock install is, for example,
 The source is there for three reasons:
 
 *  **Any compiler can use ROCm.** The ``.mod`` and ``.a`` only serve
-   ``amdflang``; the ``.F90`` serves every compiler. Nothing to clone, no
+   ``amdflang``. The ``.F90`` serves every compiler. Nothing to clone, no
    other repository to track.
 *  **It cannot disagree with your libraries.** It was generated from the same
    headers as the installed ``.so`` and ships in the same release, so it
@@ -683,23 +709,23 @@ The source is there for three reasons:
    and then fails at link time (`Binding and library versions`_).
 *  **It is the reference.** It is the authoritative list of what the binding
    declares, with the argument types, readable without a ``.mod`` viewer. It
-   carries no documentation comments: the C headers' documentation applies.
+   carries no documentation comments. The C headers' documentation applies.
 
 It sits under ``share/`` rather than ``include/`` because it is
-compiler-independent: everything under ``<includedir>/fortran/`` is
+compiler-independent. Everything under ``<includedir>/fortran/`` is
 partitioned by compiler, so a source file there would be read as naming one.
 
 Building a binding with your compiler
 -------------------------------------
 
-The ``.F90`` is self-contained Fortran: compiling it needs only a Fortran
+The ``.F90`` is self-contained Fortran. Compiling it needs only a Fortran
 compiler, no C headers and no ``.so``, since the vendor symbols resolve when
 you link your application. The C libraries are not rebuilt.
 
 **By hand**, compile each source you need into a ``.mod`` and an object file.
 The array overloads are behind ``-DUSE_ASSUMED_SHAPE=1`` (or
-``-DUSE_ASSUMED_RANK=1`` for the assumed-rank variants); without either you get
-no array overloads, only the raw ``type(c_ptr)`` forms and the forms with
+``-DUSE_ASSUMED_RANK=1`` for the assumed-rank variants). Without either, you
+get no array overloads, only the raw ``type(c_ptr)`` forms and the forms with
 optional arguments:
 
 .. code-block:: shell
@@ -719,8 +745,8 @@ to the first command and ``-Wl,--gc-sections`` to the second
 
 **With CMake**, which also installs the result in the per-compiler layout with
 its CMake package, so that ``find_package(rocblas-fortran)`` works as for the
-shipped bindings. Each binding's directory is a self-contained
-project; build it against your installed ROCm, into a prefix of your own:
+shipped bindings. Each binding's directory is a self-contained project. Build
+it against your installed ROCm, into a prefix of your own:
 
 .. code-block:: shell
 
@@ -736,7 +762,7 @@ the flags, for a program linked with ``-Wl,--gc-sections``
 (`Binding and library versions`_).
 
 The bindings live in their own ``bindings/fortran/`` tree, apart from the
-libraries, one directory per library: in
+libraries, one directory per library. They are in
 `rocm-libraries <https://github.com/ROCm/rocm-libraries>`_ under
 ``bindings/fortran/<library>`` for the math libraries, and in
 `rocm-systems <https://github.com/ROCm/rocm-systems>`_ under
@@ -751,7 +777,7 @@ and ``-L$HOME/rocm-fortran/lib/fortran/gfortran``, or add
 ``$HOME/rocm-fortran`` to ``CMAKE_PREFIX_PATH``.
 
 A binding that ``use``\ s another needs the other's ``.mod``, built with the
-same compiler, so build in dependency order. Today that is one case: rocSOLVER
+same compiler, so build in dependency order. Today that is one case. rocSOLVER
 ``use``\ s rocBLAS, so build rocBLAS's binding first, and put its prefix on
 ``CMAKE_PREFIX_PATH`` (or the ``-I`` line) when you build rocSOLVER's.
 
@@ -769,8 +795,8 @@ No library build adds it. The options below are those of these projects.
 
 ``BUILD_FORTRAN_BINDINGS`` replaces "do I build hipFORT at all". Each binding
 project exposes it, ``ON`` by default on Linux (``OFF`` on Windows, where ROCm
-ships no Fortran compiler) but guarded: built when a Fortran compiler is
-present, skipped with a ``STATUS`` message when one is not.
+ships no Fortran compiler) but guarded. The binding is built when a Fortran
+compiler is present and skipped with a ``STATUS`` message when one is not.
 ``-DBUILD_FORTRAN_BINDINGS=OFF`` opts out.
 
 .. list-table::
@@ -807,11 +833,11 @@ present, skipped with a ``STATUS`` message when one is not.
 ``<LIB>_FORTRAN_COMPILER_DIR`` (for example ``ROCBLAS_FORTRAN_COMPILER_DIR``)
 overrides the per-compiler subdirectory name (`Where the files install`_).
 
-The array tiers themselves are unchanged: raw ``type(c_ptr)`` (Fortran 2003)
-always present, array overloads (2008) on, assumed-rank (2018) opt-in. One
-option now selects between them instead of two, because assumed-rank
-*replaces* the per-rank variants rather than adding to them: an assumed-rank
-dummy is not distinguishable by rank from the per-rank specifics, so the two
+The array tiers themselves are unchanged. Raw ``type(c_ptr)`` (Fortran 2003)
+is always present, array overloads (2008) are on, and assumed-rank (2018) is
+opt-in. One option now selects between them instead of two, because
+assumed-rank *replaces* the per-rank variants rather than adding to them. An
+assumed-rank dummy is not distinguishable by rank from the per-rank specifics, so the two
 cannot legally coexist in one generic, and two booleans could express that
 illegal combination. See :doc:`fortran-interfaces` for the call sites side by
 side. The shipped bindings use the default, ``assumed-shape``, which is what
@@ -820,21 +846,22 @@ hipFORT gives you today.
 Each binding project has its own ``BUILD_FORTRAN_CLIENTS``, ``ON`` by default,
 which builds its ``test/``. Asking for it when the binding was not built is a
 skip, not an error. The library option of the same name, in rocBLAS, hipBLAS
-and rocSPARSE, is unrelated: it still builds the Fortran part of the library's
+and rocSPARSE, is unrelated. It still builds the Fortran part of the library's
 ``clients/``.
 
 To test from CMake whether a binding is available, use
 ``if(TARGET roc::rocblas_fortran)`` after ``find_package(rocblas-fortran)``.
 
-Trying the bindings before ROCm 10.4
-====================================
+Trying the bindings before the tech preview
+===========================================
 
 The bindings are under review in one pull request per library. Until they ship
 in a ROCm release, you can try them by building a binding from its pull request
-branch against a recent ROCm, such as ROCm 10.2 or a TheRock nightly, with the commands in
-`Building a binding with your compiler`_. A branch can be newer than your
-nightly: link with ``-Wl,--gc-sections`` (`Binding and library versions`_), so
-that a routine the nightly does not have yet fails only if you call it. Build HIP's binding first: the other
+branch against a recent ROCm, such as ROCm 10.2 or a TheRock nightly, with the
+commands in `Building a binding with your compiler`_. A branch can be newer
+than your nightly, so link with ``-Wl,--gc-sections``
+(`Binding and library versions`_). A routine the nightly does not have yet then
+fails only if you call it. Build HIP's binding first, because the other
 bindings' tests ``use hip``. HIP's and ROCTx's bindings are in rocm-systems'
 ``bindings/fortran/hip/`` and ``bindings/fortran/roctx/``.
 
@@ -869,11 +896,12 @@ bindings' tests ``use hip``. HIP's and ROCTx's bindings are in rocm-systems'
    * - hipRAND
      - `rocm-libraries#12506 <https://github.com/ROCm/rocm-libraries/pull/12506>`_
 
-Once they are merged, TheRock builds and tests them in a separate stage after
-the libraries. They reach its nightly tarballs, precompiled, once TheRock
+Once they are merged, TheRock builds them when configured with
+``-DTHEROCK_FLAG_FORTRAN_BINDINGS=ON``, and its CI builds and tests them in a
+separate stage after the libraries. They reach its nightly tarballs, precompiled, once TheRock
 enables them in its release builds, and the OS packages once the proposed
 ``amdrocm-<family>-fortran-devel`` packages are approved. Reports from trying a
-real code are especially welcome at this stage:
+real code are especially welcome at this stage, so please
 `open an issue <https://github.com/ROCm/hipfort/issues>`_.
 
 What does not change
@@ -882,7 +910,7 @@ What does not change
 *  **Your calls.** ``hipMalloc``, ``rocblas_dgemm``, ``hipblasDgemm``, the enum
    and type names, and ``hipCheck`` keep their names and signatures. Only the
    module you ``use`` changes. The bindings come from the same generator as
-   current hipFORT; if you are on an older hipFORT release, a few argument
+   current hipFORT. If you are on an older hipFORT release, a few argument
    types have since been corrected (an output scalar typed by reference instead
    of ``type(c_ptr)``, for example), and the compiler points at each one.
 *  **Calling styles.** Raw ``type(c_ptr)`` still works (including for OpenMP
@@ -891,7 +919,7 @@ What does not change
    a generic around a ``bind(C)`` specific ``X_``, so the array overloads
    resolve under the same name and ``X_`` stays callable. Arguments that C
    accepts as ``NULL`` can be omitted (they are ``optional``). ROCTx also
-   accepts a ``character(kind=c_char)`` string; append ``c_null_char``
+   accepts a ``character(kind=c_char)`` string. Append ``c_null_char``
    yourself (``'zone'//c_null_char``).
 *  **The vendor libraries.** You still link the same ``.so``
    (``libamdhip64.so``, ``librocblas.so``, and so on). Only the Fortran ``.a``
@@ -901,14 +929,14 @@ Special cases
 =============
 
 The in-tree Fortran modules that rocBLAS, hipSPARSE, hipRAND and the others
-shipped themselves have collisions of their own at 10.4; those are covered in
-:doc:`migration-guide-in-tree`, not here.
+shipped themselves have collisions of their own at the tech preview. Those are
+covered in :doc:`migration-guide-in-tree`, not here.
 
 **If you build for NVIDIA (CUDA)**, the ``nvptx`` backend is dropped from the
 new bindings. It survives only in old hipFORT, until hipFORT is removed.
 
 **If you port code from CUDA Fortran**, the ``hip*`` modules follow the names
-of NVIDIA's CUDA Fortran modules; see :doc:`migration-guide-cuda-fortran`.
+of NVIDIA's CUDA Fortran modules. See :doc:`migration-guide-cuda-fortran`.
 
 FAQ
 ===
@@ -916,7 +944,7 @@ FAQ
 **Will I be warned before old hipFORT is removed?**
 
 Yes. Configuring hipFORT prints a CMake deprecation warning that points to
-this guide; ``-Wno-deprecated`` silences it. A warning when your project calls
+this guide. ``-Wno-deprecated`` silences it. A warning when your project calls
 ``find_package(hipfort)`` is planned for the last release before 11.0. Old
 hipFORT keeps compiling and working through the 10.x series, and nothing is
 removed before ROCm 11.0, so a build that works today keeps working until then.
@@ -954,7 +982,8 @@ Yes. Nothing collides, so you can migrate one file at a time:
      - ``find_package(rocblas-fortran)`` gives ``roc::rocblas_fortran``
      - No
 
-Two rules: build both with the same compiler as your application, and never
+Two rules apply. Build both with the same compiler as your application, and
+never
 ``use`` both bindings for the same library in one scope. The clash is
 *source*-level only. The archives coexist fine, because symbols are mangled
 per module name, which is why migrating one file at a time works.
@@ -962,37 +991,37 @@ per module name, which is why migrating one file at a time works.
 .. note::
 
    **This answer is about hipFORT**, and the first row of the table is why it
-   cannot extend to a library's own in-tree module: that one is already named
+   cannot extend to a library's own in-tree module. That one is already named
    ``rocblas``, not ``hipfort_rocblas``, so there is no prefixed-versus-bare
    distinction to keep the two apart. Same module name, no coexistence, no
    file-by-file window. See :doc:`migration-guide-in-tree`.
 
 **My code is old fixed-form Fortran. Can I use these bindings?**
 
-Yes. Fixed form is not an old *standard*: a ``.f`` file with ``DO ...
+Yes. Fixed form is not an old *standard*. A ``.f`` file with ``DO ...
 CONTINUE``, implicit typing and a 72-column layout can ``use hip`` like any
 other source. The requirement is on the compiler, which must handle Fortran
 2003's ``iso_c_binding``, not on how your code looks.
 
-The exception is a compiler limited to Fortran 77, which has no modules and so
-no ``use`` statement to write. hipFORT never had a path for that either. If you
+The exception is a compiler limited to Fortran 95 or older, which has no
+``iso_c_binding`` to call C with. hipFORT never had a path for that either. If you
 are stuck there, `open an issue <https://github.com/ROCm/hipfort/issues>`_
-rather than hand-writing glue: a C shim with Fortran 77 linkage could be
+rather than hand-writing glue. A C shim with Fortran 77 linkage could be
 generated from the same headers.
 
 **Will my calls break?**
 
-Your *calls* will not: routine names, arguments, and calling styles stay the
+Your *calls* will not. Routine names, arguments, and calling styles stay the
 same. But your code will not compile or link until you make the two edits
-(rename the ``use`` line, change the link target); that is the breaking part,
+(rename the ``use`` line, change the link target). That is the breaking part,
 and it is the whole of the migration.
 
 **Where do I get the new bindings?**
 
-They ship precompiled for ``amdflang`` with ROCm: in TheRock's tarballs from
-the 10.4 tech preview (and in the OS packages if they are ready), and in the OS
-packages from 10.5, where you install ``amdrocm-<family>-fortran-devel`` (for
-example ``amdrocm-blas-fortran-devel``), or ``amdrocm-fortran`` for all of
-them. For another compiler, see
-`Building a binding with your compiler`_; before 10.4, see
-`Trying the bindings before ROCm 10.4`_.
+From production, they ship precompiled for ``amdflang`` with ROCm, in TheRock's
+tarballs and in the OS packages, where you install
+``amdrocm-<family>-fortran-devel`` (for example
+``amdrocm-blas-fortran-devel``), or ``amdrocm-fortran`` for all of them. In
+the tech preview, and for another compiler, build them as in `Building a
+binding with your compiler`_. Before the tech preview, see `Trying the bindings
+before the tech preview`_.

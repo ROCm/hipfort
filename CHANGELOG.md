@@ -26,9 +26,11 @@
 
 * hipFORT is deprecated. It is maintained through the ROCm 10.x series and
   removed no earlier than ROCm 11.0. From the tech preview of the Fortran
-  bindings in ROCm (currently targeted for ROCm 10.4), ROCm ships bindings for
-  HIP, ROCTx and the math libraries, one module and one CMake package per
-  library (`use hip`, `use rocblas`, `find_package(rocblas-fortran)`), and the
+  bindings in ROCm (currently targeted for ROCm 10.4), ROCm has its own
+  bindings for HIP, ROCTx and the math libraries in `rocm-systems` and
+  `rocm-libraries`, built from source with TheRock, one module and one CMake
+  package per library (`use hip`, `use rocblas`, `find_package(rocblas-fortran)`).
+  The tarballs and the OS packages carry them from production, and the
   migration guide explains how to move to them. Configuring hipFORT now prints
   a CMake deprecation warning saying so, which `-Wno-deprecated` silences.
 
