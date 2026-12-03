@@ -67,13 +67,13 @@ program graph_nodes
   call hipCheck(hipGraphCreate(graph, 0))
 
   ! Two 1-D memcpy nodes, initially without dependencies.
-  call hipCheck(hipGraphAddMemcpyNode1D(nodeH2D, graph, c_null_ptr, 0_c_size_t, &
-                                        dptr, c_loc(hsrc(1)), nbytes, hipMemcpyHostToDevice))
-  call hipCheck(hipGraphAddMemcpyNode1D(nodeD2H, graph, c_null_ptr, 0_c_size_t, &
-                                        c_loc(hdst(1)), dptr, nbytes, hipMemcpyDeviceToHost))
+  call hipCheck(hipGraphAddMemcpyNode1D(nodeH2D, graph, numDependencies=0_c_size_t, &
+                                        dst=dptr, src=c_loc(hsrc(1)), count=nbytes, myKind=hipMemcpyHostToDevice))
+  call hipCheck(hipGraphAddMemcpyNode1D(nodeD2H, graph, numDependencies=0_c_size_t, &
+                                        dst=c_loc(hdst(1)), src=dptr, count=nbytes, myKind=hipMemcpyDeviceToHost))
 
   ! Make the device->host copy depend on the host->device copy.
-  call hipCheck(hipGraphAddDependencies(graph, nodeH2D, nodeD2H, 1_c_size_t))
+  call hipCheck(hipGraphAddDependencies(graph, [nodeH2D], [nodeD2H], 1_c_size_t))
 
   ! Query the node count alone: nodes is optional, and leaving it out passes
   ! NULL, for which HIP returns the count in numNodes.
@@ -87,7 +87,7 @@ program graph_nodes
   ! Then fetch the nodes: pass an array and its capacity in numnodes. On return
   ! numnodes holds the actual count.
   numnodes = size(nodes_out, kind=c_size_t)
-  call hipCheck(hipGraphGetNodes(graph, nodes_out(1), numnodes))
+  call hipCheck(hipGraphGetNodes(graph, nodes_out, numnodes))
   if (numnodes /= 2) then
      write(*,*) "FAILED! graph node count = ", numnodes, " (expected 2)"
      call exit(1)

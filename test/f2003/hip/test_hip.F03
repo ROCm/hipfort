@@ -51,42 +51,42 @@ program test_hip
   type(hipBatchMemOpNodeParams) :: v11
   type(hipPointerAttribute_t) :: v12
   type(hipExternalSemaphoreHandleDesc) :: v13
-  type(hipExternalSemaphoreSignalParams) :: v14
-  type(hipExternalSemaphoreWaitParams) :: v15
-  type(hipExternalMemoryHandleDesc) :: v16
-  type(hipExternalMemoryBufferDesc) :: v17
-  type(hipMemLocation) :: v18
-  type(hipMemAccessDesc) :: v19
-  type(hipMemPoolProps) :: v20
-  type(hipMemPoolPtrExportData) :: v21
-  character(c_char) :: v22
-  integer(c_short) :: v23
-  type(hipPitchedPtr) :: v24
-  type(hipExtent) :: v25
-  type(HIP_ARRAY_DESCRIPTOR) :: v26
-  type(HIP_ARRAY3D_DESCRIPTOR) :: v27
-  type(hip_Memcpy2D) :: v28
-  type(hipMemcpy3DParms) :: v29
-  type(HIP_MEMCPY3D) :: v30
-  type(hipMemcpyAttributes) :: v31
-  type(hipMemcpy3DBatchOp) :: v32
-  type(hipMemcpy3DPeerParms) :: v33
-  type(hipFuncAttributes) :: v34
-  type(hipFunctionLaunchParams) :: v35
-  type(dim3) :: v36
-  type(hipLaunchParams) :: v37
-  type(hipLaunchConfig_t) :: v38
-  type(HIP_LAUNCH_CONFIG) :: v39
-  type(hipResourceDesc) :: v40
-  type(hipTextureDesc) :: v41
-  type(hipResourceViewDesc) :: v42
-  type(HIP_RESOURCE_DESC) :: v43
-  type(HIP_TEXTURE_DESC) :: v44
-  type(HIP_RESOURCE_VIEW_DESC) :: v45
-  type(textureReference) :: v46
-  real(c_float) :: v47
-  type(hipMipmappedArray) :: v48
-  type(hipGraphEdgeData) :: v49
+  type(c_ptr) :: v14(1)
+  type(hipExternalSemaphoreSignalParams) :: v15(1)
+  type(hipExternalSemaphoreWaitParams) :: v16(1)
+  type(hipExternalMemoryHandleDesc) :: v17
+  type(hipExternalMemoryBufferDesc) :: v18
+  type(hipMemLocation) :: v19
+  type(hipMemAccessDesc) :: v20(1)
+  type(hipMemPoolProps) :: v21
+  type(hipMemPoolPtrExportData) :: v22
+  character(c_char) :: v23
+  integer(c_short) :: v24
+  type(hipPitchedPtr) :: v25
+  type(hipExtent) :: v26
+  type(HIP_ARRAY_DESCRIPTOR) :: v27
+  type(HIP_ARRAY3D_DESCRIPTOR) :: v28
+  type(hip_Memcpy2D) :: v29
+  type(hipMemcpy3DParms) :: v30
+  type(HIP_MEMCPY3D) :: v31
+  type(hipMemcpyAttributes) :: v32(1)
+  type(hipMemcpy3DBatchOp) :: v33(1)
+  type(hipMemcpy3DPeerParms) :: v34
+  type(hipFuncAttributes) :: v35
+  type(hipFunctionLaunchParams) :: v36(1)
+  type(dim3) :: v37
+  type(hipLaunchParams) :: v38(1)
+  type(hipLaunchConfig_t) :: v39
+  type(HIP_LAUNCH_CONFIG) :: v40
+  type(hipResourceDesc) :: v41
+  type(hipTextureDesc) :: v42
+  type(hipResourceViewDesc) :: v43
+  type(HIP_RESOURCE_DESC) :: v44
+  type(HIP_TEXTURE_DESC) :: v45
+  type(HIP_RESOURCE_VIEW_DESC) :: v46
+  type(textureReference) :: v47
+  real(c_float) :: v48
+  type(hipMipmappedArray) :: v49
   type(hipGraphInstantiateParams) :: v50
   type(hipGraphNodeParams) :: v51
   type(hipKernelNodeParams) :: v52
@@ -96,7 +96,7 @@ program test_hip
   type(hipExternalSemaphoreWaitNodeParams) :: v56
   type(hipExternalSemaphoreSignalNodeParams) :: v57
   type(hipMemAllocationProp) :: v58
-  type(hipArrayMapInfo) :: v59
+  type(hipArrayMapInfo) :: v59(1)
 
   ! Always .false., but not foldable by the compiler, so every guarded
   ! call is compiled and linked yet never run (no null-pointer segfaults).
@@ -204,11 +204,11 @@ program test_hip
     if (never) v0 = hipDrvPointerGetAttributes_(v0, v2, v2, v2)
 #endif
     if (never) v0 = hipImportExternalSemaphore_(v2, v13)
-    if (never) v0 = hipSignalExternalSemaphoresAsync_(v2, v14, v0, v2)
-    if (never) v0 = hipWaitExternalSemaphoresAsync_(v2, v15, v0, v2)
+    if (never) v0 = hipSignalExternalSemaphoresAsync_(v14, v15, v0, v2)
+    if (never) v0 = hipWaitExternalSemaphoresAsync_(v14, v16, v0, v2)
     if (never) v0 = hipDestroyExternalSemaphore_(v2)
-    if (never) v0 = hipImportExternalMemory_(v2, v16)
-    if (never) v0 = hipExternalMemoryGetMappedBuffer_(v2, v2, v17)
+    if (never) v0 = hipImportExternalMemory_(v2, v17)
+    if (never) v0 = hipExternalMemoryGetMappedBuffer_(v2, v2, v18)
     if (never) v0 = hipDestroyExternalMemory_(v2)
 #ifndef USE_CUDA_NAMES
     if (never) v0 = hipExtMallocWithFlags_(v2, v4, v0)
@@ -218,8 +218,8 @@ program test_hip
 #ifndef USE_CUDA_NAMES
     if (never) v0 = hipMemPrefetchAsync_(v2, v4, v0, v2)
 #endif
-    if (never) v0 = hipMemPrefetchAsync_v2_(v2, v4, v18, v0, v2)
-    if (never) v0 = hipMemAdvise_v2_(v2, v4, v0, v18)
+    if (never) v0 = hipMemPrefetchAsync_v2_(v2, v4, v19, v0, v2)
+    if (never) v0 = hipMemAdvise_v2_(v2, v4, v0, v19)
 #ifndef USE_CUDA_NAMES
     if (never) v0 = hipMemAdvise_(v2, v4, v0, v0)
 #endif
@@ -231,15 +231,15 @@ program test_hip
     if (never) v0 = hipMemPoolTrimTo_(v2, v4)
     if (never) v0 = hipMemPoolSetAttribute_(v2, v0, v2)
     if (never) v0 = hipMemPoolGetAttribute_(v2, v0, v2)
-    if (never) v0 = hipMemPoolSetAccess_(v2, v19, v4)
-    if (never) v0 = hipMemPoolGetAccess_(v2, v2, v18)
-    if (never) v0 = hipMemPoolCreate_(v2, v20)
+    if (never) v0 = hipMemPoolSetAccess_(v2, v20, v4)
+    if (never) v0 = hipMemPoolGetAccess_(v2, v2, v19)
+    if (never) v0 = hipMemPoolCreate_(v2, v21)
     if (never) v0 = hipMemPoolDestroy_(v2)
     if (never) v0 = hipMallocFromPoolAsync_(v2, v4, v2, v2)
     if (never) v0 = hipMemPoolExportToShareableHandle_(v2, v2, v0, v0)
     if (never) v0 = hipMemPoolImportFromShareableHandle_(v2, v2, v0, v0)
-    if (never) v0 = hipMemPoolExportPointer_(v21, v2)
-    if (never) v0 = hipMemPoolImportPointer_(v2, v2, v21)
+    if (never) v0 = hipMemPoolExportPointer_(v22, v2)
+    if (never) v0 = hipMemPoolImportPointer_(v2, v2, v22)
     if (never) v0 = hipHostAlloc_(v2, v4, v0)
     if (never) v0 = hipMallocPitch_(v2, v2, v4, v4)
     if (never) v0 = hipMemAllocPitch_(v2, v2, v4, v4, v0)
@@ -267,21 +267,21 @@ program test_hip
     if (never) v0 = hipMemcpyFromSymbol_(v2, v2, v4, v4, v0)
     if (never) v0 = hipMemcpyFromSymbolAsync_(v2, v2, v4, v4, v0, v2)
     if (never) v0 = hipMemset_(v2, v0, v4)
-    if (never) v0 = hipMemsetD8_(v2, v22, v4)
-    if (never) v0 = hipMemsetD8Async_(v2, v22, v4, v2)
-    if (never) v0 = hipMemsetD16_(v2, v23, v4)
-    if (never) v0 = hipMemsetD16Async_(v2, v23, v4, v2)
+    if (never) v0 = hipMemsetD8_(v2, v23, v4)
+    if (never) v0 = hipMemsetD8Async_(v2, v23, v4, v2)
+    if (never) v0 = hipMemsetD16_(v2, v24, v4)
+    if (never) v0 = hipMemsetD16Async_(v2, v24, v4, v2)
     if (never) v0 = hipMemsetD32_(v2, v0, v4)
     if (never) v0 = hipMemsetAsync_(v2, v0, v4, v2)
     if (never) v0 = hipMemsetD32Async_(v2, v0, v4, v2)
     if (never) v0 = hipMemset2D_(v2, v4, v0, v4, v4)
     if (never) v0 = hipMemset2DAsync_(v2, v4, v0, v4, v4, v2)
-    if (never) v0 = hipMemset3D_(v24, v0, v25)
-    if (never) v0 = hipMemset3DAsync_(v24, v0, v25, v2)
-    if (never) v0 = hipMemsetD2D8_(v2, v4, v22, v4, v4)
-    if (never) v0 = hipMemsetD2D8Async_(v2, v4, v22, v4, v4, v2)
-    if (never) v0 = hipMemsetD2D16_(v2, v4, v23, v4, v4)
-    if (never) v0 = hipMemsetD2D16Async_(v2, v4, v23, v4, v4, v2)
+    if (never) v0 = hipMemset3D_(v25, v0, v26)
+    if (never) v0 = hipMemset3DAsync_(v25, v0, v26, v2)
+    if (never) v0 = hipMemsetD2D8_(v2, v4, v23, v4, v4)
+    if (never) v0 = hipMemsetD2D8Async_(v2, v4, v23, v4, v4, v2)
+    if (never) v0 = hipMemsetD2D16_(v2, v4, v24, v4, v4)
+    if (never) v0 = hipMemsetD2D16Async_(v2, v4, v24, v4, v4, v2)
     if (never) v0 = hipMemsetD2D32_(v2, v4, v0, v4, v4)
     if (never) v0 = hipMemsetD2D32Async_(v2, v4, v0, v4, v4, v2)
     if (never) v0 = hipMemGetInfo_(v2, v2)
@@ -289,18 +289,18 @@ program test_hip
     if (never) v0 = hipMemPtrGetInfo_(v2, v2)
 #endif
     if (never) v0 = hipMallocArray_(v2, v1, v4, v4, v0)
-    if (never) v0 = hipArrayCreate_(v2, v26)
+    if (never) v0 = hipArrayCreate_(v2, v27)
     if (never) v0 = hipArrayDestroy_(v2)
-    if (never) v0 = hipArray3DCreate_(v2, v27)
-    if (never) v0 = hipMalloc3D_(v24, v25)
+    if (never) v0 = hipArray3DCreate_(v2, v28)
+    if (never) v0 = hipMalloc3D_(v25, v26)
     if (never) v0 = hipFreeArray_(v2)
-    if (never) v0 = hipMalloc3DArray_(v2, v1, v25, v0)
-    if (never) v0 = hipArrayGetInfo_(v1, v25, v2, v2)
-    if (never) v0 = hipArrayGetDescriptor_(v26, v2)
-    if (never) v0 = hipArray3DGetDescriptor_(v27, v2)
+    if (never) v0 = hipMalloc3DArray_(v2, v1, v26, v0)
+    if (never) v0 = hipArrayGetInfo_(v1, v26, v2, v2)
+    if (never) v0 = hipArrayGetDescriptor_(v27, v2)
+    if (never) v0 = hipArray3DGetDescriptor_(v28, v2)
 #ifndef USE_CUDA_NAMES
-    if (never) v0 = hipMemcpyParam2D_(v28)
-    if (never) v0 = hipMemcpyParam2DAsync_(v28, v2)
+    if (never) v0 = hipMemcpyParam2D_(v29)
+    if (never) v0 = hipMemcpyParam2DAsync_(v29, v2)
 #endif
     if (never) v0 = hipMemcpy2DToArray_(v2, v4, v4, v2, v4, v4, v4, v0)
     if (never) v0 = hipMemcpy2DToArrayAsync_(v2, v4, v4, v2, v4, v4, v4, v0, v2)
@@ -311,19 +311,19 @@ program test_hip
     if (never) v0 = hipMemcpy2DFromArrayAsync_(v2, v4, v2, v4, v4, v4, v4, v0, v2)
     if (never) v0 = hipMemcpyAtoH_(v2, v2, v4, v4)
     if (never) v0 = hipMemcpyHtoA_(v2, v4, v2, v4)
-    if (never) v0 = hipMemcpy3D_(v29)
-    if (never) v0 = hipMemcpy3DAsync_(v29, v2)
+    if (never) v0 = hipMemcpy3D_(v30)
+    if (never) v0 = hipMemcpy3DAsync_(v30, v2)
 #ifndef USE_CUDA_NAMES
-    if (never) v0 = hipDrvMemcpy3D_(v30)
-    if (never) v0 = hipDrvMemcpy3DAsync_(v30, v2)
+    if (never) v0 = hipDrvMemcpy3D_(v31)
+    if (never) v0 = hipDrvMemcpy3DAsync_(v31, v2)
 #endif
     if (never) v0 = hipMemGetAddressRange_(v2, v2, v2)
 #ifndef USE_CUDA_NAMES
-    if (never) v0 = hipMemcpyBatchAsync_(v2, v2, v2, v4, v31, v2, v4, v2, v2)
-    if (never) v0 = hipMemcpy3DBatchAsync_(v4, v32, v2, v10, v2)
+    if (never) v0 = hipMemcpyBatchAsync_(v14, v14, v2, v4, v32, v2, v4, v2, v2)
+    if (never) v0 = hipMemcpy3DBatchAsync_(v4, v33, v2, v10, v2)
 #endif
-    if (never) v0 = hipMemcpy3DPeer_(v33)
-    if (never) v0 = hipMemcpy3DPeerAsync_(v33, v2)
+    if (never) v0 = hipMemcpy3DPeer_(v34)
+    if (never) v0 = hipMemcpy3DPeerAsync_(v34, v2)
     if (never) v0 = hipDeviceCanAccessPeer_(v2, v0, v0)
     if (never) v0 = hipDeviceEnablePeerAccess_(v0, v0)
     if (never) v0 = hipDeviceDisablePeerAccess_(v0)
@@ -357,17 +357,17 @@ program test_hip
     if (never) v0 = hipModuleUnload_(v2)
     if (never) v0 = hipModuleGetFunction_(v2, v2, v2)
     if (never) v0 = hipModuleGetFunctionCount_(v2, v2)
-    if (never) v0 = hipModuleEnumerateFunctions_(v2, v0, v2)
+    if (never) v0 = hipModuleEnumerateFunctions_(v14, v0, v2)
     if (never) v0 = hipLibraryLoadData_(v2, v2, v2, v2, v0, v2, v2, v0)
     if (never) v0 = hipLibraryLoadFromFile_(v2, v2, v2, v2, v0, v2, v2, v0)
     if (never) v0 = hipLibraryUnload_(v2)
     if (never) v0 = hipLibraryGetKernel_(v2, v2, v2)
     if (never) v0 = hipLibraryGetKernelCount_(v2, v2)
     if (never) v0 = hipLibraryGetModule_(v2, v2)
-    if (never) v0 = hipLibraryEnumerateKernels_(v2, v0, v2)
+    if (never) v0 = hipLibraryEnumerateKernels_(v14, v0, v2)
     if (never) v0 = hipKernelGetLibrary_(v2, v2)
     if (never) v0 = hipKernelGetName_(v2, v2)
-    if (never) v0 = hipFuncGetAttributes_(v34, v2)
+    if (never) v0 = hipFuncGetAttributes_(v35, v2)
     if (never) v0 = hipFuncGetAttribute_(v2, v0, v2)
     if (never) v0 = hipGetFuncBySymbol_(v2, v2)
     if (never) v0 = hipGetDriverEntryPoint_(v2, v2, v10, v2)
@@ -382,16 +382,16 @@ program test_hip
 #ifndef USE_CUDA_NAMES
     if (never) v0 = hipModuleLaunchKernel_(v2, v0, v0, v0, v0, v0, v0, v0, v2, v2, v2)
     if (never) v0 = hipModuleLaunchCooperativeKernel_(v2, v0, v0, v0, v0, v0, v0, v0, v2, v2)
-    if (never) v0 = hipModuleLaunchCooperativeKernelMultiDevice_(v35, v0, v0)
+    if (never) v0 = hipModuleLaunchCooperativeKernelMultiDevice_(v36, v0, v0)
 #endif
-    if (never) v0 = hipLaunchCooperativeKernel_(v2, v36, v36, v2, v0, v2)
-    if (never) v0 = hipLaunchCooperativeKernelMultiDevice_(v37, v0, v0)
+    if (never) v0 = hipLaunchCooperativeKernel_(v2, v37, v37, v2, v0, v2)
+    if (never) v0 = hipLaunchCooperativeKernelMultiDevice_(v38, v0, v0)
 #ifndef USE_CUDA_NAMES
-    if (never) v0 = hipExtLaunchMultiKernelMultiDevice_(v37, v0, v0)
+    if (never) v0 = hipExtLaunchMultiKernelMultiDevice_(v38, v0, v0)
 #endif
-    if (never) v0 = hipLaunchKernelExC_(v38, v2, v2)
+    if (never) v0 = hipLaunchKernelExC_(v39, v2, v2)
 #ifndef USE_CUDA_NAMES
-    if (never) v0 = hipDrvLaunchKernelEx_(v39, v2, v2, v2)
+    if (never) v0 = hipDrvLaunchKernelEx_(v40, v2, v2, v2)
 #endif
     if (never) v0 = hipMemGetHandleForAddressRange_(v2, v2, v4, v0, v10)
 #ifndef USE_CUDA_NAMES
@@ -409,75 +409,75 @@ program test_hip
     if (never) v0 = hipProfilerStart_()
     if (never) v0 = hipProfilerStop_()
 #ifndef USE_CUDA_NAMES
-    if (never) v0 = hipConfigureCall_(v36, v36, v4, v2)
+    if (never) v0 = hipConfigureCall_(v37, v37, v4, v2)
     if (never) v0 = hipSetupArgument_(v2, v4, v4)
     if (never) v0 = hipLaunchByPtr_(v2)
 #endif
-    if (never) v0 = hipLaunchKernel_(v2, v36, v36, v2, v4, v2)
+    if (never) v0 = hipLaunchKernel_(v2, v37, v37, v2, v4, v2)
     if (never) v0 = hipLaunchHostFunc_(v2, v9, v2)
 #ifndef USE_CUDA_NAMES
-    if (never) v0 = hipDrvMemcpy2DUnaligned_(v28)
-    if (never) v0 = hipExtLaunchKernel_(v2, v36, v36, v2, v4, v2, v2, v2, v0)
+    if (never) v0 = hipDrvMemcpy2DUnaligned_(v29)
+    if (never) v0 = hipExtLaunchKernel_(v2, v37, v37, v2, v4, v2, v2, v2, v0)
 #endif
-    if (never) v0 = hipCreateTextureObject_(v2, v40, v41, v42)
+    if (never) v0 = hipCreateTextureObject_(v2, v41, v42, v43)
     if (never) v0 = hipDestroyTextureObject_(v2)
     if (never) v0 = hipGetChannelDesc_(v1, v2)
-    if (never) v0 = hipGetTextureObjectResourceDesc_(v40, v2)
-    if (never) v0 = hipGetTextureObjectResourceViewDesc_(v42, v2)
-    if (never) v0 = hipGetTextureObjectTextureDesc_(v41, v2)
-    if (never) v0 = hipTexObjectCreate_(v2, v43, v44, v45)
+    if (never) v0 = hipGetTextureObjectResourceDesc_(v41, v2)
+    if (never) v0 = hipGetTextureObjectResourceViewDesc_(v43, v2)
+    if (never) v0 = hipGetTextureObjectTextureDesc_(v42, v2)
+    if (never) v0 = hipTexObjectCreate_(v2, v44, v45, v46)
     if (never) v0 = hipTexObjectDestroy_(v2)
-    if (never) v0 = hipTexObjectGetResourceDesc_(v43, v2)
-    if (never) v0 = hipTexObjectGetResourceViewDesc_(v45, v2)
-    if (never) v0 = hipTexObjectGetTextureDesc_(v44, v2)
-    if (never) v0 = hipMallocMipmappedArray_(v2, v1, v25, v0, v0)
+    if (never) v0 = hipTexObjectGetResourceDesc_(v44, v2)
+    if (never) v0 = hipTexObjectGetResourceViewDesc_(v46, v2)
+    if (never) v0 = hipTexObjectGetTextureDesc_(v45, v2)
+    if (never) v0 = hipMallocMipmappedArray_(v2, v1, v26, v0, v0)
     if (never) v0 = hipFreeMipmappedArray_(v2)
     if (never) v0 = hipGetMipmappedArrayLevel_(v2, v2, v0)
-    if (never) v0 = hipMipmappedArrayCreate_(v2, v27, v0)
+    if (never) v0 = hipMipmappedArrayCreate_(v2, v28, v0)
     if (never) v0 = hipMipmappedArrayDestroy_(v2)
     if (never) v0 = hipMipmappedArrayGetLevel_(v2, v2, v0)
 #ifndef USE_CUDA_NAMES
-    if (never) v0 = hipBindTextureToMipmappedArray_(v46, v2, v1)
+    if (never) v0 = hipBindTextureToMipmappedArray_(v47, v2, v1)
     if (never) v0 = hipGetTextureReference_(v2, v2)
 #endif
-    if (never) v0 = hipTexRefGetBorderColor_(v2, v46)
-    if (never) v0 = hipTexRefGetArray_(v2, v46)
+    if (never) v0 = hipTexRefGetBorderColor_(v2, v47)
+    if (never) v0 = hipTexRefGetArray_(v2, v47)
 #ifndef USE_CUDA_NAMES
-    if (never) v0 = hipTexRefSetAddressMode_(v46, v0, v0)
-    if (never) v0 = hipTexRefSetArray_(v46, v2, v0)
-    if (never) v0 = hipTexRefSetFilterMode_(v46, v0)
-    if (never) v0 = hipTexRefSetFlags_(v46, v0)
-    if (never) v0 = hipTexRefSetFormat_(v46, v0, v0)
-    if (never) v0 = hipBindTexture_(v2, v46, v2, v1, v4)
-    if (never) v0 = hipBindTexture2D_(v2, v46, v2, v1, v4, v4, v4)
-    if (never) v0 = hipBindTextureToArray_(v46, v2, v1)
-    if (never) v0 = hipGetTextureAlignmentOffset_(v2, v46)
-    if (never) v0 = hipUnbindTexture_(v46)
-    if (never) v0 = hipTexRefGetAddress_(v2, v46)
-    if (never) v0 = hipTexRefGetAddressMode_(v2, v46, v0)
-    if (never) v0 = hipTexRefGetFilterMode_(v2, v46)
-    if (never) v0 = hipTexRefGetFlags_(v2, v46)
-    if (never) v0 = hipTexRefGetFormat_(v2, v2, v46)
-    if (never) v0 = hipTexRefGetMaxAnisotropy_(v2, v46)
-    if (never) v0 = hipTexRefGetMipmapFilterMode_(v2, v46)
-    if (never) v0 = hipTexRefGetMipmapLevelBias_(v2, v46)
-    if (never) v0 = hipTexRefGetMipmapLevelClamp_(v2, v2, v46)
-    if (never) v0 = hipTexRefGetMipMappedArray_(v2, v46)
-    if (never) v0 = hipTexRefSetAddress_(v2, v46, v2, v4)
-    if (never) v0 = hipTexRefSetAddress2D_(v46, v26, v2, v4)
-    if (never) v0 = hipTexRefSetMaxAnisotropy_(v46, v0)
-    if (never) v0 = hipTexRefSetBorderColor_(v46, v2)
-    if (never) v0 = hipTexRefSetMipmapFilterMode_(v46, v0)
-    if (never) v0 = hipTexRefSetMipmapLevelBias_(v46, v47)
-    if (never) v0 = hipTexRefSetMipmapLevelClamp_(v46, v47, v47)
-    if (never) v0 = hipTexRefSetMipmappedArray_(v46, v48, v0)
+    if (never) v0 = hipTexRefSetAddressMode_(v47, v0, v0)
+    if (never) v0 = hipTexRefSetArray_(v47, v2, v0)
+    if (never) v0 = hipTexRefSetFilterMode_(v47, v0)
+    if (never) v0 = hipTexRefSetFlags_(v47, v0)
+    if (never) v0 = hipTexRefSetFormat_(v47, v0, v0)
+    if (never) v0 = hipBindTexture_(v2, v47, v2, v1, v4)
+    if (never) v0 = hipBindTexture2D_(v2, v47, v2, v1, v4, v4, v4)
+    if (never) v0 = hipBindTextureToArray_(v47, v2, v1)
+    if (never) v0 = hipGetTextureAlignmentOffset_(v2, v47)
+    if (never) v0 = hipUnbindTexture_(v47)
+    if (never) v0 = hipTexRefGetAddress_(v2, v47)
+    if (never) v0 = hipTexRefGetAddressMode_(v2, v47, v0)
+    if (never) v0 = hipTexRefGetFilterMode_(v2, v47)
+    if (never) v0 = hipTexRefGetFlags_(v2, v47)
+    if (never) v0 = hipTexRefGetFormat_(v2, v2, v47)
+    if (never) v0 = hipTexRefGetMaxAnisotropy_(v2, v47)
+    if (never) v0 = hipTexRefGetMipmapFilterMode_(v2, v47)
+    if (never) v0 = hipTexRefGetMipmapLevelBias_(v2, v47)
+    if (never) v0 = hipTexRefGetMipmapLevelClamp_(v2, v2, v47)
+    if (never) v0 = hipTexRefGetMipMappedArray_(v2, v47)
+    if (never) v0 = hipTexRefSetAddress_(v2, v47, v2, v4)
+    if (never) v0 = hipTexRefSetAddress2D_(v47, v27, v2, v4)
+    if (never) v0 = hipTexRefSetMaxAnisotropy_(v47, v0)
+    if (never) v0 = hipTexRefSetBorderColor_(v47, v2)
+    if (never) v0 = hipTexRefSetMipmapFilterMode_(v47, v0)
+    if (never) v0 = hipTexRefSetMipmapLevelBias_(v47, v48)
+    if (never) v0 = hipTexRefSetMipmapLevelClamp_(v47, v48, v48)
+    if (never) v0 = hipTexRefSetMipmappedArray_(v47, v49, v0)
     if (never) v2 = hipApiName_(v8)
     if (never) v2 = hipKernelNameRef_(v2)
     if (never) v2 = hipKernelNameRefByPtr_(v2, v2)
     if (never) v0 = hipGetStreamDeviceId_(v2)
 #endif
     if (never) v0 = hipStreamBeginCapture_(v2, v0)
-    if (never) v0 = hipStreamBeginCaptureToGraph_(v2, v2, v2, v49, v4, v0)
+    if (never) v0 = hipStreamBeginCaptureToGraph_(v2, v2, v2, v2, v4, v0)
     if (never) v0 = hipStreamEndCapture_(v2, v2)
 #ifndef USE_CUDA_NAMES
     if (never) v0 = hipStreamGetCaptureInfo_(v2, v2, v2)
@@ -527,14 +527,14 @@ program test_hip
     if (never) v0 = hipGraphKernelNodeSetParams_(v2, v52)
     if (never) v0 = hipGraphExecKernelNodeSetParams_(v2, v2, v52)
 #ifndef USE_CUDA_NAMES
-    if (never) v0 = hipDrvGraphAddMemcpyNode_(v2, v2, v2, v4, v30, v2)
+    if (never) v0 = hipDrvGraphAddMemcpyNode_(v2, v2, v2, v4, v31, v2)
 #endif
-    if (never) v0 = hipGraphAddMemcpyNode_(v2, v2, v2, v4, v29)
-    if (never) v0 = hipGraphMemcpyNodeGetParams_(v2, v29)
-    if (never) v0 = hipGraphMemcpyNodeSetParams_(v2, v29)
+    if (never) v0 = hipGraphAddMemcpyNode_(v2, v2, v2, v4, v30)
+    if (never) v0 = hipGraphMemcpyNodeGetParams_(v2, v30)
+    if (never) v0 = hipGraphMemcpyNodeSetParams_(v2, v30)
     if (never) v0 = hipGraphKernelNodeSetAttribute_(v2, v0, v2)
     if (never) v0 = hipGraphKernelNodeGetAttribute_(v2, v0, v2)
-    if (never) v0 = hipGraphExecMemcpyNodeSetParams_(v2, v2, v29)
+    if (never) v0 = hipGraphExecMemcpyNodeSetParams_(v2, v2, v30)
     if (never) v0 = hipGraphAddMemcpyNode1D_(v2, v2, v2, v4, v2, v2, v4, v0)
     if (never) v0 = hipGraphMemcpyNodeSetParams1D_(v2, v2, v2, v4, v0)
     if (never) v0 = hipGraphExecMemcpyNodeSetParams1D_(v2, v2, v2, v2, v4, v0)
@@ -589,18 +589,18 @@ program test_hip
     if (never) v0 = hipGraphExecExternalSemaphoresSignalNodeSetParams_(v2, v2, v57)
     if (never) v0 = hipGraphExecExternalSemaphoresWaitNodeSetParams_(v2, v2, v56)
 #ifndef USE_CUDA_NAMES
-    if (never) v0 = hipDrvGraphMemcpyNodeGetParams_(v2, v30)
-    if (never) v0 = hipDrvGraphMemcpyNodeSetParams_(v2, v30)
+    if (never) v0 = hipDrvGraphMemcpyNodeGetParams_(v2, v31)
+    if (never) v0 = hipDrvGraphMemcpyNodeSetParams_(v2, v31)
     if (never) v0 = hipDrvGraphAddMemsetNode_(v2, v2, v2, v4, v53, v2)
     if (never) v0 = hipDrvGraphAddMemFreeNode_(v2, v2, v2, v4, v2)
-    if (never) v0 = hipDrvGraphExecMemcpyNodeSetParams_(v2, v2, v30, v2)
+    if (never) v0 = hipDrvGraphExecMemcpyNodeSetParams_(v2, v2, v31, v2)
     if (never) v0 = hipDrvGraphExecMemsetNodeSetParams_(v2, v2, v53, v2)
 #endif
     if (never) v0 = hipMemAddressFree_(v2, v4)
     if (never) v0 = hipMemAddressReserve_(v2, v4, v4, v2, v10)
     if (never) v0 = hipMemCreate_(v2, v4, v58, v10)
     if (never) v0 = hipMemExportToShareableHandle_(v2, v2, v0, v10)
-    if (never) v0 = hipMemGetAccess_(v2, v18, v2)
+    if (never) v0 = hipMemGetAccess_(v2, v19, v2)
     if (never) v0 = hipMemGetAllocationGranularity_(v2, v58, v0)
     if (never) v0 = hipMemGetAllocationPropertiesFromHandle_(v58, v2)
     if (never) v0 = hipMemImportFromShareableHandle_(v2, v2, v0)
@@ -608,29 +608,29 @@ program test_hip
     if (never) v0 = hipMemMapArrayAsync_(v59, v0, v2)
     if (never) v0 = hipMemRelease_(v2)
     if (never) v0 = hipMemRetainAllocationHandle_(v2, v2)
-    if (never) v0 = hipMemSetAccess_(v2, v4, v19, v4)
+    if (never) v0 = hipMemSetAccess_(v2, v4, v20, v4)
     if (never) v0 = hipMemUnmap_(v2, v4)
-    if (never) v0 = hipGraphicsMapResources_(v0, v2, v2)
+    if (never) v0 = hipGraphicsMapResources_(v0, v14, v2)
     if (never) v0 = hipGraphicsSubResourceGetMappedArray_(v2, v2, v0, v0)
     if (never) v0 = hipGraphicsResourceGetMappedPointer_(v2, v2, v2)
-    if (never) v0 = hipGraphicsUnmapResources_(v0, v2, v2)
+    if (never) v0 = hipGraphicsUnmapResources_(v0, v14, v2)
     if (never) v0 = hipGraphicsUnregisterResource_(v2)
-    if (never) v0 = hipCreateSurfaceObject_(v2, v40)
+    if (never) v0 = hipCreateSurfaceObject_(v2, v41)
     if (never) v0 = hipDestroySurfaceObject_(v2)
     if (never) v0 = hipMemcpy_spt_(v2, v2, v4, v0)
     if (never) v0 = hipMemcpyToSymbol_spt_(v2, v2, v4, v4, v0)
     if (never) v0 = hipMemcpyFromSymbol_spt_(v2, v2, v4, v4, v0)
     if (never) v0 = hipMemcpy2D_spt_(v2, v4, v2, v4, v4, v4, v0)
     if (never) v0 = hipMemcpy2DFromArray_spt_(v2, v4, v2, v4, v4, v4, v4, v0)
-    if (never) v0 = hipMemcpy3D_spt_(v29)
+    if (never) v0 = hipMemcpy3D_spt_(v30)
     if (never) v0 = hipMemset_spt_(v2, v0, v4)
     if (never) v0 = hipMemsetAsync_spt_(v2, v0, v4, v2)
     if (never) v0 = hipMemset2D_spt_(v2, v4, v0, v4, v4)
     if (never) v0 = hipMemset2DAsync_spt_(v2, v4, v0, v4, v4, v2)
-    if (never) v0 = hipMemset3DAsync_spt_(v24, v0, v25, v2)
-    if (never) v0 = hipMemset3D_spt_(v24, v0, v25)
+    if (never) v0 = hipMemset3DAsync_spt_(v25, v0, v26, v2)
+    if (never) v0 = hipMemset3D_spt_(v25, v0, v26)
     if (never) v0 = hipMemcpyAsync_spt_(v2, v2, v4, v0, v2)
-    if (never) v0 = hipMemcpy3DAsync_spt_(v29, v2)
+    if (never) v0 = hipMemcpy3DAsync_spt_(v30, v2)
     if (never) v0 = hipMemcpy2DAsync_spt_(v2, v4, v2, v4, v4, v4, v0, v2)
     if (never) v0 = hipMemcpyFromSymbolAsync_spt_(v2, v2, v4, v4, v0, v2)
     if (never) v0 = hipMemcpyToSymbolAsync_spt_(v2, v2, v4, v4, v0, v2)
@@ -645,8 +645,8 @@ program test_hip
     if (never) v0 = hipStreamGetFlags_spt_(v2, v2)
     if (never) v0 = hipStreamAddCallback_spt_(v2, v9, v2, v0)
     if (never) v0 = hipEventRecord_spt_(v2, v2)
-    if (never) v0 = hipLaunchCooperativeKernel_spt_(v2, v36, v36, v2, v8, v2)
-    if (never) v0 = hipLaunchKernel_spt_(v2, v36, v36, v2, v4, v2)
+    if (never) v0 = hipLaunchCooperativeKernel_spt_(v2, v37, v37, v2, v8, v2)
+    if (never) v0 = hipLaunchKernel_spt_(v2, v37, v37, v2, v4, v2)
     if (never) v0 = hipGraphLaunch_spt_(v2, v2)
     if (never) v0 = hipStreamBeginCapture_spt_(v2, v0)
     if (never) v0 = hipStreamEndCapture_spt_(v2, v2)

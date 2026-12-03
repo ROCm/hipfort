@@ -56,7 +56,6 @@ program context_stream_ext
   type(c_ptr) :: rdesc = c_null_ptr
   type(c_ptr) :: greenctx = c_null_ptr
   type(c_ptr) :: gstream = c_null_ptr
-  type(c_ptr) :: optvals = c_null_ptr
   type(c_ptr) :: linkstate = c_null_ptr
   integer(c_int) :: dev, sdev
 
@@ -95,7 +94,7 @@ program context_stream_ext
 
   ! 3. A green context over all of device 0, and a stream on it.
   call hipCheck(hipDeviceGetDevResource(0, resource, hipDevResourceTypeSm))
-  call hipCheck(hipDevResourceGenerateDesc(rdesc, resource, 1))
+  call hipCheck(hipDevResourceGenerateDesc(rdesc, [resource], 1))
   call hipCheck(hipGreenCtxCreate(greenctx, rdesc, 0, 0))
   if (.not. c_associated(greenctx)) then
      write(*,*) "FAILED! hipGreenCtxCreate returned a null context"
@@ -115,7 +114,7 @@ program context_stream_ext
   call hipCheck(hipExecutionCtxDestroy(greenctx))
 
   ! 4. A linker with no options.
-  call hipCheck(hipLinkCreate(0, c_null_ptr, optvals, linkstate))
+  call hipCheck(hipLinkCreate(0, c_null_ptr, stateOut=linkstate))
   if (.not. c_associated(linkstate)) then
      write(*,*) "FAILED! hipLinkCreate returned a null state"
      call exit(1)

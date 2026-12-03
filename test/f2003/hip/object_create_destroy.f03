@@ -110,7 +110,7 @@ program object_create_destroy
 
   ! 3. A graph with one empty node, printed to a DOT file.
   call hipCheck(hipGraphCreate(graph, 0))
-  call hipCheck(hipGraphAddEmptyNode(node, graph, c_null_ptr, 0_c_size_t))
+  call hipCheck(hipGraphAddEmptyNode(node, graph, numDependencies=0_c_size_t))
   if (.not. c_associated(node)) then
      write(*,*) "FAILED! hipGraphAddEmptyNode returned a null node"
      call exit(1)
