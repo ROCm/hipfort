@@ -220,6 +220,7 @@ if(BUILD_TESTING)
     f2003/hipblas/her_variants
     f2003/hipblas/herk_variants
     f2003/hipblas/herkx_variants
+    f2003/hipblas/herkex_test
     f2003/hipblas/hpmv_variants
     f2003/hipblas/hpr2_variants
     f2003/hipblas/hpr_variants
@@ -321,6 +322,12 @@ if(BUILD_TESTING)
     f2003/hip/hip_graph_node_variants            # hipGraphGetEdges & co (CUDA 13 adds edgeData), hipDrvGraph*
     f2003/hip/hip_array_variants                 # hipArray*, hipMipmappedArray*: driver API
     f2003/hip/hip_texture_query_variants         # hipTexObject*, hipResourceDesc: driver API
+    f2003/hip/hip_execution_ctx_variants         # hipExecutionCtx*, hipDevSmResourceSplit*: ROCm only
+    f2003/hip/hip_batch_memop_variants           # hipExtMallocWithFlags: ROCm only
+    f2003/hip/hip_memcpy_batch_variants          # hipDrvGraph*MemcpyNode*, hipExtStreamGetCUMask: ROCm only
+    f2003/hip/hip_prefetch_batch_variants        # hipMem*BatchAsync with HIP locations: ROCm only
+    f2003/hip/hip_vmm_query_variants             # typed hipMemGetAllocationGranularity (driver API)
+    f2003/hip/hip_entry_point_variants           # hipGetProcAddress, hipInitDevice: ROCm only
     f2008/hip/mem_advise                     # hipMemAdvise, hipMemPrefetchAsync (CUDA 13 takes a location)
     f2008/hip/pointer_attributes             # hipPointerAttribute_t%isManaged
   )
@@ -732,6 +739,7 @@ if(BUILD_TESTING)
         her_variants
         herk_variants
         herkx_variants
+        herkex_test
         hpmv_variants
         hpr2_variants
         hpr_variants
@@ -1543,6 +1551,7 @@ if(BUILD_TESTING)
     hipfort_add_test(rocblas rocblas_get_vector_matrix_test f2003)
     hipfort_add_test(rocblas rocblas_device_memory_query_test f2003)
     hipfort_add_test(rocblas rocblas_build_info_test f2003)
+    hipfort_add_test(rocblas rocblas_device_malloc_test f2003)
   endif()
 
   if(TARGET hipfort::rocrand)
@@ -2353,9 +2362,16 @@ if(BUILD_TESTING)
     hipfort_add_test(hip hip_graph_node_variants f2003)
     hipfort_add_test(hip hip_array_variants f2003)
     hipfort_add_test(hip hip_texture_query_variants f2003)
+    hipfort_add_test(hip hip_execution_ctx_variants f2003)
+    hipfort_add_test(hip hip_batch_memop_variants f2003)
+    hipfort_add_test(hip hip_memcpy_batch_variants f2003)
+    hipfort_add_test(hip hip_prefetch_batch_variants f2003)
+    hipfort_add_test(hip hip_vmm_query_variants f2003)
+    hipfort_add_test(hip hip_entry_point_variants f2003)
     # Exit 77 when the device lacks memory pools, concurrent managed access,
     # stream wait-value or image support: reported as skipped, not passed.
-    foreach(_t hip_mem_pool_variants hip_managed_variants hip_stream_value_variants hip_array_variants hip_texture_query_variants)
+    foreach(_t hip_mem_pool_variants hip_managed_variants hip_stream_value_variants hip_array_variants hip_texture_query_variants
+               hip_batch_memop_variants hip_prefetch_batch_variants)
       foreach(_n hipfort_test_f2003_hip_${_t} hipfort_test_f2003_hip_${_t}_xnack)
         if(TEST ${_n})
           set_tests_properties(${_n} PROPERTIES SKIP_RETURN_CODE 77)
@@ -2397,6 +2413,25 @@ if(BUILD_TESTING)
       add_dependencies(hipfort_test_f2003_hip_library_module hipfort_test_code_object)
       set_tests_properties(hipfort_test_f2003_hip_library_module PROPERTIES
         ENVIRONMENT "HIPFORT_TEST_CODE_OBJECT=${_hipfort_code_object}")
+      # hipModuleLoadData*, hipLibraryLoadData and the kernel, global and
+      # managed queries on a code object with a device global and a managed
+      # variable. Exits 77 (skipped) without managed memory.
+      set(_hipfort_symbol_code_object "${CMAKE_CURRENT_BINARY_DIR}/symbol_kernel.co")
+      add_custom_command(
+        OUTPUT "${_hipfort_symbol_code_object}"
+        COMMAND ${HIPFORT_HIPCC} --genco --offload-arch=${_hipfort_arch}
+                --rocm-path=${ROCM_PATH} -isystem ${ROCM_PATH}/include
+                -DHIPFORT_TEST_MANAGED
+                "${CMAKE_CURRENT_SOURCE_DIR}/f2003/hip/symbol_kernel.cpp"
+                -o "${_hipfort_symbol_code_object}"
+        DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/f2003/hip/symbol_kernel.cpp"
+        COMMENT "Building the HIP code object used by hip_library_data_variants")
+      add_custom_target(hipfort_test_symbol_code_object DEPENDS "${_hipfort_symbol_code_object}")
+      hipfort_add_test(hip hip_library_data_variants f2003)
+      add_dependencies(hipfort_test_f2003_hip_hip_library_data_variants hipfort_test_symbol_code_object)
+      set_tests_properties(hipfort_test_f2003_hip_hip_library_data_variants PROPERTIES
+        ENVIRONMENT "HIPFORT_TEST_SYMBOL_CODE_OBJECT=${_hipfort_symbol_code_object}"
+        SKIP_RETURN_CODE 77)
     endif()
   endif()
 
@@ -2459,6 +2494,19 @@ if(BUILD_TESTING)
           LINKER_LANGUAGE Fortran
           POSITION_INDEPENDENT_CODE ON)
     endforeach()
+    # Copies to and from a device global, and the launch, attribute and kernel
+    # node routines on its kernel; both link the HIP source defining them.
+    foreach(kernel_test IN ITEMS hip_symbol_variants hip_launch_variants)
+      hipfort_add_test(hip ${kernel_test} f2003)
+      target_sources(hipfort_test_f2003_hip_${kernel_test}
+        PRIVATE f2003/hip/symbol_kernel.cpp)
+      set_source_files_properties(f2003/hip/symbol_kernel.cpp
+        PROPERTIES LANGUAGE HIP)
+      set_target_properties(hipfort_test_f2003_hip_${kernel_test}
+        PROPERTIES
+          LINKER_LANGUAGE Fortran
+          POSITION_INDEPENDENT_CODE ON)
+    endforeach()
   endif()
 
   if(TARGET hipfort::roctx)
@@ -2486,6 +2534,10 @@ if(BUILD_TESTING)
     hipfort_add_symbol_test(rccl)
     hipfort_add_test(rccl rccl_version f2003)
     hipfort_add_test(rccl rccl_allreduce_single f2003)
+    hipfort_add_test(rccl rccl_collectives_single f2003)
+    hipfort_add_test(rccl rccl_comm_single f2003)
+    hipfort_add_test(rccl rccl_window_single f2003)
+    hipfort_add_test(rccl rccl_param f2003)
     # Needs two GPUs, else exits 77 (skipped).
     hipfort_add_test(rccl rccl_allreduce_multi f2003)
     hipfort_add_test(rccl rccl_allreduce_multi f2008)

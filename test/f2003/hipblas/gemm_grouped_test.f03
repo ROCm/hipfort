@@ -24,8 +24,9 @@
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 
 ! Checks the grouped batched gemm routines s/d gemmGroupedBatched and
-! gemmGroupedBatchedEx (HIP_R_32F, HIPBLAS_COMPUTE_32F, separate output D), and
-! their ILP64 _64 forms: 2 groups of 1 and 2 problems (m, n, k = 2, 2, 3 then
+! gemmGroupedBatchedEx (HIP_R_32F, HIPBLAS_COMPUTE_32F, separate output D), the
+! gemmGroupedBatchedExWithFlags form (HIPBLAS_GEMM_FLAGS_NONE), and their ILP64
+! _64 forms: 2 groups of 1 and 2 problems (m, n, k = 2, 2, 3 then
 ! 3, 1, 2), with per-group alpha and beta, small integer data and the matrices of
 ! each problem behind a device array of device pointers. Every problem must give
 ! alpha*A*B + beta*C (C left unchanged by the Ex form).
@@ -56,8 +57,10 @@ program gemm_grouped_test
   call run_s64()
   call run_d()
   call run_d64()
-  call run_ex()
-  call run_ex64()
+  call run_ex(.false.)
+  call run_ex(.true.)
+  call run_ex64(.false.)
+  call run_ex64(.true.)
 
   call hipblasCheck(hipblasDestroy(handle))
 
@@ -429,7 +432,8 @@ contains
     call hipCheck(hipFree(p_d))
   end subroutine run_d64
 
-  subroutine run_ex()
+  subroutine run_ex(with_flags)
+    logical, intent(in) :: with_flags
     integer(c_int), parameter :: ng = 2
     real(c_float), target :: ha(8, nb), hb(8, nb), hc(8, nb), hd(8, nb)
     real(c_float), target :: alpha_arr(ng), beta_arr(ng)
@@ -444,6 +448,7 @@ contains
     integer :: i, j, l, p, g
 
     label = "hipblasGemmGroupedBatchedEx"
+    if (with_flags) label = "hipblasGemmGroupedBatchedExWithFlags"
     transa = HIPBLAS_OP_N
     transb = HIPBLAS_OP_N
     do g = 1, ng
@@ -502,10 +507,17 @@ contains
     p_c = make_ptr_array(d_c, 8*4_c_int64_t)
     p_d = make_ptr_array(d_d, 8*4_c_int64_t)
 
-    call hipblasCheck(hipblasGemmGroupedBatchedEx(handle, c_loc(transa), c_loc(transb), c_loc(m_arr), &
-        c_loc(n_arr), c_loc(k_arr), c_loc(alpha_arr), p_a, HIP_R_32F, c_loc(lda_arr), p_b, HIP_R_32F, &
-        c_loc(ldb_arr), c_loc(beta_arr), p_c, HIP_R_32F, c_loc(ldc_arr), p_d, HIP_R_32F, c_loc(ldd_arr), &
-        ng, c_loc(gsize), HIPBLAS_COMPUTE_32F, HIPBLAS_GEMM_DEFAULT))
+    if (with_flags) then
+      call hipblasCheck(hipblasGemmGroupedBatchedExWithFlags(handle, c_loc(transa), c_loc(transb), &
+          c_loc(m_arr), c_loc(n_arr), c_loc(k_arr), c_loc(alpha_arr), p_a, HIP_R_32F, c_loc(lda_arr), p_b, &
+          HIP_R_32F, c_loc(ldb_arr), c_loc(beta_arr), p_c, HIP_R_32F, c_loc(ldc_arr), p_d, HIP_R_32F, &
+          c_loc(ldd_arr), ng, c_loc(gsize), HIPBLAS_COMPUTE_32F, HIPBLAS_GEMM_DEFAULT, HIPBLAS_GEMM_FLAGS_NONE))
+    else
+      call hipblasCheck(hipblasGemmGroupedBatchedEx(handle, c_loc(transa), c_loc(transb), c_loc(m_arr), &
+          c_loc(n_arr), c_loc(k_arr), c_loc(alpha_arr), p_a, HIP_R_32F, c_loc(lda_arr), p_b, HIP_R_32F, &
+          c_loc(ldb_arr), c_loc(beta_arr), p_c, HIP_R_32F, c_loc(ldc_arr), p_d, HIP_R_32F, c_loc(ldd_arr), &
+          ng, c_loc(gsize), HIPBLAS_COMPUTE_32F, HIPBLAS_GEMM_DEFAULT))
+    end if
     call hipCheck(hipDeviceSynchronize())
 
     call hipCheck(hipMemcpy(c_loc(hd), d_d, nbytes, hipMemcpyDeviceToHost))
@@ -529,7 +541,8 @@ contains
     call hipCheck(hipFree(p_d))
   end subroutine run_ex
 
-  subroutine run_ex64()
+  subroutine run_ex64(with_flags)
+    logical, intent(in) :: with_flags
     integer(c_int64_t), parameter :: ng = 2
     real(c_float), target :: ha(8, nb), hb(8, nb), hc(8, nb), hd(8, nb)
     real(c_float), target :: alpha_arr(ng), beta_arr(ng)
@@ -544,6 +557,7 @@ contains
     integer :: i, j, l, p, g
 
     label = "hipblasGemmGroupedBatchedEx_64"
+    if (with_flags) label = "hipblasGemmGroupedBatchedExWithFlags_64"
     transa = HIPBLAS_OP_N
     transb = HIPBLAS_OP_N
     do g = 1, ng
@@ -602,10 +616,17 @@ contains
     p_c = make_ptr_array(d_c, 8*4_c_int64_t)
     p_d = make_ptr_array(d_d, 8*4_c_int64_t)
 
-    call hipblasCheck(hipblasGemmGroupedBatchedEx_64(handle, c_loc(transa), c_loc(transb), c_loc(m_arr), &
-        c_loc(n_arr), c_loc(k_arr), c_loc(alpha_arr), p_a, HIP_R_32F, c_loc(lda_arr), p_b, HIP_R_32F, &
-        c_loc(ldb_arr), c_loc(beta_arr), p_c, HIP_R_32F, c_loc(ldc_arr), p_d, HIP_R_32F, c_loc(ldd_arr), &
-        ng, c_loc(gsize), HIPBLAS_COMPUTE_32F, HIPBLAS_GEMM_DEFAULT))
+    if (with_flags) then
+      call hipblasCheck(hipblasGemmGroupedBatchedExWithFlags_64(handle, c_loc(transa), c_loc(transb), &
+          c_loc(m_arr), c_loc(n_arr), c_loc(k_arr), c_loc(alpha_arr), p_a, HIP_R_32F, c_loc(lda_arr), p_b, &
+          HIP_R_32F, c_loc(ldb_arr), c_loc(beta_arr), p_c, HIP_R_32F, c_loc(ldc_arr), p_d, HIP_R_32F, &
+          c_loc(ldd_arr), ng, c_loc(gsize), HIPBLAS_COMPUTE_32F, HIPBLAS_GEMM_DEFAULT, HIPBLAS_GEMM_FLAGS_NONE))
+    else
+      call hipblasCheck(hipblasGemmGroupedBatchedEx_64(handle, c_loc(transa), c_loc(transb), c_loc(m_arr), &
+          c_loc(n_arr), c_loc(k_arr), c_loc(alpha_arr), p_a, HIP_R_32F, c_loc(lda_arr), p_b, HIP_R_32F, &
+          c_loc(ldb_arr), c_loc(beta_arr), p_c, HIP_R_32F, c_loc(ldc_arr), p_d, HIP_R_32F, c_loc(ldd_arr), &
+          ng, c_loc(gsize), HIPBLAS_COMPUTE_32F, HIPBLAS_GEMM_DEFAULT))
+    end if
     call hipCheck(hipDeviceSynchronize())
 
     call hipCheck(hipMemcpy(c_loc(hd), d_d, nbytes, hipMemcpyDeviceToHost))

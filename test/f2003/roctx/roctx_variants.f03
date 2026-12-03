@@ -27,8 +27,10 @@
 !
 ! roctxGetThreadId must return 0 and a positive thread id. That id is passed
 ! to roctxProfilerPause and roctxProfilerResume, device 0 is named with
-! roctxNameHipDevice and a new stream with roctxNameHipStream. With no
-! profiling tool attached every one of these returns 0.
+! roctxNameHipDevice and a new stream with roctxNameHipStream. An HSA agent
+! handle is named with roctxNameHsaAgent: hipfort has no HSA binding, so the
+! agent is a local hsa_agent_t (a 64-bit handle), as in the rocprofiler-sdk
+! roctx test. With no profiling tool attached every one of these returns 0.
 program roctx_variants
 
   use iso_c_binding
@@ -42,6 +44,7 @@ program roctx_variants
   integer(c_int) :: ret
   integer(c_int) :: device_id = 0
   type(c_ptr) :: stream = c_null_ptr
+  integer(c_int64_t), target :: agent = 0 ! hsa_agent_t: struct { uint64_t handle; }
 
   write(*,"(a)",advance="no") "-- Running test 'roctx_variants' (Fortran 2003 interfaces) - "
 
@@ -77,6 +80,12 @@ program roctx_variants
     call exit(1)
   end if
   call hipCheck(hipStreamDestroy(stream))
+
+  ret = roctxNameHsaAgent("agent0"//c_null_char, c_loc(agent))
+  if (ret /= 0) then
+    write(*,*) "FAILED! roctxNameHsaAgent returned ", ret
+    call exit(1)
+  end if
 
   write(*,*) "PASSED!"
 
