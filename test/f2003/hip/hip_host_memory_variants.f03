@@ -143,7 +143,7 @@ program hip_host_memory_variants
   mtype2 = -1
   ordinal2 = -1
   values = [c_loc(mtype2), c_loc(ordinal2)]
-  call hipCheck(hipDrvPointerGetAttributes(2, c_loc(attrs), values(1), dm))
+  call hipCheck(hipDrvPointerGetAttributes(2, c_loc(attrs), values, dm))
   if (mtype2 /= hipMemoryTypeDevice .or. ordinal2 /= 0) then
      write(*,*) "FAILED! hipDrvPointerGetAttributes: type ", mtype2, " ordinal ", ordinal2
      call exit(1)

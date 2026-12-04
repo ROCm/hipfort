@@ -85,7 +85,7 @@ program hip_managed_variants
   attrs = [hipMemRangeAttributeReadMostly, hipMemRangeAttributePreferredLocation]
   sizes = [4_c_size_t, 4_c_size_t]
   values = [c_loc(read_mostly), c_loc(preferred)]
-  call hipCheck(hipMemRangeGetAttributes(values(1), c_loc(sizes), c_loc(attrs), 2_c_size_t, mptr, nbytes))
+  call hipCheck(hipMemRangeGetAttributes(values, c_loc(sizes), c_loc(attrs), 2_c_size_t, mptr, nbytes))
   if (read_mostly /= 1 .or. preferred /= 0) then
      write(*,*) "FAILED! hipMemRangeGetAttributes: read mostly ", read_mostly, " preferred location ", preferred
      call exit(1)
