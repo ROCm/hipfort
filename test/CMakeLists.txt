@@ -2419,7 +2419,7 @@ if(BUILD_TESTING)
       set(_hipfort_symbol_code_object "${CMAKE_CURRENT_BINARY_DIR}/symbol_kernel.co")
       add_custom_command(
         OUTPUT "${_hipfort_symbol_code_object}"
-        COMMAND ${HIPFORT_HIPCC} --genco --offload-arch=${_hipfort_arch}
+        COMMAND ${HIPFORT_HIPCC} --genco --offload-arch=${HIPFORT_OFFLOAD_ARCH}
                 --rocm-path=${ROCM_PATH} -isystem ${ROCM_PATH}/include
                 -DHIPFORT_TEST_MANAGED
                 "${CMAKE_CURRENT_SOURCE_DIR}/f2003/hip/symbol_kernel.cpp"
