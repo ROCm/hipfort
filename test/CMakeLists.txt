@@ -2131,4 +2131,12 @@ end program" HIPFORT_HAVE_OMP_OFFLOAD SRC_EXT F90)
     add_test(NAME hipfort_devptr_audit
       COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/check_devptr_tests.sh)
   endif()
+  # Self-check of the coverage report's crediting rules. It needs neither a GPU
+  # nor gcov, so it runs in every build with tests.
+  find_package(Python3 COMPONENTS Interpreter QUIET)
+  if(Python3_Interpreter_FOUND)
+    add_test(NAME hipfort_coverage_selftest
+      COMMAND "${Python3_EXECUTABLE}"
+              "${CMAKE_CURRENT_SOURCE_DIR}/coverage/test_variant_coverage.py")
+  endif()
 endif()
