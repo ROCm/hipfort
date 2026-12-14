@@ -1,0 +1,146 @@
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+! Copyright (C) 2026 Advanced Micro Devices, Inc. All rights reserved.
+!
+! SPDX-License-Identifier: MIT
+!
+! Permission is hereby granted, free of charge, to any person obtaining a copy
+! of this software and associated documentation files (the "Software"), to deal
+! in the Software without restriction, including without limitation the rights
+! to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+! copies of the Software, and to permit persons to whom the Software is
+! furnished to do so, subject to the following conditions:
+!
+! The above copyright notice and this permission notice shall be included in
+! all copies or substantial portions of the Software.
+!
+! THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+! IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+! FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+! AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+! LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+! OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+! THE SOFTWARE.
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+
+! Checks rocblas_trsm_ex (f32_r), its batched and strided batched forms with no
+! precomputed invA (null, size 0): solves A*X = B with A upper triangular, diagonal +-1,
+! so the integer solution is recovered exactly.
+program rocblas_trsm_ex_variants
+
+  use iso_c_binding
+  use hipfort
+  use hipfort_check
+  use hipfort_rocblas
+
+  implicit none
+
+  integer, parameter :: NB = 3 ! batch count of the batched and strided batched forms
+  type(c_ptr) :: handle = c_null_ptr
+
+  write(*,"(a)",advance="no") "-- Running test 'rocblas_trsm_ex_variants' (Fortran 2003 interfaces) - "
+
+  call rocblasCheck(rocblas_create_handle(handle))
+  call rocblasCheck(rocblas_set_pointer_mode(handle, rocblas_pointer_mode_host))
+
+  call run_trsm_ex()
+
+  call rocblasCheck(rocblas_destroy_handle(handle))
+
+  write(*,*) "PASSED!"
+
+contains
+
+  ! Build a device array of NB device pointers into the NB consecutive entries of
+  ! a device buffer, entry_bytes apart, as the batched routines expect
+  subroutine make_ptr_array(base, entry_bytes, parr)
+    type(c_ptr), intent(in) :: base
+    integer(c_size_t), intent(in) :: entry_bytes
+    type(c_ptr), intent(out) :: parr
+    type(c_ptr), target :: hptr(NB)
+    integer(c_intptr_t) :: addr
+    integer :: b
+
+    addr = transfer(base, addr)
+    do b = 1, NB
+      hptr(b) = transfer(addr + int(b-1, c_intptr_t)*int(entry_bytes, c_intptr_t), hptr(b))
+    end do
+    call hipCheck(hipMalloc(parr, int(NB, c_size_t)*c_sizeof(hptr(1))))
+    call hipCheck(hipMemcpy(parr, c_loc(hptr(1)), int(NB, c_size_t)*c_sizeof(hptr(1)), hipMemcpyHostToDevice))
+  end subroutine make_ptr_array
+
+  subroutine run_trsm_ex()
+    integer, parameter :: L_A = 16
+    integer, parameter :: L_B = 8
+    real(c_float), parameter :: i_A(16) = [ 1.0_c_float, 0.0_c_float, 0.0_c_float, 0.0_c_float, 1.0_c_float, &
+        -1.0_c_float, 0.0_c_float, 0.0_c_float, -1.0_c_float, 2.0_c_float, 1.0_c_float, 0.0_c_float, 2.0_c_float, &
+        2.0_c_float, 2.0_c_float, -1.0_c_float ]
+    real(c_float), parameter :: i_B(8) = [ 0.0_c_float, 4.0_c_float, 4.0_c_float, -1.0_c_float, 2.0_c_float, &
+        8.0_c_float, 5.0_c_float, -2.0_c_float ]
+    real(c_float), parameter :: e_B(8) = [ -2.0_c_float, 2.0_c_float, 2.0_c_float, 1.0_c_float, 1.0_c_float, &
+        -2.0_c_float, 1.0_c_float, 2.0_c_float ]
+    real(c_float), target :: h_A(L_A*NB)
+    real(c_float), target :: h_B(L_B*NB)
+    real(c_float), target :: alpha
+    type(c_ptr) :: d_A, p_A, d_B, p_B
+    integer :: v, b, i, nchk
+    character(len=64) :: rname
+
+    alpha = 1.0_c_float
+    call hipCheck(hipMalloc(d_A, int(L_A*NB, c_size_t)*4_c_size_t))
+    call make_ptr_array(d_A, int(L_A, c_size_t)*4_c_size_t, p_A)
+    call hipCheck(hipMalloc(d_B, int(L_B*NB, c_size_t)*4_c_size_t))
+    call make_ptr_array(d_B, int(L_B, c_size_t)*4_c_size_t, p_B)
+
+    do v = 1, 3
+      ! Reset every operand of every batch entry to its initial value
+      do b = 0, NB-1
+        h_A(b*L_A+1:(b+1)*L_A) = i_A
+        h_B(b*L_B+1:(b+1)*L_B) = i_B
+      end do
+      call hipCheck(hipMemcpy(d_A, c_loc(h_A(1)), int(L_A*NB, c_size_t)*4_c_size_t, &
+                              hipMemcpyHostToDevice))
+      call hipCheck(hipMemcpy(d_B, c_loc(h_B(1)), int(L_B*NB, c_size_t)*4_c_size_t, &
+                              hipMemcpyHostToDevice))
+      select case (v)
+      case (1)
+        rname = "rocblas_trsm_ex"
+        nchk = 1
+        call rocblasCheck(rocblas_trsm_ex(handle, rocblas_side_left, rocblas_fill_upper, rocblas_operation_none, &
+            rocblas_diagonal_non_unit, 4_c_int, 2_c_int, c_loc(alpha), d_A, 4_c_int, d_B, 4_c_int, c_null_ptr, &
+            0_c_int, rocblas_datatype_f32_r))
+      case (2)
+        rname = "rocblas_trsm_batched_ex"
+        nchk = NB
+        call rocblasCheck(rocblas_trsm_batched_ex(handle, rocblas_side_left, rocblas_fill_upper, &
+            rocblas_operation_none, rocblas_diagonal_non_unit, 4_c_int, 2_c_int, c_loc(alpha), p_A, 4_c_int, p_B, &
+            4_c_int, 3_c_int, c_null_ptr, 0_c_int, rocblas_datatype_f32_r))
+      case (3)
+        rname = "rocblas_trsm_strided_batched_ex"
+        nchk = NB
+        call rocblasCheck(rocblas_trsm_strided_batched_ex(handle, rocblas_side_left, rocblas_fill_upper, &
+            rocblas_operation_none, rocblas_diagonal_non_unit, 4_c_int, 2_c_int, c_loc(alpha), d_A, 4_c_int, &
+            16_c_int64_t, d_B, 4_c_int, 8_c_int64_t, 3_c_int, c_null_ptr, 0_c_int, 0_c_int64_t, rocblas_datatype_f32_r))
+      end select
+      call hipCheck(hipDeviceSynchronize())
+      call hipCheck(hipMemcpy(c_loc(h_B(1)), d_B, int(L_B*NB, c_size_t)*4_c_size_t, &
+                              hipMemcpyDeviceToHost))
+      do b = 0, nchk-1
+        do i = 1, L_B
+          if (abs(h_B(b*L_B+i) - e_B(i)) > &
+              1.0e-4_c_float*max(1.0_c_float, abs(e_B(i)))) then
+            write(*,*) "FAILED! ", trim(rname), " B: batch ", b, " index ", i, &
+                       " got ", h_B(b*L_B+i), " expected ", e_B(i)
+            call exit(1)
+          end if
+        end do
+      end do
+    end do
+
+    call hipCheck(hipFree(d_A))
+    call hipCheck(hipFree(p_A))
+    call hipCheck(hipFree(d_B))
+    call hipCheck(hipFree(p_B))
+  end subroutine run_trsm_ex
+
+end program rocblas_trsm_ex_variants
