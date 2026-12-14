@@ -1,5 +1,13 @@
 # hipfort: Fortran interfaces to HIP and the ROCm libraries
 
+> [!WARNING]
+> hipFORT is deprecated. It is maintained through the ROCm 10.x series and removed no earlier than ROCm 11.0.
+> From the tech preview of its Fortran bindings (currently targeted for ROCm 10.4), ROCm has its own bindings for HIP, ROCTx and the math libraries
+> in `rocm-systems` and `rocm-libraries`, built from source with TheRock,
+> one module and one CMake package per library (`use hip`, `use rocblas`, `find_package(rocblas-fortran)`).
+> The tarballs and the OS packages carry them from production.
+> See the [migration guide](https://rocm.docs.amd.com/projects/hipfort/en/latest/how-to/migration-guide.html).
+
 hipfort provides Fortran interfaces to the HIP runtime and the ROCm libraries:
 
 * **HIP runtime and tooling:** HIP runtime, ROCTx
