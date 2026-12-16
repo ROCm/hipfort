@@ -55,6 +55,9 @@ program hipfft_estimate_getsize_d
   complex(c_double_complex), allocatable, target, dimension(:) :: hcx
 
   double precision, parameter :: tol = 1.0d-8
+  double precision, parameter :: pi = 4.0d0 * atan(1.0d0)
+  integer, parameter :: k = 3                        ! harmonic of the D2Z input
+  complex(c_double_complex) :: expected
   integer :: i
 
   write(*,"(a)",advance="no") &
@@ -100,10 +103,11 @@ program hipfft_estimate_getsize_d
     STOP 1
   end if
 
-  ! --- 1D D2Z transform: verify DC bin equals sum of input ---
+  ! --- 1D D2Z transform of x[j] = 1 + 2*cos(2*pi*k*j/N1d): the spectrum is N1d
+  ! in bins 0 and k and zero in every other of the N1d/2+1 bins ---
   allocate(hrx(N1d), hcx(Nout))
   do i = 1, N1d
-    hrx(i) = 1.0d0
+    hrx(i) = 1.0d0 + 2.0d0 * cos(2.0d0 * pi * dble(mod(k * (i - 1), N1d)) / dble(N1d))
   end do
 
   call hipCheck(hipMalloc(dx_r, Nbytes_r))
@@ -123,11 +127,14 @@ program hipfft_estimate_getsize_d
   call hipCheck(hipFree(dx_r))
   call hipCheck(hipFree(dx_c))
 
-  ! DC bin = sum of real inputs = N1d (all ones).
-  if (abs(hcx(1) - cmplx(dble(N1d), 0.0d0, kind=c_double_complex)) > tol * N1d) then
-    write(*,*) "FAILED! DC bin error"
-    STOP 1
-  end if
+  do i = 0, Nout - 1
+    expected = (0.0d0, 0.0d0)
+    if (i == 0 .or. i == k) expected = cmplx(dble(N1d), 0.0d0, kind=c_double_complex)
+    if (abs(hcx(i + 1) - expected) > tol * N1d) then
+      write(*,*) "FAILED! D2Z bin ", i, " = ", hcx(i + 1), " expected ", expected
+      STOP 1
+    end if
+  end do
 
   deallocate(hrx, hcx)
 
