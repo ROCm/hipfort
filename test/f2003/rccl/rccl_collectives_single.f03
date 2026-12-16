@@ -97,7 +97,9 @@ program rccl_collectives_single
   call ncclCheck(ncclReduce(dsend, drecv, cnt, ncclFloat32, ncclSum, 0, comm, stream))
   call check("ncclReduce")
 
-  ! In place: the root's buffer is left as it is.
+  ! In place: the root's buffer is left as it is, so on one rank this only checks
+  ! that the call succeeds and leaves the data intact. rccl_allreduce_multi
+  ! checks that an in-place ncclBcast overwrites the other ranks' buffers.
   call hipCheck(hipMemcpy(drecv, c_loc(hx), Nbytes, hipMemcpyHostToDevice))
   call ncclCheck(ncclBcast(drecv, cnt, ncclFloat32, 0, comm, stream))
   call check("ncclBcast")
