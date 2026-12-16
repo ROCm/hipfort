@@ -29,7 +29,8 @@
 !
 ! Partial Bunch-Kaufman factorization (lower, nb = n) of a diagonally dominant
 ! symmetric 3x3 matrix. kb must be nb or nb-1 with 1x1 pivots and no interchange,
-! and L, D and the updated trailing block must rebuild A.
+! and L, D and the updated trailing block must rebuild A. The strictly upper
+! triangle uploaded holds garbage and kb, ipiv and info are poisoned before the call.
 !!!!!!!!!!!!!!
 !
 program rocsolver_lasyf_variants
@@ -62,7 +63,7 @@ contains
   subroutine run_s()
     integer(c_int), parameter :: n = 3, nb = 3
     integer, parameter :: are(9) = (/10, 1, 2, 1, 8, 1, 2, 1, 9/), aim(9) = (/1, 1, -1, 1, -2, 0, -1, 0, 1/)
-    real(c_float), target :: hA(n,n), hOut(n,n)
+    real(c_float), target :: hA(n,n), hOut(n,n), hG(n,n)
     real(c_float) :: hL(n,n), hM(n,n)
     integer(c_int), target :: hKb(1), hIpiv(n)
     type(c_ptr) :: dA, dKb, dIpiv, dInfo
@@ -76,7 +77,16 @@ contains
     call dalloc(dKb, 1, 4_c_size_t)
     call dalloc(dIpiv, n, 4_c_size_t)
     call dalloc(dInfo, 1, 4_c_size_t)
-    call put_s(dA, hA, n*n)
+    ! The strictly upper triangle is not referenced with uplo lower: garbage there makes a
+    ! binding passing the wrong uplo fail. hA keeps the true matrix for the check.
+    hG = hA
+    do j = 2, n
+      hG(1:j-1,j) = 99
+    end do
+    call put_s(dA, hG, n*n)
+    call poison(dKb, 4_c_size_t)
+    call poison(dIpiv, int(n, c_size_t) * 4)
+    call poison(dInfo, 4_c_size_t)
     call rocsolverCheck(rocsolver_slasyf(handle, rocblas_fill_lower, n, nb, dKb, dA, n, dIpiv, dInfo))
     call check_info(dInfo, 1, "slasyf")
     call get_i(hKb, dKb, 1)
@@ -122,7 +132,7 @@ contains
   subroutine run_d()
     integer(c_int), parameter :: n = 3, nb = 3
     integer, parameter :: are(9) = (/10, 1, 2, 1, 8, 1, 2, 1, 9/), aim(9) = (/1, 1, -1, 1, -2, 0, -1, 0, 1/)
-    real(c_double), target :: hA(n,n), hOut(n,n)
+    real(c_double), target :: hA(n,n), hOut(n,n), hG(n,n)
     real(c_double) :: hL(n,n), hM(n,n)
     integer(c_int), target :: hKb(1), hIpiv(n)
     type(c_ptr) :: dA, dKb, dIpiv, dInfo
@@ -136,7 +146,16 @@ contains
     call dalloc(dKb, 1, 4_c_size_t)
     call dalloc(dIpiv, n, 4_c_size_t)
     call dalloc(dInfo, 1, 4_c_size_t)
-    call put_d(dA, hA, n*n)
+    ! The strictly upper triangle is not referenced with uplo lower: garbage there makes a
+    ! binding passing the wrong uplo fail. hA keeps the true matrix for the check.
+    hG = hA
+    do j = 2, n
+      hG(1:j-1,j) = 99
+    end do
+    call put_d(dA, hG, n*n)
+    call poison(dKb, 4_c_size_t)
+    call poison(dIpiv, int(n, c_size_t) * 4)
+    call poison(dInfo, 4_c_size_t)
     call rocsolverCheck(rocsolver_dlasyf(handle, rocblas_fill_lower, n, nb, dKb, dA, n, dIpiv, dInfo))
     call check_info(dInfo, 1, "dlasyf")
     call get_i(hKb, dKb, 1)
@@ -182,7 +201,7 @@ contains
   subroutine run_c()
     integer(c_int), parameter :: n = 3, nb = 3
     integer, parameter :: are(9) = (/10, 1, 2, 1, 8, 1, 2, 1, 9/), aim(9) = (/1, 1, -1, 1, -2, 0, -1, 0, 1/)
-    complex(c_float_complex), target :: hA(n,n), hOut(n,n)
+    complex(c_float_complex), target :: hA(n,n), hOut(n,n), hG(n,n)
     complex(c_float_complex) :: hL(n,n), hM(n,n)
     integer(c_int), target :: hKb(1), hIpiv(n)
     type(c_ptr) :: dA, dKb, dIpiv, dInfo
@@ -196,7 +215,16 @@ contains
     call dalloc(dKb, 1, 4_c_size_t)
     call dalloc(dIpiv, n, 4_c_size_t)
     call dalloc(dInfo, 1, 4_c_size_t)
-    call put_c(dA, hA, n*n)
+    ! The strictly upper triangle is not referenced with uplo lower: garbage there makes a
+    ! binding passing the wrong uplo fail. hA keeps the true matrix for the check.
+    hG = hA
+    do j = 2, n
+      hG(1:j-1,j) = cmplx(99, -7, kind=c_float)
+    end do
+    call put_c(dA, hG, n*n)
+    call poison(dKb, 4_c_size_t)
+    call poison(dIpiv, int(n, c_size_t) * 4)
+    call poison(dInfo, 4_c_size_t)
     call rocsolverCheck(rocsolver_clasyf(handle, rocblas_fill_lower, n, nb, dKb, dA, n, dIpiv, dInfo))
     call check_info(dInfo, 1, "clasyf")
     call get_i(hKb, dKb, 1)
@@ -242,7 +270,7 @@ contains
   subroutine run_z()
     integer(c_int), parameter :: n = 3, nb = 3
     integer, parameter :: are(9) = (/10, 1, 2, 1, 8, 1, 2, 1, 9/), aim(9) = (/1, 1, -1, 1, -2, 0, -1, 0, 1/)
-    complex(c_double_complex), target :: hA(n,n), hOut(n,n)
+    complex(c_double_complex), target :: hA(n,n), hOut(n,n), hG(n,n)
     complex(c_double_complex) :: hL(n,n), hM(n,n)
     integer(c_int), target :: hKb(1), hIpiv(n)
     type(c_ptr) :: dA, dKb, dIpiv, dInfo
@@ -256,7 +284,16 @@ contains
     call dalloc(dKb, 1, 4_c_size_t)
     call dalloc(dIpiv, n, 4_c_size_t)
     call dalloc(dInfo, 1, 4_c_size_t)
-    call put_z(dA, hA, n*n)
+    ! The strictly upper triangle is not referenced with uplo lower: garbage there makes a
+    ! binding passing the wrong uplo fail. hA keeps the true matrix for the check.
+    hG = hA
+    do j = 2, n
+      hG(1:j-1,j) = cmplx(99, -7, kind=c_double)
+    end do
+    call put_z(dA, hG, n*n)
+    call poison(dKb, 4_c_size_t)
+    call poison(dIpiv, int(n, c_size_t) * 4)
+    call poison(dInfo, 4_c_size_t)
     call rocsolverCheck(rocsolver_zlasyf(handle, rocblas_fill_lower, n, nb, dKb, dA, n, dIpiv, dInfo))
     call check_info(dInfo, 1, "zlasyf")
     call get_i(hKb, dKb, 1)
@@ -317,14 +354,22 @@ contains
     real(c_float), intent(in) :: got(:), want(:)
     real(c_double), intent(in) :: tol
     character(len=*), intent(in) :: what
-    call check_err(real(maxval(abs(got - want)) / max(1.0_c_float, maxval(abs(want))), c_double), tol, what)
+    real(c_double) :: err
+    err = real(maxval(abs(got - want)) / max(1.0_c_float, maxval(abs(want))), c_double)
+    ! maxval may skip a NaN: any NaN entry fails
+    if (any(.not. (abs(got - want) <= huge(1.0_c_float)))) err = huge(1.0_c_double)
+    call check_err(err, tol, what)
   end subroutine cmp1_s
 
   subroutine cmp2_s(got, want, tol, what)
     real(c_float), intent(in) :: got(:,:), want(:,:)
     real(c_double), intent(in) :: tol
     character(len=*), intent(in) :: what
-    call check_err(real(maxval(abs(got - want)) / max(1.0_c_float, maxval(abs(want))), c_double), tol, what)
+    real(c_double) :: err
+    err = real(maxval(abs(got - want)) / max(1.0_c_float, maxval(abs(want))), c_double)
+    ! maxval may skip a NaN: any NaN entry fails
+    if (any(.not. (abs(got - want) <= huge(1.0_c_float)))) err = huge(1.0_c_double)
+    call check_err(err, tol, what)
   end subroutine cmp2_s
 
   subroutine check_orth_s(Q, tol, what)
@@ -359,14 +404,22 @@ contains
     real(c_double), intent(in) :: got(:), want(:)
     real(c_double), intent(in) :: tol
     character(len=*), intent(in) :: what
-    call check_err(real(maxval(abs(got - want)) / max(1.0_c_double, maxval(abs(want))), c_double), tol, what)
+    real(c_double) :: err
+    err = real(maxval(abs(got - want)) / max(1.0_c_double, maxval(abs(want))), c_double)
+    ! maxval may skip a NaN: any NaN entry fails
+    if (any(.not. (abs(got - want) <= huge(1.0_c_double)))) err = huge(1.0_c_double)
+    call check_err(err, tol, what)
   end subroutine cmp1_d
 
   subroutine cmp2_d(got, want, tol, what)
     real(c_double), intent(in) :: got(:,:), want(:,:)
     real(c_double), intent(in) :: tol
     character(len=*), intent(in) :: what
-    call check_err(real(maxval(abs(got - want)) / max(1.0_c_double, maxval(abs(want))), c_double), tol, what)
+    real(c_double) :: err
+    err = real(maxval(abs(got - want)) / max(1.0_c_double, maxval(abs(want))), c_double)
+    ! maxval may skip a NaN: any NaN entry fails
+    if (any(.not. (abs(got - want) <= huge(1.0_c_double)))) err = huge(1.0_c_double)
+    call check_err(err, tol, what)
   end subroutine cmp2_d
 
   subroutine check_orth_d(Q, tol, what)
@@ -401,14 +454,22 @@ contains
     complex(c_float_complex), intent(in) :: got(:), want(:)
     real(c_double), intent(in) :: tol
     character(len=*), intent(in) :: what
-    call check_err(real(maxval(abs(got - want)) / max(1.0_c_float, maxval(abs(want))), c_double), tol, what)
+    real(c_double) :: err
+    err = real(maxval(abs(got - want)) / max(1.0_c_float, maxval(abs(want))), c_double)
+    ! maxval may skip a NaN: any NaN entry fails
+    if (any(.not. (abs(got - want) <= huge(1.0_c_float)))) err = huge(1.0_c_double)
+    call check_err(err, tol, what)
   end subroutine cmp1_c
 
   subroutine cmp2_c(got, want, tol, what)
     complex(c_float_complex), intent(in) :: got(:,:), want(:,:)
     real(c_double), intent(in) :: tol
     character(len=*), intent(in) :: what
-    call check_err(real(maxval(abs(got - want)) / max(1.0_c_float, maxval(abs(want))), c_double), tol, what)
+    real(c_double) :: err
+    err = real(maxval(abs(got - want)) / max(1.0_c_float, maxval(abs(want))), c_double)
+    ! maxval may skip a NaN: any NaN entry fails
+    if (any(.not. (abs(got - want) <= huge(1.0_c_float)))) err = huge(1.0_c_double)
+    call check_err(err, tol, what)
   end subroutine cmp2_c
 
   subroutine check_orth_c(Q, tol, what)
@@ -443,14 +504,22 @@ contains
     complex(c_double_complex), intent(in) :: got(:), want(:)
     real(c_double), intent(in) :: tol
     character(len=*), intent(in) :: what
-    call check_err(real(maxval(abs(got - want)) / max(1.0_c_double, maxval(abs(want))), c_double), tol, what)
+    real(c_double) :: err
+    err = real(maxval(abs(got - want)) / max(1.0_c_double, maxval(abs(want))), c_double)
+    ! maxval may skip a NaN: any NaN entry fails
+    if (any(.not. (abs(got - want) <= huge(1.0_c_double)))) err = huge(1.0_c_double)
+    call check_err(err, tol, what)
   end subroutine cmp1_z
 
   subroutine cmp2_z(got, want, tol, what)
     complex(c_double_complex), intent(in) :: got(:,:), want(:,:)
     real(c_double), intent(in) :: tol
     character(len=*), intent(in) :: what
-    call check_err(real(maxval(abs(got - want)) / max(1.0_c_double, maxval(abs(want))), c_double), tol, what)
+    real(c_double) :: err
+    err = real(maxval(abs(got - want)) / max(1.0_c_double, maxval(abs(want))), c_double)
+    ! maxval may skip a NaN: any NaN entry fails
+    if (any(.not. (abs(got - want) <= huge(1.0_c_double)))) err = huge(1.0_c_double)
+    call check_err(err, tol, what)
   end subroutine cmp2_z
 
   subroutine check_orth_z(Q, tol, what)
@@ -552,5 +621,13 @@ contains
     type(c_ptr), intent(in) :: d
     call hipCheck(hipMemcpy(c_loc(h), d, int(cnt, c_size_t) * 4, hipMemcpyDeviceToHost))
   end subroutine get_i
+
+  ! Fill bytes bytes of device memory with 0xFF (-1 for the integer outputs), so
+  ! an output the routine did not write fails the checks
+  subroutine poison(d, bytes)
+    type(c_ptr), intent(in) :: d
+    integer(c_size_t), intent(in) :: bytes
+    call hipCheck(hipMemset(d, 255, bytes))
+  end subroutine poison
 
 end program rocsolver_lasyf_variants

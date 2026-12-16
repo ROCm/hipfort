@@ -37,8 +37,10 @@
 ! The AMD backend hands work to rocBLAS only when work and lwork are both
 ! nonzero; up to 32x32 the query returns 0 on ROCm 10.2, hence N = 64.
 ! A is an array of device pointers that itself lives in device memory. Each
-! time, checks devInfo = 0, the pivots against a host LU with partial pivoting,
-! and that L*U reproduces A with its rows swapped as the pivots say.
+! time, checks devInfo = 0, that ipiv is a valid 1-based pivot sequence
+! (j <= ipiv(j) <= N), that |L(i,j)| <= 1 (partial pivoting), and that L*U
+! reproduces A with its rows swapped as the device pivots say. Comparing ipiv
+! itself with a host LU would be fragile on near-ties.
 !!!!!!!!!!!!!!
 !
 program dgetrfbatched_work
@@ -50,8 +52,8 @@ program dgetrfbatched_work
   integer :: b, run, i, j
   integer(c_int), parameter :: N = 64, lda = N, batch = 3, strideP = N
   real(c_double), target :: hA(N,N,batch), hLU(N,N)
-  real(c_double) :: refLU(N,N), PA(N,N), L(N,N), U(N,N), row(N)
-  integer(c_int) :: hIpiv(strideP*batch), hInfo(batch), refIpiv(N)
+  real(c_double) :: PA(N,N), L(N,N), U(N,N), row(N)
+  integer(c_int) :: hIpiv(strideP*batch), hInfo(batch), ipiv(N)
   type(c_ptr), target :: hostA(batch)
   type(c_ptr) :: dAarray, dWork
   integer(c_int), pointer :: dIpiv(:), dInfo(:)
@@ -111,16 +113,18 @@ program dgetrfbatched_work
         if (hInfo(b) /= 0) then
            write(*,*) "FAILED! run ", run, " info(", b, ") = ", hInfo(b), " (expected 0)"; call exit(1)
         end if
-        call reference_lu(hA(:,:,b), refLU, refIpiv)
-        if (any(hIpiv((b-1)*strideP+1:(b-1)*strideP+N) /= refIpiv)) then
-           write(*,*) "FAILED! run ", run, " batch ", b, " pivots differ from the host LU"
-           call exit(1)
-        end if
+        ipiv = hIpiv((b-1)*strideP+1:(b-1)*strideP+N)
+        do j = 1, N
+           if (ipiv(j) < j .or. ipiv(j) > N) then
+              write(*,*) "FAILED! run ", run, " batch ", b, " ipiv(", j, ") = ", ipiv(j), &
+                   " not in [", j, ",", N, "]"; call exit(1)
+           end if
+        end do
         call hipCheck(hipMemcpy(c_loc(hLU), hostA(b), matbytes, hipMemcpyDeviceToHost))
-        ! L*U against A with the rows swapped as the pivots say
+        ! L*U against A with the rows swapped as the device pivots say
         PA = hA(:,:,b)
         do j = 1, N
-           i = refIpiv(j)
+           i = ipiv(j)
            row = PA(j,:); PA(j,:) = PA(i,:); PA(i,:) = row
         end do
         L = 0.0d0
@@ -130,7 +134,11 @@ program dgetrfbatched_work
            L(j+1:N,j) = hLU(j+1:N,j)
            U(1:j,j) = hLU(1:j,j)
         end do
-        if (maxval(abs(matmul(L, U) - PA)) > tol * N * maxval(abs(PA))) then
+        if (any(.not. (abs(L) <= 1.0d0 + tol))) then
+           write(*,*) "FAILED! run ", run, " batch ", b, " max |L(i,j)| = ", maxval(abs(L)), &
+                " > 1: not partial pivoting"; call exit(1)
+        end if
+        if (any(.not. (abs(matmul(L, U) - PA) <= tol * N * maxval(abs(PA))))) then
            write(*,*) "FAILED! run ", run, " batch ", b, " max |L*U - P*A| = ", &
                 maxval(abs(matmul(L, U) - PA)); call exit(1)
         end if
@@ -148,29 +156,5 @@ program dgetrfbatched_work
   call hipCheck(hipDeviceReset())
 
   write(*,*) "PASSED!"
-
-contains
-
-  ! LU with partial pivoting (unblocked, as LAPACK dgetf2): L\U packed in lu,
-  ! 1-based ipiv
-  subroutine reference_lu(a, lu, ipiv)
-    real(c_double), intent(in) :: a(N,N)
-    real(c_double), intent(out) :: lu(N,N)
-    integer(c_int), intent(out) :: ipiv(N)
-    real(c_double) :: r(N)
-    integer :: k, p, m
-    lu = a
-    do k = 1, N
-       p = k - 1 + maxloc(abs(lu(k:N,k)), 1)
-       ipiv(k) = p
-       if (p /= k) then
-          r = lu(k,:); lu(k,:) = lu(p,:); lu(p,:) = r
-       end if
-       do m = k + 1, N
-          lu(m,k) = lu(m,k) / lu(k,k)
-          lu(m,k+1:N) = lu(m,k+1:N) - lu(m,k) * lu(k,k+1:N)
-       end do
-    end do
-  end subroutine
 
 end program dgetrfbatched_work

@@ -90,6 +90,7 @@ contains
 
     ! rocsolver_spotri
     call up(0, hAp, dA, pA, Abytes)
+    call poison(dInfo, 8_c_size_t * nbatch)
     call rocsolverCheck(rocsolver_spotri(handle, rocblas_fill_upper, n, dA, lda, dInfo))
     call check_info(dInfo, 1, .false., "rocsolver_spotri")
     call down(0, hAop, dA, pA, Abytes)
@@ -97,6 +98,7 @@ contains
 
     ! rocsolver_spotri_batched
     call up(1, hAp, dA, pA, Abytes)
+    call poison(dInfo, 8_c_size_t * nbatch)
     call rocsolverCheck(rocsolver_spotri_batched(handle, rocblas_fill_upper, n, dAarr, lda, dInfo, batch))
     call check_info(dInfo, nbatch, .false., "rocsolver_spotri_batched")
     call down(1, hAop, dA, pA, Abytes)
@@ -104,6 +106,7 @@ contains
 
     ! rocsolver_spotri_strided_batched
     call up(2, hAp, dA, pA, Abytes)
+    call poison(dInfo, 8_c_size_t * nbatch)
     call rocsolverCheck(rocsolver_spotri_strided_batched(handle, rocblas_fill_upper, n, dA, lda, &
          strideA_8, dInfo, batch))
     call check_info(dInfo, nbatch, .false., "rocsolver_spotri_strided_batched")
@@ -139,6 +142,7 @@ contains
 
     ! rocsolver_dpotri_batched
     call up(1, hAp, dA, pA, Abytes)
+    call poison(dInfo, 8_c_size_t * nbatch)
     call rocsolverCheck(rocsolver_dpotri_batched(handle, rocblas_fill_upper, n, dAarr, lda, dInfo, batch))
     call check_info(dInfo, nbatch, .false., "rocsolver_dpotri_batched")
     call down(1, hAop, dA, pA, Abytes)
@@ -146,6 +150,7 @@ contains
 
     ! rocsolver_dpotri_strided_batched
     call up(2, hAp, dA, pA, Abytes)
+    call poison(dInfo, 8_c_size_t * nbatch)
     call rocsolverCheck(rocsolver_dpotri_strided_batched(handle, rocblas_fill_upper, n, dA, lda, &
          strideA_8, dInfo, batch))
     call check_info(dInfo, nbatch, .false., "rocsolver_dpotri_strided_batched")
@@ -181,6 +186,7 @@ contains
 
     ! rocsolver_cpotri
     call up(0, hAp, dA, pA, Abytes)
+    call poison(dInfo, 8_c_size_t * nbatch)
     call rocsolverCheck(rocsolver_cpotri(handle, rocblas_fill_upper, n, dA, lda, dInfo))
     call check_info(dInfo, 1, .false., "rocsolver_cpotri")
     call down(0, hAop, dA, pA, Abytes)
@@ -188,6 +194,7 @@ contains
 
     ! rocsolver_cpotri_batched
     call up(1, hAp, dA, pA, Abytes)
+    call poison(dInfo, 8_c_size_t * nbatch)
     call rocsolverCheck(rocsolver_cpotri_batched(handle, rocblas_fill_upper, n, dAarr, lda, dInfo, batch))
     call check_info(dInfo, nbatch, .false., "rocsolver_cpotri_batched")
     call down(1, hAop, dA, pA, Abytes)
@@ -195,6 +202,7 @@ contains
 
     ! rocsolver_cpotri_strided_batched
     call up(2, hAp, dA, pA, Abytes)
+    call poison(dInfo, 8_c_size_t * nbatch)
     call rocsolverCheck(rocsolver_cpotri_strided_batched(handle, rocblas_fill_upper, n, dA, lda, &
          strideA_8, dInfo, batch))
     call check_info(dInfo, nbatch, .false., "rocsolver_cpotri_strided_batched")
@@ -230,6 +238,7 @@ contains
 
     ! rocsolver_zpotri
     call up(0, hAp, dA, pA, Abytes)
+    call poison(dInfo, 8_c_size_t * nbatch)
     call rocsolverCheck(rocsolver_zpotri(handle, rocblas_fill_upper, n, dA, lda, dInfo))
     call check_info(dInfo, 1, .false., "rocsolver_zpotri")
     call down(0, hAop, dA, pA, Abytes)
@@ -237,6 +246,7 @@ contains
 
     ! rocsolver_zpotri_batched
     call up(1, hAp, dA, pA, Abytes)
+    call poison(dInfo, 8_c_size_t * nbatch)
     call rocsolverCheck(rocsolver_zpotri_batched(handle, rocblas_fill_upper, n, dAarr, lda, dInfo, batch))
     call check_info(dInfo, nbatch, .false., "rocsolver_zpotri_batched")
     call down(1, hAop, dA, pA, Abytes)
@@ -244,6 +254,7 @@ contains
 
     ! rocsolver_zpotri_strided_batched
     call up(2, hAp, dA, pA, Abytes)
+    call poison(dInfo, 8_c_size_t * nbatch)
     call rocsolverCheck(rocsolver_zpotri_strided_batched(handle, rocblas_fill_upper, n, dA, lda, &
          strideA_8, dInfo, batch))
     call check_info(dInfo, nbatch, .false., "rocsolver_zpotri_strided_batched")
@@ -313,6 +324,14 @@ contains
     call hipCheck(hipFree(dArr))
   end subroutine freeptrs
 
+  ! Fill an output buffer with 0xFF bytes before a call (NaN for floats, -1 for
+  ! integers), so a call that does not write it cannot pass on stale results
+  subroutine poison(d, bytes)
+    type(c_ptr), intent(in) :: d
+    integer(c_size_t), intent(in) :: bytes
+    call hipCheck(hipMemset(d, 255, bytes))
+  end subroutine poison
+
   ! Read cnt integers (int32, or int64 for the _64 routines) from the device
   subroutine get_ints(d, cnt, is64, vals)
     type(c_ptr), intent(in) :: d
@@ -371,7 +390,7 @@ contains
     integer :: i
     scale = max(1.0_c_double, maxval(abs(ref)))
     do i = 1, cnt
-      if (abs(got(i) - ref(i)) > tol * scale) then
+      if (.not. (abs(got(i) - ref(i)) <= tol * scale)) then
         write(*,*) "FAILED! ", what, " entry ", i, " got ", got(i), " expected ", ref(i)
         call exit(1)
       end if

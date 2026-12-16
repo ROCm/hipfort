@@ -28,9 +28,9 @@
 ! see: https://rocm.docs.amd.com/projects/rocSOLVER/en/latest/reference/lapack.html
 !
 ! Tridiagonal reduction (upper) of two Hermitian 4x4 matrices, the second twice
-! the first. T = Q^H*A*Q is similar to A through a unitary Q, so its diagonal D and
-! off-diagonal E must keep the trace (sum D) and the Frobenius norm
-! (sum D^2 + 2 sum E^2) of A.
+! the first. T = Q^H*A*Q with Q*e_n = e_n is unique up to the signs of E: D and |E|
+! are checked against a host Householder reduction of A. D, E and tau are
+! poisoned before every call.
 !!!!!!!!!!!!!!
 !
 program rocsolver_sytd2_hetd2_variants
@@ -87,6 +87,9 @@ contains
 
     ! sytd2: one matrix
     call put_s(dA, hA, n*n)
+    call poison(dD, n*batch, 4_c_size_t)
+    call poison(dE, (n - 1)*batch, 4_c_size_t)
+    call poison(dTau, (n - 1)*batch, 4_c_size_t)
     call rocsolverCheck(rocsolver_ssytd2(handle, rocblas_fill_upper, n, dA, n, dD, dE, dTau))
     call getr_s(hD, dD, n)
     call getr_s(hE, dE, n - 1)
@@ -96,6 +99,9 @@ contains
     do b = 1, batch
       call put_s(pA(b), hA(1,1,b), n*n)
     end do
+    call poison(dD, n*batch, 4_c_size_t)
+    call poison(dE, (n - 1)*batch, 4_c_size_t)
+    call poison(dTau, (n - 1)*batch, 4_c_size_t)
     call rocsolverCheck(rocsolver_ssytd2_batched(handle, rocblas_fill_upper, n, dAarr, n, dD, strideD, dE, strideE, &
                                                    dTau, strideP, batch))
     call getr_s(hD, dD, n*batch)
@@ -106,6 +112,9 @@ contains
 
     ! sytd2_strided_batched
     call put_s(dA, hA, n*n*batch)
+    call poison(dD, n*batch, 4_c_size_t)
+    call poison(dE, (n - 1)*batch, 4_c_size_t)
+    call poison(dTau, (n - 1)*batch, 4_c_size_t)
     call rocsolverCheck(rocsolver_ssytd2_strided_batched(handle, rocblas_fill_upper, n, dA, n, strideA, dD, strideD, &
                                                            dE, strideE, dTau, strideP, batch))
     call getr_s(hD, dD, n*batch)
@@ -125,20 +134,11 @@ contains
   end subroutine run_s
 
   subroutine check_trd_s(A, D, E, tol, what)
-    ! T = Q^H*A*Q keeps the trace and the Frobenius norm of A
     real(c_float), intent(in) :: A(:,:)
     real(c_float), intent(in) :: D(:), E(:)
     real(c_double), intent(in) :: tol
     character(len=*), intent(in) :: what
-    real(c_double) :: tr, fro
-    integer :: i
-    tr = 0
-    do i = 1, size(A,1)
-      tr = tr + real(A(i,i), c_double)
-    end do
-    fro = real(sum(abs(A)**2), c_double)
-    call check_err(abs(real(sum(D), c_double) - tr) / abs(tr), tol, what // " trace")
-    call check_err(abs(real(sum(D**2) + 2 * sum(E**2), c_double) - fro) / fro, tol, what // " Frobenius norm")
+    call check_trd(cmplx(A, kind=c_double), real(D, c_double), real(E, c_double), tol, what)
   end subroutine check_trd_s
 
   subroutine run_d()
@@ -168,6 +168,9 @@ contains
 
     ! sytd2: one matrix
     call put_d(dA, hA, n*n)
+    call poison(dD, n*batch, 8_c_size_t)
+    call poison(dE, (n - 1)*batch, 8_c_size_t)
+    call poison(dTau, (n - 1)*batch, 8_c_size_t)
     call rocsolverCheck(rocsolver_dsytd2(handle, rocblas_fill_upper, n, dA, n, dD, dE, dTau))
     call getr_d(hD, dD, n)
     call getr_d(hE, dE, n - 1)
@@ -177,6 +180,9 @@ contains
     do b = 1, batch
       call put_d(pA(b), hA(1,1,b), n*n)
     end do
+    call poison(dD, n*batch, 8_c_size_t)
+    call poison(dE, (n - 1)*batch, 8_c_size_t)
+    call poison(dTau, (n - 1)*batch, 8_c_size_t)
     call rocsolverCheck(rocsolver_dsytd2_batched(handle, rocblas_fill_upper, n, dAarr, n, dD, strideD, dE, strideE, &
                                                    dTau, strideP, batch))
     call getr_d(hD, dD, n*batch)
@@ -187,6 +193,9 @@ contains
 
     ! sytd2_strided_batched
     call put_d(dA, hA, n*n*batch)
+    call poison(dD, n*batch, 8_c_size_t)
+    call poison(dE, (n - 1)*batch, 8_c_size_t)
+    call poison(dTau, (n - 1)*batch, 8_c_size_t)
     call rocsolverCheck(rocsolver_dsytd2_strided_batched(handle, rocblas_fill_upper, n, dA, n, strideA, dD, strideD, &
                                                            dE, strideE, dTau, strideP, batch))
     call getr_d(hD, dD, n*batch)
@@ -206,20 +215,11 @@ contains
   end subroutine run_d
 
   subroutine check_trd_d(A, D, E, tol, what)
-    ! T = Q^H*A*Q keeps the trace and the Frobenius norm of A
     real(c_double), intent(in) :: A(:,:)
     real(c_double), intent(in) :: D(:), E(:)
     real(c_double), intent(in) :: tol
     character(len=*), intent(in) :: what
-    real(c_double) :: tr, fro
-    integer :: i
-    tr = 0
-    do i = 1, size(A,1)
-      tr = tr + real(A(i,i), c_double)
-    end do
-    fro = real(sum(abs(A)**2), c_double)
-    call check_err(abs(real(sum(D), c_double) - tr) / abs(tr), tol, what // " trace")
-    call check_err(abs(real(sum(D**2) + 2 * sum(E**2), c_double) - fro) / fro, tol, what // " Frobenius norm")
+    call check_trd(cmplx(A, kind=c_double), real(D, c_double), real(E, c_double), tol, what)
   end subroutine check_trd_d
 
   subroutine run_c()
@@ -249,6 +249,9 @@ contains
 
     ! hetd2: one matrix
     call put_c(dA, hA, n*n)
+    call poison(dD, n*batch, 4_c_size_t)
+    call poison(dE, (n - 1)*batch, 4_c_size_t)
+    call poison(dTau, (n - 1)*batch, 8_c_size_t)
     call rocsolverCheck(rocsolver_chetd2(handle, rocblas_fill_upper, n, dA, n, dD, dE, dTau))
     call getr_s(hD, dD, n)
     call getr_s(hE, dE, n - 1)
@@ -258,6 +261,9 @@ contains
     do b = 1, batch
       call put_c(pA(b), hA(1,1,b), n*n)
     end do
+    call poison(dD, n*batch, 4_c_size_t)
+    call poison(dE, (n - 1)*batch, 4_c_size_t)
+    call poison(dTau, (n - 1)*batch, 8_c_size_t)
     call rocsolverCheck(rocsolver_chetd2_batched(handle, rocblas_fill_upper, n, dAarr, n, dD, strideD, dE, strideE, &
                                                    dTau, strideP, batch))
     call getr_s(hD, dD, n*batch)
@@ -268,6 +274,9 @@ contains
 
     ! hetd2_strided_batched
     call put_c(dA, hA, n*n*batch)
+    call poison(dD, n*batch, 4_c_size_t)
+    call poison(dE, (n - 1)*batch, 4_c_size_t)
+    call poison(dTau, (n - 1)*batch, 8_c_size_t)
     call rocsolverCheck(rocsolver_chetd2_strided_batched(handle, rocblas_fill_upper, n, dA, n, strideA, dD, strideD, &
                                                            dE, strideE, dTau, strideP, batch))
     call getr_s(hD, dD, n*batch)
@@ -278,6 +287,9 @@ contains
 
     ! hetrd: one matrix
     call put_c(dA, hA, n*n)
+    call poison(dD, n*batch, 4_c_size_t)
+    call poison(dE, (n - 1)*batch, 4_c_size_t)
+    call poison(dTau, (n - 1)*batch, 8_c_size_t)
     call rocsolverCheck(rocsolver_chetrd(handle, rocblas_fill_upper, n, dA, n, dD, dE, dTau))
     call getr_s(hD, dD, n)
     call getr_s(hE, dE, n - 1)
@@ -287,6 +299,9 @@ contains
     do b = 1, batch
       call put_c(pA(b), hA(1,1,b), n*n)
     end do
+    call poison(dD, n*batch, 4_c_size_t)
+    call poison(dE, (n - 1)*batch, 4_c_size_t)
+    call poison(dTau, (n - 1)*batch, 8_c_size_t)
     call rocsolverCheck(rocsolver_chetrd_batched(handle, rocblas_fill_upper, n, dAarr, n, dD, strideD, dE, strideE, &
                                                    dTau, strideP, batch))
     call getr_s(hD, dD, n*batch)
@@ -297,6 +312,9 @@ contains
 
     ! hetrd_strided_batched
     call put_c(dA, hA, n*n*batch)
+    call poison(dD, n*batch, 4_c_size_t)
+    call poison(dE, (n - 1)*batch, 4_c_size_t)
+    call poison(dTau, (n - 1)*batch, 8_c_size_t)
     call rocsolverCheck(rocsolver_chetrd_strided_batched(handle, rocblas_fill_upper, n, dA, n, strideA, dD, strideD, &
                                                            dE, strideE, dTau, strideP, batch))
     call getr_s(hD, dD, n*batch)
@@ -316,20 +334,11 @@ contains
   end subroutine run_c
 
   subroutine check_trd_c(A, D, E, tol, what)
-    ! T = Q^H*A*Q keeps the trace and the Frobenius norm of A
     complex(c_float_complex), intent(in) :: A(:,:)
     real(c_float), intent(in) :: D(:), E(:)
     real(c_double), intent(in) :: tol
     character(len=*), intent(in) :: what
-    real(c_double) :: tr, fro
-    integer :: i
-    tr = 0
-    do i = 1, size(A,1)
-      tr = tr + real(A(i,i), c_double)
-    end do
-    fro = real(sum(abs(A)**2), c_double)
-    call check_err(abs(real(sum(D), c_double) - tr) / abs(tr), tol, what // " trace")
-    call check_err(abs(real(sum(D**2) + 2 * sum(E**2), c_double) - fro) / fro, tol, what // " Frobenius norm")
+    call check_trd(cmplx(A, kind=c_double), real(D, c_double), real(E, c_double), tol, what)
   end subroutine check_trd_c
 
   subroutine run_z()
@@ -359,6 +368,9 @@ contains
 
     ! hetd2: one matrix
     call put_z(dA, hA, n*n)
+    call poison(dD, n*batch, 8_c_size_t)
+    call poison(dE, (n - 1)*batch, 8_c_size_t)
+    call poison(dTau, (n - 1)*batch, 16_c_size_t)
     call rocsolverCheck(rocsolver_zhetd2(handle, rocblas_fill_upper, n, dA, n, dD, dE, dTau))
     call getr_d(hD, dD, n)
     call getr_d(hE, dE, n - 1)
@@ -368,6 +380,9 @@ contains
     do b = 1, batch
       call put_z(pA(b), hA(1,1,b), n*n)
     end do
+    call poison(dD, n*batch, 8_c_size_t)
+    call poison(dE, (n - 1)*batch, 8_c_size_t)
+    call poison(dTau, (n - 1)*batch, 16_c_size_t)
     call rocsolverCheck(rocsolver_zhetd2_batched(handle, rocblas_fill_upper, n, dAarr, n, dD, strideD, dE, strideE, &
                                                    dTau, strideP, batch))
     call getr_d(hD, dD, n*batch)
@@ -378,6 +393,9 @@ contains
 
     ! hetd2_strided_batched
     call put_z(dA, hA, n*n*batch)
+    call poison(dD, n*batch, 8_c_size_t)
+    call poison(dE, (n - 1)*batch, 8_c_size_t)
+    call poison(dTau, (n - 1)*batch, 16_c_size_t)
     call rocsolverCheck(rocsolver_zhetd2_strided_batched(handle, rocblas_fill_upper, n, dA, n, strideA, dD, strideD, &
                                                            dE, strideE, dTau, strideP, batch))
     call getr_d(hD, dD, n*batch)
@@ -388,6 +406,9 @@ contains
 
     ! hetrd: one matrix
     call put_z(dA, hA, n*n)
+    call poison(dD, n*batch, 8_c_size_t)
+    call poison(dE, (n - 1)*batch, 8_c_size_t)
+    call poison(dTau, (n - 1)*batch, 16_c_size_t)
     call rocsolverCheck(rocsolver_zhetrd(handle, rocblas_fill_upper, n, dA, n, dD, dE, dTau))
     call getr_d(hD, dD, n)
     call getr_d(hE, dE, n - 1)
@@ -397,6 +418,9 @@ contains
     do b = 1, batch
       call put_z(pA(b), hA(1,1,b), n*n)
     end do
+    call poison(dD, n*batch, 8_c_size_t)
+    call poison(dE, (n - 1)*batch, 8_c_size_t)
+    call poison(dTau, (n - 1)*batch, 16_c_size_t)
     call rocsolverCheck(rocsolver_zhetrd_batched(handle, rocblas_fill_upper, n, dAarr, n, dD, strideD, dE, strideE, &
                                                    dTau, strideP, batch))
     call getr_d(hD, dD, n*batch)
@@ -407,6 +431,9 @@ contains
 
     ! hetrd_strided_batched
     call put_z(dA, hA, n*n*batch)
+    call poison(dD, n*batch, 8_c_size_t)
+    call poison(dE, (n - 1)*batch, 8_c_size_t)
+    call poison(dTau, (n - 1)*batch, 16_c_size_t)
     call rocsolverCheck(rocsolver_zhetrd_strided_batched(handle, rocblas_fill_upper, n, dA, n, strideA, dD, strideD, &
                                                            dE, strideE, dTau, strideP, batch))
     call getr_d(hD, dD, n*batch)
@@ -426,21 +453,81 @@ contains
   end subroutine run_z
 
   subroutine check_trd_z(A, D, E, tol, what)
-    ! T = Q^H*A*Q keeps the trace and the Frobenius norm of A
     complex(c_double_complex), intent(in) :: A(:,:)
     real(c_double), intent(in) :: D(:), E(:)
     real(c_double), intent(in) :: tol
     character(len=*), intent(in) :: what
-    real(c_double) :: tr, fro
-    integer :: i
-    tr = 0
-    do i = 1, size(A,1)
-      tr = tr + real(A(i,i), c_double)
-    end do
-    fro = real(sum(abs(A)**2), c_double)
-    call check_err(abs(real(sum(D), c_double) - tr) / abs(tr), tol, what // " trace")
-    call check_err(abs(real(sum(D**2) + 2 * sum(E**2), c_double) - fro) / fro, tol, what // " Frobenius norm")
+    call check_trd(cmplx(A, kind=c_double), real(D, c_double), real(E, c_double), tol, what)
   end subroutine check_trd_z
+
+  ! D must match the host reference tridiagonalization of A (uplo upper) and E
+  ! its off-diagonal up to sign, each relative to its own largest reference entry
+  subroutine check_trd(A, D, E, tol, what)
+    complex(c_double), intent(in) :: A(:,:)
+    real(c_double), intent(in) :: D(:), E(:)
+    real(c_double), intent(in) :: tol
+    character(len=*), intent(in) :: what
+    real(c_double) :: Dref(size(A,1)), Eref(size(A,1) - 1), sD, sE
+    integer :: i
+    call trd_ref(A, size(A,1), .true., Dref, Eref)
+    sD = max(1.0_c_double, maxval(abs(Dref)))
+    sE = max(1.0_c_double, maxval(Eref))
+    do i = 1, size(A,1)
+      call check_err(abs(D(i) - Dref(i)) / sD, tol, what // " D")
+    end do
+    do i = 1, size(A,1) - 1
+      call check_err(abs(abs(E(i)) - Eref(i)) / sE, tol, what // " |E|")
+    end do
+  end subroutine check_trd
+
+  ! Host reference of the Householder reduction of the Hermitian A to the
+  ! tridiagonal T = Q^H * A * Q, LAPACK convention: uplo upper annihilates from
+  ! the last column (Q * e_n = e_n), lower from the first (Q * e_1 = e_1). With
+  ! that column of Q fixed, D is unique and E is unique up to sign: E = |E|.
+  subroutine trd_ref(A, nn, upper, D, E)
+    integer, intent(in) :: nn
+    complex(c_double), intent(in) :: A(nn,nn)
+    logical, intent(in) :: upper
+    real(c_double), intent(out) :: D(nn), E(nn-1)
+    complex(c_double) :: W(nn,nn), v(nn), H(nn,nn), beta
+    real(c_double) :: nx
+    integer :: i, j, l, lo, hi, t, m
+    W = A
+    E = 0
+    do j = 1, nn - 1
+      ! reflector on rows lo:hi of column i + 1 (upper) or i (lower), mapping
+      ! them onto row t
+      if (upper) then
+        i = nn - j
+        lo = 1
+        hi = i
+        t = i
+        v(lo:hi) = W(lo:hi,i+1)
+      else
+        i = j
+        lo = i + 1
+        hi = nn
+        t = i + 1
+        v(lo:hi) = W(lo:hi,i)
+      end if
+      m = hi - lo + 1
+      nx = sqrt(sum(abs(v(lo:hi))**2))
+      E(i) = nx
+      if (nx == 0) cycle
+      beta = -nx
+      if (abs(v(t)) > 0) beta = -nx * v(t) / abs(v(t))
+      v(t) = v(t) - beta
+      H(1:m,1:m) = -2 / sum(abs(v(lo:hi))**2) * &
+          matmul(reshape(v(lo:hi), [m,1]), reshape(conjg(v(lo:hi)), [1,m]))
+      do l = 1, m
+        H(l,l) = H(l,l) + 1
+      end do
+      W(lo:hi,lo:hi) = matmul(H(1:m,1:m), matmul(W(lo:hi,lo:hi), H(1:m,1:m)))
+    end do
+    do i = 1, nn
+      D(i) = real(W(i,i), c_double)
+    end do
+  end subroutine trd_ref
 
   subroutine put_s(d, h, cnt)
     type(c_ptr), intent(in) :: d
@@ -673,6 +760,15 @@ contains
     integer(c_size_t), intent(in) :: bytes
     call hipCheck(hipMalloc(d, int(cnt, c_size_t) * bytes))
   end subroutine dalloc
+
+  ! Fill an output buffer with 0xFF bytes before a call (NaN for floats, -1 for
+  ! integers), so a call that does not write it cannot pass on stale results
+  subroutine poison(d, cnt, bytes)
+    type(c_ptr), intent(in) :: d
+    integer(c_int), intent(in) :: cnt
+    integer(c_size_t), intent(in) :: bytes
+    call hipCheck(hipMemset(d, 255, int(cnt, c_size_t) * bytes))
+  end subroutine poison
 
   subroutine put_ptrs(d, h, cnt)
     type(c_ptr), intent(inout) :: d

@@ -26,10 +26,11 @@
 !!!!!!!!!!!!!!
 ! rocSOLVER sytrf: every precision and variant that no other test calls
 ! (plain, _64, batched, strided_batched and their _64 forms where they exist).
-! Bunch-Kaufman factorization (uplo upper) of two diagonally dominant 3x3
-! symmetric matrices, complex symmetric for c and z (lda = 4). The pivots must be
-! 1x1 without interchange and U * D * U^T must give back A. info and ipiv live in
-! device memory.
+! Bunch-Kaufman factorization (uplo upper) of two different 3x3 symmetric
+! matrices that need pivoting (a 2x2 pivot in entry 1), complex symmetric for c
+! and z (lda = 4). U * D * U^T rebuilt on the host from the factor and ipiv must
+! give back A. info and ipiv live in device memory and are poisoned before each
+! call.
 !!!!!!!!!!!!!!
 !
 program rocsolver_sytrf_variants
@@ -93,6 +94,8 @@ contains
 
     ! rocsolver_ssytrf_batched
     call up(1, hAp, dA, pA, Abytes)
+    call poison(dInfo, 8_c_size_t * nbatch)
+    call poison(dIpiv, 8_c_size_t * n * nbatch)
     call rocsolverCheck(rocsolver_ssytrf_batched(handle, rocblas_fill_upper, n, dAarr, lda, dIpiv, &
          strideP_8, dInfo, batch))
     call check_info(dInfo, nbatch, .false., "rocsolver_ssytrf_batched")
@@ -102,6 +105,8 @@ contains
 
     ! rocsolver_ssytrf_strided_batched
     call up(2, hAp, dA, pA, Abytes)
+    call poison(dInfo, 8_c_size_t * nbatch)
+    call poison(dIpiv, 8_c_size_t * n * nbatch)
     call rocsolverCheck(rocsolver_ssytrf_strided_batched(handle, rocblas_fill_upper, n, dA, lda, &
          strideA_8, dIpiv, strideP_8, dInfo, batch))
     call check_info(dInfo, nbatch, .false., "rocsolver_ssytrf_strided_batched")
@@ -141,6 +146,8 @@ contains
 
     ! rocsolver_dsytrf_batched
     call up(1, hAp, dA, pA, Abytes)
+    call poison(dInfo, 8_c_size_t * nbatch)
+    call poison(dIpiv, 8_c_size_t * n * nbatch)
     call rocsolverCheck(rocsolver_dsytrf_batched(handle, rocblas_fill_upper, n, dAarr, lda, dIpiv, &
          strideP_8, dInfo, batch))
     call check_info(dInfo, nbatch, .false., "rocsolver_dsytrf_batched")
@@ -150,6 +157,8 @@ contains
 
     ! rocsolver_dsytrf_strided_batched
     call up(2, hAp, dA, pA, Abytes)
+    call poison(dInfo, 8_c_size_t * nbatch)
+    call poison(dIpiv, 8_c_size_t * n * nbatch)
     call rocsolverCheck(rocsolver_dsytrf_strided_batched(handle, rocblas_fill_upper, n, dA, lda, &
          strideA_8, dIpiv, strideP_8, dInfo, batch))
     call check_info(dInfo, nbatch, .false., "rocsolver_dsytrf_strided_batched")
@@ -189,6 +198,8 @@ contains
 
     ! rocsolver_csytrf_batched
     call up(1, hAp, dA, pA, Abytes)
+    call poison(dInfo, 8_c_size_t * nbatch)
+    call poison(dIpiv, 8_c_size_t * n * nbatch)
     call rocsolverCheck(rocsolver_csytrf_batched(handle, rocblas_fill_upper, n, dAarr, lda, dIpiv, &
          strideP_8, dInfo, batch))
     call check_info(dInfo, nbatch, .false., "rocsolver_csytrf_batched")
@@ -198,6 +209,8 @@ contains
 
     ! rocsolver_csytrf_strided_batched
     call up(2, hAp, dA, pA, Abytes)
+    call poison(dInfo, 8_c_size_t * nbatch)
+    call poison(dIpiv, 8_c_size_t * n * nbatch)
     call rocsolverCheck(rocsolver_csytrf_strided_batched(handle, rocblas_fill_upper, n, dA, lda, &
          strideA_8, dIpiv, strideP_8, dInfo, batch))
     call check_info(dInfo, nbatch, .false., "rocsolver_csytrf_strided_batched")
@@ -237,6 +250,8 @@ contains
 
     ! rocsolver_zsytrf_batched
     call up(1, hAp, dA, pA, Abytes)
+    call poison(dInfo, 8_c_size_t * nbatch)
+    call poison(dIpiv, 8_c_size_t * n * nbatch)
     call rocsolverCheck(rocsolver_zsytrf_batched(handle, rocblas_fill_upper, n, dAarr, lda, dIpiv, &
          strideP_8, dInfo, batch))
     call check_info(dInfo, nbatch, .false., "rocsolver_zsytrf_batched")
@@ -246,6 +261,8 @@ contains
 
     ! rocsolver_zsytrf_strided_batched
     call up(2, hAp, dA, pA, Abytes)
+    call poison(dInfo, 8_c_size_t * nbatch)
+    call poison(dIpiv, 8_c_size_t * n * nbatch)
     call rocsolverCheck(rocsolver_zsytrf_strided_batched(handle, rocblas_fill_upper, n, dA, lda, &
          strideA_8, dIpiv, strideP_8, dInfo, batch))
     call check_info(dInfo, nbatch, .false., "rocsolver_zsytrf_strided_batched")
@@ -317,6 +334,14 @@ contains
     call hipCheck(hipFree(dArr))
   end subroutine freeptrs
 
+  ! Fill an output buffer with 0xFF bytes before a call (NaN for floats, -1 for
+  ! integers), so a call that does not write it cannot pass on stale results
+  subroutine poison(d, bytes)
+    type(c_ptr), intent(in) :: d
+    integer(c_size_t), intent(in) :: bytes
+    call hipCheck(hipMemset(d, 255, bytes))
+  end subroutine poison
+
   ! Read cnt integers (int32, or int64 for the _64 routines) from the device
   subroutine get_ints(d, cnt, is64, vals)
     type(c_ptr), intent(in) :: d
@@ -375,63 +400,126 @@ contains
     integer :: i
     scale = max(1.0_c_double, maxval(abs(ref)))
     do i = 1, cnt
-      if (abs(got(i) - ref(i)) > tol * scale) then
+      if (.not. (abs(got(i) - ref(i)) <= tol * scale)) then
         write(*,*) "FAILED! ", what, " entry ", i, " got ", got(i), " expected ", ref(i)
         call exit(1)
       end if
     end do
   end subroutine expect
 
-  ! Entry 1 is the matrix below, entry 2 the same plus 2 on the diagonal.
-  ! The complex precisions add an imaginary part.
+  ! Two different matrices with A(3,3) = 0, so Bunch-Kaufman has to pivot at the
+  ! first step: with reference LAPACK, entry 1 takes a 2x2 pivot with an
+  ! interchange (ipiv = 1, -1, -1) and entry 2 a 1x1 pivot with an interchange
+  ! (ipiv = 1, 2, 1). The complex precisions add a (symmetric) imaginary part.
   subroutine make_a(Aref, cplx)
     complex(c_double), intent(out) :: Aref(lda,n,nbatch)
     logical, intent(in) :: cplx
-    integer :: i
     Aref = (0.0_c_double, 0.0_c_double)
     Aref(1:3,1:3,1) = reshape([ &
-        10.0_c_double, 1.0_c_double, 2.0_c_double, 1.0_c_double, 10.0_c_double, 1.0_c_double, &
-        2.0_c_double, 1.0_c_double, 10.0_c_double &
+        1.0_c_double, 2.0_c_double, 4.0_c_double, 2.0_c_double, 1.0_c_double, 0.0_c_double, &
+        4.0_c_double, 0.0_c_double, 0.0_c_double &
+        ], [3,3])
+    Aref(1:3,1:3,2) = reshape([ &
+        6.0_c_double, 1.0_c_double, 3.0_c_double, 1.0_c_double, 4.0_c_double, -1.0_c_double, &
+        3.0_c_double, -1.0_c_double, 0.0_c_double &
         ], [3,3])
     if (cplx) then
       Aref(1:3,1:3,1) = Aref(1:3,1:3,1) + (0.0_c_double, 1.0_c_double) * reshape([ &
-          1.0_c_double, 1.0_c_double, 0.0_c_double, 1.0_c_double, 1.0_c_double, 1.0_c_double, &
-          0.0_c_double, 1.0_c_double, 1.0_c_double &
+          1.0_c_double, -1.0_c_double, 0.5_c_double, -1.0_c_double, 0.0_c_double, 1.0_c_double, &
+          0.5_c_double, 1.0_c_double, 0.0_c_double &
+          ], [3,3])
+      Aref(1:3,1:3,2) = Aref(1:3,1:3,2) + (0.0_c_double, 1.0_c_double) * reshape([ &
+          1.0_c_double, -1.0_c_double, 0.5_c_double, -1.0_c_double, 0.0_c_double, 1.0_c_double, &
+          0.5_c_double, 1.0_c_double, 0.0_c_double &
           ], [3,3])
     end if
-    Aref(:,:,2) = Aref(:,:,1)
-    do i = 1, min(n, 3)
-      Aref(i,i,2) = Aref(i,i,2) + 2.0_c_double
-    end do
   end subroutine make_a
 
-  ! A is strongly diagonally dominant, so Bunch-Kaufman keeps 1x1 pivots with no
-  ! interchange: ipiv(i) = i, and U * D * U^T = A with U unit upper triangular
-  ! (strict upper triangle of the output) and D its diagonal
+  ! U * D * U^T rebuilt from the factor (upper triangle of the output) and ipiv
+  ! must give back A. ipiv must be a valid pivot sequence and, as A(n,n) = 0,
+  ! show a pivot at the first step (ipiv(n) /= n). The exact pivots are not
+  ! compared, so any valid Bunch-Kaufman choice passes.
   subroutine check_udu(Aref, F, piv, cnt, tol, what)
     complex(c_double), intent(in) :: Aref(lda,n,nbatch), F(lda,n,nbatch)
     integer(c_int64_t), intent(in) :: piv(n,nbatch)
     integer, intent(in) :: cnt
     real(c_double), intent(in) :: tol
     character(len=*), intent(in) :: what
-    complex(c_double) :: U(n,n), D(n,n)
-    integer :: i, j, k
+    complex(c_double) :: R(n,n)
+    logical :: ok
+    integer :: k
     do k = 1, cnt
-      do i = 1, n
-        if (piv(i,k) /= i) then
-          write(*,*) "FAILED! ", what, " entry ", k, " ipiv(", i, ") = ", piv(i,k)
-          call exit(1)
-        end if
-      end do
-      U = (0.0_c_double, 0.0_c_double)
-      D = (0.0_c_double, 0.0_c_double)
-      do j = 1, n
-        U(1:j-1,j) = F(1:j-1,j,k)
-        U(j,j) = (1.0_c_double, 0.0_c_double)
-        D(j,j) = F(j,j,k)
-      end do
-      call expect(matmul(matmul(U, D), transpose(U)), Aref(1:n,1:n,k), n*n, tol, what)
+      if (piv(n,k) == n) then
+        write(*,*) "FAILED! ", what, " entry ", k, " no pivot at the first step, ipiv = ", piv(:,k)
+        call exit(1)
+      end if
+      call rebuild(F(1:n,1:n,k), piv(:,k), R, ok)
+      if (.not. ok) then
+        write(*,*) "FAILED! ", what, " entry ", k, " invalid ipiv = ", piv(:,k)
+        call exit(1)
+      end if
+      call expect(R, Aref(1:n,1:n,k), n*n, tol, what)
     end do
   end subroutine check_udu
+
+  ! A = U * D * U^T rebuilt on the host from a Bunch-Kaufman factor F (uplo upper)
+  ! and its ipiv, LAPACK sytrf convention (1-based): going from k = n down,
+  ! ipiv(k) > 0 is a 1x1 block with rows k and ipiv(k) interchanged, and
+  ! ipiv(k-1) = ipiv(k) < 0 a 2x2 block (k-1:k) with rows k-1 and -ipiv(k)
+  ! interchanged. U = P(n) * U(n) * ... * P(k) * U(k) * ..., U(k) the identity
+  ! with F(1:k-s,k-s+1:k) above the block. ok is false for an invalid ipiv.
+  subroutine rebuild(F, piv, A, ok)
+    complex(c_double), intent(in) :: F(n,n)
+    integer(c_int64_t), intent(in) :: piv(n)
+    complex(c_double), intent(out) :: A(n,n)
+    logical, intent(out) :: ok
+    complex(c_double) :: Uk(n,n), tmp(n)
+    integer :: kb(n), ks(n), kp(n), nb, k, s, b, i, p
+    ok = .false.
+    A = (0.0_c_double, 0.0_c_double)
+    nb = 0
+    k = n
+    do while (k >= 1)
+      nb = nb + 1
+      kb(nb) = k
+      if (piv(k) > 0) then
+        if (piv(k) > k) return
+        ks(nb) = 1
+        kp(nb) = int(piv(k))
+      else
+        if (k < 2 .or. piv(k) == 0 .or. piv(k-1) /= piv(k) .or. -piv(k) > k - 1) return
+        ks(nb) = 2
+        kp(nb) = int(-piv(k))
+      end if
+      k = k - ks(nb)
+    end do
+    do b = 1, nb
+      k = kb(b)
+      s = ks(b)
+      A(k-s+1:k,k-s+1:k) = F(k-s+1:k,k-s+1:k)
+      A(k,k-s+1) = F(k-s+1,k)
+    end do
+    do b = nb, 1, -1
+      k = kb(b)
+      s = ks(b)
+      Uk = (0.0_c_double, 0.0_c_double)
+      do i = 1, n
+        Uk(i,i) = (1.0_c_double, 0.0_c_double)
+      end do
+      Uk(1:k-s,k-s+1:k) = F(1:k-s,k-s+1:k)
+      A = matmul(matmul(Uk, A), transpose(Uk))
+      i = k - s + 1
+      p = kp(b)
+      if (p /= i) then
+        tmp = A(i,:)
+        A(i,:) = A(p,:)
+        A(p,:) = tmp
+        tmp = A(:,i)
+        A(:,i) = A(:,p)
+        A(:,p) = tmp
+      end if
+    end do
+    ok = .true.
+  end subroutine rebuild
 
 end program rocsolver_sytrf_variants

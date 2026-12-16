@@ -27,7 +27,9 @@
 ! hipsolver dgetrs example (solve A*X=B after LU, Fortran 2008 interfaces)
 ! see: https://rocm.docs.amd.com/projects/hipSOLVER/en/latest/
 !
-! Factorizes A with getrf, then solves A*X=B with getrs and checks X.
+! Factorizes A with getrf, then solves A*X=B with getrs and checks X. A is
+! non-symmetric and needs row pivoting, so OP_N vs OP_T (and ignoring ipiv)
+! give a different X; B = A*X_ref is formed on the host for the op used.
 ! Native-array f2008 form; workspaces via *_bufferSize; devInfo device-backed.
 !!!!!!!!!!!!!!
 !
@@ -39,9 +41,10 @@ program hipsolver_dgetrs
   implicit none
   integer :: i
   integer(c_int), parameter :: N = 3, nrhs = 1, lda = 3, ldb = 3
-  real(c_double) :: hA(N,N)     = reshape((/2, 1, 0,  1, 2, 1,  0, 1, 2/), (/N,N/))
-  real(c_double) :: hB(N,nrhs)  = reshape((/3, 4, 3/), (/N,nrhs/))
-  real(c_double) :: hX_ref(N)   = (/1, 1, 1/)
+  ! A = [1 2 0; 4 1 3; 0 5 2] (column-major), det = -29
+  real(c_double) :: hA(N,N)     = reshape((/1, 4, 0,  2, 1, 5,  0, 3, 2/), (/N,N/))
+  real(c_double) :: hB(N,nrhs)
+  real(c_double) :: hX_ref(N)   = (/1, -2, 3/)
   real(c_double), pointer :: dA(:,:), dB(:,:)
   integer(c_int), pointer :: dIpiv(:)
   integer(c_int), pointer :: dInfo
@@ -51,6 +54,8 @@ program hipsolver_dgetrs
   real(c_double) :: error
   real(c_double), parameter :: error_max = 100 * epsilon(error_max)
   write(*,"(a)",advance="no") "-- Running test 'hipsolver_dgetrs' (Fortran 2008 interfaces) - "
+  ! Right-hand side for OP_N: B = A*X_ref
+  hB(:,1) = matmul(hA, hX_ref)
   call hipsolverCheck(hipsolverCreate(handle))
   call hipCheck(hipMalloc(dA, source=hA))
   call hipCheck(hipMalloc(dB, source=hB))
@@ -77,7 +82,7 @@ program hipsolver_dgetrs
   call hipCheck(hipMemcpy(hB, dB, hipMemcpyDeviceToHost))
   do i = 1, N
      error = abs(hB(i,1) - hX_ref(i)) / max(abs(hX_ref(i)), 1.0d0)
-     if (error > error_max) then
+     if (.not. (error <= error_max)) then
         write(*,*) "FAILED! X(", i, ") = ", hB(i,1), " expected ", hX_ref(i)
         call exit(1)
      end if

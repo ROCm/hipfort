@@ -86,6 +86,10 @@ contains
 
     ! One matrix, singular vectors U (m x k) and V^H (k x n)
     call put_s(dA, hA, m*n)
+    call poison(dS, k*batch, 4_c_size_t)
+    call poison(dU, m*k*batch, 4_c_size_t)
+    call poison(dV, k*n*batch, 4_c_size_t)
+    call poison(dInfo, batch, 4_c_size_t)
     call rocsolverCheck(rocsolver_sgesdd(handle, rocblas_svect_singular, rocblas_svect_singular, m, n, dA, m, &
                                         dS, dU, m, dV, k, dInfo))
     call fetch_s(1, "sgesdd", hA, dS, dU, dV, dInfo, tol)
@@ -94,12 +98,20 @@ contains
     do b = 1, batch
       call put_s(pA(b), hA(1,1,b), m*n)
     end do
+    call poison(dS, k*batch, 4_c_size_t)
+    call poison(dU, m*k*batch, 4_c_size_t)
+    call poison(dV, k*n*batch, 4_c_size_t)
+    call poison(dInfo, batch, 4_c_size_t)
     call rocsolverCheck(rocsolver_sgesdd_batched(handle, rocblas_svect_singular, rocblas_svect_singular, m, n, &
                                                 dAarr, m, dS, strideS, dU, m, strideU, dV, k, strideV, dInfo, batch))
     call fetch_s(batch, "sgesdd_batched", hA, dS, dU, dV, dInfo, tol)
 
     ! Strided batched
     call put_s(dA, hA, m*n*batch)
+    call poison(dS, k*batch, 4_c_size_t)
+    call poison(dU, m*k*batch, 4_c_size_t)
+    call poison(dV, k*n*batch, 4_c_size_t)
+    call poison(dInfo, batch, 4_c_size_t)
     call rocsolverCheck(rocsolver_sgesdd_strided_batched(handle, rocblas_svect_singular, rocblas_svect_singular, m, n, &
         dA, m, strideA, dS, strideS, dU, m, strideU, dV, k, strideV, dInfo, batch))
     call fetch_s(batch, "sgesdd_strided_batched", hA, dS, dU, dV, dInfo, tol)
@@ -163,6 +175,10 @@ contains
 
     ! One matrix, singular vectors U (m x k) and V^H (k x n)
     call put_d(dA, hA, m*n)
+    call poison(dS, k*batch, 8_c_size_t)
+    call poison(dU, m*k*batch, 8_c_size_t)
+    call poison(dV, k*n*batch, 8_c_size_t)
+    call poison(dInfo, batch, 4_c_size_t)
     call rocsolverCheck(rocsolver_dgesdd(handle, rocblas_svect_singular, rocblas_svect_singular, m, n, dA, m, &
                                         dS, dU, m, dV, k, dInfo))
     call fetch_d(1, "dgesdd", hA, dS, dU, dV, dInfo, tol)
@@ -171,12 +187,20 @@ contains
     do b = 1, batch
       call put_d(pA(b), hA(1,1,b), m*n)
     end do
+    call poison(dS, k*batch, 8_c_size_t)
+    call poison(dU, m*k*batch, 8_c_size_t)
+    call poison(dV, k*n*batch, 8_c_size_t)
+    call poison(dInfo, batch, 4_c_size_t)
     call rocsolverCheck(rocsolver_dgesdd_batched(handle, rocblas_svect_singular, rocblas_svect_singular, m, n, &
                                                 dAarr, m, dS, strideS, dU, m, strideU, dV, k, strideV, dInfo, batch))
     call fetch_d(batch, "dgesdd_batched", hA, dS, dU, dV, dInfo, tol)
 
     ! Strided batched
     call put_d(dA, hA, m*n*batch)
+    call poison(dS, k*batch, 8_c_size_t)
+    call poison(dU, m*k*batch, 8_c_size_t)
+    call poison(dV, k*n*batch, 8_c_size_t)
+    call poison(dInfo, batch, 4_c_size_t)
     call rocsolverCheck(rocsolver_dgesdd_strided_batched(handle, rocblas_svect_singular, rocblas_svect_singular, m, n, &
         dA, m, strideA, dS, strideS, dU, m, strideU, dV, k, strideV, dInfo, batch))
     call fetch_d(batch, "dgesdd_strided_batched", hA, dS, dU, dV, dInfo, tol)
@@ -240,6 +264,10 @@ contains
 
     ! One matrix, singular vectors U (m x k) and V^H (k x n)
     call put_c(dA, hA, m*n)
+    call poison(dS, k*batch, 4_c_size_t)
+    call poison(dU, m*k*batch, 8_c_size_t)
+    call poison(dV, k*n*batch, 8_c_size_t)
+    call poison(dInfo, batch, 4_c_size_t)
     call rocsolverCheck(rocsolver_cgesdd(handle, rocblas_svect_singular, rocblas_svect_singular, m, n, dA, m, &
                                         dS, dU, m, dV, k, dInfo))
     call fetch_c(1, "cgesdd", hA, dS, dU, dV, dInfo, tol)
@@ -248,12 +276,20 @@ contains
     do b = 1, batch
       call put_c(pA(b), hA(1,1,b), m*n)
     end do
+    call poison(dS, k*batch, 4_c_size_t)
+    call poison(dU, m*k*batch, 8_c_size_t)
+    call poison(dV, k*n*batch, 8_c_size_t)
+    call poison(dInfo, batch, 4_c_size_t)
     call rocsolverCheck(rocsolver_cgesdd_batched(handle, rocblas_svect_singular, rocblas_svect_singular, m, n, &
                                                 dAarr, m, dS, strideS, dU, m, strideU, dV, k, strideV, dInfo, batch))
     call fetch_c(batch, "cgesdd_batched", hA, dS, dU, dV, dInfo, tol)
 
     ! Strided batched
     call put_c(dA, hA, m*n*batch)
+    call poison(dS, k*batch, 4_c_size_t)
+    call poison(dU, m*k*batch, 8_c_size_t)
+    call poison(dV, k*n*batch, 8_c_size_t)
+    call poison(dInfo, batch, 4_c_size_t)
     call rocsolverCheck(rocsolver_cgesdd_strided_batched(handle, rocblas_svect_singular, rocblas_svect_singular, m, n, &
         dA, m, strideA, dS, strideS, dU, m, strideU, dV, k, strideV, dInfo, batch))
     call fetch_c(batch, "cgesdd_strided_batched", hA, dS, dU, dV, dInfo, tol)
@@ -317,6 +353,10 @@ contains
 
     ! One matrix, singular vectors U (m x k) and V^H (k x n)
     call put_z(dA, hA, m*n)
+    call poison(dS, k*batch, 8_c_size_t)
+    call poison(dU, m*k*batch, 16_c_size_t)
+    call poison(dV, k*n*batch, 16_c_size_t)
+    call poison(dInfo, batch, 4_c_size_t)
     call rocsolverCheck(rocsolver_zgesdd(handle, rocblas_svect_singular, rocblas_svect_singular, m, n, dA, m, &
                                         dS, dU, m, dV, k, dInfo))
     call fetch_z(1, "zgesdd", hA, dS, dU, dV, dInfo, tol)
@@ -325,12 +365,20 @@ contains
     do b = 1, batch
       call put_z(pA(b), hA(1,1,b), m*n)
     end do
+    call poison(dS, k*batch, 8_c_size_t)
+    call poison(dU, m*k*batch, 16_c_size_t)
+    call poison(dV, k*n*batch, 16_c_size_t)
+    call poison(dInfo, batch, 4_c_size_t)
     call rocsolverCheck(rocsolver_zgesdd_batched(handle, rocblas_svect_singular, rocblas_svect_singular, m, n, &
                                                 dAarr, m, dS, strideS, dU, m, strideU, dV, k, strideV, dInfo, batch))
     call fetch_z(batch, "zgesdd_batched", hA, dS, dU, dV, dInfo, tol)
 
     ! Strided batched
     call put_z(dA, hA, m*n*batch)
+    call poison(dS, k*batch, 8_c_size_t)
+    call poison(dU, m*k*batch, 16_c_size_t)
+    call poison(dV, k*n*batch, 16_c_size_t)
+    call poison(dInfo, batch, 4_c_size_t)
     call rocsolverCheck(rocsolver_zgesdd_strided_batched(handle, rocblas_svect_singular, rocblas_svect_singular, m, n, &
         dA, m, strideA, dS, strideS, dU, m, strideU, dV, k, strideV, dInfo, batch))
     call fetch_z(batch, "zgesdd_strided_batched", hA, dS, dU, dV, dInfo, tol)
@@ -385,6 +433,7 @@ contains
     real(c_float), intent(in) :: got(:), want(:)
     real(c_double), intent(in) :: tol
     character(len=*), intent(in) :: what
+    call check_finite(all(abs(got - want) <= huge(1.0_c_double)), what)
     call check_err(real(maxval(abs(got - want)) / max(1.0_c_float, maxval(abs(want))), c_double), tol, what)
   end subroutine cmp1_s
 
@@ -392,6 +441,7 @@ contains
     real(c_float), intent(in) :: got(:,:), want(:,:)
     real(c_double), intent(in) :: tol
     character(len=*), intent(in) :: what
+    call check_finite(all(abs(got - want) <= huge(1.0_c_double)), what)
     call check_err(real(maxval(abs(got - want)) / max(1.0_c_float, maxval(abs(want))), c_double), tol, what)
   end subroutine cmp2_s
 
@@ -406,6 +456,7 @@ contains
     do i = 1, size(Q,2)
       G(i,i) = G(i,i) - 1
     end do
+    call check_finite(all(abs(G) <= huge(1.0_c_double)), what // " orthonormality")
     call check_err(real(maxval(abs(G)), c_double), tol, what // " orthonormality")
   end subroutine check_orth_s
 
@@ -443,6 +494,7 @@ contains
     real(c_double), intent(in) :: got(:), want(:)
     real(c_double), intent(in) :: tol
     character(len=*), intent(in) :: what
+    call check_finite(all(abs(got - want) <= huge(1.0_c_double)), what)
     call check_err(real(maxval(abs(got - want)) / max(1.0_c_double, maxval(abs(want))), c_double), tol, what)
   end subroutine cmp1_d
 
@@ -450,6 +502,7 @@ contains
     real(c_double), intent(in) :: got(:,:), want(:,:)
     real(c_double), intent(in) :: tol
     character(len=*), intent(in) :: what
+    call check_finite(all(abs(got - want) <= huge(1.0_c_double)), what)
     call check_err(real(maxval(abs(got - want)) / max(1.0_c_double, maxval(abs(want))), c_double), tol, what)
   end subroutine cmp2_d
 
@@ -464,6 +517,7 @@ contains
     do i = 1, size(Q,2)
       G(i,i) = G(i,i) - 1
     end do
+    call check_finite(all(abs(G) <= huge(1.0_c_double)), what // " orthonormality")
     call check_err(real(maxval(abs(G)), c_double), tol, what // " orthonormality")
   end subroutine check_orth_d
 
@@ -501,6 +555,7 @@ contains
     complex(c_float_complex), intent(in) :: got(:), want(:)
     real(c_double), intent(in) :: tol
     character(len=*), intent(in) :: what
+    call check_finite(all(abs(got - want) <= huge(1.0_c_double)), what)
     call check_err(real(maxval(abs(got - want)) / max(1.0_c_float, maxval(abs(want))), c_double), tol, what)
   end subroutine cmp1_c
 
@@ -508,6 +563,7 @@ contains
     complex(c_float_complex), intent(in) :: got(:,:), want(:,:)
     real(c_double), intent(in) :: tol
     character(len=*), intent(in) :: what
+    call check_finite(all(abs(got - want) <= huge(1.0_c_double)), what)
     call check_err(real(maxval(abs(got - want)) / max(1.0_c_float, maxval(abs(want))), c_double), tol, what)
   end subroutine cmp2_c
 
@@ -522,6 +578,7 @@ contains
     do i = 1, size(Q,2)
       G(i,i) = G(i,i) - 1
     end do
+    call check_finite(all(abs(G) <= huge(1.0_c_double)), what // " orthonormality")
     call check_err(real(maxval(abs(G)), c_double), tol, what // " orthonormality")
   end subroutine check_orth_c
 
@@ -559,6 +616,7 @@ contains
     complex(c_double_complex), intent(in) :: got(:), want(:)
     real(c_double), intent(in) :: tol
     character(len=*), intent(in) :: what
+    call check_finite(all(abs(got - want) <= huge(1.0_c_double)), what)
     call check_err(real(maxval(abs(got - want)) / max(1.0_c_double, maxval(abs(want))), c_double), tol, what)
   end subroutine cmp1_z
 
@@ -566,6 +624,7 @@ contains
     complex(c_double_complex), intent(in) :: got(:,:), want(:,:)
     real(c_double), intent(in) :: tol
     character(len=*), intent(in) :: what
+    call check_finite(all(abs(got - want) <= huge(1.0_c_double)), what)
     call check_err(real(maxval(abs(got - want)) / max(1.0_c_double, maxval(abs(want))), c_double), tol, what)
   end subroutine cmp2_z
 
@@ -580,6 +639,7 @@ contains
     do i = 1, size(Q,2)
       G(i,i) = G(i,i) - 1
     end do
+    call check_finite(all(abs(G) <= huge(1.0_c_double)), what // " orthonormality")
     call check_err(real(maxval(abs(G)), c_double), tol, what // " orthonormality")
   end subroutine check_orth_z
 
@@ -662,6 +722,25 @@ contains
     integer(c_size_t), intent(in) :: bytes
     call hipCheck(hipMalloc(d, int(cnt, c_size_t) * bytes))
   end subroutine dalloc
+
+  subroutine poison(d, cnt, bytes)
+    ! Fill a device buffer with 0xFF bytes before a call: NaN for the floating point
+    ! outputs and -1 for the integer ones, so a variant that writes nothing fails
+    type(c_ptr), intent(in) :: d
+    integer(c_int), intent(in) :: cnt
+    integer(c_size_t), intent(in) :: bytes
+    call hipCheck(hipMemset(d, -1, int(cnt, c_size_t) * bytes))
+  end subroutine poison
+
+  subroutine check_finite(ok, what)
+    ! maxval may skip NaN entries: fail on any NaN or infinity first
+    logical, intent(in) :: ok
+    character(len=*), intent(in) :: what
+    if (.not. ok) then
+      write(*,*) "FAILED! ", what, " is not finite"
+      call exit(1)
+    end if
+  end subroutine check_finite
 
   subroutine put_ptrs(d, h, cnt)
     type(c_ptr), intent(inout) :: d

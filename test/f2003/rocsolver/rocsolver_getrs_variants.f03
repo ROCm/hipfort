@@ -26,10 +26,10 @@
 !!!!!!!!!!!!!!
 ! rocSOLVER getrs: every precision and variant that no other test calls
 ! (plain, _64, batched, strided_batched and their _64 forms where they exist).
-! Each call solves A * X = B from given LU factors (L = I, U upper triangular,
-! ipiv = (2, 2, 3), so A is U with rows 1 and 2 swapped),
-! on two 3x3 matrices (lda = 4), and is checked on the host against the known
-! solution X (2 right-hand sides, ldb = 4).
+! Each call solves A * X = B from given LU factors (unit L and U upper triangular,
+! different for each entry, with pivots (2, 2, 3) for entry 1 and (1, 3, 3) for
+! entry 2, so A = P * L * U), on two 3x3 matrices (lda = 4), and is checked on the
+! host against the known solution X (2 right-hand sides, ldb = 4).
 ! ipiv lives in device memory, int64 for the _64 routines.
 !!!!!!!!!!!!!!
 !
@@ -93,7 +93,7 @@ contains
     integer :: k
     real(c_double), parameter :: tol = 1.0e-3_c_double
 
-    call make_a(Aref, Ao, .false.)
+    call make_a(Aref, Ao, piv, .false.)
     hA = real(Aref, c_float)
     call make_x(X, .false.)
     Bref = (0.0_c_double, 0.0_c_double)
@@ -118,12 +118,6 @@ contains
       hBop(k) = c_loc(hBo(1,1,k))
     end do
     call hipCheck(hipMalloc(dIpiv, 8_c_size_t * n * nbatch))
-    do k = 1, n*nbatch
-      piv(k) = mod(k - 1, n) + 1
-    end do
-    do k = 1, nbatch
-      piv((k - 1) * n + 1) = 2
-    end do
 
     ! rocsolver_sgetrs_64
     call up(0, hAp, dA, pA, Abytes)
@@ -193,7 +187,7 @@ contains
     integer :: k
     real(c_double), parameter :: tol = 1.0e-9_c_double
 
-    call make_a(Aref, Ao, .false.)
+    call make_a(Aref, Ao, piv, .false.)
     hA = real(Aref, c_double)
     call make_x(X, .false.)
     Bref = (0.0_c_double, 0.0_c_double)
@@ -218,12 +212,6 @@ contains
       hBop(k) = c_loc(hBo(1,1,k))
     end do
     call hipCheck(hipMalloc(dIpiv, 8_c_size_t * n * nbatch))
-    do k = 1, n*nbatch
-      piv(k) = mod(k - 1, n) + 1
-    end do
-    do k = 1, nbatch
-      piv((k - 1) * n + 1) = 2
-    end do
 
     ! rocsolver_dgetrs_64
     call up(0, hAp, dA, pA, Abytes)
@@ -293,7 +281,7 @@ contains
     integer :: k
     real(c_double), parameter :: tol = 1.0e-3_c_double
 
-    call make_a(Aref, Ao, .true.)
+    call make_a(Aref, Ao, piv, .true.)
     hA = cmplx(Aref, kind=c_float_complex)
     call make_x(X, .true.)
     Bref = (0.0_c_double, 0.0_c_double)
@@ -318,12 +306,6 @@ contains
       hBop(k) = c_loc(hBo(1,1,k))
     end do
     call hipCheck(hipMalloc(dIpiv, 8_c_size_t * n * nbatch))
-    do k = 1, n*nbatch
-      piv(k) = mod(k - 1, n) + 1
-    end do
-    do k = 1, nbatch
-      piv((k - 1) * n + 1) = 2
-    end do
 
     ! rocsolver_cgetrs_64
     call up(0, hAp, dA, pA, Abytes)
@@ -393,7 +375,7 @@ contains
     integer :: k
     real(c_double), parameter :: tol = 1.0e-9_c_double
 
-    call make_a(Aref, Ao, .true.)
+    call make_a(Aref, Ao, piv, .true.)
     hA = cmplx(Aref, kind=c_double_complex)
     call make_x(X, .true.)
     Bref = (0.0_c_double, 0.0_c_double)
@@ -418,12 +400,6 @@ contains
       hBop(k) = c_loc(hBo(1,1,k))
     end do
     call hipCheck(hipMalloc(dIpiv, 8_c_size_t * n * nbatch))
-    do k = 1, n*nbatch
-      piv(k) = mod(k - 1, n) + 1
-    end do
-    do k = 1, nbatch
-      piv((k - 1) * n + 1) = 2
-    end do
 
     ! rocsolver_zgetrs_64
     call up(0, hAp, dA, pA, Abytes)
@@ -583,7 +559,8 @@ contains
     end if
   end subroutine check_info
 
-  ! got must match ref within tol times the largest entry of ref (at least 1)
+  ! got must match ref within tol times the largest entry of ref (at least 1).
+  ! Written so that a NaN also fails.
   subroutine expect(got, ref, cnt, tol, what)
     integer, intent(in) :: cnt
     complex(c_double), intent(in) :: got(cnt), ref(cnt)
@@ -593,21 +570,24 @@ contains
     integer :: i
     scale = max(1.0_c_double, maxval(abs(ref)))
     do i = 1, cnt
-      if (abs(got(i) - ref(i)) > tol * scale) then
+      if (.not. (abs(got(i) - ref(i)) <= tol * scale)) then
         write(*,*) "FAILED! ", what, " entry ", i, " got ", got(i), " expected ", ref(i)
         call exit(1)
       end if
     end do
   end subroutine expect
 
-  ! Entry 1 is the matrix below, entry 2 the same plus 2 on the diagonal.
-  ! The complex precisions add an imaginary part. Ao is the matrix A these
-  ! inputs stand for.
-  subroutine make_a(Aref, Ao, cplx)
+  ! LU factors as getrf stores them: unit L strictly below the diagonal, U on and
+  ! above. Entry 1 is the U below, entry 2 the same plus 2 on the diagonal, each
+  ! with its own L and its own pivots, (2, 2, 3) and (1, 3, 3). The complex precisions
+  ! add an imaginary part. Ao is the matrix A = P * L * U these inputs stand for,
+  ! P applying the interchanges of ipiv in reverse order.
+  subroutine make_a(Aref, Ao, piv, cplx)
     complex(c_double), intent(out) :: Aref(lda,n,nbatch), Ao(n,n,nbatch)
+    integer(c_int64_t), intent(out) :: piv(n*nbatch)
     logical, intent(in) :: cplx
-    complex(c_double) :: U(n,n), D(n,n), row(n)
-    integer :: i, j, k
+    complex(c_double) :: L(n,n), U(n,n), row(n)
+    integer :: i, j, k, p
     Aref = (0.0_c_double, 0.0_c_double)
     Aref(1:3,1:3,1) = reshape([ &
         4.0_c_double, 0.0_c_double, 0.0_c_double, 1.0_c_double, 3.0_c_double, 0.0_c_double, &
@@ -623,15 +603,28 @@ contains
     do i = 1, n
       Aref(i,i,2) = Aref(i,i,2) + 2.0_c_double
     end do
+    Aref(2,1,1) = 0.5_c_double
+    Aref(3,1,1) = -0.25_c_double
+    Aref(3,2,1) = 0.5_c_double
+    Aref(2,1,2) = -0.5_c_double
+    Aref(3,1,2) = 0.75_c_double
+    Aref(3,2,2) = -0.25_c_double
+    piv = [2_c_int64_t, 2_c_int64_t, 3_c_int64_t, 1_c_int64_t, 3_c_int64_t, 3_c_int64_t]
     do k = 1, nbatch
-      ! L = I, U = upper triangle, ipiv = (2, 2, 3): A = P * U with rows 1 and 2 swapped
-      Ao(:,:,k) = (0.0_c_double, 0.0_c_double)
+      L = (0.0_c_double, 0.0_c_double)
+      U = (0.0_c_double, 0.0_c_double)
       do j = 1, n
-        Ao(1:j,j,k) = Aref(1:j,j,k)
+        L(j,j) = (1.0_c_double, 0.0_c_double)
+        L(j+1:n,j) = Aref(j+1:n,j,k)
+        U(1:j,j) = Aref(1:j,j,k)
       end do
-      row = Ao(1,:,k)
-      Ao(1,:,k) = Ao(2,:,k)
-      Ao(2,:,k) = row
+      Ao(:,:,k) = matmul(L, U)
+      do i = n, 1, -1
+        p = int(piv((k - 1) * n + i))
+        row = Ao(i,:,k)
+        Ao(i,:,k) = Ao(p,:,k)
+        Ao(p,:,k) = row
+      end do
     end do
   end subroutine make_a
 

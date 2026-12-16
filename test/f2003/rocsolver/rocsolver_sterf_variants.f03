@@ -80,6 +80,7 @@ contains
     hE = 1
     call hipCheck(hipMemcpy(dD, c_loc(hD(1,1)), int(n, c_size_t) * 4 * nbatch, hipMemcpyHostToDevice))
     call hipCheck(hipMemcpy(dE, c_loc(hE(1,1)), int(n, c_size_t) * 4 * nbatch, hipMemcpyHostToDevice))
+    call poison(dInfo, 8_c_size_t * nbatch)
     call rocsolverCheck(rocsolver_ssterf(handle, n, dD, dE, dInfo))
     call check_info(dInfo, 1, .false., "rocsolver_ssterf")
     call hipCheck(hipMemcpy(c_loc(hD(1,1)), dD, int(n, c_size_t) * 4 * nbatch, hipMemcpyDeviceToHost))
@@ -148,6 +149,14 @@ contains
     call hipCheck(hipFree(dArr))
   end subroutine freeptrs
 
+  ! Fill an output buffer with 0xFF bytes before a call (NaN for floats, -1 for
+  ! integers), so a call that does not write it cannot pass on stale results
+  subroutine poison(d, bytes)
+    type(c_ptr), intent(in) :: d
+    integer(c_size_t), intent(in) :: bytes
+    call hipCheck(hipMemset(d, 255, bytes))
+  end subroutine poison
+
   ! Read cnt integers (int32, or int64 for the _64 routines) from the device
   subroutine get_ints(d, cnt, is64, vals)
     type(c_ptr), intent(in) :: d
@@ -206,7 +215,7 @@ contains
     integer :: i
     scale = max(1.0_c_double, maxval(abs(ref)))
     do i = 1, cnt
-      if (abs(got(i) - ref(i)) > tol * scale) then
+      if (.not. (abs(got(i) - ref(i)) <= tol * scale)) then
         write(*,*) "FAILED! ", what, " entry ", i, " got ", got(i), " expected ", ref(i)
         call exit(1)
       end if
