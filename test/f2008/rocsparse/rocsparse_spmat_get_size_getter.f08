@@ -34,6 +34,10 @@
 ! rocsparse_csr_get hands back the three device
 ! arrays as type(c_ptr) outputs. Every output is primed with a sentinel so a
 ! getter that does not write cannot pass.
+!
+! f2008 style: the descriptor getters have no array overloads, so the Fortran
+! 2008 part is the device storage: Fortran pointer arrays allocated with
+! hipMalloc(source=...), handed to the descriptor with c_loc.
 !!!!!!!!!!!!!!
 !
 program rocsparse_spmat_get_size_getter
@@ -43,10 +47,11 @@ program rocsparse_spmat_get_size_getter
   use hipfort_rocsparse
   implicit none
   integer(c_int64_t), parameter :: m = 3, n = 4, nnz = 5
-  integer(c_int), target :: hRowPtr(m+1) = (/0, 2, 3, 5/)
-  integer(c_int), target :: hColInd(nnz) = (/0, 3, 1, 0, 2/)
-  real(c_double), target :: hVal(nnz) = (/1.0d0, 2.0d0, 3.0d0, 4.0d0, 5.0d0/)
-  type(c_ptr) :: dRowPtr = c_null_ptr, dColInd = c_null_ptr, dVal = c_null_ptr
+  integer(c_int) :: hRowPtr(m+1) = (/0, 2, 3, 5/)
+  integer(c_int) :: hColInd(nnz) = (/0, 3, 1, 0, 2/)
+  real(c_double) :: hVal(nnz) = (/1.0d0, 2.0d0, 3.0d0, 4.0d0, 5.0d0/)
+  integer(c_int), pointer :: dRowPtr(:), dColInd(:)
+  real(c_double), pointer :: dVal(:)
   type(c_ptr) :: descr = c_null_ptr
   type(c_ptr) :: pRowPtr, pColInd, pVal
   integer(c_int64_t) :: rows, cols, nnz_out
@@ -55,14 +60,11 @@ program rocsparse_spmat_get_size_getter
   integer(kind(rocsparse_datatype_f64_r)) :: dtype
   write(*,"(a)",advance="no") "-- Running test 'rocsparse_spmat_get_size_getter' (Fortran 2008 interfaces) - "
 
-  call hipCheck(hipMalloc(dRowPtr, int(size(hRowPtr)*4, c_size_t)))
-  call hipCheck(hipMalloc(dColInd, int(size(hColInd)*4, c_size_t)))
-  call hipCheck(hipMalloc(dVal,    int(size(hVal)*8, c_size_t)))
-  call hipCheck(hipMemcpy(dRowPtr, c_loc(hRowPtr), int(size(hRowPtr)*4, c_size_t), hipMemcpyHostToDevice))
-  call hipCheck(hipMemcpy(dColInd, c_loc(hColInd), int(size(hColInd)*4, c_size_t), hipMemcpyHostToDevice))
-  call hipCheck(hipMemcpy(dVal,    c_loc(hVal),    int(size(hVal)*8, c_size_t),    hipMemcpyHostToDevice))
+  call hipCheck(hipMalloc(dRowPtr, source=hRowPtr))
+  call hipCheck(hipMalloc(dColInd, source=hColInd))
+  call hipCheck(hipMalloc(dVal,    source=hVal))
 
-  call rocsparseCheck(rocsparse_create_csr_descr(descr, m, n, nnz, dRowPtr, dColInd, dVal, &
+  call rocsparseCheck(rocsparse_create_csr_descr(descr, m, n, nnz, c_loc(dRowPtr), c_loc(dColInd), c_loc(dVal), &
        rocsparse_indextype_i32, rocsparse_indextype_i32, rocsparse_index_base_zero, &
        rocsparse_datatype_f64_r))
 
@@ -86,8 +88,8 @@ program rocsparse_spmat_get_size_getter
       base /= rocsparse_index_base_zero .or. dtype /= rocsparse_datatype_f64_r) then
      write(*,*) "FAILED! csr_get enums = ", row_type, col_type, base, dtype; call exit(1)
   end if
-  if (.not. (c_associated(pRowPtr, dRowPtr) .and. c_associated(pColInd, dColInd) &
-             .and. c_associated(pVal, dVal))) then
+  if (.not. (c_associated(pRowPtr, c_loc(dRowPtr)) .and. c_associated(pColInd, c_loc(dColInd)) &
+             .and. c_associated(pVal, c_loc(dVal)))) then
      write(*,*) "FAILED! csr_get did not return the descriptor's device arrays"; call exit(1)
   end if
 

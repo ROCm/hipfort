@@ -78,15 +78,16 @@ program rocsparse_dgebsr2gebsc_buffer_size_host
   call hipCheck(hipMalloc(dRowInd, mold=hRowInd))
   call rocsparseCheck(rocsparse_create_handle(handle))
 
-  ! Host size_t output through the array overload.
-  buffer_size = 0
+  ! Host size_t output through the array overload. Start from the sentinel -1
+  ! so a size the library never wrote is caught; zero is a legal workspace size.
+  buffer_size = -1
   call rocsparseCheck(rocsparse_dgebsr2gebsc_buffer_size(handle, mb, nb, nnzb, &
        dVal, dRowPtr, dColInd, rbd, cbd, buffer_size))
-  if (buffer_size <= 0) then
-     write(*,*) "FAILED! buffer_size = ", buffer_size, " (expected > 0)"; call exit(1)
+  if (buffer_size < 0) then
+     write(*,*) "FAILED! buffer_size = ", buffer_size, " (not written, expected >= 0)"; call exit(1)
   end if
 
-  call hipCheck(hipMalloc(dBuf, buffer_size))
+  call hipCheck(hipMalloc(dBuf, max(buffer_size, 1_c_size_t)))
   call rocsparseCheck(rocsparse_dgebsr2gebsc(handle, mb, nb, nnzb, dVal, dRowPtr, dColInd, &
        rbd, cbd, dBscVal, dRowInd, dColPtr, rocsparse_action_numeric, &
        rocsparse_index_base_zero, dBuf))
