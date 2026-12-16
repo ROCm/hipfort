@@ -24,9 +24,10 @@
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 
 ! Calls every precision and form of hipblasXtrtri (s, d, c, z; plain, batched,
-! strided batched): invA := inv(A) for a 3 x 3 upper triangular non-unit
-! matrix whose diagonal is 1 or 2 (junk below the diagonal), and checks the
-! upper triangle of invA against a host back substitution.
+! strided batched): invA := inv(A) for a 3 x 3 unit upper triangular matrix
+! (junk below the diagonal, and 2 or 3 stored on the diagonal, which must not be
+! read), and checks the strict upper triangle of invA against a host back
+! substitution.
 
 program trtri_variants
 
@@ -85,7 +86,7 @@ contains
           if (i < j) then
             h_A(i+(j-1)*3,b) = real(i+j-b, wp)
           else if (i == j) then
-            h_A(i+(j-1)*3,b) = real(1+mod(i+b,2), wp)
+            h_A(i+(j-1)*3,b) = real(2+mod(i+b,2), wp)
           else
             h_A(i+(j-1)*3,b) = real(99, wp)
           end if
@@ -102,6 +103,8 @@ contains
         do i = 1, j
           S2(i,j) = h_A(i+(j-1)*3,b)
         end do
+        ! unit diagonal: the stored 2 or 3 must not be read
+        S2(j,j) = 1
       end do
       ! Columns of inv(A) by back substitution on the identity
       do j = 1, 3
@@ -115,8 +118,8 @@ contains
         end do
         do i = 1, 3
           e_inv(i+(j-1)*3,b) = z(i)
-          ! only the upper triangle of invA is defined
-          if (i > j) k_inv(i+(j-1)*3,b) = .false.
+          ! only the strict upper triangle of invA is defined (unit diagonal)
+          if (i >= j) k_inv(i+(j-1)*3,b) = .false.
         end do
       end do
     end do
@@ -154,14 +157,14 @@ contains
 
       select case (f)
       case (1)
-        call hipblasCheck(hipblasStrtri(handle, HIPBLAS_FILL_MODE_UPPER, HIPBLAS_DIAG_NON_UNIT, 3, d_A, &
+        call hipblasCheck(hipblasStrtri(handle, HIPBLAS_FILL_MODE_UPPER, HIPBLAS_DIAG_UNIT, 3, d_A, &
              3, d_inv, 3))
       case (2)
-        call hipblasCheck(hipblasStrtriBatched(handle, HIPBLAS_FILL_MODE_UPPER, HIPBLAS_DIAG_NON_UNIT, &
+        call hipblasCheck(hipblasStrtriBatched(handle, HIPBLAS_FILL_MODE_UPPER, HIPBLAS_DIAG_UNIT, &
              3, d_A_p, 3, d_inv_p, 3, batch_count))
       case (3)
         call hipblasCheck(hipblasStrtriStridedBatched(handle, HIPBLAS_FILL_MODE_UPPER, &
-             HIPBLAS_DIAG_NON_UNIT, 3, d_A, 3, 9_c_int64_t, d_inv, 3, 9_c_int64_t, batch_count))
+             HIPBLAS_DIAG_UNIT, 3, d_A, 3, 9_c_int64_t, d_inv, 3, 9_c_int64_t, batch_count))
       end select
       call hipCheck(hipDeviceSynchronize())
 
@@ -229,7 +232,7 @@ contains
           if (i < j) then
             h_A(i+(j-1)*3,b) = real(i+j-b, wp)
           else if (i == j) then
-            h_A(i+(j-1)*3,b) = real(1+mod(i+b,2), wp)
+            h_A(i+(j-1)*3,b) = real(2+mod(i+b,2), wp)
           else
             h_A(i+(j-1)*3,b) = real(99, wp)
           end if
@@ -246,6 +249,8 @@ contains
         do i = 1, j
           S2(i,j) = h_A(i+(j-1)*3,b)
         end do
+        ! unit diagonal: the stored 2 or 3 must not be read
+        S2(j,j) = 1
       end do
       ! Columns of inv(A) by back substitution on the identity
       do j = 1, 3
@@ -259,8 +264,8 @@ contains
         end do
         do i = 1, 3
           e_inv(i+(j-1)*3,b) = z(i)
-          ! only the upper triangle of invA is defined
-          if (i > j) k_inv(i+(j-1)*3,b) = .false.
+          ! only the strict upper triangle of invA is defined (unit diagonal)
+          if (i >= j) k_inv(i+(j-1)*3,b) = .false.
         end do
       end do
     end do
@@ -298,14 +303,14 @@ contains
 
       select case (f)
       case (1)
-        call hipblasCheck(hipblasDtrtri(handle, HIPBLAS_FILL_MODE_UPPER, HIPBLAS_DIAG_NON_UNIT, 3, d_A, &
+        call hipblasCheck(hipblasDtrtri(handle, HIPBLAS_FILL_MODE_UPPER, HIPBLAS_DIAG_UNIT, 3, d_A, &
              3, d_inv, 3))
       case (2)
-        call hipblasCheck(hipblasDtrtriBatched(handle, HIPBLAS_FILL_MODE_UPPER, HIPBLAS_DIAG_NON_UNIT, &
+        call hipblasCheck(hipblasDtrtriBatched(handle, HIPBLAS_FILL_MODE_UPPER, HIPBLAS_DIAG_UNIT, &
              3, d_A_p, 3, d_inv_p, 3, batch_count))
       case (3)
         call hipblasCheck(hipblasDtrtriStridedBatched(handle, HIPBLAS_FILL_MODE_UPPER, &
-             HIPBLAS_DIAG_NON_UNIT, 3, d_A, 3, 9_c_int64_t, d_inv, 3, 9_c_int64_t, batch_count))
+             HIPBLAS_DIAG_UNIT, 3, d_A, 3, 9_c_int64_t, d_inv, 3, 9_c_int64_t, batch_count))
       end select
       call hipCheck(hipDeviceSynchronize())
 
@@ -373,7 +378,7 @@ contains
           if (i < j) then
             h_A(i+(j-1)*3,b) = cmplx(i+j-b, 1, wp)
           else if (i == j) then
-            h_A(i+(j-1)*3,b) = cmplx(1+mod(i+b,2), 0, wp)
+            h_A(i+(j-1)*3,b) = cmplx(2+mod(i+b,2), 0, wp)
           else
             h_A(i+(j-1)*3,b) = cmplx(99, -99, wp)
           end if
@@ -390,6 +395,8 @@ contains
         do i = 1, j
           S2(i,j) = h_A(i+(j-1)*3,b)
         end do
+        ! unit diagonal: the stored 2 or 3 must not be read
+        S2(j,j) = 1
       end do
       ! Columns of inv(A) by back substitution on the identity
       do j = 1, 3
@@ -403,8 +410,8 @@ contains
         end do
         do i = 1, 3
           e_inv(i+(j-1)*3,b) = z(i)
-          ! only the upper triangle of invA is defined
-          if (i > j) k_inv(i+(j-1)*3,b) = .false.
+          ! only the strict upper triangle of invA is defined (unit diagonal)
+          if (i >= j) k_inv(i+(j-1)*3,b) = .false.
         end do
       end do
     end do
@@ -442,14 +449,14 @@ contains
 
       select case (f)
       case (1)
-        call hipblasCheck(hipblasCtrtri(handle, HIPBLAS_FILL_MODE_UPPER, HIPBLAS_DIAG_NON_UNIT, 3, d_A, &
+        call hipblasCheck(hipblasCtrtri(handle, HIPBLAS_FILL_MODE_UPPER, HIPBLAS_DIAG_UNIT, 3, d_A, &
              3, d_inv, 3))
       case (2)
-        call hipblasCheck(hipblasCtrtriBatched(handle, HIPBLAS_FILL_MODE_UPPER, HIPBLAS_DIAG_NON_UNIT, &
+        call hipblasCheck(hipblasCtrtriBatched(handle, HIPBLAS_FILL_MODE_UPPER, HIPBLAS_DIAG_UNIT, &
              3, d_A_p, 3, d_inv_p, 3, batch_count))
       case (3)
         call hipblasCheck(hipblasCtrtriStridedBatched(handle, HIPBLAS_FILL_MODE_UPPER, &
-             HIPBLAS_DIAG_NON_UNIT, 3, d_A, 3, 9_c_int64_t, d_inv, 3, 9_c_int64_t, batch_count))
+             HIPBLAS_DIAG_UNIT, 3, d_A, 3, 9_c_int64_t, d_inv, 3, 9_c_int64_t, batch_count))
       end select
       call hipCheck(hipDeviceSynchronize())
 
@@ -517,7 +524,7 @@ contains
           if (i < j) then
             h_A(i+(j-1)*3,b) = cmplx(i+j-b, 1, wp)
           else if (i == j) then
-            h_A(i+(j-1)*3,b) = cmplx(1+mod(i+b,2), 0, wp)
+            h_A(i+(j-1)*3,b) = cmplx(2+mod(i+b,2), 0, wp)
           else
             h_A(i+(j-1)*3,b) = cmplx(99, -99, wp)
           end if
@@ -534,6 +541,8 @@ contains
         do i = 1, j
           S2(i,j) = h_A(i+(j-1)*3,b)
         end do
+        ! unit diagonal: the stored 2 or 3 must not be read
+        S2(j,j) = 1
       end do
       ! Columns of inv(A) by back substitution on the identity
       do j = 1, 3
@@ -547,8 +556,8 @@ contains
         end do
         do i = 1, 3
           e_inv(i+(j-1)*3,b) = z(i)
-          ! only the upper triangle of invA is defined
-          if (i > j) k_inv(i+(j-1)*3,b) = .false.
+          ! only the strict upper triangle of invA is defined (unit diagonal)
+          if (i >= j) k_inv(i+(j-1)*3,b) = .false.
         end do
       end do
     end do
@@ -586,14 +595,14 @@ contains
 
       select case (f)
       case (1)
-        call hipblasCheck(hipblasZtrtri(handle, HIPBLAS_FILL_MODE_UPPER, HIPBLAS_DIAG_NON_UNIT, 3, d_A, &
+        call hipblasCheck(hipblasZtrtri(handle, HIPBLAS_FILL_MODE_UPPER, HIPBLAS_DIAG_UNIT, 3, d_A, &
              3, d_inv, 3))
       case (2)
-        call hipblasCheck(hipblasZtrtriBatched(handle, HIPBLAS_FILL_MODE_UPPER, HIPBLAS_DIAG_NON_UNIT, &
+        call hipblasCheck(hipblasZtrtriBatched(handle, HIPBLAS_FILL_MODE_UPPER, HIPBLAS_DIAG_UNIT, &
              3, d_A_p, 3, d_inv_p, 3, batch_count))
       case (3)
         call hipblasCheck(hipblasZtrtriStridedBatched(handle, HIPBLAS_FILL_MODE_UPPER, &
-             HIPBLAS_DIAG_NON_UNIT, 3, d_A, 3, 9_c_int64_t, d_inv, 3, 9_c_int64_t, batch_count))
+             HIPBLAS_DIAG_UNIT, 3, d_A, 3, 9_c_int64_t, d_inv, 3, 9_c_int64_t, batch_count))
       end select
       call hipCheck(hipDeviceSynchronize())
 

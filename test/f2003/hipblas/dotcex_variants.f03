@@ -80,7 +80,7 @@ contains
     ! Input data (distinct per batch entry) and the expected results
     do b = 1, batch_count
       do i = 1, 4
-        h_x(i,b) = cmplx(i, 1-b, wp)
+        h_x(i,b) = cmplx(i, b, wp)
       end do
       do i = 1, 4
         h_y(i,b) = cmplx(b, i, wp)

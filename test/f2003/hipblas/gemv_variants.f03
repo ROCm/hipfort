@@ -25,7 +25,9 @@
 
 ! Checks y := alpha*A*x + beta*y (no transpose) for the s/d/c/z gemv routines,
 ! their ILP64 _64 forms and the batched and strided batched forms, with nb = 3
-! problems of a 3 x 2 matrix A of small integers.
+! problems of a 3 x 2 matrix A of small integers stored with lda = 4 (junk in
+! the padding row) and x, y read with stride 2 (the gaps of y must be left
+! untouched).
 program gemv_variants
 
   use iso_c_binding
@@ -58,8 +60,8 @@ contains
   subroutine run_s()
     integer(c_int), parameter :: m = 3
     integer(c_int), parameter :: n = 2
-    integer(c_int), parameter :: lda = 3
-    integer(c_int), parameter :: inc = 1
+    integer(c_int), parameter :: lda = 4
+    integer(c_int), parameter :: inc = 2
     integer(c_int64_t), parameter :: m_64 = m, n_64 = n, lda_64 = lda, inc_64 = inc
     integer, parameter :: ns_a = 8
     integer(c_int64_t), parameter :: st_a = ns_a
@@ -86,7 +88,8 @@ contains
     character(len=48) :: label
     integer :: i, j, l, r, b
 
-    v_a = (0.0_c_double, 0.0_c_double)
+    ! junk in the padding row of A (lda > m)
+    v_a = cmplx(77, -77*im, c_double)
     v_x = (0.0_c_double, 0.0_c_double)
     v_y = (0.0_c_double, 0.0_c_double)
     do b = 0, nb-1
@@ -94,10 +97,10 @@ contains
         do i = 1, m
           v_a(i+(j-1)*lda,b) = cmplx(i + j - 1 + b, im*(i - j), c_double)
         end do
-        v_x(j,b) = cmplx(j, -im*b, c_double)
+        v_x(1+(j-1)*inc,b) = cmplx(j, -im*b, c_double)
       end do
       do i = 1, m
-        v_y(i,b) = cmplx(b + 1, im, c_double)
+        v_y(1+(i-1)*inc,b) = cmplx(b + 1, im, c_double)
       end do
     end do
     va_alpha = cmplx(2, im, c_double)
@@ -109,7 +112,8 @@ contains
     e_y = v_y
     do b = 0, nb-1
       do i = 1, m
-        e_y(i,b) = va_alpha*sum(v_a(i:i+(n-1)*lda:lda,b)*v_x(1:n,b)) + va_beta*v_y(i,b)
+        e_y(1+(i-1)*inc,b) = va_alpha*sum(v_a(i:i+(n-1)*lda:lda,b)*v_x(1:1+(n-1)*inc:inc,b)) &
+            + va_beta*v_y(1+(i-1)*inc,b)
       end do
     end do
 
@@ -201,8 +205,8 @@ contains
   subroutine run_d()
     integer(c_int), parameter :: m = 3
     integer(c_int), parameter :: n = 2
-    integer(c_int), parameter :: lda = 3
-    integer(c_int), parameter :: inc = 1
+    integer(c_int), parameter :: lda = 4
+    integer(c_int), parameter :: inc = 2
     integer(c_int64_t), parameter :: m_64 = m, n_64 = n, lda_64 = lda, inc_64 = inc
     integer, parameter :: ns_a = 8
     integer(c_int64_t), parameter :: st_a = ns_a
@@ -229,7 +233,8 @@ contains
     character(len=48) :: label
     integer :: i, j, l, r, b
 
-    v_a = (0.0_c_double, 0.0_c_double)
+    ! junk in the padding row of A (lda > m)
+    v_a = cmplx(77, -77*im, c_double)
     v_x = (0.0_c_double, 0.0_c_double)
     v_y = (0.0_c_double, 0.0_c_double)
     do b = 0, nb-1
@@ -237,10 +242,10 @@ contains
         do i = 1, m
           v_a(i+(j-1)*lda,b) = cmplx(i + j - 1 + b, im*(i - j), c_double)
         end do
-        v_x(j,b) = cmplx(j, -im*b, c_double)
+        v_x(1+(j-1)*inc,b) = cmplx(j, -im*b, c_double)
       end do
       do i = 1, m
-        v_y(i,b) = cmplx(b + 1, im, c_double)
+        v_y(1+(i-1)*inc,b) = cmplx(b + 1, im, c_double)
       end do
     end do
     va_alpha = cmplx(2, im, c_double)
@@ -252,7 +257,8 @@ contains
     e_y = v_y
     do b = 0, nb-1
       do i = 1, m
-        e_y(i,b) = va_alpha*sum(v_a(i:i+(n-1)*lda:lda,b)*v_x(1:n,b)) + va_beta*v_y(i,b)
+        e_y(1+(i-1)*inc,b) = va_alpha*sum(v_a(i:i+(n-1)*lda:lda,b)*v_x(1:1+(n-1)*inc:inc,b)) &
+            + va_beta*v_y(1+(i-1)*inc,b)
       end do
     end do
 
@@ -344,8 +350,8 @@ contains
   subroutine run_c()
     integer(c_int), parameter :: m = 3
     integer(c_int), parameter :: n = 2
-    integer(c_int), parameter :: lda = 3
-    integer(c_int), parameter :: inc = 1
+    integer(c_int), parameter :: lda = 4
+    integer(c_int), parameter :: inc = 2
     integer(c_int64_t), parameter :: m_64 = m, n_64 = n, lda_64 = lda, inc_64 = inc
     integer, parameter :: ns_a = 8
     integer(c_int64_t), parameter :: st_a = ns_a
@@ -372,7 +378,8 @@ contains
     character(len=48) :: label
     integer :: i, j, l, r, b
 
-    v_a = (0.0_c_double, 0.0_c_double)
+    ! junk in the padding row of A (lda > m)
+    v_a = cmplx(77, -77*im, c_double)
     v_x = (0.0_c_double, 0.0_c_double)
     v_y = (0.0_c_double, 0.0_c_double)
     do b = 0, nb-1
@@ -380,10 +387,10 @@ contains
         do i = 1, m
           v_a(i+(j-1)*lda,b) = cmplx(i + j - 1 + b, im*(i - j), c_double)
         end do
-        v_x(j,b) = cmplx(j, -im*b, c_double)
+        v_x(1+(j-1)*inc,b) = cmplx(j, -im*b, c_double)
       end do
       do i = 1, m
-        v_y(i,b) = cmplx(b + 1, im, c_double)
+        v_y(1+(i-1)*inc,b) = cmplx(b + 1, im, c_double)
       end do
     end do
     va_alpha = cmplx(2, im, c_double)
@@ -395,7 +402,8 @@ contains
     e_y = v_y
     do b = 0, nb-1
       do i = 1, m
-        e_y(i,b) = va_alpha*sum(v_a(i:i+(n-1)*lda:lda,b)*v_x(1:n,b)) + va_beta*v_y(i,b)
+        e_y(1+(i-1)*inc,b) = va_alpha*sum(v_a(i:i+(n-1)*lda:lda,b)*v_x(1:1+(n-1)*inc:inc,b)) &
+            + va_beta*v_y(1+(i-1)*inc,b)
       end do
     end do
 
@@ -487,8 +495,8 @@ contains
   subroutine run_z()
     integer(c_int), parameter :: m = 3
     integer(c_int), parameter :: n = 2
-    integer(c_int), parameter :: lda = 3
-    integer(c_int), parameter :: inc = 1
+    integer(c_int), parameter :: lda = 4
+    integer(c_int), parameter :: inc = 2
     integer(c_int64_t), parameter :: m_64 = m, n_64 = n, lda_64 = lda, inc_64 = inc
     integer, parameter :: ns_a = 8
     integer(c_int64_t), parameter :: st_a = ns_a
@@ -515,7 +523,8 @@ contains
     character(len=48) :: label
     integer :: i, j, l, r, b
 
-    v_a = (0.0_c_double, 0.0_c_double)
+    ! junk in the padding row of A (lda > m)
+    v_a = cmplx(77, -77*im, c_double)
     v_x = (0.0_c_double, 0.0_c_double)
     v_y = (0.0_c_double, 0.0_c_double)
     do b = 0, nb-1
@@ -523,10 +532,10 @@ contains
         do i = 1, m
           v_a(i+(j-1)*lda,b) = cmplx(i + j - 1 + b, im*(i - j), c_double)
         end do
-        v_x(j,b) = cmplx(j, -im*b, c_double)
+        v_x(1+(j-1)*inc,b) = cmplx(j, -im*b, c_double)
       end do
       do i = 1, m
-        v_y(i,b) = cmplx(b + 1, im, c_double)
+        v_y(1+(i-1)*inc,b) = cmplx(b + 1, im, c_double)
       end do
     end do
     va_alpha = cmplx(2, im, c_double)
@@ -538,7 +547,8 @@ contains
     e_y = v_y
     do b = 0, nb-1
       do i = 1, m
-        e_y(i,b) = va_alpha*sum(v_a(i:i+(n-1)*lda:lda,b)*v_x(1:n,b)) + va_beta*v_y(i,b)
+        e_y(1+(i-1)*inc,b) = va_alpha*sum(v_a(i:i+(n-1)*lda:lda,b)*v_x(1:1+(n-1)*inc:inc,b)) &
+            + va_beta*v_y(1+(i-1)*inc,b)
       end do
     end do
 

@@ -24,9 +24,10 @@
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 
 ! Calls every precision and form of hipblasXhemm (c, z; plain, _64, batched,
-! batched_64, strided batched, strided batched_64) on 3 x 3 matrices,
-! C := alpha*A*B + beta*C with A Hermitian (left side, upper triangle stored,
-! junk below), and checks C on the host.
+! batched_64, strided batched, strided batched_64) with m = 3, n = 2,
+! C := alpha*A*B + beta*C with A Hermitian 3 x 3 (left side, upper triangle
+! stored, junk below) and B, C 3 x 2 with ldb = ldc = 4, and checks all of C on
+! the host (the padding must be left untouched).
 
 program hemm_variants
 
@@ -118,7 +119,10 @@ contains
           if (i < j) S2(j,i) = conjg(h_A(i+(j-1)*3,b))
         end do
       end do
-      e_C(:,b) = reshape(alpha*matmul(S2, reshape(h_B(:,b), [3,3])) + beta*reshape(h_C(:,b), [3,3]), [9])
+      ! B and C are 3 x 2 with ldb = ldc = 4: the padding of C must be left untouched
+      do j = 1, 2
+        e_C(1+(j-1)*4:3+(j-1)*4,b) = alpha*matmul(S2, h_B(1+(j-1)*4:3+(j-1)*4,b)) + beta*h_C(1+(j-1)*4:3+(j-1)*4,b)
+      end do
     end do
 
     ! One strided buffer per operand, plus one buffer per batch entry and a
@@ -167,27 +171,27 @@ contains
 
       select case (f)
       case (1)
-        call hipblasCheck(hipblasChemm(handle, HIPBLAS_SIDE_LEFT, HIPBLAS_FILL_MODE_UPPER, 3, 3, &
-             c_loc(alpha), d_A, 3, d_B, 3, c_loc(beta), d_C, 3))
+        call hipblasCheck(hipblasChemm(handle, HIPBLAS_SIDE_LEFT, HIPBLAS_FILL_MODE_UPPER, 3, 2, &
+             c_loc(alpha), d_A, 3, d_B, 4, c_loc(beta), d_C, 4))
       case (2)
         call hipblasCheck(hipblasChemm_64(handle, HIPBLAS_SIDE_LEFT, HIPBLAS_FILL_MODE_UPPER, &
-             3_c_int64_t, 3_c_int64_t, c_loc(alpha), d_A, 3_c_int64_t, d_B, 3_c_int64_t, c_loc(beta), &
-             d_C, 3_c_int64_t))
+             3_c_int64_t, 2_c_int64_t, c_loc(alpha), d_A, 3_c_int64_t, d_B, 4_c_int64_t, c_loc(beta), &
+             d_C, 4_c_int64_t))
       case (3)
-        call hipblasCheck(hipblasChemmBatched(handle, HIPBLAS_SIDE_LEFT, HIPBLAS_FILL_MODE_UPPER, 3, 3, &
-             c_loc(alpha), d_A_p, 3, d_B_p, 3, c_loc(beta), d_C_p, 3, batch_count))
+        call hipblasCheck(hipblasChemmBatched(handle, HIPBLAS_SIDE_LEFT, HIPBLAS_FILL_MODE_UPPER, 3, 2, &
+             c_loc(alpha), d_A_p, 3, d_B_p, 4, c_loc(beta), d_C_p, 4, batch_count))
       case (4)
         call hipblasCheck(hipblasChemmBatched_64(handle, HIPBLAS_SIDE_LEFT, HIPBLAS_FILL_MODE_UPPER, &
-             3_c_int64_t, 3_c_int64_t, c_loc(alpha), d_A_p, 3_c_int64_t, d_B_p, 3_c_int64_t, &
-             c_loc(beta), d_C_p, 3_c_int64_t, int(batch_count,c_int64_t)))
+             3_c_int64_t, 2_c_int64_t, c_loc(alpha), d_A_p, 3_c_int64_t, d_B_p, 4_c_int64_t, &
+             c_loc(beta), d_C_p, 4_c_int64_t, int(batch_count,c_int64_t)))
       case (5)
         call hipblasCheck(hipblasChemmStridedBatched(handle, HIPBLAS_SIDE_LEFT, HIPBLAS_FILL_MODE_UPPER, &
-             3, 3, c_loc(alpha), d_A, 3, 9_c_int64_t, d_B, 3, 9_c_int64_t, c_loc(beta), d_C, 3, &
+             3, 2, c_loc(alpha), d_A, 3, 9_c_int64_t, d_B, 4, 9_c_int64_t, c_loc(beta), d_C, 4, &
              9_c_int64_t, batch_count))
       case (6)
         call hipblasCheck(hipblasChemmStridedBatched_64(handle, HIPBLAS_SIDE_LEFT, &
-             HIPBLAS_FILL_MODE_UPPER, 3_c_int64_t, 3_c_int64_t, c_loc(alpha), d_A, 3_c_int64_t, &
-             9_c_int64_t, d_B, 3_c_int64_t, 9_c_int64_t, c_loc(beta), d_C, 3_c_int64_t, 9_c_int64_t, &
+             HIPBLAS_FILL_MODE_UPPER, 3_c_int64_t, 2_c_int64_t, c_loc(alpha), d_A, 3_c_int64_t, &
+             9_c_int64_t, d_B, 4_c_int64_t, 9_c_int64_t, c_loc(beta), d_C, 4_c_int64_t, 9_c_int64_t, &
              int(batch_count,c_int64_t)))
       end select
       call hipCheck(hipDeviceSynchronize())
@@ -296,7 +300,10 @@ contains
           if (i < j) S2(j,i) = conjg(h_A(i+(j-1)*3,b))
         end do
       end do
-      e_C(:,b) = reshape(alpha*matmul(S2, reshape(h_B(:,b), [3,3])) + beta*reshape(h_C(:,b), [3,3]), [9])
+      ! B and C are 3 x 2 with ldb = ldc = 4: the padding of C must be left untouched
+      do j = 1, 2
+        e_C(1+(j-1)*4:3+(j-1)*4,b) = alpha*matmul(S2, h_B(1+(j-1)*4:3+(j-1)*4,b)) + beta*h_C(1+(j-1)*4:3+(j-1)*4,b)
+      end do
     end do
 
     ! One strided buffer per operand, plus one buffer per batch entry and a
@@ -345,27 +352,27 @@ contains
 
       select case (f)
       case (1)
-        call hipblasCheck(hipblasZhemm(handle, HIPBLAS_SIDE_LEFT, HIPBLAS_FILL_MODE_UPPER, 3, 3, &
-             c_loc(alpha), d_A, 3, d_B, 3, c_loc(beta), d_C, 3))
+        call hipblasCheck(hipblasZhemm(handle, HIPBLAS_SIDE_LEFT, HIPBLAS_FILL_MODE_UPPER, 3, 2, &
+             c_loc(alpha), d_A, 3, d_B, 4, c_loc(beta), d_C, 4))
       case (2)
         call hipblasCheck(hipblasZhemm_64(handle, HIPBLAS_SIDE_LEFT, HIPBLAS_FILL_MODE_UPPER, &
-             3_c_int64_t, 3_c_int64_t, c_loc(alpha), d_A, 3_c_int64_t, d_B, 3_c_int64_t, c_loc(beta), &
-             d_C, 3_c_int64_t))
+             3_c_int64_t, 2_c_int64_t, c_loc(alpha), d_A, 3_c_int64_t, d_B, 4_c_int64_t, c_loc(beta), &
+             d_C, 4_c_int64_t))
       case (3)
-        call hipblasCheck(hipblasZhemmBatched(handle, HIPBLAS_SIDE_LEFT, HIPBLAS_FILL_MODE_UPPER, 3, 3, &
-             c_loc(alpha), d_A_p, 3, d_B_p, 3, c_loc(beta), d_C_p, 3, batch_count))
+        call hipblasCheck(hipblasZhemmBatched(handle, HIPBLAS_SIDE_LEFT, HIPBLAS_FILL_MODE_UPPER, 3, 2, &
+             c_loc(alpha), d_A_p, 3, d_B_p, 4, c_loc(beta), d_C_p, 4, batch_count))
       case (4)
         call hipblasCheck(hipblasZhemmBatched_64(handle, HIPBLAS_SIDE_LEFT, HIPBLAS_FILL_MODE_UPPER, &
-             3_c_int64_t, 3_c_int64_t, c_loc(alpha), d_A_p, 3_c_int64_t, d_B_p, 3_c_int64_t, &
-             c_loc(beta), d_C_p, 3_c_int64_t, int(batch_count,c_int64_t)))
+             3_c_int64_t, 2_c_int64_t, c_loc(alpha), d_A_p, 3_c_int64_t, d_B_p, 4_c_int64_t, &
+             c_loc(beta), d_C_p, 4_c_int64_t, int(batch_count,c_int64_t)))
       case (5)
         call hipblasCheck(hipblasZhemmStridedBatched(handle, HIPBLAS_SIDE_LEFT, HIPBLAS_FILL_MODE_UPPER, &
-             3, 3, c_loc(alpha), d_A, 3, 9_c_int64_t, d_B, 3, 9_c_int64_t, c_loc(beta), d_C, 3, &
+             3, 2, c_loc(alpha), d_A, 3, 9_c_int64_t, d_B, 4, 9_c_int64_t, c_loc(beta), d_C, 4, &
              9_c_int64_t, batch_count))
       case (6)
         call hipblasCheck(hipblasZhemmStridedBatched_64(handle, HIPBLAS_SIDE_LEFT, &
-             HIPBLAS_FILL_MODE_UPPER, 3_c_int64_t, 3_c_int64_t, c_loc(alpha), d_A, 3_c_int64_t, &
-             9_c_int64_t, d_B, 3_c_int64_t, 9_c_int64_t, c_loc(beta), d_C, 3_c_int64_t, 9_c_int64_t, &
+             HIPBLAS_FILL_MODE_UPPER, 3_c_int64_t, 2_c_int64_t, c_loc(alpha), d_A, 3_c_int64_t, &
+             9_c_int64_t, d_B, 4_c_int64_t, 9_c_int64_t, c_loc(beta), d_C, 4_c_int64_t, 9_c_int64_t, &
              int(batch_count,c_int64_t)))
       end select
       call hipCheck(hipDeviceSynchronize())

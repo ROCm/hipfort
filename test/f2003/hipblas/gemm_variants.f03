@@ -25,8 +25,9 @@
 
 ! Checks C := alpha*A*B + beta*C (no transpose) for the h/s/d/c/z gemm routines,
 ! their ILP64 _64 forms and the batched and strided batched forms, with nb = 3
-! problems of m = 3, n = 2, k = 4 and small integer data (exact in half precision,
-! whose values are passed as binary16 bit patterns).
+! problems of m = 3, n = 2, k = 4, lda = 4, ldb = 4, ldc = 5 and small integer
+! data (exact in half precision, whose values are passed as binary16 bit
+! patterns). The padding rows of C must be left untouched.
 program gemm_variants
 
   use iso_c_binding
@@ -61,9 +62,9 @@ contains
     integer(c_int), parameter :: m = 3
     integer(c_int), parameter :: n = 2
     integer(c_int), parameter :: k = 4
-    integer(c_int), parameter :: lda = 3
+    integer(c_int), parameter :: lda = 4
     integer(c_int), parameter :: ldb = 4
-    integer(c_int), parameter :: ldc = 3
+    integer(c_int), parameter :: ldc = 5
     integer(c_int64_t), parameter :: m_64 = m, n_64 = n, k_64 = k, lda_64 = lda, ldb_64 = ldb, ldc_64 = ldc
     integer, parameter :: ns_a = 16
     integer(c_int64_t), parameter :: st_a = ns_a
@@ -227,9 +228,9 @@ contains
     integer(c_int), parameter :: m = 3
     integer(c_int), parameter :: n = 2
     integer(c_int), parameter :: k = 4
-    integer(c_int), parameter :: lda = 3
+    integer(c_int), parameter :: lda = 4
     integer(c_int), parameter :: ldb = 4
-    integer(c_int), parameter :: ldc = 3
+    integer(c_int), parameter :: ldc = 5
     integer(c_int64_t), parameter :: m_64 = m, n_64 = n, k_64 = k, lda_64 = lda, ldb_64 = ldb, ldc_64 = ldc
     integer, parameter :: ns_a = 16
     integer(c_int64_t), parameter :: st_a = ns_a
@@ -351,9 +352,9 @@ contains
     integer(c_int), parameter :: m = 3
     integer(c_int), parameter :: n = 2
     integer(c_int), parameter :: k = 4
-    integer(c_int), parameter :: lda = 3
+    integer(c_int), parameter :: lda = 4
     integer(c_int), parameter :: ldb = 4
-    integer(c_int), parameter :: ldc = 3
+    integer(c_int), parameter :: ldc = 5
     integer(c_int64_t), parameter :: m_64 = m, n_64 = n, k_64 = k, lda_64 = lda, ldb_64 = ldb, ldc_64 = ldc
     integer, parameter :: ns_a = 16
     integer(c_int64_t), parameter :: st_a = ns_a
@@ -475,9 +476,9 @@ contains
     integer(c_int), parameter :: m = 3
     integer(c_int), parameter :: n = 2
     integer(c_int), parameter :: k = 4
-    integer(c_int), parameter :: lda = 3
+    integer(c_int), parameter :: lda = 4
     integer(c_int), parameter :: ldb = 4
-    integer(c_int), parameter :: ldc = 3
+    integer(c_int), parameter :: ldc = 5
     integer(c_int64_t), parameter :: m_64 = m, n_64 = n, k_64 = k, lda_64 = lda, ldb_64 = ldb, ldc_64 = ldc
     integer, parameter :: ns_a = 16
     integer(c_int64_t), parameter :: st_a = ns_a
@@ -599,9 +600,9 @@ contains
     integer(c_int), parameter :: m = 3
     integer(c_int), parameter :: n = 2
     integer(c_int), parameter :: k = 4
-    integer(c_int), parameter :: lda = 3
+    integer(c_int), parameter :: lda = 4
     integer(c_int), parameter :: ldb = 4
-    integer(c_int), parameter :: ldc = 3
+    integer(c_int), parameter :: ldc = 5
     integer(c_int64_t), parameter :: m_64 = m, n_64 = n, k_64 = k, lda_64 = lda, ldb_64 = ldb, ldc_64 = ldc
     integer, parameter :: ns_a = 16
     integer(c_int64_t), parameter :: st_a = ns_a

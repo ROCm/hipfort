@@ -24,10 +24,11 @@
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 
 ! Calls every precision and form of hipblasXgetrs (s, d, c, z; plain, batched,
-! strided batched) with n = 3, nrhs = 2. A holds the LU factors of an upper
-! triangular matrix (L = I, ipiv = 1, 2, 3), B = A*X_true is built on the host,
-! and the solution and the host info are checked. The batched form reads ipiv
-! as one contiguous array with stride n.
+! strided batched) with n = 3, nrhs = 2. A holds the LU factors (L = I, U upper
+! triangular) of P**T*U, with the row interchanges ipiv = 3, 3, 3 and 2, 2, 3 for
+! the two batch entries; B = P**T*U*X_true is built on the host by applying the
+! interchanges in reverse order, and the solution and the host info are checked.
+! The batched form reads ipiv as one contiguous array with stride n.
 
 program getrs_variants
 
@@ -97,7 +98,7 @@ contains
         end do
       end do
       do i = 1, 3
-        h_ipiv(i,b) = i
+        h_ipiv(i,b) = max(i, 4-b)
       end do
       S2 = reshape(h_A(:,b), [3,3])
       do j = 1, 2
@@ -106,6 +107,11 @@ contains
         end do
       end do
       h_B(:,b) = reshape(matmul(S2, X2), [6])
+      ! A is the LU factorization of P**T*U: undo the interchanges on the rows of B
+      do i = 3, 1, -1
+        l = h_ipiv(i,b)
+        if (l /= i) h_B([i,l,i+3,l+3],b) = h_B([l,i,l+3,i+3],b)
+      end do
     end do
     e_A = h_A
     e_ipiv = h_ipiv
@@ -246,7 +252,7 @@ contains
         end do
       end do
       do i = 1, 3
-        h_ipiv(i,b) = i
+        h_ipiv(i,b) = max(i, 4-b)
       end do
       S2 = reshape(h_A(:,b), [3,3])
       do j = 1, 2
@@ -255,6 +261,11 @@ contains
         end do
       end do
       h_B(:,b) = reshape(matmul(S2, X2), [6])
+      ! A is the LU factorization of P**T*U: undo the interchanges on the rows of B
+      do i = 3, 1, -1
+        l = h_ipiv(i,b)
+        if (l /= i) h_B([i,l,i+3,l+3],b) = h_B([l,i,l+3,i+3],b)
+      end do
     end do
     e_A = h_A
     e_ipiv = h_ipiv
@@ -395,7 +406,7 @@ contains
         end do
       end do
       do i = 1, 3
-        h_ipiv(i,b) = i
+        h_ipiv(i,b) = max(i, 4-b)
       end do
       S2 = reshape(h_A(:,b), [3,3])
       do j = 1, 2
@@ -404,6 +415,11 @@ contains
         end do
       end do
       h_B(:,b) = reshape(matmul(S2, X2), [6])
+      ! A is the LU factorization of P**T*U: undo the interchanges on the rows of B
+      do i = 3, 1, -1
+        l = h_ipiv(i,b)
+        if (l /= i) h_B([i,l,i+3,l+3],b) = h_B([l,i,l+3,i+3],b)
+      end do
     end do
     e_A = h_A
     e_ipiv = h_ipiv
@@ -544,7 +560,7 @@ contains
         end do
       end do
       do i = 1, 3
-        h_ipiv(i,b) = i
+        h_ipiv(i,b) = max(i, 4-b)
       end do
       S2 = reshape(h_A(:,b), [3,3])
       do j = 1, 2
@@ -553,6 +569,11 @@ contains
         end do
       end do
       h_B(:,b) = reshape(matmul(S2, X2), [6])
+      ! A is the LU factorization of P**T*U: undo the interchanges on the rows of B
+      do i = 3, 1, -1
+        l = h_ipiv(i,b)
+        if (l /= i) h_B([i,l,i+3,l+3],b) = h_B([l,i,l+3,i+3],b)
+      end do
     end do
     e_A = h_A
     e_ipiv = h_ipiv

@@ -25,8 +25,9 @@
 
 ! Checks C := alpha*A*B + beta*C (side left, A symmetric with its upper triangle
 ! referenced) for the s/d/c/z symm routines, their ILP64 _64 forms and the batched
-! and strided batched forms, with nb = 3 problems of m = 3, n = 2. The lower
-! triangle of A holds values that differ from the upper one and must be ignored.
+! and strided batched forms, with nb = 3 problems of m = 3, n = 2, lda = 6,
+! ldb = 4, ldc = 5. The lower triangle of A holds values that differ from the
+! upper one and must be ignored, and the padding rows of C must be left untouched.
 program symm_variants
 
   use iso_c_binding
@@ -59,9 +60,9 @@ contains
   subroutine run_s()
     integer(c_int), parameter :: m = 3
     integer(c_int), parameter :: n = 2
-    integer(c_int), parameter :: lda = 3
-    integer(c_int), parameter :: ldb = 3
-    integer(c_int), parameter :: ldc = 3
+    integer(c_int), parameter :: lda = 6
+    integer(c_int), parameter :: ldb = 4
+    integer(c_int), parameter :: ldc = 5
     integer(c_int64_t), parameter :: m_64 = m, n_64 = n, lda_64 = lda, ldb_64 = ldb, ldc_64 = ldc
     integer, parameter :: ns_a = 16
     integer(c_int64_t), parameter :: st_a = ns_a
@@ -213,9 +214,9 @@ contains
   subroutine run_d()
     integer(c_int), parameter :: m = 3
     integer(c_int), parameter :: n = 2
-    integer(c_int), parameter :: lda = 3
-    integer(c_int), parameter :: ldb = 3
-    integer(c_int), parameter :: ldc = 3
+    integer(c_int), parameter :: lda = 6
+    integer(c_int), parameter :: ldb = 4
+    integer(c_int), parameter :: ldc = 5
     integer(c_int64_t), parameter :: m_64 = m, n_64 = n, lda_64 = lda, ldb_64 = ldb, ldc_64 = ldc
     integer, parameter :: ns_a = 16
     integer(c_int64_t), parameter :: st_a = ns_a
@@ -367,9 +368,9 @@ contains
   subroutine run_c()
     integer(c_int), parameter :: m = 3
     integer(c_int), parameter :: n = 2
-    integer(c_int), parameter :: lda = 3
-    integer(c_int), parameter :: ldb = 3
-    integer(c_int), parameter :: ldc = 3
+    integer(c_int), parameter :: lda = 6
+    integer(c_int), parameter :: ldb = 4
+    integer(c_int), parameter :: ldc = 5
     integer(c_int64_t), parameter :: m_64 = m, n_64 = n, lda_64 = lda, ldb_64 = ldb, ldc_64 = ldc
     integer, parameter :: ns_a = 16
     integer(c_int64_t), parameter :: st_a = ns_a
@@ -521,9 +522,9 @@ contains
   subroutine run_z()
     integer(c_int), parameter :: m = 3
     integer(c_int), parameter :: n = 2
-    integer(c_int), parameter :: lda = 3
-    integer(c_int), parameter :: ldb = 3
-    integer(c_int), parameter :: ldc = 3
+    integer(c_int), parameter :: lda = 6
+    integer(c_int), parameter :: ldb = 4
+    integer(c_int), parameter :: ldc = 5
     integer(c_int64_t), parameter :: m_64 = m, n_64 = n, lda_64 = lda, ldb_64 = ldb, ldc_64 = ldc
     integer, parameter :: ns_a = 16
     integer(c_int64_t), parameter :: st_a = ns_a

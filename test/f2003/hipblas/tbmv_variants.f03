@@ -25,8 +25,10 @@
 
 ! Calls every precision and form of hipblasXtbmv (s, d, c, z; plain, _64, batched,
 ! batched_64, strided batched, strided batched_64) on a 4 x 4 upper triangular
-! band matrix with one super-diagonal (lda = 2), non-unit, untransposed,
-! x := A*x, and checks x on the host.
+! band matrix with one super-diagonal (lda = 3, the padding row holds junk),
+! untransposed, x := A*x, and checks x on the host. The diagonal is non-unit
+! for the plain, batched and strided batched forms and unit for the _64 ones,
+! which must then ignore the stored diagonal (not 1).
 
 program tbmv_variants
 
@@ -60,7 +62,7 @@ contains
     integer, parameter :: wp = c_float
     integer, parameter :: nforms = 6
     real(wp), parameter :: tol = 1000*epsilon(1.0_wp)
-    real(c_float), target :: h_A(8,batch_count), r_A(8,batch_count), e_A(8,batch_count)
+    real(c_float), target :: h_A(12,batch_count), r_A(12,batch_count), e_A(12,batch_count)
     type(c_ptr) :: d_A = c_null_ptr
     type(c_ptr) :: d_A_p = c_null_ptr
     type(c_ptr), target :: d_A_b(batch_count)
@@ -70,6 +72,7 @@ contains
     type(c_ptr) :: d_x_p = c_null_ptr
     type(c_ptr), target :: d_x_b(batch_count)
     real(c_float) :: S2(4,4)
+    real(c_float) :: e_xn(4,batch_count), e_xu(4,batch_count)
     character(len=48) :: names(nforms)
     integer :: b, i, j, l, f, ncheck
 
@@ -84,8 +87,9 @@ contains
     ! Input data (distinct per batch entry) and the expected results
     do b = 1, batch_count
       do j = 1, 4
-        h_A(1+(j-1)*2,b) = real(j+b, wp)
-        h_A(2+(j-1)*2,b) = real(j+b+1, wp)
+        h_A(1+(j-1)*3,b) = real(j+b, wp)
+        h_A(2+(j-1)*3,b) = real(j+b+1, wp)
+        h_A(3+(j-1)*3,b) = real(99, wp)
       end do
       do i = 1, 4
         h_x(i,b) = real(i+b, wp)
@@ -98,17 +102,22 @@ contains
       S2 = real(0, wp)
       do j = 1, 4
         do i = max(1,j-1), j
-          S2(i,j) = h_A(2+i-j+(j-1)*2,b)
+          S2(i,j) = h_A(2+i-j+(j-1)*3,b)
         end do
       end do
       e_x(:,b) = matmul(S2, h_x(:,b))
+      do i = 1, 4
+        S2(i,i) = real(1, wp)
+      end do
+      e_xu(:,b) = matmul(S2, h_x(:,b))
     end do
+    e_xn = e_x
 
     ! One strided buffer per operand, plus one buffer per batch entry and a
     ! device array of their addresses for the batched forms
-    call hipCheck(hipMalloc(d_A, int(8*batch_count,c_size_t)*c_sizeof(h_A(1,1))))
+    call hipCheck(hipMalloc(d_A, int(12*batch_count,c_size_t)*c_sizeof(h_A(1,1))))
     do b = 1, batch_count
-      call hipCheck(hipMalloc(d_A_b(b), int(8,c_size_t)*c_sizeof(h_A(1,1))))
+      call hipCheck(hipMalloc(d_A_b(b), int(12,c_size_t)*c_sizeof(h_A(1,1))))
     end do
     call hipCheck(hipMalloc(d_A_p, int(batch_count,c_size_t)*c_sizeof(d_A_b(1))))
     call hipCheck(hipMemcpy(d_A_p, c_loc(d_A_b), int(batch_count,c_size_t)*c_sizeof(d_A_b(1)), &
@@ -122,10 +131,10 @@ contains
                             hipMemcpyHostToDevice))
 
     do f = 1, nforms
-      call hipCheck(hipMemcpy(d_A, c_loc(h_A), int(8*batch_count,c_size_t)*c_sizeof(h_A(1,1)), &
+      call hipCheck(hipMemcpy(d_A, c_loc(h_A), int(12*batch_count,c_size_t)*c_sizeof(h_A(1,1)), &
                               hipMemcpyHostToDevice))
       do b = 1, batch_count
-        call hipCheck(hipMemcpy(d_A_b(b), c_loc(h_A(1,b)), int(8,c_size_t)*c_sizeof(h_A(1,1)), &
+        call hipCheck(hipMemcpy(d_A_b(b), c_loc(h_A(1,b)), int(12,c_size_t)*c_sizeof(h_A(1,1)), &
                                 hipMemcpyHostToDevice))
       end do
       call hipCheck(hipMemcpy(d_x, c_loc(h_x), int(4*batch_count,c_size_t)*c_sizeof(h_x(1,1)), &
@@ -138,26 +147,29 @@ contains
       select case (f)
       case (1)
         call hipblasCheck(hipblasStbmv(handle, HIPBLAS_FILL_MODE_UPPER, HIPBLAS_OP_N, &
-             HIPBLAS_DIAG_NON_UNIT, 4, 1, d_A, 2, d_x, 1))
+             HIPBLAS_DIAG_NON_UNIT, 4, 1, d_A, 3, d_x, 1))
       case (2)
         call hipblasCheck(hipblasStbmv_64(handle, HIPBLAS_FILL_MODE_UPPER, HIPBLAS_OP_N, &
-             HIPBLAS_DIAG_NON_UNIT, 4_c_int64_t, 1_c_int64_t, d_A, 2_c_int64_t, d_x, 1_c_int64_t))
+             HIPBLAS_DIAG_UNIT, 4_c_int64_t, 1_c_int64_t, d_A, 3_c_int64_t, d_x, 1_c_int64_t))
       case (3)
         call hipblasCheck(hipblasStbmvBatched(handle, HIPBLAS_FILL_MODE_UPPER, HIPBLAS_OP_N, &
-             HIPBLAS_DIAG_NON_UNIT, 4, 1, d_A_p, 2, d_x_p, 1, batch_count))
+             HIPBLAS_DIAG_NON_UNIT, 4, 1, d_A_p, 3, d_x_p, 1, batch_count))
       case (4)
         call hipblasCheck(hipblasStbmvBatched_64(handle, HIPBLAS_FILL_MODE_UPPER, HIPBLAS_OP_N, &
-             HIPBLAS_DIAG_NON_UNIT, 4_c_int64_t, 1_c_int64_t, d_A_p, 2_c_int64_t, d_x_p, 1_c_int64_t, &
+             HIPBLAS_DIAG_UNIT, 4_c_int64_t, 1_c_int64_t, d_A_p, 3_c_int64_t, d_x_p, 1_c_int64_t, &
              int(batch_count,c_int64_t)))
       case (5)
         call hipblasCheck(hipblasStbmvStridedBatched(handle, HIPBLAS_FILL_MODE_UPPER, HIPBLAS_OP_N, &
-             HIPBLAS_DIAG_NON_UNIT, 4, 1, d_A, 2, 8_c_int64_t, d_x, 1, 4_c_int64_t, batch_count))
+             HIPBLAS_DIAG_NON_UNIT, 4, 1, d_A, 3, 12_c_int64_t, d_x, 1, 4_c_int64_t, batch_count))
       case (6)
         call hipblasCheck(hipblasStbmvStridedBatched_64(handle, HIPBLAS_FILL_MODE_UPPER, HIPBLAS_OP_N, &
-             HIPBLAS_DIAG_NON_UNIT, 4_c_int64_t, 1_c_int64_t, d_A, 2_c_int64_t, 8_c_int64_t, d_x, &
+             HIPBLAS_DIAG_UNIT, 4_c_int64_t, 1_c_int64_t, d_A, 3_c_int64_t, 12_c_int64_t, d_x, &
              1_c_int64_t, 4_c_int64_t, int(batch_count,c_int64_t)))
       end select
       call hipCheck(hipDeviceSynchronize())
+      ! The _64 forms use a unit diagonal, so the stored one must be ignored
+      e_x = e_xn
+      if (mod(f, 2) == 0) e_x = e_xu
 
       ncheck = batch_count
       if (any(f == [1, 2])) ncheck = 1
@@ -198,7 +210,7 @@ contains
     integer, parameter :: wp = c_double
     integer, parameter :: nforms = 6
     real(wp), parameter :: tol = 1000*epsilon(1.0_wp)
-    real(c_double), target :: h_A(8,batch_count), r_A(8,batch_count), e_A(8,batch_count)
+    real(c_double), target :: h_A(12,batch_count), r_A(12,batch_count), e_A(12,batch_count)
     type(c_ptr) :: d_A = c_null_ptr
     type(c_ptr) :: d_A_p = c_null_ptr
     type(c_ptr), target :: d_A_b(batch_count)
@@ -208,6 +220,7 @@ contains
     type(c_ptr) :: d_x_p = c_null_ptr
     type(c_ptr), target :: d_x_b(batch_count)
     real(c_double) :: S2(4,4)
+    real(c_double) :: e_xn(4,batch_count), e_xu(4,batch_count)
     character(len=48) :: names(nforms)
     integer :: b, i, j, l, f, ncheck
 
@@ -222,8 +235,9 @@ contains
     ! Input data (distinct per batch entry) and the expected results
     do b = 1, batch_count
       do j = 1, 4
-        h_A(1+(j-1)*2,b) = real(j+b, wp)
-        h_A(2+(j-1)*2,b) = real(j+b+1, wp)
+        h_A(1+(j-1)*3,b) = real(j+b, wp)
+        h_A(2+(j-1)*3,b) = real(j+b+1, wp)
+        h_A(3+(j-1)*3,b) = real(99, wp)
       end do
       do i = 1, 4
         h_x(i,b) = real(i+b, wp)
@@ -236,17 +250,22 @@ contains
       S2 = real(0, wp)
       do j = 1, 4
         do i = max(1,j-1), j
-          S2(i,j) = h_A(2+i-j+(j-1)*2,b)
+          S2(i,j) = h_A(2+i-j+(j-1)*3,b)
         end do
       end do
       e_x(:,b) = matmul(S2, h_x(:,b))
+      do i = 1, 4
+        S2(i,i) = real(1, wp)
+      end do
+      e_xu(:,b) = matmul(S2, h_x(:,b))
     end do
+    e_xn = e_x
 
     ! One strided buffer per operand, plus one buffer per batch entry and a
     ! device array of their addresses for the batched forms
-    call hipCheck(hipMalloc(d_A, int(8*batch_count,c_size_t)*c_sizeof(h_A(1,1))))
+    call hipCheck(hipMalloc(d_A, int(12*batch_count,c_size_t)*c_sizeof(h_A(1,1))))
     do b = 1, batch_count
-      call hipCheck(hipMalloc(d_A_b(b), int(8,c_size_t)*c_sizeof(h_A(1,1))))
+      call hipCheck(hipMalloc(d_A_b(b), int(12,c_size_t)*c_sizeof(h_A(1,1))))
     end do
     call hipCheck(hipMalloc(d_A_p, int(batch_count,c_size_t)*c_sizeof(d_A_b(1))))
     call hipCheck(hipMemcpy(d_A_p, c_loc(d_A_b), int(batch_count,c_size_t)*c_sizeof(d_A_b(1)), &
@@ -260,10 +279,10 @@ contains
                             hipMemcpyHostToDevice))
 
     do f = 1, nforms
-      call hipCheck(hipMemcpy(d_A, c_loc(h_A), int(8*batch_count,c_size_t)*c_sizeof(h_A(1,1)), &
+      call hipCheck(hipMemcpy(d_A, c_loc(h_A), int(12*batch_count,c_size_t)*c_sizeof(h_A(1,1)), &
                               hipMemcpyHostToDevice))
       do b = 1, batch_count
-        call hipCheck(hipMemcpy(d_A_b(b), c_loc(h_A(1,b)), int(8,c_size_t)*c_sizeof(h_A(1,1)), &
+        call hipCheck(hipMemcpy(d_A_b(b), c_loc(h_A(1,b)), int(12,c_size_t)*c_sizeof(h_A(1,1)), &
                                 hipMemcpyHostToDevice))
       end do
       call hipCheck(hipMemcpy(d_x, c_loc(h_x), int(4*batch_count,c_size_t)*c_sizeof(h_x(1,1)), &
@@ -276,26 +295,29 @@ contains
       select case (f)
       case (1)
         call hipblasCheck(hipblasDtbmv(handle, HIPBLAS_FILL_MODE_UPPER, HIPBLAS_OP_N, &
-             HIPBLAS_DIAG_NON_UNIT, 4, 1, d_A, 2, d_x, 1))
+             HIPBLAS_DIAG_NON_UNIT, 4, 1, d_A, 3, d_x, 1))
       case (2)
         call hipblasCheck(hipblasDtbmv_64(handle, HIPBLAS_FILL_MODE_UPPER, HIPBLAS_OP_N, &
-             HIPBLAS_DIAG_NON_UNIT, 4_c_int64_t, 1_c_int64_t, d_A, 2_c_int64_t, d_x, 1_c_int64_t))
+             HIPBLAS_DIAG_UNIT, 4_c_int64_t, 1_c_int64_t, d_A, 3_c_int64_t, d_x, 1_c_int64_t))
       case (3)
         call hipblasCheck(hipblasDtbmvBatched(handle, HIPBLAS_FILL_MODE_UPPER, HIPBLAS_OP_N, &
-             HIPBLAS_DIAG_NON_UNIT, 4, 1, d_A_p, 2, d_x_p, 1, batch_count))
+             HIPBLAS_DIAG_NON_UNIT, 4, 1, d_A_p, 3, d_x_p, 1, batch_count))
       case (4)
         call hipblasCheck(hipblasDtbmvBatched_64(handle, HIPBLAS_FILL_MODE_UPPER, HIPBLAS_OP_N, &
-             HIPBLAS_DIAG_NON_UNIT, 4_c_int64_t, 1_c_int64_t, d_A_p, 2_c_int64_t, d_x_p, 1_c_int64_t, &
+             HIPBLAS_DIAG_UNIT, 4_c_int64_t, 1_c_int64_t, d_A_p, 3_c_int64_t, d_x_p, 1_c_int64_t, &
              int(batch_count,c_int64_t)))
       case (5)
         call hipblasCheck(hipblasDtbmvStridedBatched(handle, HIPBLAS_FILL_MODE_UPPER, HIPBLAS_OP_N, &
-             HIPBLAS_DIAG_NON_UNIT, 4, 1, d_A, 2, 8_c_int64_t, d_x, 1, 4_c_int64_t, batch_count))
+             HIPBLAS_DIAG_NON_UNIT, 4, 1, d_A, 3, 12_c_int64_t, d_x, 1, 4_c_int64_t, batch_count))
       case (6)
         call hipblasCheck(hipblasDtbmvStridedBatched_64(handle, HIPBLAS_FILL_MODE_UPPER, HIPBLAS_OP_N, &
-             HIPBLAS_DIAG_NON_UNIT, 4_c_int64_t, 1_c_int64_t, d_A, 2_c_int64_t, 8_c_int64_t, d_x, &
+             HIPBLAS_DIAG_UNIT, 4_c_int64_t, 1_c_int64_t, d_A, 3_c_int64_t, 12_c_int64_t, d_x, &
              1_c_int64_t, 4_c_int64_t, int(batch_count,c_int64_t)))
       end select
       call hipCheck(hipDeviceSynchronize())
+      ! The _64 forms use a unit diagonal, so the stored one must be ignored
+      e_x = e_xn
+      if (mod(f, 2) == 0) e_x = e_xu
 
       ncheck = batch_count
       if (any(f == [1, 2])) ncheck = 1
@@ -336,7 +358,7 @@ contains
     integer, parameter :: wp = c_float
     integer, parameter :: nforms = 6
     real(wp), parameter :: tol = 1000*epsilon(1.0_wp)
-    complex(c_float_complex), target :: h_A(8,batch_count), r_A(8,batch_count), e_A(8,batch_count)
+    complex(c_float_complex), target :: h_A(12,batch_count), r_A(12,batch_count), e_A(12,batch_count)
     type(c_ptr) :: d_A = c_null_ptr
     type(c_ptr) :: d_A_p = c_null_ptr
     type(c_ptr), target :: d_A_b(batch_count)
@@ -346,6 +368,7 @@ contains
     type(c_ptr) :: d_x_p = c_null_ptr
     type(c_ptr), target :: d_x_b(batch_count)
     complex(c_float_complex) :: S2(4,4)
+    complex(c_float_complex) :: e_xn(4,batch_count), e_xu(4,batch_count)
     character(len=48) :: names(nforms)
     integer :: b, i, j, l, f, ncheck
 
@@ -360,8 +383,9 @@ contains
     ! Input data (distinct per batch entry) and the expected results
     do b = 1, batch_count
       do j = 1, 4
-        h_A(1+(j-1)*2,b) = cmplx(j+b, j-2, wp)
-        h_A(2+(j-1)*2,b) = cmplx(j+b+1, -1, wp)
+        h_A(1+(j-1)*3,b) = cmplx(j+b, j-2, wp)
+        h_A(2+(j-1)*3,b) = cmplx(j+b+1, -1, wp)
+        h_A(3+(j-1)*3,b) = cmplx(99, -99, wp)
       end do
       do i = 1, 4
         h_x(i,b) = cmplx(i+b, 1-b, wp)
@@ -374,17 +398,22 @@ contains
       S2 = cmplx(0, 0, wp)
       do j = 1, 4
         do i = max(1,j-1), j
-          S2(i,j) = h_A(2+i-j+(j-1)*2,b)
+          S2(i,j) = h_A(2+i-j+(j-1)*3,b)
         end do
       end do
       e_x(:,b) = matmul(S2, h_x(:,b))
+      do i = 1, 4
+        S2(i,i) = cmplx(1, 0, wp)
+      end do
+      e_xu(:,b) = matmul(S2, h_x(:,b))
     end do
+    e_xn = e_x
 
     ! One strided buffer per operand, plus one buffer per batch entry and a
     ! device array of their addresses for the batched forms
-    call hipCheck(hipMalloc(d_A, int(8*batch_count,c_size_t)*c_sizeof(h_A(1,1))))
+    call hipCheck(hipMalloc(d_A, int(12*batch_count,c_size_t)*c_sizeof(h_A(1,1))))
     do b = 1, batch_count
-      call hipCheck(hipMalloc(d_A_b(b), int(8,c_size_t)*c_sizeof(h_A(1,1))))
+      call hipCheck(hipMalloc(d_A_b(b), int(12,c_size_t)*c_sizeof(h_A(1,1))))
     end do
     call hipCheck(hipMalloc(d_A_p, int(batch_count,c_size_t)*c_sizeof(d_A_b(1))))
     call hipCheck(hipMemcpy(d_A_p, c_loc(d_A_b), int(batch_count,c_size_t)*c_sizeof(d_A_b(1)), &
@@ -398,10 +427,10 @@ contains
                             hipMemcpyHostToDevice))
 
     do f = 1, nforms
-      call hipCheck(hipMemcpy(d_A, c_loc(h_A), int(8*batch_count,c_size_t)*c_sizeof(h_A(1,1)), &
+      call hipCheck(hipMemcpy(d_A, c_loc(h_A), int(12*batch_count,c_size_t)*c_sizeof(h_A(1,1)), &
                               hipMemcpyHostToDevice))
       do b = 1, batch_count
-        call hipCheck(hipMemcpy(d_A_b(b), c_loc(h_A(1,b)), int(8,c_size_t)*c_sizeof(h_A(1,1)), &
+        call hipCheck(hipMemcpy(d_A_b(b), c_loc(h_A(1,b)), int(12,c_size_t)*c_sizeof(h_A(1,1)), &
                                 hipMemcpyHostToDevice))
       end do
       call hipCheck(hipMemcpy(d_x, c_loc(h_x), int(4*batch_count,c_size_t)*c_sizeof(h_x(1,1)), &
@@ -414,26 +443,29 @@ contains
       select case (f)
       case (1)
         call hipblasCheck(hipblasCtbmv(handle, HIPBLAS_FILL_MODE_UPPER, HIPBLAS_OP_N, &
-             HIPBLAS_DIAG_NON_UNIT, 4, 1, d_A, 2, d_x, 1))
+             HIPBLAS_DIAG_NON_UNIT, 4, 1, d_A, 3, d_x, 1))
       case (2)
         call hipblasCheck(hipblasCtbmv_64(handle, HIPBLAS_FILL_MODE_UPPER, HIPBLAS_OP_N, &
-             HIPBLAS_DIAG_NON_UNIT, 4_c_int64_t, 1_c_int64_t, d_A, 2_c_int64_t, d_x, 1_c_int64_t))
+             HIPBLAS_DIAG_UNIT, 4_c_int64_t, 1_c_int64_t, d_A, 3_c_int64_t, d_x, 1_c_int64_t))
       case (3)
         call hipblasCheck(hipblasCtbmvBatched(handle, HIPBLAS_FILL_MODE_UPPER, HIPBLAS_OP_N, &
-             HIPBLAS_DIAG_NON_UNIT, 4, 1, d_A_p, 2, d_x_p, 1, batch_count))
+             HIPBLAS_DIAG_NON_UNIT, 4, 1, d_A_p, 3, d_x_p, 1, batch_count))
       case (4)
         call hipblasCheck(hipblasCtbmvBatched_64(handle, HIPBLAS_FILL_MODE_UPPER, HIPBLAS_OP_N, &
-             HIPBLAS_DIAG_NON_UNIT, 4_c_int64_t, 1_c_int64_t, d_A_p, 2_c_int64_t, d_x_p, 1_c_int64_t, &
+             HIPBLAS_DIAG_UNIT, 4_c_int64_t, 1_c_int64_t, d_A_p, 3_c_int64_t, d_x_p, 1_c_int64_t, &
              int(batch_count,c_int64_t)))
       case (5)
         call hipblasCheck(hipblasCtbmvStridedBatched(handle, HIPBLAS_FILL_MODE_UPPER, HIPBLAS_OP_N, &
-             HIPBLAS_DIAG_NON_UNIT, 4, 1, d_A, 2, 8_c_int64_t, d_x, 1, 4_c_int64_t, batch_count))
+             HIPBLAS_DIAG_NON_UNIT, 4, 1, d_A, 3, 12_c_int64_t, d_x, 1, 4_c_int64_t, batch_count))
       case (6)
         call hipblasCheck(hipblasCtbmvStridedBatched_64(handle, HIPBLAS_FILL_MODE_UPPER, HIPBLAS_OP_N, &
-             HIPBLAS_DIAG_NON_UNIT, 4_c_int64_t, 1_c_int64_t, d_A, 2_c_int64_t, 8_c_int64_t, d_x, &
+             HIPBLAS_DIAG_UNIT, 4_c_int64_t, 1_c_int64_t, d_A, 3_c_int64_t, 12_c_int64_t, d_x, &
              1_c_int64_t, 4_c_int64_t, int(batch_count,c_int64_t)))
       end select
       call hipCheck(hipDeviceSynchronize())
+      ! The _64 forms use a unit diagonal, so the stored one must be ignored
+      e_x = e_xn
+      if (mod(f, 2) == 0) e_x = e_xu
 
       ncheck = batch_count
       if (any(f == [1, 2])) ncheck = 1
@@ -474,7 +506,7 @@ contains
     integer, parameter :: wp = c_double
     integer, parameter :: nforms = 6
     real(wp), parameter :: tol = 1000*epsilon(1.0_wp)
-    complex(c_double_complex), target :: h_A(8,batch_count), r_A(8,batch_count), e_A(8,batch_count)
+    complex(c_double_complex), target :: h_A(12,batch_count), r_A(12,batch_count), e_A(12,batch_count)
     type(c_ptr) :: d_A = c_null_ptr
     type(c_ptr) :: d_A_p = c_null_ptr
     type(c_ptr), target :: d_A_b(batch_count)
@@ -484,6 +516,7 @@ contains
     type(c_ptr) :: d_x_p = c_null_ptr
     type(c_ptr), target :: d_x_b(batch_count)
     complex(c_double_complex) :: S2(4,4)
+    complex(c_double_complex) :: e_xn(4,batch_count), e_xu(4,batch_count)
     character(len=48) :: names(nforms)
     integer :: b, i, j, l, f, ncheck
 
@@ -498,8 +531,9 @@ contains
     ! Input data (distinct per batch entry) and the expected results
     do b = 1, batch_count
       do j = 1, 4
-        h_A(1+(j-1)*2,b) = cmplx(j+b, j-2, wp)
-        h_A(2+(j-1)*2,b) = cmplx(j+b+1, -1, wp)
+        h_A(1+(j-1)*3,b) = cmplx(j+b, j-2, wp)
+        h_A(2+(j-1)*3,b) = cmplx(j+b+1, -1, wp)
+        h_A(3+(j-1)*3,b) = cmplx(99, -99, wp)
       end do
       do i = 1, 4
         h_x(i,b) = cmplx(i+b, 1-b, wp)
@@ -512,17 +546,22 @@ contains
       S2 = cmplx(0, 0, wp)
       do j = 1, 4
         do i = max(1,j-1), j
-          S2(i,j) = h_A(2+i-j+(j-1)*2,b)
+          S2(i,j) = h_A(2+i-j+(j-1)*3,b)
         end do
       end do
       e_x(:,b) = matmul(S2, h_x(:,b))
+      do i = 1, 4
+        S2(i,i) = cmplx(1, 0, wp)
+      end do
+      e_xu(:,b) = matmul(S2, h_x(:,b))
     end do
+    e_xn = e_x
 
     ! One strided buffer per operand, plus one buffer per batch entry and a
     ! device array of their addresses for the batched forms
-    call hipCheck(hipMalloc(d_A, int(8*batch_count,c_size_t)*c_sizeof(h_A(1,1))))
+    call hipCheck(hipMalloc(d_A, int(12*batch_count,c_size_t)*c_sizeof(h_A(1,1))))
     do b = 1, batch_count
-      call hipCheck(hipMalloc(d_A_b(b), int(8,c_size_t)*c_sizeof(h_A(1,1))))
+      call hipCheck(hipMalloc(d_A_b(b), int(12,c_size_t)*c_sizeof(h_A(1,1))))
     end do
     call hipCheck(hipMalloc(d_A_p, int(batch_count,c_size_t)*c_sizeof(d_A_b(1))))
     call hipCheck(hipMemcpy(d_A_p, c_loc(d_A_b), int(batch_count,c_size_t)*c_sizeof(d_A_b(1)), &
@@ -536,10 +575,10 @@ contains
                             hipMemcpyHostToDevice))
 
     do f = 1, nforms
-      call hipCheck(hipMemcpy(d_A, c_loc(h_A), int(8*batch_count,c_size_t)*c_sizeof(h_A(1,1)), &
+      call hipCheck(hipMemcpy(d_A, c_loc(h_A), int(12*batch_count,c_size_t)*c_sizeof(h_A(1,1)), &
                               hipMemcpyHostToDevice))
       do b = 1, batch_count
-        call hipCheck(hipMemcpy(d_A_b(b), c_loc(h_A(1,b)), int(8,c_size_t)*c_sizeof(h_A(1,1)), &
+        call hipCheck(hipMemcpy(d_A_b(b), c_loc(h_A(1,b)), int(12,c_size_t)*c_sizeof(h_A(1,1)), &
                                 hipMemcpyHostToDevice))
       end do
       call hipCheck(hipMemcpy(d_x, c_loc(h_x), int(4*batch_count,c_size_t)*c_sizeof(h_x(1,1)), &
@@ -552,26 +591,29 @@ contains
       select case (f)
       case (1)
         call hipblasCheck(hipblasZtbmv(handle, HIPBLAS_FILL_MODE_UPPER, HIPBLAS_OP_N, &
-             HIPBLAS_DIAG_NON_UNIT, 4, 1, d_A, 2, d_x, 1))
+             HIPBLAS_DIAG_NON_UNIT, 4, 1, d_A, 3, d_x, 1))
       case (2)
         call hipblasCheck(hipblasZtbmv_64(handle, HIPBLAS_FILL_MODE_UPPER, HIPBLAS_OP_N, &
-             HIPBLAS_DIAG_NON_UNIT, 4_c_int64_t, 1_c_int64_t, d_A, 2_c_int64_t, d_x, 1_c_int64_t))
+             HIPBLAS_DIAG_UNIT, 4_c_int64_t, 1_c_int64_t, d_A, 3_c_int64_t, d_x, 1_c_int64_t))
       case (3)
         call hipblasCheck(hipblasZtbmvBatched(handle, HIPBLAS_FILL_MODE_UPPER, HIPBLAS_OP_N, &
-             HIPBLAS_DIAG_NON_UNIT, 4, 1, d_A_p, 2, d_x_p, 1, batch_count))
+             HIPBLAS_DIAG_NON_UNIT, 4, 1, d_A_p, 3, d_x_p, 1, batch_count))
       case (4)
         call hipblasCheck(hipblasZtbmvBatched_64(handle, HIPBLAS_FILL_MODE_UPPER, HIPBLAS_OP_N, &
-             HIPBLAS_DIAG_NON_UNIT, 4_c_int64_t, 1_c_int64_t, d_A_p, 2_c_int64_t, d_x_p, 1_c_int64_t, &
+             HIPBLAS_DIAG_UNIT, 4_c_int64_t, 1_c_int64_t, d_A_p, 3_c_int64_t, d_x_p, 1_c_int64_t, &
              int(batch_count,c_int64_t)))
       case (5)
         call hipblasCheck(hipblasZtbmvStridedBatched(handle, HIPBLAS_FILL_MODE_UPPER, HIPBLAS_OP_N, &
-             HIPBLAS_DIAG_NON_UNIT, 4, 1, d_A, 2, 8_c_int64_t, d_x, 1, 4_c_int64_t, batch_count))
+             HIPBLAS_DIAG_NON_UNIT, 4, 1, d_A, 3, 12_c_int64_t, d_x, 1, 4_c_int64_t, batch_count))
       case (6)
         call hipblasCheck(hipblasZtbmvStridedBatched_64(handle, HIPBLAS_FILL_MODE_UPPER, HIPBLAS_OP_N, &
-             HIPBLAS_DIAG_NON_UNIT, 4_c_int64_t, 1_c_int64_t, d_A, 2_c_int64_t, 8_c_int64_t, d_x, &
+             HIPBLAS_DIAG_UNIT, 4_c_int64_t, 1_c_int64_t, d_A, 3_c_int64_t, 12_c_int64_t, d_x, &
              1_c_int64_t, 4_c_int64_t, int(batch_count,c_int64_t)))
       end select
       call hipCheck(hipDeviceSynchronize())
+      ! The _64 forms use a unit diagonal, so the stored one must be ignored
+      e_x = e_xn
+      if (mod(f, 2) == 0) e_x = e_xu
 
       ncheck = batch_count
       if (any(f == [1, 2])) ncheck = 1

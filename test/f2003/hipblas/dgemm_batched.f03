@@ -32,19 +32,21 @@ program hip_dgemm_batched
 
   implicit none
 
+  ! C_b := alpha*A_b*B_b + beta*C_b for every batch entry b, with m, n, k distinct and
+  ! varying entries that differ between the batch entries, so that a wrong pointer
+  ! array, swapped dimensions or swapped operands change the result.
   integer(kind(HIPBLAS_OP_N)), parameter :: transa = HIPBLAS_OP_N, transb = HIPBLAS_OP_N
-  double precision, target :: alpha = 1.1d0, beta = 0.9d0
+  real(c_double), target :: alpha = 1.5_c_double, beta = 0.5_c_double
 
-  integer, parameter :: m = 512, n = 512, k = 512, batch_count = 4
-  integer, parameter :: bytes_per_element = 8 ! double precision
-  integer, parameter :: size_a = m*k, size_b = k*n, size_c = m*n
-  integer(c_size_t), parameter :: Nabytes = size_a*bytes_per_element, &
-                                  Nbbytes = size_b*bytes_per_element, &
-                                  Ncbytes = size_c*bytes_per_element
-  integer :: lda, ldb, ldc, i, b
+  integer, parameter :: m = 37, n = 23, k = 19, batch_count = 4
+  integer, parameter :: lda = m, ldb = k, ldc = m
+  integer, parameter :: size_a = lda*k, size_b = ldb*n, size_c = ldc*n
+  integer(c_size_t), parameter :: elem = 8
+  integer(c_size_t), parameter :: Nabytes = size_a*elem, Nbbytes = size_b*elem, Ncbytes = size_c*elem
+  integer :: i, b
 
-  double precision, allocatable, target, dimension(:,:) :: ha, hb, hc ! (elems, batch)
-  double precision, allocatable, dimension(:) :: hc_exact ! one value per batch
+  real(c_double), allocatable, target, dimension(:,:) :: ha, hb, hc ! (elems, batch)
+  real(c_double), allocatable, dimension(:,:) :: hc_exact
 
   ! Host arrays of device pointers (one device matrix per batch entry)
   type(c_ptr), target :: da(batch_count), db(batch_count), dc(batch_count)
@@ -52,29 +54,38 @@ program hip_dgemm_batched
   type(c_ptr) :: da_p = c_null_ptr, db_p = c_null_ptr, dc_p = c_null_ptr
   type(c_ptr) :: handle = c_null_ptr
 
-  double precision :: error
-  double precision, parameter :: error_max = 10*epsilon(error)
+  real(c_double) :: error, error_max
 
   write(*,"(a)",advance="no") "-- Running test 'DGEMM_BATCHED' (Fortran 2003 interfaces) - "
 
   ! hipBLAS defaults to host pointer mode: no set-pointer-mode call needed
   call hipblasCheck(hipblasCreate(handle))
 
-  lda = m; ldb = k; ldc = m
-
   allocate(ha(size_a,0:batch_count-1))
   allocate(hb(size_b,0:batch_count-1))
   allocate(hc(size_c,0:batch_count-1))
-  allocate(hc_exact(0:batch_count-1))
 
-  ! Constant matrices with a distinct per-batch value so the exact answer is
-  ! a distinct constant per batch. A is held constant; B varies per batch.
-  ha(:,:) = 1.d0
+  ! Element i of a buffer is entry (mod(i-1,ld)+1, (i-1)/ld+1); the gaps get values too
   do b = 0, batch_count-1
-     hb(:,b) = dble(b+1)
-     hc(:,b) = 3.d0
-     hc_exact(b) = alpha*k*dble(b+1) + beta*3.d0
+     do i = 1, size_a
+        ha(i,b) = fill(mod(i-1,lda)+1, (i-1)/lda+1, 1+4*b)
+     end do
+     do i = 1, size_b
+        hb(i,b) = fill(mod(i-1,ldb)+1, (i-1)/ldb+1, 2+4*b)
+     end do
+     do i = 1, size_c
+        hc(i,b) = fill(mod(i-1,ldc)+1, (i-1)/ldc+1, 3+4*b)
+     end do
   end do
+
+  ! Host reference
+  hc_exact = hc
+  do b = 0, batch_count-1
+     hc_exact(1:ldc*n,b) = reshape(alpha*matmul(reshape(ha(1:lda*k,b), [lda,k]), &
+                                               reshape(hb(1:ldb*n,b), [ldb,n])) &
+                                   + beta*reshape(hc(1:ldc*n,b), [ldc,n]), [ldc*n])
+  end do
+  error_max = 100*epsilon(error)*(abs(alpha)*k + abs(beta))
 
   ! Allocate one device matrix per batch entry and copy its host data across
   do b = 1, batch_count
@@ -105,15 +116,11 @@ program hip_dgemm_batched
      call hipCheck(hipMemcpy(c_loc(hc(1,b-1)), dc(b), Ncbytes, hipMemcpyDeviceToHost))
   end do
 
-  do b = 0, batch_count-1
-     do i = 1, size_c
-        error = abs((hc_exact(b) - hc(i,b))/hc_exact(b))
-        if( error > error_max )then
-           write(*,*) "FAILED! Error bigger than max! batch = ", b, " error = ", error
-           call exit(1)
-        end if
-     end do
-  end do
+  error = maxval(abs(hc - hc_exact))
+  if (error > error_max) then
+    write(*,*) "FAILED! Error bigger than max! Error = ", error
+    call exit(1)
+  end if
 
   do b = 1, batch_count
      call hipCheck(hipFree(da(b)))
@@ -126,11 +133,16 @@ program hip_dgemm_batched
 
   call hipblasCheck(hipblasDestroy(handle))
 
-  deallocate(ha)
-  deallocate(hb)
-  deallocate(hc)
-  deallocate(hc_exact)
+  deallocate(ha, hb, hc, hc_exact)
 
   write(*,*) "PASSED!"
+
+contains
+
+  ! Varying small multiples of 1/8; s tells the operands and batch entries apart.
+  real(c_double) function fill(i, j, s)
+    integer, intent(in) :: i, j, s
+    fill = real(mod(7*i + 3*j + s, 13) - 6, c_double) / 8
+  end function fill
 
 end program hip_dgemm_batched

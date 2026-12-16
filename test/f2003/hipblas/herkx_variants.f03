@@ -25,9 +25,10 @@
 
 ! Calls every precision and form of hipblasXherkx (c, z; plain, _64, batched,
 ! batched_64, strided batched, strided batched_64) with n = 3, k = 2:
-! C := alpha*A*B**H + beta*C with B = 2*A so that A*B**H is Hermitian,
-! upper triangle of C, no transpose. Checks all of C on the host (the strict
-! lower triangle must be left untouched).
+! C := alpha*A*B**H + beta*C with alpha = 1+i and B = A*N, N chosen so that
+! alpha*A*B**H is Hermitian, upper triangle of C, no transpose. C enters with a
+! complex diagonal, whose imaginary part must come back zero. Checks all of C on
+! the host (the strict lower triangle must be left untouched).
 
 program herkx_variants
 
@@ -85,7 +86,7 @@ contains
       "hipblasCherkxBatched_64", &
       "hipblasCherkxStridedBatched", &
       "hipblasCherkxStridedBatched_64"]
-    alpha = cmplx(3, 0, wp)
+    alpha = cmplx(1, 1, wp)
     beta = 2.0_wp
 
     ! Input data (distinct per batch entry) and the expected results
@@ -93,13 +94,16 @@ contains
       do i = 1, 6
         h_A(i,b) = cmplx(i+b, 2-i, wp)
       end do
-      h_B(:,b) = cmplx(2, 0, wp)*h_A(:,b)
+      ! B = A*N with alpha*N**H = [2, 2+2i; 2-2i, 4] Hermitian, so that alpha*A*B**H
+      ! is Hermitian while B is not a multiple of A
+      h_B(:,b) = reshape(matmul(reshape(h_A(:,b), [3,2]), reshape([cmplx(1, 1, wp), cmplx(2, 0, wp), &
+                 cmplx(0, 2, wp), cmplx(2, 2, wp)], [2,2])), [6])
       do j = 1, 3
         do i = 1, 3
           if (i < j) then
             h_C(i+(j-1)*3,b) = cmplx(i+2*j-b, b-i, wp)
           else if (i == j) then
-            h_C(i+(j-1)*3,b) = cmplx(j+b, 0, wp)
+            h_C(i+(j-1)*3,b) = cmplx(j+b, 4-j, wp)
           else
             h_C(i+(j-1)*3,b) = cmplx(99, -99, wp)
           end if
@@ -118,6 +122,8 @@ contains
         do i = 1, j
           e_C(i+(j-1)*3,b) = W2(i,j) + beta*h_C(i+(j-1)*3,b)
         end do
+        ! Hermitian update: the imaginary part of the diagonal is set to zero
+        e_C(j+(j-1)*3,b) = cmplx(real(e_C(j+(j-1)*3,b)), 0, wp)
       end do
     end do
 
@@ -260,7 +266,7 @@ contains
       "hipblasZherkxBatched_64", &
       "hipblasZherkxStridedBatched", &
       "hipblasZherkxStridedBatched_64"]
-    alpha = cmplx(3, 0, wp)
+    alpha = cmplx(1, 1, wp)
     beta = 2.0_wp
 
     ! Input data (distinct per batch entry) and the expected results
@@ -268,13 +274,16 @@ contains
       do i = 1, 6
         h_A(i,b) = cmplx(i+b, 2-i, wp)
       end do
-      h_B(:,b) = cmplx(2, 0, wp)*h_A(:,b)
+      ! B = A*N with alpha*N**H = [2, 2+2i; 2-2i, 4] Hermitian, so that alpha*A*B**H
+      ! is Hermitian while B is not a multiple of A
+      h_B(:,b) = reshape(matmul(reshape(h_A(:,b), [3,2]), reshape([cmplx(1, 1, wp), cmplx(2, 0, wp), &
+                 cmplx(0, 2, wp), cmplx(2, 2, wp)], [2,2])), [6])
       do j = 1, 3
         do i = 1, 3
           if (i < j) then
             h_C(i+(j-1)*3,b) = cmplx(i+2*j-b, b-i, wp)
           else if (i == j) then
-            h_C(i+(j-1)*3,b) = cmplx(j+b, 0, wp)
+            h_C(i+(j-1)*3,b) = cmplx(j+b, 4-j, wp)
           else
             h_C(i+(j-1)*3,b) = cmplx(99, -99, wp)
           end if
@@ -293,6 +302,8 @@ contains
         do i = 1, j
           e_C(i+(j-1)*3,b) = W2(i,j) + beta*h_C(i+(j-1)*3,b)
         end do
+        ! Hermitian update: the imaginary part of the diagonal is set to zero
+        e_C(j+(j-1)*3,b) = cmplx(real(e_C(j+(j-1)*3,b)), 0, wp)
       end do
     end do
 

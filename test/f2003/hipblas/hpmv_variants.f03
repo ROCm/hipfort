@@ -25,7 +25,8 @@
 
 ! Calls every precision and form of hipblasXhpmv (c, z; plain, _64, batched,
 ! batched_64, strided batched, strided batched_64) on a 3 x 3 matrix in upper
-! packed storage, y := alpha*A*x + beta*y, and checks y on the host.
+! packed storage (the stored diagonal has a nonzero imaginary part that must be
+! ignored), y := alpha*A*x + beta*y, and checks y on the host.
 
 program hpmv_variants
 
@@ -92,7 +93,7 @@ contains
         h_A(l,b) = cmplx(l+b, 2-l, wp)
       end do
       do j = 1, 3
-        h_A(j+j*(j-1)/2,b) = cmplx(j+b+1, 0, wp)
+        h_A(j+j*(j-1)/2,b) = cmplx(j+b+1, 5+j-b, wp)
       end do
       do i = 1, 3
         h_x(i,b) = cmplx(i+b, -i, wp)
@@ -109,6 +110,8 @@ contains
       do j = 1, 3
         do i = 1, j
           S2(i,j) = h_A(i+j*(j-1)/2,b)
+          ! Im(A(j,j)) must be ignored
+          if (i == j) S2(i,j) = real(h_A(i+j*(j-1)/2,b), wp)
           if (i < j) S2(j,i) = conjg(h_A(i+j*(j-1)/2,b))
         end do
       end do
@@ -262,7 +265,7 @@ contains
         h_A(l,b) = cmplx(l+b, 2-l, wp)
       end do
       do j = 1, 3
-        h_A(j+j*(j-1)/2,b) = cmplx(j+b+1, 0, wp)
+        h_A(j+j*(j-1)/2,b) = cmplx(j+b+1, 5+j-b, wp)
       end do
       do i = 1, 3
         h_x(i,b) = cmplx(i+b, -i, wp)
@@ -279,6 +282,8 @@ contains
       do j = 1, 3
         do i = 1, j
           S2(i,j) = h_A(i+j*(j-1)/2,b)
+          ! Im(A(j,j)) must be ignored
+          if (i == j) S2(i,j) = real(h_A(i+j*(j-1)/2,b), wp)
           if (i < j) S2(j,i) = conjg(h_A(i+j*(j-1)/2,b))
         end do
       end do

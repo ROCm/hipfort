@@ -25,8 +25,8 @@
 
 ! Calls every form of hipblasTrsmEx (plain, batched, strided batched) in single
 ! precision (compute type HIP_R_32F, invA = NULL so the library builds it):
-! solves A*X = alpha*B for a 3 x 3 upper triangular non-unit A (junk below the
-! diagonal, diagonal 1 or 2) and a 3 x 2 B = A*X_true, and checks X =
+! solves A**T*X = alpha*B for a 3 x 3 lower triangular non-unit A (junk above
+! the diagonal, diagonal 1 or 2) and a 3 x 2 B = A**T*X_true, and checks X =
 ! alpha*X_true.
 
 program trsmex_variants
@@ -82,7 +82,7 @@ contains
     do b = 1, batch_count
       do j = 1, 3
         do i = 1, 3
-          if (i < j) then
+          if (i > j) then
             h_A(i+(j-1)*3,b) = real(i+j-b, wp)
           else if (i == j) then
             h_A(i+(j-1)*3,b) = real(1+mod(i+b,2), wp)
@@ -93,7 +93,7 @@ contains
       end do
       S2 = real(0, wp)
       do j = 1, 3
-        do i = 1, j
+        do i = j, 3
           S2(i,j) = h_A(i+(j-1)*3,b)
         end do
       end do
@@ -102,7 +102,7 @@ contains
           X2(i,j) = i-j+b
         end do
       end do
-      h_B(:,b) = reshape(matmul(S2, X2), [6])
+      h_B(:,b) = reshape(matmul(transpose(S2), X2), [6])
     end do
     e_A = h_A
     e_B = h_B
@@ -148,16 +148,16 @@ contains
 
       select case (f)
       case (1)
-        call hipblasCheck(hipblasTrsmEx(handle, HIPBLAS_SIDE_LEFT, HIPBLAS_FILL_MODE_UPPER, &
-             HIPBLAS_OP_N, HIPBLAS_DIAG_NON_UNIT, 3, 2, c_loc(alpha), d_A, 3, d_B, 3, c_null_ptr, 0, &
+        call hipblasCheck(hipblasTrsmEx(handle, HIPBLAS_SIDE_LEFT, HIPBLAS_FILL_MODE_LOWER, &
+             HIPBLAS_OP_T, HIPBLAS_DIAG_NON_UNIT, 3, 2, c_loc(alpha), d_A, 3, d_B, 3, c_null_ptr, 0, &
              HIP_R_32F))
       case (2)
-        call hipblasCheck(hipblasTrsmBatchedEx(handle, HIPBLAS_SIDE_LEFT, HIPBLAS_FILL_MODE_UPPER, &
-             HIPBLAS_OP_N, HIPBLAS_DIAG_NON_UNIT, 3, 2, c_loc(alpha), d_A_p, 3, d_B_p, 3, batch_count, &
+        call hipblasCheck(hipblasTrsmBatchedEx(handle, HIPBLAS_SIDE_LEFT, HIPBLAS_FILL_MODE_LOWER, &
+             HIPBLAS_OP_T, HIPBLAS_DIAG_NON_UNIT, 3, 2, c_loc(alpha), d_A_p, 3, d_B_p, 3, batch_count, &
              c_null_ptr, 0, HIP_R_32F))
       case (3)
         call hipblasCheck(hipblasTrsmStridedBatchedEx(handle, HIPBLAS_SIDE_LEFT, &
-             HIPBLAS_FILL_MODE_UPPER, HIPBLAS_OP_N, HIPBLAS_DIAG_NON_UNIT, 3, 2, c_loc(alpha), d_A, 3, &
+             HIPBLAS_FILL_MODE_LOWER, HIPBLAS_OP_T, HIPBLAS_DIAG_NON_UNIT, 3, 2, c_loc(alpha), d_A, 3, &
              9_c_int64_t, d_B, 3, 6_c_int64_t, batch_count, c_null_ptr, 0, 0_c_int64_t, HIP_R_32F))
       end select
       call hipCheck(hipDeviceSynchronize())
