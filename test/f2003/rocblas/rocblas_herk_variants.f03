@@ -24,10 +24,10 @@
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 
 ! Calls rocBLAS herk (cherk, zherk) in its plain, ILP64 (_64), batched,
-! batched_64, strided_batched and strided_batched_64 forms with uplo = upper,
+! batched_64, strided_batched and strided_batched_64 forms with uplo = lower,
 ! trans = none and real alpha and beta on a 3 x 2 matrix A, one problem per
-! batch entry. C starts with a real diagonal. Checks that the upper triangle of
-! C holds alpha*A*A**H + beta*C and that the strictly lower triangle is
+! batch entry. C starts with a real diagonal. Checks that the lower triangle of
+! C holds alpha*A*A**H + beta*C and that the strictly upper triangle is
 ! unchanged.
 
 program rocblas_herk_variants
@@ -131,7 +131,7 @@ contains
         Fm = alpha*matmul(Am, conjg(transpose(Am))) + beta*Cm
         do j = 1, n
           do i = 1, n
-            if (i <= j) then
+            if (i >= j) then
               e_C((j-1)*n + i, b) = Fm(i,j)
             else
               e_C((j-1)*n + i, b) = Cm(i,j)
@@ -146,38 +146,38 @@ contains
       case (1)
         rname = "rocblas_cherk"
         nbv = 1
-        call rocblasCheck(rocblas_cherk(handle, int(rocblas_fill_upper, c_int), &
+        call rocblasCheck(rocblas_cherk(handle, int(rocblas_fill_lower, c_int), &
             int(rocblas_operation_none, c_int), int(n, c_int), int(k, c_int), c_loc(sc_alpha), d_A, &
             int(n, c_int), c_loc(sc_beta), d_C, int(n, c_int)))
       case (2)
         rname = "rocblas_cherk_64"
         nbv = 1
-        call rocblasCheck(rocblas_cherk_64(handle, int(rocblas_fill_upper, c_int), &
+        call rocblasCheck(rocblas_cherk_64(handle, int(rocblas_fill_lower, c_int), &
             int(rocblas_operation_none, c_int), int(n, c_int64_t), int(k, c_int64_t), c_loc(sc_alpha), d_A, &
             int(n, c_int64_t), c_loc(sc_beta), d_C, int(n, c_int64_t)))
       case (3)
         rname = "rocblas_cherk_batched"
         nbv = nb
-        call rocblasCheck(rocblas_cherk_batched(handle, int(rocblas_fill_upper, c_int), &
+        call rocblasCheck(rocblas_cherk_batched(handle, int(rocblas_fill_lower, c_int), &
             int(rocblas_operation_none, c_int), int(n, c_int), int(k, c_int), c_loc(sc_alpha), p_A, &
             int(n, c_int), c_loc(sc_beta), p_C, int(n, c_int), int(nb, c_int)))
       case (4)
         rname = "rocblas_cherk_batched_64"
         nbv = nb
-        call rocblasCheck(rocblas_cherk_batched_64(handle, int(rocblas_fill_upper, c_int), &
+        call rocblasCheck(rocblas_cherk_batched_64(handle, int(rocblas_fill_lower, c_int), &
             int(rocblas_operation_none, c_int), int(n, c_int64_t), int(k, c_int64_t), c_loc(sc_alpha), p_A, &
             int(n, c_int64_t), c_loc(sc_beta), p_C, int(n, c_int64_t), int(nb, c_int64_t)))
       case (5)
         rname = "rocblas_cherk_strided_batched"
         nbv = nb
-        call rocblasCheck(rocblas_cherk_strided_batched(handle, int(rocblas_fill_upper, c_int), &
+        call rocblasCheck(rocblas_cherk_strided_batched(handle, int(rocblas_fill_lower, c_int), &
             int(rocblas_operation_none, c_int), int(n, c_int), int(k, c_int), c_loc(sc_alpha), d_A, &
             int(n, c_int), int(sz_A, c_int64_t), c_loc(sc_beta), d_C, int(n, c_int), int(sz_C, c_int64_t), &
             int(nb, c_int)))
       case (6)
         rname = "rocblas_cherk_strided_batched_64"
         nbv = nb
-        call rocblasCheck(rocblas_cherk_strided_batched_64(handle, int(rocblas_fill_upper, c_int), &
+        call rocblasCheck(rocblas_cherk_strided_batched_64(handle, int(rocblas_fill_lower, c_int), &
             int(rocblas_operation_none, c_int), int(n, c_int64_t), int(k, c_int64_t), c_loc(sc_alpha), d_A, &
             int(n, c_int64_t), int(sz_A, c_int64_t), c_loc(sc_beta), d_C, int(n, c_int64_t), &
             int(sz_C, c_int64_t), int(nb, c_int64_t)))
@@ -256,7 +256,7 @@ contains
         Fm = alpha*matmul(Am, conjg(transpose(Am))) + beta*Cm
         do j = 1, n
           do i = 1, n
-            if (i <= j) then
+            if (i >= j) then
               e_C((j-1)*n + i, b) = Fm(i,j)
             else
               e_C((j-1)*n + i, b) = Cm(i,j)
@@ -271,38 +271,38 @@ contains
       case (1)
         rname = "rocblas_zherk"
         nbv = 1
-        call rocblasCheck(rocblas_zherk(handle, int(rocblas_fill_upper, c_int), &
+        call rocblasCheck(rocblas_zherk(handle, int(rocblas_fill_lower, c_int), &
             int(rocblas_operation_none, c_int), int(n, c_int), int(k, c_int), c_loc(sc_alpha), d_A, &
             int(n, c_int), c_loc(sc_beta), d_C, int(n, c_int)))
       case (2)
         rname = "rocblas_zherk_64"
         nbv = 1
-        call rocblasCheck(rocblas_zherk_64(handle, int(rocblas_fill_upper, c_int), &
+        call rocblasCheck(rocblas_zherk_64(handle, int(rocblas_fill_lower, c_int), &
             int(rocblas_operation_none, c_int), int(n, c_int64_t), int(k, c_int64_t), c_loc(sc_alpha), d_A, &
             int(n, c_int64_t), c_loc(sc_beta), d_C, int(n, c_int64_t)))
       case (3)
         rname = "rocblas_zherk_batched"
         nbv = nb
-        call rocblasCheck(rocblas_zherk_batched(handle, int(rocblas_fill_upper, c_int), &
+        call rocblasCheck(rocblas_zherk_batched(handle, int(rocblas_fill_lower, c_int), &
             int(rocblas_operation_none, c_int), int(n, c_int), int(k, c_int), c_loc(sc_alpha), p_A, &
             int(n, c_int), c_loc(sc_beta), p_C, int(n, c_int), int(nb, c_int)))
       case (4)
         rname = "rocblas_zherk_batched_64"
         nbv = nb
-        call rocblasCheck(rocblas_zherk_batched_64(handle, int(rocblas_fill_upper, c_int), &
+        call rocblasCheck(rocblas_zherk_batched_64(handle, int(rocblas_fill_lower, c_int), &
             int(rocblas_operation_none, c_int), int(n, c_int64_t), int(k, c_int64_t), c_loc(sc_alpha), p_A, &
             int(n, c_int64_t), c_loc(sc_beta), p_C, int(n, c_int64_t), int(nb, c_int64_t)))
       case (5)
         rname = "rocblas_zherk_strided_batched"
         nbv = nb
-        call rocblasCheck(rocblas_zherk_strided_batched(handle, int(rocblas_fill_upper, c_int), &
+        call rocblasCheck(rocblas_zherk_strided_batched(handle, int(rocblas_fill_lower, c_int), &
             int(rocblas_operation_none, c_int), int(n, c_int), int(k, c_int), c_loc(sc_alpha), d_A, &
             int(n, c_int), int(sz_A, c_int64_t), c_loc(sc_beta), d_C, int(n, c_int), int(sz_C, c_int64_t), &
             int(nb, c_int)))
       case (6)
         rname = "rocblas_zherk_strided_batched_64"
         nbv = nb
-        call rocblasCheck(rocblas_zherk_strided_batched_64(handle, int(rocblas_fill_upper, c_int), &
+        call rocblasCheck(rocblas_zherk_strided_batched_64(handle, int(rocblas_fill_lower, c_int), &
             int(rocblas_operation_none, c_int), int(n, c_int64_t), int(k, c_int64_t), c_loc(sc_alpha), d_A, &
             int(n, c_int64_t), int(sz_A, c_int64_t), c_loc(sc_beta), d_C, int(n, c_int64_t), &
             int(sz_C, c_int64_t), int(nb, c_int64_t)))

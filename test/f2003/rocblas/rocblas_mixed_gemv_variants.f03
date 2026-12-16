@@ -24,9 +24,11 @@
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 
 ! Checks the mixed precision gemv routines hshgemv, hssgemv (half input), tstgemv, tssgemv
-! (bfloat16 input), batched and strided batched, 32 and 64-bit: y := A*x + y with small
-! integer data, exact in half and bfloat16. The 16-bit values are handled as their bit
-! patterns in integer(c_int16_t) arrays.
+! (bfloat16 input), batched and strided batched, 32 and 64-bit: y := alpha*A*x + beta*y
+! with alpha = 2, beta = -1 and small integer data, exact in half and bfloat16. Every batch
+! entry is scaled by its own power-of-two factors, and the expected y of each entry is
+! computed on the host. The 16-bit values are handled as their bit patterns in
+! integer(c_int16_t) arrays.
 program rocblas_mixed_gemv_variants
 
   use iso_c_binding
@@ -55,6 +57,74 @@ program rocblas_mixed_gemv_variants
 
 contains
 
+  ! Exact power-of-two factor of batch entry b (0-based) in sequence k. Entry 0 is 1, so
+  ! the non-batched forms keep the unscaled operands, and the batch entries differ, so a
+  ! wrong stride or pointer array of a read-only operand is caught.
+  pure real(c_double) function fac(b, k)
+    integer, intent(in) :: b, k
+    real(c_double), parameter :: t(0:2, 4) = reshape([1.0_c_double, -2.0_c_double, 0.5_c_double, &
+        1.0_c_double, 0.5_c_double, 4.0_c_double, 1.0_c_double, 2.0_c_double, 0.5_c_double, &
+        1.0_c_double, 0.5_c_double, 2.0_c_double], [3, 4])
+    fac = t(b, k)
+  end function fac
+
+  ! 16-bit bit pattern as integer(c_int16_t) (two's complement of the unsigned value)
+  elemental function to_i16(bits) result(h)
+    integer, intent(in) :: bits
+    integer(c_int16_t) :: h
+    if (bits > 32767) then
+      h = int(bits - 65536, c_int16_t)
+    else
+      h = int(bits, c_int16_t)
+    end if
+  end function to_i16
+
+  ! IEEE half precision bits of a real that half represents exactly
+  elemental function r2h(r) result(h)
+    real(c_float), intent(in) :: r
+    integer(c_int16_t) :: h
+    integer :: e, m, bits
+    if (r == 0.0_c_float) then
+      bits = 0
+    else
+      e = exponent(abs(r)) - 1
+      m = nint((abs(r)/2.0_c_float**e - 1.0_c_float)*1024.0_c_float)
+      bits = (e + 15)*1024 + m
+      if (r < 0.0_c_float) bits = bits + 32768
+    end if
+    h = to_i16(bits)
+  end function r2h
+
+  ! Value of IEEE half precision bits
+  elemental function h2r(h) result(r)
+    integer(c_int16_t), intent(in) :: h
+    real(c_float) :: r
+    integer :: bits, e, m
+    bits = iand(int(h), 65535)
+    e = iand(ishft(bits, -10), 31)
+    m = iand(bits, 1023)
+    if (e == 0) then
+      r = real(m, c_float)*2.0_c_float**(-24)
+    else
+      r = (1.0_c_float + real(m, c_float)/1024.0_c_float)*2.0_c_float**(e - 15)
+    end if
+    if (btest(bits, 15)) r = -r
+  end function h2r
+
+  ! bfloat16 bits of a real that bfloat16 represents exactly (the high half of the float)
+  elemental function r2bf(r) result(h)
+    real(c_float), intent(in) :: r
+    integer(c_int16_t) :: h
+    h = to_i16(int(ishft(transfer(r, 0_c_int32_t), -16)))
+  end function r2bf
+
+  ! Value of bfloat16 bits
+  elemental function bf2r(h) result(r)
+    integer(c_int16_t), intent(in) :: h
+    real(c_float) :: r
+    r = transfer(ishft(iand(int(h, c_int32_t), 65535_c_int32_t), 16), 0.0_c_float)
+  end function bf2r
+
   ! Build a device array of NB device pointers into the NB consecutive entries of
   ! a device buffer, entry_bytes apart, as the batched routines expect
   subroutine make_ptr_array(base, entry_bytes, parr)
@@ -82,18 +152,18 @@ contains
         0_c_int16_t, 16384_c_int16_t, 15360_c_int16_t, 0_c_int16_t, 16384_c_int16_t, 15360_c_int16_t ]
     integer(c_int16_t), parameter :: i_x(4) = [ 16384_c_int16_t, 15360_c_int16_t, 15360_c_int16_t, 16384_c_int16_t ]
     integer(c_int16_t), parameter :: i_y(4) = [ 16896_c_int16_t, 16384_c_int16_t, 16896_c_int16_t, 16384_c_int16_t ]
-    integer(c_int16_t), parameter :: e_y(4) = [ 18944_c_int16_t, 17664_c_int16_t, 18432_c_int16_t, 17920_c_int16_t ]
     integer(c_int16_t), target :: h_A(L_A*NB)
     integer(c_int16_t), target :: h_x(L_x*NB)
     integer(c_int16_t), target :: h_y(L_y*NB)
     real(c_float), target :: alpha
     real(c_float), target :: beta
     type(c_ptr) :: d_A, p_A, d_x, p_x, d_y, p_y
-    integer :: v, b, i, nchk
+    real(c_float) :: e_y(L_y, 0:NB-1)
+    integer :: v, b, i, j, nchk
     character(len=64) :: rname
 
-    alpha = 1.0_c_float
-    beta = 1.0_c_float
+    alpha = 2.0_c_float
+    beta = -1.0_c_float
     call hipCheck(hipMalloc(d_A, int(L_A*NB, c_size_t)*2_c_size_t))
     call make_ptr_array(d_A, int(L_A, c_size_t)*2_c_size_t, p_A)
     call hipCheck(hipMalloc(d_x, int(L_x*NB, c_size_t)*2_c_size_t))
@@ -102,11 +172,18 @@ contains
     call make_ptr_array(d_y, int(L_y, c_size_t)*2_c_size_t, p_y)
 
     do v = 1, 4
-      ! Reset every operand of every batch entry to its initial value
+      ! Reset every operand of every batch entry to its initial value times the factor of
+      ! the entry, and compute the expected y of the entry on the host
       do b = 0, NB-1
-        h_A(b*L_A+1:(b+1)*L_A) = i_A
-        h_x(b*L_x+1:(b+1)*L_x) = i_x
-        h_y(b*L_y+1:(b+1)*L_y) = i_y
+        h_A(b*L_A+1:(b+1)*L_A) = r2h(real(fac(b,1), c_float)*h2r(i_A))
+        h_x(b*L_x+1:(b+1)*L_x) = r2h(real(fac(b,2), c_float)*h2r(i_x))
+        h_y(b*L_y+1:(b+1)*L_y) = r2h(real(fac(b,1)*fac(b,2), c_float)*h2r(i_y))
+        do i = 1, L_y
+          e_y(i,b) = beta*h2r(h_y(b*L_y+i))
+          do j = 1, L_x
+            e_y(i,b) = e_y(i,b) + alpha*h2r(h_A(b*L_A+(j-1)*L_y+i))*h2r(h_x(b*L_x+j))
+          end do
+        end do
       end do
       call hipCheck(hipMemcpy(d_A, c_loc(h_A(1)), int(L_A*NB, c_size_t)*2_c_size_t, &
                               hipMemcpyHostToDevice))
@@ -143,9 +220,9 @@ contains
                               hipMemcpyDeviceToHost))
       do b = 0, nchk-1
         do i = 1, L_y
-          if (h_y(b*L_y+i) /= e_y(i)) then
+          if (h2r(h_y(b*L_y+i)) /= e_y(i,b)) then
             write(*,*) "FAILED! ", trim(rname), " y: batch ", b, " index ", i, &
-                       " got ", h_y(b*L_y+i), " expected ", e_y(i)
+                       " got ", h2r(h_y(b*L_y+i)), " expected ", e_y(i,b)
             call exit(1)
           end if
         end do
@@ -169,18 +246,18 @@ contains
         16384_c_int16_t, 0_c_int16_t, 15360_c_int16_t, 0_c_int16_t, 0_c_int16_t ]
     integer(c_int16_t), parameter :: i_x(4) = [ 16384_c_int16_t, 16384_c_int16_t, 16384_c_int16_t, 15360_c_int16_t ]
     real(c_float), parameter :: i_y(4) = [ 2.0_c_float, 1.0_c_float, 3.0_c_float, 2.0_c_float ]
-    real(c_float), parameter :: e_y(4) = [ 4.0_c_float, 8.0_c_float, 5.0_c_float, 12.0_c_float ]
     integer(c_int16_t), target :: h_A(L_A*NB)
     integer(c_int16_t), target :: h_x(L_x*NB)
     real(c_float), target :: h_y(L_y*NB)
     real(c_float), target :: alpha
     real(c_float), target :: beta
     type(c_ptr) :: d_A, p_A, d_x, p_x, d_y, p_y
-    integer :: v, b, i, nchk
+    real(c_float) :: e_y(L_y, 0:NB-1)
+    integer :: v, b, i, j, nchk
     character(len=64) :: rname
 
-    alpha = 1.0_c_float
-    beta = 1.0_c_float
+    alpha = 2.0_c_float
+    beta = -1.0_c_float
     call hipCheck(hipMalloc(d_A, int(L_A*NB, c_size_t)*2_c_size_t))
     call make_ptr_array(d_A, int(L_A, c_size_t)*2_c_size_t, p_A)
     call hipCheck(hipMalloc(d_x, int(L_x*NB, c_size_t)*2_c_size_t))
@@ -189,11 +266,18 @@ contains
     call make_ptr_array(d_y, int(L_y, c_size_t)*4_c_size_t, p_y)
 
     do v = 1, 4
-      ! Reset every operand of every batch entry to its initial value
+      ! Reset every operand of every batch entry to its initial value times the factor of
+      ! the entry, and compute the expected y of the entry on the host
       do b = 0, NB-1
-        h_A(b*L_A+1:(b+1)*L_A) = i_A
-        h_x(b*L_x+1:(b+1)*L_x) = i_x
-        h_y(b*L_y+1:(b+1)*L_y) = i_y
+        h_A(b*L_A+1:(b+1)*L_A) = r2h(real(fac(b,1), c_float)*h2r(i_A))
+        h_x(b*L_x+1:(b+1)*L_x) = r2h(real(fac(b,2), c_float)*h2r(i_x))
+        h_y(b*L_y+1:(b+1)*L_y) = real(fac(b,1)*fac(b,2), c_float)*i_y
+        do i = 1, L_y
+          e_y(i,b) = beta*h_y(b*L_y+i)
+          do j = 1, L_x
+            e_y(i,b) = e_y(i,b) + alpha*h2r(h_A(b*L_A+(j-1)*L_y+i))*h2r(h_x(b*L_x+j))
+          end do
+        end do
       end do
       call hipCheck(hipMemcpy(d_A, c_loc(h_A(1)), int(L_A*NB, c_size_t)*2_c_size_t, &
                               hipMemcpyHostToDevice))
@@ -230,10 +314,10 @@ contains
                               hipMemcpyDeviceToHost))
       do b = 0, nchk-1
         do i = 1, L_y
-          if (abs(h_y(b*L_y+i) - e_y(i)) > &
-              1.0e-4_c_float*max(1.0_c_float, abs(e_y(i)))) then
+          if (abs(h_y(b*L_y+i) - e_y(i,b)) > &
+              1.0e-4_c_float*max(1.0_c_float, abs(e_y(i,b)))) then
             write(*,*) "FAILED! ", trim(rname), " y: batch ", b, " index ", i, &
-                       " got ", h_y(b*L_y+i), " expected ", e_y(i)
+                       " got ", h_y(b*L_y+i), " expected ", e_y(i,b)
             call exit(1)
           end if
         end do
@@ -257,18 +341,18 @@ contains
         16256_c_int16_t, 0_c_int16_t, 0_c_int16_t, 16384_c_int16_t, 16384_c_int16_t, 16384_c_int16_t ]
     integer(c_int16_t), parameter :: i_x(4) = [ 16384_c_int16_t, 16256_c_int16_t, 16384_c_int16_t, 16256_c_int16_t ]
     real(c_float), parameter :: i_y(4) = [ 2.0_c_float, 0.0_c_float, 3.0_c_float, 2.0_c_float ]
-    real(c_float), parameter :: e_y(4) = [ 10.0_c_float, 7.0_c_float, 11.0_c_float, 6.0_c_float ]
     integer(c_int16_t), target :: h_A(L_A*NB)
     integer(c_int16_t), target :: h_x(L_x*NB)
     real(c_float), target :: h_y(L_y*NB)
     real(c_float), target :: alpha
     real(c_float), target :: beta
     type(c_ptr) :: d_A, p_A, d_x, p_x, d_y, p_y
-    integer :: v, b, i, nchk
+    real(c_float) :: e_y(L_y, 0:NB-1)
+    integer :: v, b, i, j, nchk
     character(len=64) :: rname
 
-    alpha = 1.0_c_float
-    beta = 1.0_c_float
+    alpha = 2.0_c_float
+    beta = -1.0_c_float
     call hipCheck(hipMalloc(d_A, int(L_A*NB, c_size_t)*2_c_size_t))
     call make_ptr_array(d_A, int(L_A, c_size_t)*2_c_size_t, p_A)
     call hipCheck(hipMalloc(d_x, int(L_x*NB, c_size_t)*2_c_size_t))
@@ -277,11 +361,18 @@ contains
     call make_ptr_array(d_y, int(L_y, c_size_t)*4_c_size_t, p_y)
 
     do v = 1, 4
-      ! Reset every operand of every batch entry to its initial value
+      ! Reset every operand of every batch entry to its initial value times the factor of
+      ! the entry, and compute the expected y of the entry on the host
       do b = 0, NB-1
-        h_A(b*L_A+1:(b+1)*L_A) = i_A
-        h_x(b*L_x+1:(b+1)*L_x) = i_x
-        h_y(b*L_y+1:(b+1)*L_y) = i_y
+        h_A(b*L_A+1:(b+1)*L_A) = r2bf(real(fac(b,1), c_float)*bf2r(i_A))
+        h_x(b*L_x+1:(b+1)*L_x) = r2bf(real(fac(b,2), c_float)*bf2r(i_x))
+        h_y(b*L_y+1:(b+1)*L_y) = real(fac(b,1)*fac(b,2), c_float)*i_y
+        do i = 1, L_y
+          e_y(i,b) = beta*h_y(b*L_y+i)
+          do j = 1, L_x
+            e_y(i,b) = e_y(i,b) + alpha*bf2r(h_A(b*L_A+(j-1)*L_y+i))*bf2r(h_x(b*L_x+j))
+          end do
+        end do
       end do
       call hipCheck(hipMemcpy(d_A, c_loc(h_A(1)), int(L_A*NB, c_size_t)*2_c_size_t, &
                               hipMemcpyHostToDevice))
@@ -318,10 +409,10 @@ contains
                               hipMemcpyDeviceToHost))
       do b = 0, nchk-1
         do i = 1, L_y
-          if (abs(h_y(b*L_y+i) - e_y(i)) > &
-              1.0e-4_c_float*max(1.0_c_float, abs(e_y(i)))) then
+          if (abs(h_y(b*L_y+i) - e_y(i,b)) > &
+              1.0e-4_c_float*max(1.0_c_float, abs(e_y(i,b)))) then
             write(*,*) "FAILED! ", trim(rname), " y: batch ", b, " index ", i, &
-                       " got ", h_y(b*L_y+i), " expected ", e_y(i)
+                       " got ", h_y(b*L_y+i), " expected ", e_y(i,b)
             call exit(1)
           end if
         end do
@@ -345,18 +436,18 @@ contains
         16256_c_int16_t, 16384_c_int16_t, 16384_c_int16_t, 16384_c_int16_t, 16384_c_int16_t ]
     integer(c_int16_t), parameter :: i_x(4) = [ 16384_c_int16_t, 16384_c_int16_t, 16256_c_int16_t, 16384_c_int16_t ]
     integer(c_int16_t), parameter :: i_y(4) = [ 16448_c_int16_t, 0_c_int16_t, 16256_c_int16_t, 16256_c_int16_t ]
-    integer(c_int16_t), parameter :: e_y(4) = [ 16752_c_int16_t, 16640_c_int16_t, 16656_c_int16_t, 16672_c_int16_t ]
     integer(c_int16_t), target :: h_A(L_A*NB)
     integer(c_int16_t), target :: h_x(L_x*NB)
     integer(c_int16_t), target :: h_y(L_y*NB)
     real(c_float), target :: alpha
     real(c_float), target :: beta
     type(c_ptr) :: d_A, p_A, d_x, p_x, d_y, p_y
-    integer :: v, b, i, nchk
+    real(c_float) :: e_y(L_y, 0:NB-1)
+    integer :: v, b, i, j, nchk
     character(len=64) :: rname
 
-    alpha = 1.0_c_float
-    beta = 1.0_c_float
+    alpha = 2.0_c_float
+    beta = -1.0_c_float
     call hipCheck(hipMalloc(d_A, int(L_A*NB, c_size_t)*2_c_size_t))
     call make_ptr_array(d_A, int(L_A, c_size_t)*2_c_size_t, p_A)
     call hipCheck(hipMalloc(d_x, int(L_x*NB, c_size_t)*2_c_size_t))
@@ -365,11 +456,18 @@ contains
     call make_ptr_array(d_y, int(L_y, c_size_t)*2_c_size_t, p_y)
 
     do v = 1, 4
-      ! Reset every operand of every batch entry to its initial value
+      ! Reset every operand of every batch entry to its initial value times the factor of
+      ! the entry, and compute the expected y of the entry on the host
       do b = 0, NB-1
-        h_A(b*L_A+1:(b+1)*L_A) = i_A
-        h_x(b*L_x+1:(b+1)*L_x) = i_x
-        h_y(b*L_y+1:(b+1)*L_y) = i_y
+        h_A(b*L_A+1:(b+1)*L_A) = r2bf(real(fac(b,1), c_float)*bf2r(i_A))
+        h_x(b*L_x+1:(b+1)*L_x) = r2bf(real(fac(b,2), c_float)*bf2r(i_x))
+        h_y(b*L_y+1:(b+1)*L_y) = r2bf(real(fac(b,1)*fac(b,2), c_float)*bf2r(i_y))
+        do i = 1, L_y
+          e_y(i,b) = beta*bf2r(h_y(b*L_y+i))
+          do j = 1, L_x
+            e_y(i,b) = e_y(i,b) + alpha*bf2r(h_A(b*L_A+(j-1)*L_y+i))*bf2r(h_x(b*L_x+j))
+          end do
+        end do
       end do
       call hipCheck(hipMemcpy(d_A, c_loc(h_A(1)), int(L_A*NB, c_size_t)*2_c_size_t, &
                               hipMemcpyHostToDevice))
@@ -406,9 +504,9 @@ contains
                               hipMemcpyDeviceToHost))
       do b = 0, nchk-1
         do i = 1, L_y
-          if (h_y(b*L_y+i) /= e_y(i)) then
+          if (bf2r(h_y(b*L_y+i)) /= e_y(i,b)) then
             write(*,*) "FAILED! ", trim(rname), " y: batch ", b, " index ", i, &
-                       " got ", h_y(b*L_y+i), " expected ", e_y(i)
+                       " got ", bf2r(h_y(b*L_y+i)), " expected ", e_y(i,b)
             call exit(1)
           end if
         end do

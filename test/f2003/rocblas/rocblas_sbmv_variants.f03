@@ -51,6 +51,17 @@ program rocblas_sbmv_variants
 
 contains
 
+  ! Exact power-of-two factor of batch entry b (0-based) in sequence k. Entry 0 is 1, so
+  ! the non-batched forms keep the unscaled operands, and the batch entries differ, so a
+  ! wrong stride or pointer array of a read-only operand is caught.
+  pure real(c_double) function fac(b, k)
+    integer, intent(in) :: b, k
+    real(c_double), parameter :: t(0:2, 4) = reshape([1.0_c_double, -2.0_c_double, 0.5_c_double, &
+        1.0_c_double, 0.5_c_double, 4.0_c_double, 1.0_c_double, 2.0_c_double, 0.5_c_double, &
+        1.0_c_double, 0.5_c_double, 2.0_c_double], [3, 4])
+    fac = t(b, k)
+  end function fac
+
   ! Build a device array of NB device pointers into the NB consecutive entries of
   ! a device buffer, entry_bytes apart, as the batched routines expect
   subroutine make_ptr_array(base, entry_bytes, parr)
@@ -97,11 +108,11 @@ contains
     call make_ptr_array(d_y, int(L_y, c_size_t)*8_c_size_t, p_y)
 
     do v = 1, 6
-      ! Reset every operand of every batch entry to its initial value
+      ! Reset every operand of every batch entry to its initial value times the factor of the entry
       do b = 0, NB-1
-        h_A(b*L_A+1:(b+1)*L_A) = i_A
-        h_x(b*L_x+1:(b+1)*L_x) = i_x
-        h_y(b*L_y+1:(b+1)*L_y) = i_y
+        h_A(b*L_A+1:(b+1)*L_A) = real(fac(b,1), c_double)*i_A
+        h_x(b*L_x+1:(b+1)*L_x) = real(fac(b,2), c_double)*i_x
+        h_y(b*L_y+1:(b+1)*L_y) = real(fac(b,1)*fac(b,2), c_double)*i_y
       end do
       call hipCheck(hipMemcpy(d_A, c_loc(h_A(1)), int(L_A*NB, c_size_t)*8_c_size_t, &
                               hipMemcpyHostToDevice))
@@ -147,10 +158,10 @@ contains
                               hipMemcpyDeviceToHost))
       do b = 0, nchk-1
         do i = 1, L_y
-          if (abs(h_y(b*L_y+i) - e_y(i)) > &
-              1.0e-10_c_double*max(1.0_c_double, abs(e_y(i)))) then
+          if (abs(h_y(b*L_y+i) - (real(fac(b,1)*fac(b,2), c_double)*e_y(i))) > &
+              1.0e-10_c_double*max(1.0_c_double, abs((real(fac(b,1)*fac(b,2), c_double)*e_y(i))))) then
             write(*,*) "FAILED! ", trim(rname), " y: batch ", b, " index ", i, &
-                       " got ", h_y(b*L_y+i), " expected ", e_y(i)
+                       " got ", h_y(b*L_y+i), " expected ", (real(fac(b,1)*fac(b,2), c_double)*e_y(i))
             call exit(1)
           end if
         end do
@@ -193,11 +204,11 @@ contains
     call make_ptr_array(d_y, int(L_y, c_size_t)*4_c_size_t, p_y)
 
     do v = 1, 6
-      ! Reset every operand of every batch entry to its initial value
+      ! Reset every operand of every batch entry to its initial value times the factor of the entry
       do b = 0, NB-1
-        h_A(b*L_A+1:(b+1)*L_A) = i_A
-        h_x(b*L_x+1:(b+1)*L_x) = i_x
-        h_y(b*L_y+1:(b+1)*L_y) = i_y
+        h_A(b*L_A+1:(b+1)*L_A) = real(fac(b,1), c_float)*i_A
+        h_x(b*L_x+1:(b+1)*L_x) = real(fac(b,2), c_float)*i_x
+        h_y(b*L_y+1:(b+1)*L_y) = real(fac(b,1)*fac(b,2), c_float)*i_y
       end do
       call hipCheck(hipMemcpy(d_A, c_loc(h_A(1)), int(L_A*NB, c_size_t)*4_c_size_t, &
                               hipMemcpyHostToDevice))
@@ -243,10 +254,10 @@ contains
                               hipMemcpyDeviceToHost))
       do b = 0, nchk-1
         do i = 1, L_y
-          if (abs(h_y(b*L_y+i) - e_y(i)) > &
-              1.0e-4_c_float*max(1.0_c_float, abs(e_y(i)))) then
+          if (abs(h_y(b*L_y+i) - (real(fac(b,1)*fac(b,2), c_float)*e_y(i))) > &
+              1.0e-4_c_float*max(1.0_c_float, abs((real(fac(b,1)*fac(b,2), c_float)*e_y(i))))) then
             write(*,*) "FAILED! ", trim(rname), " y: batch ", b, " index ", i, &
-                       " got ", h_y(b*L_y+i), " expected ", e_y(i)
+                       " got ", h_y(b*L_y+i), " expected ", (real(fac(b,1)*fac(b,2), c_float)*e_y(i))
             call exit(1)
           end if
         end do

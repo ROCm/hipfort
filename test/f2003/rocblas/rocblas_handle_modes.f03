@@ -50,6 +50,7 @@ program rocblas_handle_modes_test
     integer(kind(rocblas_atomics_not_allowed)) :: amode
     integer(kind(rocblas_default_math))       :: mmode
     integer(kind(rocblas_default_performance_metric)) :: pmetric
+    integer :: envlen
 
     write(*,"(a)",advance="no") "-- Running test 'rocblas_handle_modes' (Fortran 2003 interfaces) - "
 
@@ -82,12 +83,20 @@ program rocblas_handle_modes_test
     end if
 
     !---------------------------------------------------------------------
-    ! Atomics mode: rocBLAS documents atomics as turned off by default.
+    ! Atomics mode: rocBLAS documents atomics as turned off by default, unless
+    ! the ROCBLAS_DEFAULT_ATOMICS_MODE environment variable overrides that
+    ! default, in which case either member of the enum is a valid default. The
+    ! set/get round trip below is asserted either way.
     !---------------------------------------------------------------------
+    call get_environment_variable("ROCBLAS_DEFAULT_ATOMICS_MODE", length=envlen)
     amode = -1
     call rocblasCheck(rocblas_get_atomics_mode(handle, amode))
-    if (amode /= rocblas_atomics_not_allowed) then
+    if (envlen == 0 .and. amode /= rocblas_atomics_not_allowed) then
        write(*,*) "FAILED! fresh handle atomics mode is not rocblas_atomics_not_allowed"
+       STOP 1
+    end if
+    if (amode /= rocblas_atomics_not_allowed .and. amode /= rocblas_atomics_allowed) then
+       write(*,*) "FAILED! fresh handle atomics mode is outside the rocblas_atomics_mode enum"
        STOP 1
     end if
 
