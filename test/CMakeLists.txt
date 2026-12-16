@@ -345,7 +345,9 @@ if(BUILD_TESTING)
   # no architecture given, as on a login node, these tests are skipped: built
   # for the compiler's default architecture, they would fail on the GPU they
   # later run on.
-  if(NOT DEFINED HIPFORT_OFFLOAD_ARCH)
+  # Detection runs again while the value is empty: an empty result is not cached,
+  # so a build directory configured once without a GPU picks the GPU up later.
+  if(NOT HIPFORT_OFFLOAD_ARCH)
     set(_hipfort_arch "")
     if(CMAKE_HIP_ARCHITECTURES)
       list(GET CMAKE_HIP_ARCHITECTURES 0 _hipfort_arch)
@@ -363,9 +365,18 @@ if(BUILD_TESTING)
         endif()
       endif()
     endif()
-    set(HIPFORT_OFFLOAD_ARCH "${_hipfort_arch}" CACHE STRING
-      "XNACK-agnostic AMD GPU architecture of the tests that build GPU code")
+    # A feature suffix (gfx942:xnack+, gfx90a:sramecc-:xnack-) is dropped.
+    string(REGEX REPLACE ":.*$" "" _hipfort_arch "${_hipfort_arch}")
+    if(_hipfort_arch)
+      set(HIPFORT_OFFLOAD_ARCH "${_hipfort_arch}" CACHE STRING
+        "XNACK-agnostic AMD GPU architecture of the tests that build GPU code" FORCE)
+    else()
+      unset(HIPFORT_OFFLOAD_ARCH CACHE)
+      set(HIPFORT_OFFLOAD_ARCH "")
+    endif()
   endif()
+  # An explicit value keeps its cache entry, but the tests use it without suffix.
+  string(REGEX REPLACE ":.*$" "" HIPFORT_OFFLOAD_ARCH "${HIPFORT_OFFLOAD_ARCH}")
   if(HIPFORT_OFFLOAD_ARCH AND NOT CMAKE_HIP_ARCHITECTURES)
     set(CMAKE_HIP_ARCHITECTURES "${HIPFORT_OFFLOAD_ARCH}")
   endif()
@@ -2330,6 +2341,12 @@ if(BUILD_TESTING)
     hipfort_add_test(hip virtual_memory f2003)
     hipfort_add_test(hip cache_config f2003)
     hipfort_add_test(hip mem_pool f2003)
+    # Exit 77 (skipped) without memory pools, or without managed memory.
+    foreach(_t f2003_hip_mem_pool f2003_hip_malloc_managed f2008_hip_malloc_managed)
+      if(TEST hipfort_test_${_t})
+        set_tests_properties(hipfort_test_${_t} PROPERTIES SKIP_RETURN_CODE 77)
+      endif()
+    endforeach()
     hipfort_add_test(hip stream_capture_info f2003)
     # The _spt forms take their base routine's optional arguments
     hipfort_add_test(hip stream_capture_info_spt_opt f2003)

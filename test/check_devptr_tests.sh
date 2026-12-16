@@ -51,6 +51,14 @@ if [ "${#FILES[@]}" -eq 0 ]; then
   exit 1
 fi
 
+# The f2008 *_devptr.f08 tests so far check the type(c_ptr),value twins of an
+# optional array argument, not the pointer mode, so they have no scalar to
+# audit. Any of them that does select a pointer mode is a pointer-mode test and
+# gets the same audit.
+while IFS= read -r f; do
+  grep -qiE "pointer_mode" "$f" && FILES+=("$f")
+done < <(find "$ROOT/test/f2008" -name '*_devptr.f08' | sort)
+
 for f in "${FILES[@]}"; do
   rel="${f#"$ROOT"/}"
   lib="$(basename "$(dirname "$f")")"
@@ -97,7 +105,7 @@ for f in "${FILES[@]}"; do
   fi
 
   # 6. it is a variant of a real host test, not an orphan
-  host="${f/_devptr.f03/.f03}"
+  host="${f/_devptr./.}"
   [ -f "$host" ] || note "$rel: no host counterpart $(basename "$host")"
 done
 
@@ -106,4 +114,4 @@ if [ "$FAIL" -ne 0 ]; then
   exit 1
 fi
 
-echo "Audited ${#FILES[@]} *_devptr.f03 tests, all structurally sound."
+echo "Audited ${#FILES[@]} pointer-mode *_devptr tests, all structurally sound."

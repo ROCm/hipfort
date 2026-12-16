@@ -47,7 +47,10 @@
 ! hipDrvGraphExecMemsetNodeSetParams (value 31): the launch writes 31.
 ! A user object (hipUserObjectCreate) is retained by hipUserObjectRetain and by
 ! a graph (hipGraphRetainUserObject), released by hipGraphReleaseUserObject and
-! hipUserObjectRelease: its destructor must run on the last release only.
+! hipUserObjectRelease: its destructor must not run while a reference is left.
+! With hipUserObjectNoDestructorSync nothing tells when the destructor runs after
+! the last release (CUDA defers it to an internal thread), so only "at most
+! once" is checked there, as in object_create_destroy.
 ! When the device has memory pools, a graph allocation is freed by a node made
 ! with hipDrvGraphAddMemFreeNode, and the graph must run.
 program hip_graph_node_variants
@@ -267,8 +270,9 @@ program hip_graph_node_variants
      call exit(1)
   end if
   call hipCheck(hipUserObjectRelease(uobj, 2))
-  if (destroyed /= 1) then
-     write(*,*) "FAILED! the user object destructor ran ", destroyed, " times (expected 1)"
+  call hipCheck(hipDeviceSynchronize())
+  if (destroyed > 1) then
+     write(*,*) "FAILED! the user object destructor ran ", destroyed, " times (expected at most 1)"
      call exit(1)
   end if
   call hipCheck(hipGraphDestroy(graph))
