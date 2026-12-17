@@ -147,12 +147,20 @@ module hipfort_types
     integer(c_int) :: maxGridSize(3) !< Max grid dimensions (XYZ).
     integer(c_int) :: clockRate !< Max clock frequency of the multiProcessors in khz.
     integer(c_size_t) :: totalConstMem !< Size of shared constant memory region on the device (in bytes).
-    integer(c_int) :: major !< Major compute capability version. This indicates the core instruction set of the GPU architect...
-    integer(c_int) :: minor !< Minor compute capability version. This indicates a particular configuration, feature set, or v...
+    !> Major compute capability version. This indicates the core instruction set of the GPU architecture. For example, a value
+    !> of 11 would correspond to Navi III (RDNA3). See the arch feature flags for portable ways to query feature caps.
+    integer(c_int) :: major
+    !> Minor compute capability version. This indicates a particular configuration, feature set, or variation within the group
+    !> represented by the major compute capability version. For example, different models within the same major version might
+    !> have varying levels of support for certain features or optimizations. See the arch feature flags for portable ways to
+    !> query feature caps.
+    integer(c_int) :: minor
     integer(c_size_t) :: textureAlignment !< Alignment requirement for textures
     integer(c_size_t) :: texturePitchAlignment !< Pitch alignment requirement for texture references bound to
     integer(c_int) :: deviceOverlap !< Deprecated. Use asyncEngineCount instead
-    integer(c_int) :: multiProcessorCount !< Number of multi-processors. When the GPU works in Compute Unit (CU) mode, this v...
+    !> Number of multi-processors. When the GPU works in Compute Unit (CU) mode, this value equals the number of CUs; when in
+    !> Workgroup Processor (WGP) mode, this value equels half of CUs, because a single WGP contains two CUs.
+    integer(c_int) :: multiProcessorCount
     integer(c_int) :: kernelExecTimeoutEnabled !< Run time limit for kernels executed on the device
     integer(c_int) :: integrated !< APU vs dGPU
     integer(c_int) :: canMapHostMemory !< Check whether HIP can map host memory
@@ -201,10 +209,12 @@ module hipfort_types
     integer(c_int) :: multiGpuBoardGroupID !< Unique identifier for a group of devices on same multiboard GPU
     integer(c_int) :: hostNativeAtomicSupported !< Link between host and device supports native atomics
     integer(c_int) :: singleToDoublePrecisionPerfRatio !< Deprecated. CUDA only.
-    integer(c_int) :: pageableMemoryAccess !< Device supports coherently accessing pageable memory without calling hipHostReg...
+    !> Device supports coherently accessing pageable memory without calling hipHostRegister on it
+    integer(c_int) :: pageableMemoryAccess
     integer(c_int) :: concurrentManagedAccess !< Device can coherently access managed memory concurrently with the CPU
     integer(c_int) :: computePreemptionSupported !< Is compute preemption supported on the device
-    integer(c_int) :: canUseHostPointerForRegisteredMem !< Device can access host registered memory with same address as the ...
+    !> Device can access host registered memory with same address as the host
+    integer(c_int) :: canUseHostPointerForRegisteredMem
     integer(c_int) :: cooperativeLaunch !< HIP device supports cooperative launch
     integer(c_int) :: cooperativeMultiDeviceLaunch !< HIP device supports cooperative launch on multiple devices
     integer(c_size_t) :: sharedMemPerBlockOptin !< Per device m ax shared mem per block usable by special opt in
@@ -215,11 +225,13 @@ module hipfort_types
     integer(c_size_t) :: reservedSharedMemPerBlock !< Shared memory reserved by driver per block
     integer(c_int) :: hostRegisterSupported !< Device supports hipHostRegister
     integer(c_int) :: sparseHipArraySupported !< Indicates if device supports sparse hip arrays
-    integer(c_int) :: hostRegisterReadOnlySupported !< Device supports using the hipHostRegisterReadOnly flag with hipHostReg...
+    !> Device supports using the hipHostRegisterReadOnly flag with hipHostRegistger
+    integer(c_int) :: hostRegisterReadOnlySupported
     integer(c_int) :: timelineSemaphoreInteropSupported !< Indicates external timeline semaphore support
     integer(c_int) :: memoryPoolsSupported !< Indicates if device supports hipMallocAsync and hipMemPool APIs
     integer(c_int) :: gpuDirectRDMASupported !< Indicates device support of RDMA APIs
-    integer(c_int) :: gpuDirectRDMAFlushWritesOptions !< Bitmask to be interpreted according to hipFlushGPUDirectRDMAWritesOp...
+    !> Bitmask to be interpreted according to hipFlushGPUDirectRDMAWritesOptions
+    integer(c_int) :: gpuDirectRDMAFlushWritesOptions
     integer(c_int) :: gpuDirectRDMAWritesOrdering !< value of hipGPUDirectRDMAWritesOrdering
     integer(c_int) :: memoryPoolSupportedHandleTypes !< Bitmask of handle types support with mempool based IPC
     integer(c_int) :: deferredMappingHipArraySupported !< Device supports deferred mapping HIP arrays and HIP mipmapped arrays
@@ -230,7 +242,8 @@ module hipfort_types
     integer(c_int) :: hipReserved(32) !< Reserved for adding new entries for HIP/CUDA.
     character(c_char) :: gcnArchName(256) !< AMD GCN Arch Name. HIP Only.
     integer(c_size_t) :: maxSharedMemoryPerMultiProcessor !< Maximum Shared Memory Per CU. HIP Only.
-    integer(c_int) :: clockInstructionRate !< Frequency in khz of the timer used by the device-side "clock*" instructions. Ne...
+    !> Frequency in khz of the timer used by the device-side "clock*" instructions. New for HIP.
+    integer(c_int) :: clockInstructionRate
     type(hipDeviceArch_t) :: arch !< Architectural feature flags. New for HIP.
     type(c_ptr) :: hdpMemFlushCntl !< Addres of HDP_MEM_COHERENCY_FLUSH_CNTL register
     type(c_ptr) :: hdpRegFlushCntl !< Addres of HDP_REG_COHERENCY_FLUSH_CNTL register
@@ -637,7 +650,8 @@ module hipfort_types
     integer(c_int) :: allocType !< Allocation type. Currently must be specified as @p hipMemAllocationTypePinned
     integer(c_int) :: handleTypes !< Handle types that will be supported by allocations from the pool
     type(hipMemLocation) :: location !< Location where allocations should reside
-    type(c_ptr) :: win32SecurityAttributes !< Windows-specific LPSECURITYATTRIBUTES required when @p hipMemHandleTypeWin32 is...
+    !> Windows-specific LPSECURITYATTRIBUTES required when @p hipMemHandleTypeWin32 is specified
+    type(c_ptr) :: win32SecurityAttributes
     integer(c_size_t) :: maxSize !< Maximum pool size. When set to 0, defaults to a system dependent value
     character(c_char) :: reserved(56) !< Reserved for future use, must be 0
   end type hipMemPoolProps
@@ -889,7 +903,8 @@ module hipfort_types
   end type hipMemcpyNodeParams
 
   type, bind(c) :: hipChildGraphNodeParams
-    type(c_ptr) :: graph !< Either the child graph to clone into the node, or a handle to the graph possesed by the node used...
+    !> Either the child graph to clone into the node, or a handle to the graph possesed by the node used during query
+    type(c_ptr) :: graph
   end type hipChildGraphNodeParams
 
   type, bind(c) :: hipEventWaitNodeParams
@@ -920,7 +935,12 @@ module hipfort_types
   end type hipGraphEdgeData
 #else
   type, bind(c) :: hipGraphEdgeData
-    character(c_char) :: from_port !< This indicates when the dependency is triggered from the upstream node on the edge. The...
+    !> This indicates when the dependency is triggered from the upstream node on the edge. The meaning is specfic to the node
+    !> type. A value of 0 in all cases means full completion of the upstream node, with memory visibility to the downstream
+    !> node or portion thereof (indicated by to_port). Only kernel nodes define non-zero ports. A kernel node can use the
+    !> following output port types: hipGraphKernelNodePortDefault, hipGraphKernelNodePortProgrammatic, or
+    !> hipGraphKernelNodePortLaunchCompletion.
+    character(c_char) :: from_port
     character(c_char) :: reserved(5) !< These bytes are unused and must be zeroed
     character(c_char) :: to_port !< Currently no node types define non-zero ports. This field must be set to zero.
     character(c_char) :: type !< This should be populated with a value from hipGraphDependencyType
