@@ -8,9 +8,9 @@ hipFFT examples
 
 `hipFFT <https://rocm.docs.amd.com/projects/hipFFT/en/latest/>`_ runs its
 transforms with rocFFT and exposes them through an API that follows cuFFT. The
-examples go from a one-dimensional transform to multi-GPU transforms with the Xt
-API. The FFT background (normalization, Hermitian symmetry of real transforms)
-is the same as for rocFFT and is explained on the
+examples cover plans, data layouts, work areas, streams and the Xt API for
+multi-GPU transforms. The FFT background (normalization, Hermitian symmetry of
+real transforms) is the same as for rocFFT and is explained on the
 :doc:`rocFFT examples <rocfft-examples>` page. For FFTW3-compatible code, see the
 :doc:`hipFFTW examples <hipfftw-examples>`.
 
@@ -26,7 +26,7 @@ The interfaces are in the ``hipfort_hipfft`` module, and the constants in
 types, and ``hipfort_hipfftxt_enums``, which holds the Xt constants
 (``HIPFFT_XT_FORMAT_INPLACE``, ``HIPFFT_COPY_HOST_TO_DEVICE``, ...).
 
-On the CMake side, the Xt API is a component of its own: add ``hipfftxt`` to
+On the CMake side, the Xt API is a component of its own. Add ``hipfftxt`` to
 ``find_package`` and link to ``hipfort::hipfftxt``. The Xt programs exist only in
 Fortran 2003, in ``test/f2003/hipfftxt``. The other programs come from
 ``test/f2008/hipfft`` and are built as described in :ref:`hipfort-examples`.
@@ -34,7 +34,7 @@ Fortran 2003, in ``test/f2003/hipfftxt``. The other programs come from
 Plans and transform types
 =========================
 
-The call sequence is the one of cuFFT:
+The call sequence follows cuFFT.
 
 #. Create a plan with ``hipfftPlan1d``, ``hipfftPlan2d``, ``hipfftPlan3d`` or
    ``hipfftPlanMany``. It takes the transform lengths and the transform type.
@@ -54,7 +54,7 @@ it as an argument, ``HIPFFT_FORWARD`` or ``HIPFFT_BACKWARD``.
 As with rocFFT, a forward then inverse transform of length ``N`` returns ``N``
 times the input, and a real transform stores ``N/2 + 1`` complex values. The
 order of the lengths is where the two libraries differ. Multi-dimensional hipFFT
-plans take them in C order, with the **last** dimension contiguous, while rocFFT
+plans take them in C order, with the last dimension contiguous, while rocFFT
 takes the fastest-varying dimension first.
 
 Complex-to-complex transform
@@ -186,7 +186,7 @@ in a descriptor that hipFFT allocates and distributes, not in your own buffer.
 The steps are the following.
 
 #. Create an empty plan with ``hipfftCreate``. List the GPUs with
-   ``hipfftXtSetGPUs`` **before** making the plan.
+   ``hipfftXtSetGPUs`` before making the plan.
 #. Make the plan with ``hipfftMakePlan2d``, ``hipfftMakePlan3d`` or
    ``hipfftMakePlanMany``. A multi-GPU plan writes one work area size per GPU.
    Use the ``type(c_ptr)`` form and pass ``c_loc`` of an
@@ -228,7 +228,7 @@ communicator. They are bound in ``hipfort_hipfftxt``, but they only exist in a
 hipFFT built with MPI support (``HIPFFT_MPI_ENABLE``). The ROCm packages are not
 built that way. With them, a program that calls these routines fails to link.
 
-``hipfftMpAttachComm`` takes a ``type(c_ptr)`` to a **C** ``MPI_Comm``, not a
+``hipfftMpAttachComm`` takes a ``type(c_ptr)`` to a C ``MPI_Comm``, not a
 Fortran communicator handle. The size and layout of ``MPI_Comm`` depend on the
 MPI implementation. Build it in C from the Fortran handle with
 ``MPI_Comm_f2c``, for example with this helper.

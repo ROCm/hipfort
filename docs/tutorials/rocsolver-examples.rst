@@ -42,10 +42,12 @@ versions only differ in the host data type and the letter after
 two-dimensional Fortran array is a rocSOLVER matrix with leading dimension
 ``lda = size(A, 1)``.
 
-rocSOLVER writes the status ``info`` to *device* memory, so the binding declares
-it as ``type(c_ptr)``. Allocate it on the device and pass ``c_loc(dInfo)``. A
-host scalar makes the GPU fault. In the batched routines, ``info`` is a device
-array of ``batch_count`` integers.
+rocSOLVER writes the status ``info`` to *device* memory. The C binding declares
+it as ``type(c_ptr)``, so pass ``c_loc(dInfo)`` for a device buffer ``dInfo``.
+The array overloads declare it as ``integer(c_int)``, which must also be on the
+device, for example a rank-0 pointer allocated with ``hipMalloc``. A host
+integer compiles but makes the GPU fault. In the batched routines, ``info`` is
+a device array of ``batch_count`` integers.
 
 Other outputs such as ``ipiv`` are also written on the device and passed as
 device buffers. ``ipiv`` holds the pivot indices or, in the QR routines, the
@@ -302,7 +304,7 @@ Triangular inverse
 ==================
 
 ``trtri`` inverts a triangular matrix in place. The program inverts an upper
-triangular matrix and checks ``U * U^-1 == I``.
+triangular matrix and checks ``U * inv(U) == I``.
 
 .. literalinclude:: ../../test/f2008/rocsolver/rocsolver_dtrtri.f08
    :language: fortran

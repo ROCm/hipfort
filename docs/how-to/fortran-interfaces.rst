@@ -52,10 +52,11 @@ which is why the binding sources are ``.F90`` files:
      end function
      module procedure rocblas_dscal_typed
    #ifdef USE_ASSUMED_RANK
-     module procedure rocblas_dscal_assumed_rank
+     module procedure rocblas_dscal_assumed_rank, rocblas_dscal_assumed_rank_devptr
    #else
    #ifdef USE_ASSUMED_SHAPE
-     module procedure rocblas_dscal_rank_0, rocblas_dscal_rank_1
+     module procedure rocblas_dscal_rank_0, rocblas_dscal_rank_0_devptr, &
+                      rocblas_dscal_rank_1, rocblas_dscal_rank_1_devptr
    #endif
    #endif
    end interface
@@ -119,14 +120,15 @@ them through the generic name ``X``.
        batch stride as ``dimension(:,:)``. You still pass the strides.
    * - ``X_rank_N_devptr``, ``X_full_rank_devptr``, ``X_strided_rank_devptr``
      - Fortran 2008
-     - As above, but one argument that ``X_rank_N`` takes as a Fortran variable
-       or array is a ``type(c_ptr)`` instead. It is a scalar the GPU writes
-       (``rocsolver_dgetrf``'s ``info``, hipSOLVER's ``devInfo``), a scalar read
-       or written per the pointer mode (``rocblas_sdot``'s ``result``,
-       ``rocblas_drot``'s ``c`` and ``s``), or an array of one value per batch
-       entry that you may hold as a device pointer (``rocsolver_dgetrf_batched``'s
-       ``info``, ``rocblas_sdot_strided_batched``'s ``result``). See
-       `Device-only scalars`_.
+     - As above, but the arguments that ``X_rank_N`` takes as Fortran variables
+       or arrays are ``type(c_ptr)`` when they are scalars read or written per
+       the pointer mode (``alpha`` and ``beta``, ``rocblas_sdot``'s ``result``,
+       ``rocblas_drot``'s ``c`` and ``s``), scalars the GPU writes
+       (``rocsolver_dgetrf``'s ``info``, hipSOLVER's ``devInfo``), or arrays of
+       one value per batch entry that you may hold as a device pointer
+       (``rocsolver_dgetrf_batched``'s ``info``,
+       ``rocblas_sdot_strided_batched``'s ``result``). See
+       `Device pointer mode`_ and `Device-only scalars`_.
    * - ``X_assumed_rank``, ``X_assumed_rank_devptr``
      - Fortran 2018
      - Buffers as ``dimension(..)`` arrays of any rank, replacing the
@@ -136,34 +138,36 @@ them through the generic name ``X``.
 Other kinds of arguments
 ------------------------
 
-* **Handles** (``rocblas_handle``, ``hipStream_t``, plan and descriptor handles)
+* Handles (``rocblas_handle``, ``hipStream_t``, plan and descriptor handles)
   are ``type(c_ptr)``, passed by value.
-* **Enumerations** are named constants of ``enum, bind(c)`` blocks, in the
+* Enumerations are named constants of ``enum, bind(c)`` blocks, in the
   ``hipfort_<lib>_enums`` modules (``hipfort_enums`` for HIP). Pass the
   constants, such as ``rocblas_operation_none``. Their kind is that of a C
   ``int``.
-* **Structures** of the C API (``hipDeviceProp_t``, ...) are ``bind(c)`` derived
+* Structures of the C API (``hipDeviceProp_t``, ...) are ``bind(c)`` derived
   types in ``hipfort_types`` and the ``hipfort_<lib>_types`` modules.
-* **Character strings.** A ``const char*`` input is a ``type(c_ptr)`` in ``X_``.
+* A ``const char*`` input is a ``type(c_ptr)`` in ``X_``.
   Where the library takes a name or a message (ROCTx), ``X_typed`` takes a
   ``character(kind=c_char, len=*)``. End the string with ``c_null_char``, as C
   expects: ``ierr = roctxRangePush("solve"//c_null_char)``.
-* **Callbacks** (``hipStreamAddCallback``, ``hipLaunchHostFunc``, ...) are
+* Callbacks (``hipStreamAddCallback``, ``hipLaunchHostFunc``, ...) are
   ``type(c_funptr)``. Pass ``c_funloc`` of a ``bind(c)`` procedure.
-* **Batched routines** (``*_batched``) take ``A`` as a device array of device
+* Batched routines (``*_batched``) take ``A`` as a device array of device
   pointers, one per matrix. Pass the ``type(c_ptr)`` of that array, which you
   fill with the ``type(c_ptr)`` of each matrix. The ``*_strided_batched`` forms
   take one array and a stride instead. ``X_strided_rank`` takes that array with
   the batch as its last dimension.
-* **64-bit routines** (``*_64`` in rocBLAS, hipBLAS and rocSOLVER) take their
+* 64-bit routines (``*_64`` in rocBLAS, hipBLAS and rocSOLVER) take their
   sizes, increments and leading dimensions as ``integer(c_int64_t)``, and have
   the same variants as the 32-bit ones. The exception is rocBLAS's
   ``rocblas_set_vector_64``, ``rocblas_get_matrix_64`` and the other transfer
   helpers, which only have the ``type(c_ptr)`` form.
 
-Every routine returns its library's status. The ``hipfort_check`` module has a
-helper per library (``hipCheck``, ``rocblasCheck``, ``hipsolverCheck``, ...) that
-prints the status by name and stops the program when a call fails.
+Most routines return their library's status. ROCTx and hipFFTW follow their C
+APIs. The ``hipfort_check`` module has a helper for each library that returns a
+status (``hipCheck``, ``rocblasCheck``, ``hipsolverCheck``, ``ncclCheck`` for
+RCCL, ...). It prints the status by name and stops the program when a call
+fails.
 
 Passing arrays to the array overloads
 -------------------------------------
@@ -184,10 +188,9 @@ address of its first element, which ``amdflang`` and ``gfortran`` do.
 
 No overload, Fortran 2008 or Fortran 2018, declares its arrays ``contiguous``.
 With ``contiguous``, the compiler would pass a contiguous copy of a section,
-made on the host. That copy is fatal for an array in device memory on GPUs
-without XNACK enabled. An asynchronous routine would still be reading it after
-the call returns. And the leading dimension of the whole array would no longer
-apply to it.
+made on the host, and that copy breaks three things. A device array faults on a
+GPU without XNACK enabled. An asynchronous routine would read the copy after it
+is freed. The leading dimension of the whole array no longer applies to it.
 
 The address is that of your array and stays valid as long as the array does.
 For an asynchronous routine, such as ``hipMemcpyAsync`` from a host array, keep
@@ -251,7 +254,8 @@ memory, and freeing:
   Pass exactly one of ``dims``, ``dims8``, ``mold``, ``source`` or ``dsource``.
 * ``hipMallocManaged`` and ``hipHostMalloc`` take the same forms, followed by the
   HIP ``flags``. In the forms with lengths, ``flags`` is optional and defaults to
-  ``hipMemAttachGlobal`` and ``hipHostMallocDefault``.
+  ``hipMemAttachGlobal`` and ``hipHostMallocDefault``. In the ``dims``,
+  ``mold``, ``source`` and ``dsource`` forms it is required, as ``flags=``.
 * ``hipFree(a_d)`` and ``hipHostFree(a_d)`` free the memory and nullify the
   pointer. ``hipFree(a_d, only_if_allocated=.true.)`` does nothing when ``a_d``
   is not associated.
@@ -328,6 +332,8 @@ For a routine that has such an argument (an ``X_opt`` specific), ``X_`` is not
 part of the generic. Omit the argument to skip it instead of passing
 ``c_null_ptr``, and do not pass ``c_loc`` of it.
 
+.. _hipfort-device-pointer-mode:
+
 Device pointer mode
 -------------------
 
@@ -353,10 +359,16 @@ pointer mode but always writes ``buffer_size`` on the host. In device pointer
 mode, pass ``alpha`` and ``beta`` as ``type(c_ptr)`` and ``buffer_size`` as the
 variable.
 
-The Fortran 2008 array overloads only take ``alpha`` and ``beta`` as Fortran
-variables. To use them in device pointer mode, the variables themselves must be
-on the device, for example a ``real(c_double), pointer`` allocated with
-``hipMalloc``. Otherwise, call the ``type(c_ptr)`` form.
+The Fortran 2008 array overloads also take ``alpha`` and ``beta`` as
+``type(c_ptr)``, through their ``_devptr`` specifics. In device pointer mode,
+pass the device addresses and keep the buffers as arrays:
+
+.. code-block:: fortran
+
+   real(c_double), pointer :: dA(:,:), dB(:,:), dC(:,:)   ! from hipMalloc
+   !
+   ierr = rocblas_dgemm(handle, transa, transb, m, n, k, d_alpha, &
+                        dA, lda, dB, ldb, d_beta, dC, ldc)
 
 Device-only scalars
 -------------------

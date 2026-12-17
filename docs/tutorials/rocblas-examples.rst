@@ -159,7 +159,7 @@ Index of the largest or smallest element (iamax and iamin)
 -----------------------------------------------------------
 
 ``rocblas_i?amax`` returns the index of the element with the largest absolute
-value, and ``rocblas_i?amin`` the smallest. The index starts at **1**, so it can
+value, and ``rocblas_i?amin`` the smallest. The index starts at 1, so it can
 subscript a Fortran array directly.
 
 .. literalinclude:: ../../test/f2008/rocblas/isamax.f08
@@ -197,8 +197,9 @@ copies them to the device.
    :language: fortran
    :start-at: program rocblas_dgemv_batched_test
 
-It is the only batched ``gemv`` test. There is no single-precision or complex
-version.
+It is the only Fortran 2008 batched ``gemv`` test.
+``test/f2003/rocblas/rocblas_gemv_variants.f03`` calls the batched and
+strided-batched ``gemv`` in all four precisions.
 
 Rank-1 update (ger)
 -------------------
@@ -240,8 +241,9 @@ halves the memory for large matrices.
    :language: fortran
    :start-at: program rocblas_stpsv_test
 
-It is the only packed-storage test. There is no double-precision or complex
-version.
+It is the only Fortran 2008 packed-storage test.
+``test/f2003/rocblas/rocblas_tpsv_variants.f03`` covers ``tpsv`` in all four
+precisions.
 
 Level 3: matrix-matrix operations
 ==================================
@@ -295,15 +297,16 @@ Triangular matrix multiplication
 ------------------------------------
 
 For a triangular ``A``, ``rocblas_?trmm`` computes ``C := alpha * op(A) * B``,
-or the same product with ``A`` on the right. The program uses the out-of-place
-form of the interface, with 14 arguments, which writes the result to a separate
-``C`` instead of overwriting ``B``.
+or the same product with ``A`` on the right. The result goes to ``C``, and
+``B`` is left unchanged. Passing ``B`` as ``C`` computes the product in place.
 
 .. literalinclude:: ../../test/f2008/rocblas/dtrmm.f08
    :language: fortran
    :start-at: program rocblas_dtrmm_test
 
-``dtrmm`` is the only rocBLAS ``trmm`` test.
+It is the only Fortran 2008 ``trmm`` test. ``test/f2003/rocblas/dtrmm.f03``
+is the Fortran 2003 version, and ``rocblas_trmm_variants.f03`` covers the other
+precisions and the batched forms.
 
 Triangular solve with multiple right-hand sides
 ----------------------------------------------------
@@ -375,5 +378,7 @@ which gives an ordinary single-precision ``gemm``.
    :language: fortran
    :start-at: program rocblas_gemm_ex_test
 
-The types are run-time arguments, so there is a single ``gemm_ex`` test instead
-of one per precision.
+The types are run-time arguments, so ``gemm_ex.f08`` is not repeated for each
+precision. ``dgemm_ex_fitness_query.f08`` calls ``rocblas_gemm_ex``
+with the solution fitness query turned on, and
+``test/f2003/rocblas/rocblas_gemm_ex_variants.f03`` covers the batched forms.

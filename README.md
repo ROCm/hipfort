@@ -1,21 +1,21 @@
 # hipfort: Fortran interfaces to HIP and the ROCm libraries
 
-hipfort provides Fortran interfaces to the HIP runtime and the ROCm libraries:
+hipfort provides Fortran interfaces to the HIP runtime and the ROCm libraries.
 
-* **HIP runtime and tooling:** HIP runtime, ROCTx
-* **HIP math libraries (`hip*`):** hipBLAS, hipFFT, hipFFTXt, hipRAND, hipSOLVER, hipSPARSE
-* **FFTW3-compatible interface:** hipFFTW
-* **ROCm math libraries (`roc*`):** rocBLAS, rocFFT, rocRAND, rocSOLVER, rocSPARSE
-* **Communication:** RCCL
+* HIP runtime and tooling: HIP runtime, ROCTx
+* HIP math libraries (`hip*`): hipBLAS, hipFFT, hipFFTXt, hipRAND, hipSOLVER, hipSPARSE
+* FFTW3-compatible interface: hipFFTW
+* ROCm math libraries (`roc*`): rocBLAS, rocFFT, rocRAND, rocSOLVER, rocSPARSE
+* Communication: RCCL
 
-The interfaces are derived from ROCm 10.2.0. They take `type(c_ptr)` arguments, and
-with a Fortran 2008 compiler, hipfort also provides interfaces that take Fortran
-arrays directly.
+The interfaces are derived from ROCm 10.2.0. They take `type(c_ptr)` arguments.
+With a Fortran 2008 compiler, hipfort also provides interfaces that take Fortran
+arrays.
 
 ## Documentation
 
 > [!NOTE]
-> The documentation is published at [hipfort](https://rocm.docs.amd.com/projects/hipfort/en/latest/index.html), and its sources are in the `docs` folder. To contribute, see [Contribute to ROCm documentation](https://rocm.docs.amd.com/en/latest/contribute/contributing.html).
+> The documentation is published at [hipfort](https://rocm.docs.amd.com/projects/hipfort/en/develop/index.html), and its sources are in the `docs` folder. To contribute, see [Contribute to ROCm documentation](https://rocm.docs.amd.com/en/latest/contribute/contributing.html).
 
 The main pages:
 

@@ -7,11 +7,10 @@ hipBLAS examples
 ****************
 
 `hipBLAS <https://rocm.docs.amd.com/projects/hipBLAS/en/latest/>`_ provides the
-BLAS through an API that follows cuBLAS. On AMD GPUs, it calls rocBLAS. The
-examples are grouped by BLAS level. Level 1 works on vectors, Level 2 on a
-matrix and a vector, and Level 3 on two matrices. The
-:doc:`rocBLAS examples <rocblas-examples>` have the equivalent programs written
-against rocBLAS directly.
+BLAS through an API that follows cuBLAS. It calls rocBLAS. The
+:doc:`rocBLAS examples <rocblas-examples>` explain each operation, and the
+programs below are their hipBLAS counterparts. This page only describes what
+differs.
 
 Using hipBLAS from hipFORT
 ==========================
@@ -22,41 +21,25 @@ such as ``HIPBLAS_OP_N`` and ``HIPBLAS_FILL_MODE_LOWER`` live. The build setup
 and the test directories are described in :ref:`hipfort-examples`. All the
 programs below also exist in ``test/f2003/hipblas``, except ``stpsv``.
 
-Structure of a hipBLAS program
-==============================
-
-#. Create a handle with ``hipblasCreate``.
-#. Allocate device memory and copy the input data to it. Use
-   ``hipMalloc`` and ``hipMemcpy``, or the Fortran 2008 shortcut
-   ``hipMalloc(source=...)``, which does both in one call.
-#. Call the hipBLAS routine.
-#. Call ``hipDeviceSynchronize`` before reading a result, whether it is in a
-   host scalar or in device memory.
-#. Copy the device results back to the host.
-#. Free the device memory and release the handle with ``hipblasDestroy``.
+A hipBLAS program has the same structure as a rocBLAS one. The handle is
+created with ``hipblasCreate`` and released with ``hipblasDestroy``. The routine
+names use a capital precision letter, as in ``hipblasSaxpy`` or
+``hipblasIsamax``.
 
 hipBLAS starts in host pointer mode. ``alpha``, ``beta`` and scalar results such
 as a dot product are in host memory, with no setup call. A program only calls
-``hipblasSetPointerMode`` to keep them on the device. This is the main practical
-difference with the rocBLAS programs, most of which set the pointer mode
-explicitly.
+``hipblasSetPointerMode`` to keep them on the device. Most rocBLAS programs set
+the pointer mode explicitly instead.
 
-Matrices are stored by column, as in Fortran, so Fortran arrays are passed
-without transposing. The leading dimension of a device matrix is usually its
-first dimension, ``size(dA,1)``.
-
-Most routines exist in four precisions: ``s`` (real single), ``d`` (real
-double), ``c`` (complex single) and ``z`` (complex double). Each section shows
-one of them and names the test files for the others.
+``test/f2003/hipblas`` also has a ``*_variants.f03`` program for most routines.
+These call the single, batched, strided-batched and ``_64`` forms in every
+precision.
 
 Level 1: vector operations
 ==========================
 
 Scaled vector update (axpy)
 ----------------------------
-
-``hipblas?axpy`` computes ``y := alpha * x + y``. The program runs it in single
-precision and checks the result.
 
 .. literalinclude:: ../../test/f2008/hipblas/saxpy.f08
    :language: fortran
@@ -68,16 +51,13 @@ the other precisions.
 Vector scaling (scal)
 ---------------------
 
-Scaling is done in place. ``hipblas?scal`` computes ``x := alpha * x``, so the
-device vector is both input and output.
-
 .. literalinclude:: ../../test/f2008/hipblas/dscal.f08
    :language: fortran
    :start-at: program hip_dscal
 
-It is the only hipBLAS ``scal`` test. There is no single-precision or complex
-version. The :doc:`rocBLAS examples <rocblas-examples>` cover the other
-precisions, and the scaling of a complex vector by a real scalar.
+It is the only Fortran 2008 ``scal`` test. ``scal_variants.f03`` covers the
+other precisions, and ``csscal_variants.f03`` the scaling of a complex vector by
+a real scalar.
 
 Vector copy and swap
 --------------------
@@ -96,78 +76,59 @@ that ``x`` and ``y`` have swapped values.
    :language: fortran
    :start-at: program hip_sswap
 
-The test suite only has single-precision versions of both, and no rocBLAS
-version.
+Both programs are in single precision. ``copy_variants.f03`` and
+``swap_variants.f03`` cover the other precisions.
 
 Dot products
 ------------
 
-For two real vectors, ``hipblas?dot`` returns the dot product. In the default
-host pointer mode, the result is written to an ordinary host variable.
+In the default host pointer mode, the result of ``hipblas?dot`` is written to an
+ordinary host variable.
 
 .. literalinclude:: ../../test/f2008/hipblas/sdot.f08
    :language: fortran
    :start-at: program hip_sdot
 
-``ddot.f08`` is the double-precision version.
-
-Complex vectors have two dot products. ``hipblas?dotc`` conjugates the first
-vector and ``hipblas?dotu`` does not. ``cdotc.f08`` and ``cdotu.f08``, and
-``zdotc.f08`` and ``zdotu.f08`` in double precision, use the same input and
-expect different results.
+``ddot.f08`` is the double-precision version. ``cdotc.f08``, ``cdotu.f08``,
+``zdotc.f08`` and ``zdotu.f08`` cover the complex dot products.
 
 Euclidean norm (nrm2)
 ---------------------
-
-The Euclidean norm comes from ``hipblas?nrm2``. Here too, the result goes to a
-host variable.
 
 .. literalinclude:: ../../test/f2008/hipblas/snrm2.f08
    :language: fortran
    :start-at: program hip_snrm2
 
-``dnrm2.f08`` is the double-precision version. The norm of a complex vector is
-real, so the complex routines name both types. ``hipblasScnrm2`` takes a
-single-precision complex vector and returns a single-precision real, and
-``hipblasDznrm2`` does the same in double precision. See ``scnrm2.f08`` and
-``dznrm2.f08``.
+``dnrm2.f08`` is the double-precision version, and ``scnrm2.f08`` and
+``dznrm2.f08`` (``hipblasScnrm2`` and ``hipblasDznrm2``) the complex ones.
 
 Sum of absolute values (asum)
 -----------------------------
-
-``hipblas?asum`` sums the absolute values of the elements of a vector. For a
-complex vector, the sum is over ``abs(real(x)) + abs(aimag(x))``, not the
-modulus.
 
 .. literalinclude:: ../../test/f2008/hipblas/sasum.f08
    :language: fortran
    :start-at: program hip_sasum
 
-``dasum.f08`` is the double-precision version. ``scasum.f08`` and
-``dzasum.f08`` are the complex versions, named like ``scnrm2``.
+``dasum.f08`` is the double-precision version, and ``scasum.f08`` and
+``dzasum.f08`` the complex ones.
 
 Index of the largest element (iamax)
 --------------------------------------
 
-``hipblasI?amax`` returns the index of the element with the largest absolute
-value. The index starts at **1**, so it can subscript a Fortran array directly.
+As in rocBLAS, the index returned by ``hipblasI?amax`` starts at 1.
 
 .. literalinclude:: ../../test/f2008/hipblas/isamax.f08
    :language: fortran
    :start-at: program hip_isamax
 
 ``idamax.f08``, ``icamax.f08`` and ``izamax.f08`` cover the other precisions.
-There is no hipBLAS test for ``iamin``. The
-:doc:`rocBLAS examples <rocblas-examples>` cover it.
+``iamin_variants.f03`` covers ``hipblasI?amin``.
 
 Level 2: matrix-vector operations
 ==================================
 
 Matrix-vector multiplication
 ------------------------------
-
-``hipblas?gemv`` computes ``y := alpha * op(A) * x + beta * y``. The matrix and
-the vector are constant, so the expected result is a constant vector.
 
 .. literalinclude:: ../../test/f2008/hipblas/sgemv.f08
    :language: fortran
@@ -178,26 +139,21 @@ the vector are constant, so the expected result is a constant vector.
 Rank-1 update (ger)
 -------------------
 
-A rank-1 update adds the outer product of two vectors to a matrix in place.
-``hipblas?ger`` computes ``A := alpha * x * y**T + A``. This program is in the Fortran 2008
-directory but uses ``type(c_ptr)`` device pointers and byte counts, as in
-Fortran 2003.
+This program is in the Fortran 2008 directory but uses ``type(c_ptr)`` device
+pointers and byte counts, as in Fortran 2003.
 
 .. literalinclude:: ../../test/f2008/hipblas/sger.f08
    :language: fortran
    :start-at: program hip_sger
 
-``dger.f08`` is the double-precision version. The complex versions ``gerc``
-(conjugated) and ``geru`` (unconjugated) only have rocBLAS tests. See the
-:doc:`rocBLAS examples <rocblas-examples>`.
+``dger.f08`` is the double-precision version. ``ger_variants.f03`` and
+``geru_variants.f03`` cover the complex ``gerc`` and ``geru``.
 
 Triangular solve
 ------------------
 
-For a triangular ``A``, ``hipblas?trsv`` solves ``A * x = b`` in place. It takes
-the fill mode (``HIPBLAS_FILL_MODE_LOWER`` or ``HIPBLAS_FILL_MODE_UPPER``), the
-transpose operation and whether the diagonal is unit. ``dx`` holds ``b`` on
-entry and ``x`` on exit.
+The fill mode is ``HIPBLAS_FILL_MODE_LOWER`` or ``HIPBLAS_FILL_MODE_UPPER``.
+``dx`` holds ``b`` on entry and ``x`` on exit.
 
 .. literalinclude:: ../../test/f2008/hipblas/strsv.f08
    :language: fortran
@@ -208,25 +164,18 @@ entry and ``x`` on exit.
 Packed triangular solve
 --------------------------
 
-``hipblas?tpsv`` is ``trsv`` with the matrix in packed storage. Only the
-referenced triangle is kept, in a one-dimensional array, which halves the memory
-for large matrices.
-
 .. literalinclude:: ../../test/f2008/hipblas/stpsv.f08
    :language: fortran
    :start-at: program hipblas_stpsv_test
 
-It is the only packed-storage test. There is no double-precision or complex
-version.
+It is the only Fortran 2008 packed-storage test. ``tpsv_variants.f03`` covers
+``tpsv`` in all four precisions.
 
 Level 3: matrix-matrix operations
 ==================================
 
 Matrix-matrix multiplication
 ------------------------------
-
-``hipblas?gemm`` computes ``C := alpha * op(A) * op(B) + beta * C``. As for
-``gemv``, the matrices are constant, so the exact result is a constant matrix.
 
 .. literalinclude:: ../../test/f2008/hipblas/dgemm.f08
    :language: fortran
@@ -237,11 +186,8 @@ Matrix-matrix multiplication
 Batched matrix multiplication
 --------------------------------
 
-``hipblas?gemmBatched`` runs several independent ``gemm`` in one launch, with
-``A``, ``B`` and ``C`` each given as a device array of device pointers. The
-Fortran 2008 array interfaces do not fit this argument. A plain array would give
-hipBLAS a single pointer, not an array of device pointers. The program builds the
-pointer array with ``type(c_ptr)``, as in the Fortran 2003 interfaces.
+As in rocBLAS, ``hipblas?gemmBatched`` takes ``A``, ``B`` and ``C`` as device
+arrays of device pointers, so the program builds them with ``type(c_ptr)``.
 
 .. literalinclude:: ../../test/f2008/hipblas/dgemm_batched.f08
    :language: fortran
@@ -253,12 +199,6 @@ other precisions.
 Strided-batched matrix multiplication
 -----------------------------------------
 
-The strided form, ``hipblas?gemmStridedBatched``, also runs several ``gemm`` in
-one launch. Here
-``A``, ``B`` and ``C`` are contiguous device arrays, with a fixed stride between
-the matrices of two consecutive batches. When the batches are already contiguous
-in memory, it is simpler to set up than the batched form.
-
 .. literalinclude:: ../../test/f2008/hipblas/dgemm_strided_batched.f08
    :language: fortran
    :start-at: program hip_dgemm_strided_batched
@@ -269,9 +209,6 @@ in memory, it is simpler to set up than the batched form.
 Triangular solve with multiple right-hand sides
 ----------------------------------------------------
 
-The matrix version of ``trsv`` is ``hipblas?trsm``. It solves
-``A * X = alpha * B`` in place for a triangular ``A`` and a matrix ``B`` of
-right-hand sides.
 ``dB`` holds ``B`` on entry and the solution ``X`` on exit.
 
 .. literalinclude:: ../../test/f2008/hipblas/dtrsm.f08
@@ -283,10 +220,6 @@ right-hand sides.
 Triangular matrix multiplication
 ------------------------------------
 
-``hipblas?trmm`` computes ``C := alpha * op(A) * B``, or the same product with
-``A`` on the right, for a triangular ``A``. Only the triangle given by the fill
-mode is referenced.
-
 .. literalinclude:: ../../test/f2008/hipblas/strmm.f08
    :language: fortran
    :start-at: program hip_strmm
@@ -296,38 +229,25 @@ mode is referenced.
 Rank-k update (syrk)
 ------------------------
 
-``hipblas?syrk`` computes ``C := alpha * op(A) * op(A)**T + beta * C`` for a
-symmetric ``C``. Only the triangle given by the fill mode is referenced.
-
 .. literalinclude:: ../../test/f2008/hipblas/ssyrk.f08
    :language: fortran
    :start-at: program hip_ssyrk
 
-``dsyrk.f08``, ``csyrk.f08`` and ``zsyrk.f08`` cover the other precisions. There
-is no hipBLAS test for the Hermitian version ``herk``. The
-:doc:`rocBLAS examples <rocblas-examples>` cover it.
+``dsyrk.f08``, ``csyrk.f08`` and ``zsyrk.f08`` cover the other precisions.
+``herk_variants.f03`` covers the Hermitian version ``herk``.
 
 Symmetric matrix product (symm)
 -----------------------------------
-
-``hipblas?symm`` computes ``C := alpha * A * B + beta * C`` for a symmetric
-``A``, or ``A`` on the right, depending on the ``side`` argument. As for
-``syrk``, only one triangle of ``A`` is referenced.
 
 .. literalinclude:: ../../test/f2008/hipblas/ssymm.f08
    :language: fortran
    :start-at: program hip_ssymm
 
-``dsymm.f08``, ``csymm.f08`` and ``zsymm.f08`` cover the other precisions. The
-Hermitian version ``hemm`` also only has rocBLAS tests.
+``dsymm.f08``, ``csymm.f08`` and ``zsymm.f08`` cover the other precisions.
+``hemm_variants.f03`` covers the Hermitian version ``hemm``.
 
 Matrix addition and transposition (geam)
 --------------------------------------------
-
-Matrix addition is ``hipblas?geam``, which computes
-``C := alpha * op(A) + beta * op(B)``. Each operand
-has its own transpose flag and either scalar can be zero, so the routine also
-does an out-of-place transpose or a scaled copy.
 
 .. literalinclude:: ../../test/f2008/hipblas/sgeam.f08
    :language: fortran
@@ -338,14 +258,14 @@ does an out-of-place transpose or a scaled copy.
 Extended-precision matrix multiplication (GemmEx)
 ------------------------------------------------------
 
-``hipblasGemmEx`` computes ``C := alpha * op(A) * op(B) + beta * C``. The type of
-each buffer and the compute type are arguments instead of being part of the
-routine name, which makes it the routine for mixed precision.
+Unlike ``rocblas_gemm_ex``, ``hipblasGemmEx`` has no separate output ``D``. It
+computes ``C := alpha * op(A) * op(B) + beta * C``. The buffer types are
+``hipDataType`` values such as ``HIP_R_32F``, and the compute type is a
+``hipblasComputeType_t`` such as ``HIPBLAS_COMPUTE_32F``.
 
 .. literalinclude:: ../../test/f2008/hipblas/gemmex.f08
    :language: fortran
    :start-at: program hip_gemmex
 
-The types are run-time arguments, so there is a single ``GemmEx`` test instead
-of one per precision. The file is ``gemmex.f08``, without the underscore of the
-rocBLAS ``gemm_ex.f08``.
+The file is ``gemmex.f08``, without the underscore of the rocBLAS
+``gemm_ex.f08``.

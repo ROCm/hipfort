@@ -55,11 +55,9 @@ Fortran 2003 (``f2003``) compiler. With these interfaces you pass
 
 If your compiler supports Fortran 2008 (``f2008``), hipFORT adds interfaces that
 take Fortran arrays and element counts instead of ``type(c_ptr)`` variables and
-byte counts. The compiler then catches more mistakes, and the code is easier to
-read. hipFORT enables them when it detects Fortran 2008 support, including the
-``hipMalloc``, ``hipMemcpy`` and ``hipHostRegister`` array overloads. By
-convention, sources that use them have the ``.f08`` extension, as in
-``test/f2008``, and Fortran 2003 sources have ``.f03``.
+byte counts. When it detects Fortran 2008 support, hipFORT enables them,
+together with the array overloads of ``hipMalloc``, ``hipMemcpy`` and
+``hipHostRegister``.
 
 :doc:`fortran-interfaces` compares the call sites and covers the ``hipMalloc``
 ``mold``, ``source`` and ``dsource`` overloads and the experimental Fortran 2018
@@ -151,10 +149,8 @@ constants and C structures are in separate modules.
      - ``hipfort_hiprand_enums``
 
 ``hipfort_hipfftxt`` uses ``hipfort_hipfft``, so ``use hipfort_hipfftxt`` alone
-gives the whole hipFFT API. ``hipfort_check`` has the ``hipCheck``,
-``hipblasCheck``, ... routines, which call no ROCm library. rocSOLVER takes a
-rocBLAS handle, so a rocSOLVER program also links rocBLAS. ``-lamdhip64``, the
-HIP runtime, is always needed.
+gives the whole hipFFT API. rocSOLVER takes a rocBLAS handle, so a rocSOLVER
+program also links rocBLAS. ``-lamdhip64``, the HIP runtime, is always needed.
 
 .. _hipfort-cmake:
 
@@ -211,8 +207,7 @@ A program that uses hipBLAS compiles and links with:
   arrays), the ``hipCheck``, ``hipblasCheck``, ... routines of
   ``hipfort_check``, and the ``hipMalloc`` and ``hipMemcpy`` overloads.
 * Each module you ``use`` needs the ROCm library it binds, listed in the "Link
-  with" column of :ref:`hipfort-modules`. ``-lamdhip64``, the HIP runtime, is
-  always needed.
+  with" column of :ref:`hipfort-modules`.
 * ``-Wl,-rpath`` lets the program find the ROCm libraries at run time without
   ``LD_LIBRARY_PATH``.
 
@@ -278,8 +273,7 @@ default. The ``hipfort::*`` targets point to these paths, so your application
 gets the right modules and library from the hipFORT installation built with its
 Fortran compiler.
 
-To build hipFORT with a given compiler, pass one of the toolchain files in
-``cmake/toolchains`` with ``-DCMAKE_TOOLCHAIN_FILE=...``.
+To build hipFORT with a given compiler, see :ref:`hipfort-toolchain-files`.
 
 .. _hipfort-examples:
 
@@ -312,9 +306,8 @@ runs as shown. Most pages show the Fortran 2008 version from ``test/f2008``,
 written with Fortran arrays. Most programs also have a Fortran 2003 version in
 ``test/f2003``, with ``type(c_ptr)`` device pointers and byte counts.
 
-Every call returns a status. The programs check it with the routines of the
-``hipfort_check`` module (``hipCheck``, ``rocblasCheck``, ``hipsparseCheck`` and
-so on), which print the error and stop the program.
+The programs check each status with the ``hipfort_check`` module, described in
+:doc:`fortran-interfaces`.
 
 To build one of them, list the components it uses in ``find_package`` and link
 their targets, as in :ref:`hipfort-cmake`.

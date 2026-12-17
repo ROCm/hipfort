@@ -9,12 +9,12 @@ hipFFTW examples
 hipFFTW is the FFTW3-compatible interface shipped with
 `hipFFT <https://rocm.docs.amd.com/projects/hipFFT/en/latest/>`_. It keeps the
 FFTW3 routine names, planner flags and calling sequence, so existing FFTW code
-needs few changes. This page walks through Fortran programs that call it.
+needs few changes.
 
-The one difference that matters is memory. The ``in`` and ``out`` arguments
-must point to **GPU-accessible** memory. A pointer from ``hipMalloc``, or from
-``fftw_alloc_real`` and ``fftw_alloc_complex``, works. A plain Fortran host
-array does not.
+The difference from FFTW is memory. The ``in`` and ``out`` arguments must point
+to memory that the GPU can access. A pointer from ``hipMalloc`` works, and so
+does one from ``fftw_alloc_real`` or ``fftw_alloc_complex``, which return memory
+that both the host and the GPU can access. A plain Fortran host array does not.
 
 For the cuFFT-style interface to the same library, see the
 :doc:`hipFFT examples <hipfft-examples>`. For direct access to rocFFT, see the
@@ -29,8 +29,8 @@ The interfaces are in the ``hipfort_hipfftw`` module. It declares ``in`` and
 The programs are in ``test/f2003/hipfftw``. Unlike the other FFT libraries,
 there is no Fortran 2008 version. The FFTW API uses pointers everywhere and
 gains nothing from Fortran array pointers. The tests are only built when the
-installed hipFFT is recent enough: hipFFT 1.0.22 or later, and 1.0.23 or later
-for the ``many`` and guru programs. The common build steps are in
+installed hipFFT is recent enough. They need hipFFT 1.0.22 or later, and 1.0.23
+or later for the ``many`` and guru programs. The common build steps are in
 :ref:`hipfort-examples`.
 
 From FFTW to hipFFTW
@@ -38,8 +38,8 @@ From FFTW to hipFFTW
 
 A program follows the usual FFTW3 sequence:
 
-#. Allocate device memory with ``hipMalloc``, or host-accessible memory with
-   ``fftw_alloc_real`` and ``fftw_alloc_complex``.
+#. Allocate device memory with ``hipMalloc``, or memory that both the host and
+   the GPU can access with ``fftw_alloc_real`` and ``fftw_alloc_complex``.
 #. Build a plan with ``fftw_plan_dft_1d``, ``fftw_plan_dft_r2c_1d``,
    ``fftw_plan_many_dft`` or ``fftw_plan_guru_dft``.
 #. Run it with the matching ``fftw_execute_dft``, ``fftw_execute_dft_r2c`` or
@@ -126,9 +126,10 @@ Allocating buffers
 ==================
 
 ``fftw_alloc_real`` and ``fftw_alloc_complex``, and their single-precision
-``fftwf_`` forms, return aligned host-accessible buffers that a plan accepts
-as is. Use ``c_f_pointer`` to view them as Fortran arrays. Release them with
-``fftw_free``, or ``fftwf_free`` for the single-precision buffers.
+``fftwf_`` forms, return aligned buffers that both the host and the GPU can
+access, and that a plan accepts as is. Use ``c_f_pointer`` to view them as
+Fortran arrays. Release them with ``fftw_free``, or ``fftwf_free`` for the
+single-precision buffers.
 
 .. literalinclude:: ../../test/f2003/hipfftw/hipfftw_alloc.f03
    :language: fortran
