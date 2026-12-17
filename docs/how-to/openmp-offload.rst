@@ -42,7 +42,7 @@ then ``hipStreamSynchronize``).
 
 Only arrays go in ``use_device_addr``. ``alpha`` stays on the host, and since
 the handle uses the default host pointer mode, hipBLAS reads it from host
-memory. To pass a device scalar instead, see :doc:`fortran-interfaces`.
+memory. To pass a device scalar instead, see :ref:`hipfort-device-pointer-mode`.
 
 The first two calls go through the same generic ``hipblasSaxpy`` but reach
 different specific procedures. The first passes ``x`` and ``y`` as Fortran
@@ -68,10 +68,8 @@ options and the libraries to link. The hipFORT test suite builds and runs this
 example when the Fortran compiler is LLVM Flang with OpenMP offload support. See
 ``test/openmp/README.openmp``.
 
-If you link with ``-Wl,--gc-sections`` (see :ref:`hipfort-gc-sections`), also
-link with ``-Wl,-z,nostart-stop-gc``. ``amdflang`` links with ``ld.lld``, which
-by default lets ``-Wl,--gc-sections`` remove the table of offload kernels. The
-program then aborts at its first ``target`` construct.
+If you link with ``-Wl,--gc-sections``, also pass ``-Wl,-z,nostart-stop-gc``.
+See :ref:`hipfort-gc-sections`.
 
 Where to call hipFORT routines
 ==============================
