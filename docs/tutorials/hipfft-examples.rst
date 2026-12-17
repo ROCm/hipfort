@@ -87,9 +87,10 @@ precision, with ``HIPFFT_R2C`` and ``HIPFFT_C2R``.
 Multi-dimensional transforms
 ============================
 
-A two-dimensional transform uses ``hipfftPlan2d``. The last dimension is
-contiguous, so ``hipfftPlan2d(plan, Nx, Ny, type)`` expects ``Ny`` to vary
-fastest in memory.
+A two-dimensional transform uses ``hipfftPlan2d``. hipFFT takes the
+dimensions in C order, the last one contiguous, so a Fortran array
+``a(Nx, Ny)`` needs ``hipfftPlan2d(plan, Ny, Nx, type)``. The program checks
+the order with a single harmonic, whose peak lands in a known bin.
 
 .. literalinclude:: ../../test/f2008/hipfft/hipfft_c2c_2d_z.f08
    :language: fortran

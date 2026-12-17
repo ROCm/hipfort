@@ -27,9 +27,10 @@
 ! and SetMatrixAsync copy a 3 x 3 block of a host matrix with lda = 4 into a
 ! device matrix with ldb = 3. SetVector reads every second host entry and
 ! SetVectorAsync writes every second device entry (the others keep -1).
-! SetWorkspace hands the handle a user buffer, an sgemm must still be right,
-! then nullptr gives the handle back its own memory. SetBatchAlphaStride and
-! SetBatchBetaStride must be read back by the matching getters, then reset to 0.
+! SetWorkspace hands the handle a user buffer, an sgemm C = A*B (A and B do not
+! commute) must still be right, then nullptr gives the handle back its own
+! memory. SetBatchAlphaStride and SetBatchBetaStride must be read back by the
+! matching getters, then reset to 0.
 program hipblas_set_test
 
   use iso_c_binding
@@ -120,7 +121,8 @@ program hipblas_set_test
   call hipCheck(hipMalloc(dws, wsbytes))
   call hipblasCheck(hipblasSetWorkspace(handle, dws, wsbytes))
   g2a = reshape([1.0, 2.0, 3.0, 4.0], [2, 2])
-  g2b = reshape([1.0, 0.0, 0.0, 1.0], [2, 2])
+  ! B does not commute with A, so a swap of the operands would show
+  g2b = reshape([5.0, 6.0, 7.0, 8.0], [2, 2])
   g2c = 0.0
   call hipCheck(hipMalloc(d2a, 16_c_size_t))
   call hipCheck(hipMalloc(d2b, 16_c_size_t))
@@ -132,7 +134,7 @@ program hipblas_set_test
       c_loc(beta), d2c, 2))
   call hipCheck(hipDeviceSynchronize())
   call hipCheck(hipMemcpy(c_loc(g2c), d2c, 16_c_size_t, hipMemcpyDeviceToHost))
-  if (any(g2c /= g2a)) then
+  if (any(g2c /= matmul(g2a, g2b))) then
     write(*,*) "FAILED! sgemm with a user workspace gave ", g2c
     call exit(1)
   end if

@@ -44,13 +44,28 @@ program dlatrd
 
   integer(c_int), parameter :: n = 4, k = 2, lda = 4, ldw = 4
 
-  ! Symmetric 4x4 matrix (column-major). Its first sub-column A(2:n,1) = [2,3,6]
-  ! has 2-norm 7, which is the quantity we check below.
+  ! Symmetric 4x4 matrix (column-major), lower triangle stored. With uplo=lower
+  ! the strictly upper triangle is not referenced: it holds garbage.
   real(c_double) :: hA(n,n) = reshape([ &
       10.0d0,  2.0d0,  3.0d0,  6.0d0, &
-       2.0d0, 11.0d0,  1.0d0,  0.0d0, &
-       3.0d0,  1.0d0, 12.0d0,  2.0d0, &
-       6.0d0,  0.0d0,  2.0d0, 13.0d0], [n,n])
+      91.0d0, 11.0d0,  1.0d0,  0.0d0, &
+     -92.0d0, 93.0d0, 12.0d0,  2.0d0, &
+      94.0d0,-95.0d0, 96.0d0, 13.0d0], [n,n])
+
+  ! Host reference: LAPACK dlatrd (uplo=L, nb=k) on the matrix above, computed in
+  ! numpy following the reference implementation (dlarfg sign convention
+  ! beta = -sign(alpha)*||x||). Validated by checking that the reflectors map A to
+  ! Q**T*A*Q with the first k columns tridiagonal.
+  real(c_double), parameter :: E_ref(k)   = [-7.0d0, 1.1639811617631983d0]
+  real(c_double), parameter :: tau_ref(k) = [1.2857142857142858d0, 1.9993849937917665d0]
+  ! W(2:n,1) and W(3:n,2) (W(1:i,i) is workspace and is not checked)
+  real(c_double), parameter :: W1_ref(n-1) = [-1.683673469387756d0, 2.724489795918366d0, &
+                                              1.1632653061224474d0]
+  real(c_double), parameter :: W2_ref(n-2) = [0.006374022095776866d0, -0.3634310500110381d0]
+  ! Reduced diagonal A(1,1), A(2,2) and the stored reflector entries A(3:n,1), A(4,2)
+  real(c_double), parameter :: D_ref(k)    = [10.0d0, 14.367346938775512d0]
+  real(c_double), parameter :: V1_ref(n-2) = [0.3333333333333333d0, 0.6666666666666666d0]
+  real(c_double), parameter :: V2_ref      = 0.01753846319839626d0
   real(c_double) :: hE(n-1)   = 0.0d0
   real(c_double) :: htau(n-1) = 0.0d0
   real(c_double) :: hW(n,k)   = 0.0d0
@@ -62,7 +77,6 @@ program dlatrd
 
   type(c_ptr) :: handle ! rocblas_handle
 
-  real(c_double) :: expected, error
   real(c_double), parameter :: rtol = 1.0d-10
 
   write(*,"(a)",advance="no") "-- Running test 'rocsolver_dlatrd' (Fortran 2008 interfaces) - "
@@ -81,16 +95,18 @@ program dlatrd
 
   call hipCheck(hipDeviceSynchronize())
   call hipCheck(hipMemcpy(hE, dE, hipMemcpyDeviceToHost))
+  call hipCheck(hipMemcpy(htau, dtau, hipMemcpyDeviceToHost))
+  call hipCheck(hipMemcpy(hW, dW, hipMemcpyDeviceToHost))
+  call hipCheck(hipMemcpy(hA, dA, hipMemcpyDeviceToHost))
 
-  ! The first Householder reflector maps the original sub-column A(2:n,1) onto
-  ! [E(1), 0, ..., 0], so |E(1)| == ||A(2:n,1)||_2, independent of the sign
-  ! convention rocSOLVER uses for the reflector.
-  expected = sqrt(2.0d0**2 + 3.0d0**2 + 6.0d0**2)   ! = 7
-  error = abs(abs(hE(1)) - expected) / expected
-  if (error > rtol) then
-     write(*,*) "FAILED! |E(1)| = ", abs(hE(1)), " expected ", expected
-     call exit(1)
-  end if
+  ! Compare every output against the host reference (NaN-safe).
+  call check("E",   hE(1:k),     E_ref)
+  call check("tau", htau(1:k),   tau_ref)
+  call check("W1",  hW(2:n,1),   W1_ref)
+  call check("W2",  hW(3:n,2),   W2_ref)
+  call check("D",   [hA(1,1), hA(2,2)], D_ref)
+  call check("V1",  hA(3:n,1),   V1_ref)
+  call check("V2",  [hA(4,2)],   [V2_ref])
 
   ! Clean up
   call hipCheck(hipFree(dA))
@@ -101,5 +117,19 @@ program dlatrd
   call hipCheck(hipDeviceReset())
 
   write(*,*) "PASSED!"
+
+contains
+
+  subroutine check(name, got, ref)
+    character(*), intent(in) :: name
+    real(c_double), intent(in) :: got(:), ref(:)
+    integer :: i
+    do i = 1, size(ref)
+       if (.not. (abs(got(i) - ref(i)) <= rtol * max(1.0d0, abs(ref(i))))) then
+          write(*,*) "FAILED! ", name, "(", i, ") = ", got(i), " expected ", ref(i)
+          call exit(1)
+       end if
+    end do
+  end subroutine check
 
 end program dlatrd

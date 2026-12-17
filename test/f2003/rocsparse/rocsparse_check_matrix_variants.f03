@@ -31,6 +31,8 @@
 ! returns a positive size and each check reports rocsparse_data_status_success
 ! (data_status is always a host variable). The matrix is symmetric, so its CSC
 ! arrays equal its CSR arrays. dcheck_matrix_csr is covered by another test.
+! Every check then runs again with one column index set to 3 (out of range),
+! and must report rocsparse_data_status_invalid_index instead.
 !
 !   A = [ 4 1 0 ]
 !       [ 1 4 1 ]
@@ -51,6 +53,8 @@ program rocsparse_check_matrix_variants
   integer(c_int), target :: hRowInd(7) = (/0, 0, 1, 1, 1, 2, 2/)
   integer(c_int), target :: hColInd(7) = (/0, 1, 0, 1, 2, 1, 2/)
   integer(c_int), target :: hEllCol(9) = (/0, 0, 1, 1, 1, 2, -1, 2, -1/)
+  integer(c_int), target :: hColBad(7) = (/0, 1, 0, 1, 2, 1, 3/)
+  integer(c_int), target :: hEllColBad(9) = (/0, 0, 1, 1, 1, 3, -1, 2, -1/)
   real(c_float), target :: sVal(7), sEll(9)
   real(c_double), target :: dVal(7), dEll(9)
   complex(c_float_complex), target :: cVal(7), cEll(9)
@@ -61,6 +65,7 @@ program rocsparse_check_matrix_variants
   type(c_ptr) :: dRowPtr, dRowInd, dColInd, dEllCol, dV, dE
   integer(c_size_t), target :: bsz
   integer(c_int), target :: dstat
+  integer(c_int) :: expect
   integer(c_int), parameter :: base = rocsparse_index_base_zero, mtype = rocsparse_matrix_type_general
   integer(c_int), parameter :: uplo = rocsparse_fill_mode_lower, stor = rocsparse_storage_mode_sorted
 
@@ -88,6 +93,32 @@ program rocsparse_check_matrix_variants
 
   call rocsparseCheck(rocsparse_create_handle(handle))
 
+  ! Pass 1: the valid matrix must be reported as rocsparse_data_status_success.
+  expect = rocsparse_data_status_success
+  call run_all()
+
+  ! Pass 2: the same matrix with one out-of-range index (column 3 of a 3x3
+  ! matrix in row 2 of the CSR/COO/ELL arrays, read as row 3 by the CSC check)
+  ! must be reported as rocsparse_data_status_invalid_index by every check.
+  call hipCheck(hipMemcpy(dColInd, c_loc(hColBad(1)), int(nnz*4, c_size_t), hipMemcpyHostToDevice))
+  call hipCheck(hipMemcpy(dEllCol, c_loc(hEllColBad(1)), int(9*4, c_size_t), hipMemcpyHostToDevice))
+  expect = rocsparse_data_status_invalid_index
+  call run_all()
+
+  call rocsparseCheck(rocsparse_destroy_handle(handle))
+  call hipCheck(hipFree(dRowPtr))
+  call hipCheck(hipFree(dRowInd))
+  call hipCheck(hipFree(dColInd))
+  call hipCheck(hipFree(dEllCol))
+  call hipCheck(hipFree(dV))
+  call hipCheck(hipFree(dE))
+  write(*,*) "PASSED!"
+
+contains
+
+  ! Runs the buffer size query and the check of every precision and format on
+  ! the arrays currently on the device; run_check compares against expect.
+  subroutine run_all()
   ! ---- single precision ----------------------------------------------------
   call hipCheck(hipMemcpy(dV, c_loc(sVal(1)), int(nnz*4, c_size_t), hipMemcpyHostToDevice))
   call hipCheck(hipMemcpy(dE, c_loc(sEll(1)), int(9*4, c_size_t), hipMemcpyHostToDevice))
@@ -163,17 +194,7 @@ program rocsparse_check_matrix_variants
   call rocsparseCheck(rocsparse_zcheck_matrix_ell_buffer_size(handle, m, n, w, dE, dEllCol, &
        base, mtype, uplo, stor, c_loc(bsz)))
   call run_check("rocsparse_zcheck_matrix_ell", 16)
-
-  call rocsparseCheck(rocsparse_destroy_handle(handle))
-  call hipCheck(hipFree(dRowPtr))
-  call hipCheck(hipFree(dRowInd))
-  call hipCheck(hipFree(dColInd))
-  call hipCheck(hipFree(dEllCol))
-  call hipCheck(hipFree(dV))
-  call hipCheck(hipFree(dE))
-  write(*,*) "PASSED!"
-
-contains
+  end subroutine run_all
 
   ! Checks the size from the buffer size query, allocates the workspace, runs
   ! the check selected by which and checks the data status.
@@ -237,8 +258,8 @@ contains
     end select
     call hipCheck(hipDeviceSynchronize())
     call hipCheck(hipFree(dBuf))
-    if (dstat /= rocsparse_data_status_success) then
-      write(*,*) "FAILED! ", what, " data status ", dstat, " expected ", rocsparse_data_status_success
+    if (dstat /= expect) then
+      write(*,*) "FAILED! ", what, " data status ", dstat, " expected ", expect
       call exit(1)
     end if
   end subroutine run_check

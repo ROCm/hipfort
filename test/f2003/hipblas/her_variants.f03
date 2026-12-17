@@ -24,9 +24,11 @@
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 
 ! Calls every precision and form of hipblasXher (c, z; plain, _64, batched,
-! batched_64, strided batched, strided batched_64) on a 3 x 3 problem,
-! A := A + alpha*x*x**H (alpha real), updating the upper triangle only, and checks
-! all of A on the host (the strict lower triangle must be left untouched).
+! batched_64, strided batched, strided batched_64) on a 3 x 3 problem with
+! lda = 4, A := A + alpha*x*x**H (alpha real), updating the upper triangle only,
+! and checks all of A on the host (the strict lower triangle and the padding row
+! must be left untouched, and the imaginary part of the diagonal, nonzero on
+! input, must be ignored and set to zero).
 
 program her_variants
 
@@ -62,8 +64,8 @@ contains
     type(c_ptr) :: d_x = c_null_ptr
     type(c_ptr) :: d_x_p = c_null_ptr
     type(c_ptr), target :: d_x_b(batch_count)
-    complex(c_float_complex), target :: h_A(9,batch_count), r_A(9,batch_count), e_A(9,batch_count)
-    logical :: k_A(9,batch_count)
+    complex(c_float_complex), target :: h_A(12,batch_count), r_A(12,batch_count), e_A(12,batch_count)
+    logical :: k_A(12,batch_count)
     type(c_ptr) :: d_A = c_null_ptr
     type(c_ptr) :: d_A_p = c_null_ptr
     type(c_ptr), target :: d_A_b(batch_count)
@@ -86,13 +88,13 @@ contains
         h_x(i,b) = cmplx(i, b-i, wp)
       end do
       do j = 1, 3
-        do i = 1, 3
+        do i = 1, 4
           if (i < j) then
-            h_A(i+(j-1)*3,b) = cmplx(i+2*j-b, b-i, wp)
+            h_A(i+(j-1)*4,b) = cmplx(i+2*j-b, b-i, wp)
           else if (i == j) then
-            h_A(i+(j-1)*3,b) = cmplx(j+b, 0, wp)
+            h_A(i+(j-1)*4,b) = cmplx(j+b, 5+j-b, wp)
           else
-            h_A(i+(j-1)*3,b) = cmplx(99, -99, wp)
+            h_A(i+(j-1)*4,b) = cmplx(99, -99, wp)
           end if
         end do
       end do
@@ -103,7 +105,9 @@ contains
     do b = 1, batch_count
       do j = 1, 3
         do i = 1, j
-          e_A(i+(j-1)*3,b) = h_A(i+(j-1)*3,b) + alpha*h_x(i,b)*conjg(h_x(j,b))
+          e_A(i+(j-1)*4,b) = h_A(i+(j-1)*4,b) + alpha*h_x(i,b)*conjg(h_x(j,b))
+          ! Im(A(j,j)) is ignored on input and set to zero on output
+          if (i == j) e_A(i+(j-1)*4,b) = cmplx(real(e_A(i+(j-1)*4,b), wp), 0, wp)
         end do
       end do
     end do
@@ -117,9 +121,9 @@ contains
     call hipCheck(hipMalloc(d_x_p, int(batch_count,c_size_t)*c_sizeof(d_x_b(1))))
     call hipCheck(hipMemcpy(d_x_p, c_loc(d_x_b), int(batch_count,c_size_t)*c_sizeof(d_x_b(1)), &
                             hipMemcpyHostToDevice))
-    call hipCheck(hipMalloc(d_A, int(9*batch_count,c_size_t)*c_sizeof(h_A(1,1))))
+    call hipCheck(hipMalloc(d_A, int(12*batch_count,c_size_t)*c_sizeof(h_A(1,1))))
     do b = 1, batch_count
-      call hipCheck(hipMalloc(d_A_b(b), int(9,c_size_t)*c_sizeof(h_A(1,1))))
+      call hipCheck(hipMalloc(d_A_b(b), int(12,c_size_t)*c_sizeof(h_A(1,1))))
     end do
     call hipCheck(hipMalloc(d_A_p, int(batch_count,c_size_t)*c_sizeof(d_A_b(1))))
     call hipCheck(hipMemcpy(d_A_p, c_loc(d_A_b), int(batch_count,c_size_t)*c_sizeof(d_A_b(1)), &
@@ -132,31 +136,31 @@ contains
         call hipCheck(hipMemcpy(d_x_b(b), c_loc(h_x(1,b)), int(3,c_size_t)*c_sizeof(h_x(1,1)), &
                                 hipMemcpyHostToDevice))
       end do
-      call hipCheck(hipMemcpy(d_A, c_loc(h_A), int(9*batch_count,c_size_t)*c_sizeof(h_A(1,1)), &
+      call hipCheck(hipMemcpy(d_A, c_loc(h_A), int(12*batch_count,c_size_t)*c_sizeof(h_A(1,1)), &
                               hipMemcpyHostToDevice))
       do b = 1, batch_count
-        call hipCheck(hipMemcpy(d_A_b(b), c_loc(h_A(1,b)), int(9,c_size_t)*c_sizeof(h_A(1,1)), &
+        call hipCheck(hipMemcpy(d_A_b(b), c_loc(h_A(1,b)), int(12,c_size_t)*c_sizeof(h_A(1,1)), &
                                 hipMemcpyHostToDevice))
       end do
 
       select case (f)
       case (1)
-        call hipblasCheck(hipblasCher(handle, HIPBLAS_FILL_MODE_UPPER, 3, c_loc(alpha), d_x, 1, d_A, 3))
+        call hipblasCheck(hipblasCher(handle, HIPBLAS_FILL_MODE_UPPER, 3, c_loc(alpha), d_x, 1, d_A, 4))
       case (2)
         call hipblasCheck(hipblasCher_64(handle, HIPBLAS_FILL_MODE_UPPER, 3_c_int64_t, c_loc(alpha), &
-             d_x, 1_c_int64_t, d_A, 3_c_int64_t))
+             d_x, 1_c_int64_t, d_A, 4_c_int64_t))
       case (3)
         call hipblasCheck(hipblasCherBatched(handle, HIPBLAS_FILL_MODE_UPPER, 3, c_loc(alpha), d_x_p, 1, &
-             d_A_p, 3, batch_count))
+             d_A_p, 4, batch_count))
       case (4)
         call hipblasCheck(hipblasCherBatched_64(handle, HIPBLAS_FILL_MODE_UPPER, 3_c_int64_t, &
-             c_loc(alpha), d_x_p, 1_c_int64_t, d_A_p, 3_c_int64_t, int(batch_count,c_int64_t)))
+             c_loc(alpha), d_x_p, 1_c_int64_t, d_A_p, 4_c_int64_t, int(batch_count,c_int64_t)))
       case (5)
         call hipblasCheck(hipblasCherStridedBatched(handle, HIPBLAS_FILL_MODE_UPPER, 3, c_loc(alpha), &
-             d_x, 1, 3_c_int64_t, d_A, 3, 9_c_int64_t, batch_count))
+             d_x, 1, 3_c_int64_t, d_A, 4, 12_c_int64_t, batch_count))
       case (6)
         call hipblasCheck(hipblasCherStridedBatched_64(handle, HIPBLAS_FILL_MODE_UPPER, 3_c_int64_t, &
-             c_loc(alpha), d_x, 1_c_int64_t, 3_c_int64_t, d_A, 3_c_int64_t, 9_c_int64_t, &
+             c_loc(alpha), d_x, 1_c_int64_t, 3_c_int64_t, d_A, 4_c_int64_t, 12_c_int64_t, &
              int(batch_count,c_int64_t)))
       end select
       call hipCheck(hipDeviceSynchronize())
@@ -165,16 +169,16 @@ contains
       if (any(f == [1, 2])) ncheck = 1
       if (any(f == [3, 4])) then
         do b = 1, batch_count
-          call hipCheck(hipMemcpy(c_loc(r_A(1,b)), d_A_b(b), int(9,c_size_t)*c_sizeof(h_A(1,1)), &
+          call hipCheck(hipMemcpy(c_loc(r_A(1,b)), d_A_b(b), int(12,c_size_t)*c_sizeof(h_A(1,1)), &
                                   hipMemcpyDeviceToHost))
         end do
       else
-        call hipCheck(hipMemcpy(c_loc(r_A), d_A, int(9*batch_count,c_size_t)*c_sizeof(h_A(1,1)), &
+        call hipCheck(hipMemcpy(c_loc(r_A), d_A, int(12*batch_count,c_size_t)*c_sizeof(h_A(1,1)), &
                                 hipMemcpyDeviceToHost))
       end if
 
       do b = 1, ncheck
-        do i = 1, 9
+        do i = 1, 12
           if (k_A(i,b) .and. abs(r_A(i,b) - e_A(i,b)) > tol*max(1.0_wp, abs(e_A(i,b)))) then
             write(*,*) "FAILED! ", trim(names(f)), ": AP(", i, ") of batch entry", b, &
                        " is", r_A(i,b), " instead of", e_A(i,b)
@@ -204,8 +208,8 @@ contains
     type(c_ptr) :: d_x = c_null_ptr
     type(c_ptr) :: d_x_p = c_null_ptr
     type(c_ptr), target :: d_x_b(batch_count)
-    complex(c_double_complex), target :: h_A(9,batch_count), r_A(9,batch_count), e_A(9,batch_count)
-    logical :: k_A(9,batch_count)
+    complex(c_double_complex), target :: h_A(12,batch_count), r_A(12,batch_count), e_A(12,batch_count)
+    logical :: k_A(12,batch_count)
     type(c_ptr) :: d_A = c_null_ptr
     type(c_ptr) :: d_A_p = c_null_ptr
     type(c_ptr), target :: d_A_b(batch_count)
@@ -228,13 +232,13 @@ contains
         h_x(i,b) = cmplx(i, b-i, wp)
       end do
       do j = 1, 3
-        do i = 1, 3
+        do i = 1, 4
           if (i < j) then
-            h_A(i+(j-1)*3,b) = cmplx(i+2*j-b, b-i, wp)
+            h_A(i+(j-1)*4,b) = cmplx(i+2*j-b, b-i, wp)
           else if (i == j) then
-            h_A(i+(j-1)*3,b) = cmplx(j+b, 0, wp)
+            h_A(i+(j-1)*4,b) = cmplx(j+b, 5+j-b, wp)
           else
-            h_A(i+(j-1)*3,b) = cmplx(99, -99, wp)
+            h_A(i+(j-1)*4,b) = cmplx(99, -99, wp)
           end if
         end do
       end do
@@ -245,7 +249,9 @@ contains
     do b = 1, batch_count
       do j = 1, 3
         do i = 1, j
-          e_A(i+(j-1)*3,b) = h_A(i+(j-1)*3,b) + alpha*h_x(i,b)*conjg(h_x(j,b))
+          e_A(i+(j-1)*4,b) = h_A(i+(j-1)*4,b) + alpha*h_x(i,b)*conjg(h_x(j,b))
+          ! Im(A(j,j)) is ignored on input and set to zero on output
+          if (i == j) e_A(i+(j-1)*4,b) = cmplx(real(e_A(i+(j-1)*4,b), wp), 0, wp)
         end do
       end do
     end do
@@ -259,9 +265,9 @@ contains
     call hipCheck(hipMalloc(d_x_p, int(batch_count,c_size_t)*c_sizeof(d_x_b(1))))
     call hipCheck(hipMemcpy(d_x_p, c_loc(d_x_b), int(batch_count,c_size_t)*c_sizeof(d_x_b(1)), &
                             hipMemcpyHostToDevice))
-    call hipCheck(hipMalloc(d_A, int(9*batch_count,c_size_t)*c_sizeof(h_A(1,1))))
+    call hipCheck(hipMalloc(d_A, int(12*batch_count,c_size_t)*c_sizeof(h_A(1,1))))
     do b = 1, batch_count
-      call hipCheck(hipMalloc(d_A_b(b), int(9,c_size_t)*c_sizeof(h_A(1,1))))
+      call hipCheck(hipMalloc(d_A_b(b), int(12,c_size_t)*c_sizeof(h_A(1,1))))
     end do
     call hipCheck(hipMalloc(d_A_p, int(batch_count,c_size_t)*c_sizeof(d_A_b(1))))
     call hipCheck(hipMemcpy(d_A_p, c_loc(d_A_b), int(batch_count,c_size_t)*c_sizeof(d_A_b(1)), &
@@ -274,31 +280,31 @@ contains
         call hipCheck(hipMemcpy(d_x_b(b), c_loc(h_x(1,b)), int(3,c_size_t)*c_sizeof(h_x(1,1)), &
                                 hipMemcpyHostToDevice))
       end do
-      call hipCheck(hipMemcpy(d_A, c_loc(h_A), int(9*batch_count,c_size_t)*c_sizeof(h_A(1,1)), &
+      call hipCheck(hipMemcpy(d_A, c_loc(h_A), int(12*batch_count,c_size_t)*c_sizeof(h_A(1,1)), &
                               hipMemcpyHostToDevice))
       do b = 1, batch_count
-        call hipCheck(hipMemcpy(d_A_b(b), c_loc(h_A(1,b)), int(9,c_size_t)*c_sizeof(h_A(1,1)), &
+        call hipCheck(hipMemcpy(d_A_b(b), c_loc(h_A(1,b)), int(12,c_size_t)*c_sizeof(h_A(1,1)), &
                                 hipMemcpyHostToDevice))
       end do
 
       select case (f)
       case (1)
-        call hipblasCheck(hipblasZher(handle, HIPBLAS_FILL_MODE_UPPER, 3, c_loc(alpha), d_x, 1, d_A, 3))
+        call hipblasCheck(hipblasZher(handle, HIPBLAS_FILL_MODE_UPPER, 3, c_loc(alpha), d_x, 1, d_A, 4))
       case (2)
         call hipblasCheck(hipblasZher_64(handle, HIPBLAS_FILL_MODE_UPPER, 3_c_int64_t, c_loc(alpha), &
-             d_x, 1_c_int64_t, d_A, 3_c_int64_t))
+             d_x, 1_c_int64_t, d_A, 4_c_int64_t))
       case (3)
         call hipblasCheck(hipblasZherBatched(handle, HIPBLAS_FILL_MODE_UPPER, 3, c_loc(alpha), d_x_p, 1, &
-             d_A_p, 3, batch_count))
+             d_A_p, 4, batch_count))
       case (4)
         call hipblasCheck(hipblasZherBatched_64(handle, HIPBLAS_FILL_MODE_UPPER, 3_c_int64_t, &
-             c_loc(alpha), d_x_p, 1_c_int64_t, d_A_p, 3_c_int64_t, int(batch_count,c_int64_t)))
+             c_loc(alpha), d_x_p, 1_c_int64_t, d_A_p, 4_c_int64_t, int(batch_count,c_int64_t)))
       case (5)
         call hipblasCheck(hipblasZherStridedBatched(handle, HIPBLAS_FILL_MODE_UPPER, 3, c_loc(alpha), &
-             d_x, 1, 3_c_int64_t, d_A, 3, 9_c_int64_t, batch_count))
+             d_x, 1, 3_c_int64_t, d_A, 4, 12_c_int64_t, batch_count))
       case (6)
         call hipblasCheck(hipblasZherStridedBatched_64(handle, HIPBLAS_FILL_MODE_UPPER, 3_c_int64_t, &
-             c_loc(alpha), d_x, 1_c_int64_t, 3_c_int64_t, d_A, 3_c_int64_t, 9_c_int64_t, &
+             c_loc(alpha), d_x, 1_c_int64_t, 3_c_int64_t, d_A, 4_c_int64_t, 12_c_int64_t, &
              int(batch_count,c_int64_t)))
       end select
       call hipCheck(hipDeviceSynchronize())
@@ -307,16 +313,16 @@ contains
       if (any(f == [1, 2])) ncheck = 1
       if (any(f == [3, 4])) then
         do b = 1, batch_count
-          call hipCheck(hipMemcpy(c_loc(r_A(1,b)), d_A_b(b), int(9,c_size_t)*c_sizeof(h_A(1,1)), &
+          call hipCheck(hipMemcpy(c_loc(r_A(1,b)), d_A_b(b), int(12,c_size_t)*c_sizeof(h_A(1,1)), &
                                   hipMemcpyDeviceToHost))
         end do
       else
-        call hipCheck(hipMemcpy(c_loc(r_A), d_A, int(9*batch_count,c_size_t)*c_sizeof(h_A(1,1)), &
+        call hipCheck(hipMemcpy(c_loc(r_A), d_A, int(12*batch_count,c_size_t)*c_sizeof(h_A(1,1)), &
                                 hipMemcpyDeviceToHost))
       end if
 
       do b = 1, ncheck
-        do i = 1, 9
+        do i = 1, 12
           if (k_A(i,b) .and. abs(r_A(i,b) - e_A(i,b)) > tol*max(1.0_wp, abs(e_A(i,b)))) then
             write(*,*) "FAILED! ", trim(names(f)), ": AP(", i, ") of batch entry", b, &
                        " is", r_A(i,b), " instead of", e_A(i,b)

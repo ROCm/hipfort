@@ -25,8 +25,9 @@
 
 ! Calls rocBLAS geam_ex with the min-plus operation in double precision on
 ! op(A) of size 3 x 1, op(B) of size 1 x 2 and 3 x 2 matrices C and D, with
-! alpha = beta = 1, and checks D(i,j) = min(A(i,1) + B(1,j), C(i,j)) against the
-! host result.
+! alpha = 1.5 and beta = 2, and checks D(i,j) = min(alpha*(A(i,1) + B(1,j)), beta*C(i,j))
+! against the host result. Both sides of the min win somewhere, and alpha /= beta, so a
+! lost or swapped scalar is caught.
 
 program rocblas_geam_ex_test
 
@@ -112,9 +113,9 @@ contains
     call make_batch_ptrs(d_C, int(sz_C, c_size_t)*8_c_size_t, p_C)
     call hipCheck(hipMalloc(d_D, int(sz_D*nb, c_size_t)*8_c_size_t))
     call make_batch_ptrs(d_D, int(sz_D, c_size_t)*8_c_size_t, p_D)
-    sc_alpha = real(1, c_double)
+    sc_alpha = 1.5_c_double
     alpha = (sc_alpha)
-    sc_beta = real(1, c_double)
+    sc_beta = 2.0_c_double
     beta = (sc_beta)
 
     do v = 1, 1
@@ -126,7 +127,7 @@ contains
         do j = 1, n
           h_B(j,b) = real(j + b - 1, c_double)
         end do
-        h_C(:,b) = real(4, c_double)
+        h_C(:,b) = real(3, c_double)
         h_D(:,b) = real(-9, c_double)
       end do
       do b = 1, nb

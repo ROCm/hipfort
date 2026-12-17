@@ -40,7 +40,7 @@ program hip_zaxpy_typed
   integer :: j
   complex(kind=8), allocatable, target, dimension(:) :: x, y, y_exact
 
-  complex(kind=8), parameter :: alpha = (2.0d0, 0.d0)
+  complex(kind=8), parameter :: alpha = (2.0d0, 1.d0)
   type(c_ptr) :: dx = c_null_ptr, dy = c_null_ptr
 
   integer, parameter :: bytes_per_element = 16
@@ -58,8 +58,8 @@ program hip_zaxpy_typed
   allocate(y_exact(n))
 
   do j = 1, n
-    x(j) = cmplx(j, 0, kind=8)
-    y(j) = cmplx(j, 0, kind=8)
+    x(j) = cmplx(j, -j, kind=8)
+    y(j) = cmplx(j, 2*j, kind=8)
   end do
 
   do j = 1, n

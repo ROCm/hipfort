@@ -37,7 +37,7 @@ program hip_dsymm
   ! or the triangle changes the result.
   integer, parameter :: m = 2, n = 3
   integer(c_size_t) :: Nbytes
-  real(c_double), target :: alpha = 1.0, beta = 0.0
+  real(c_double), target :: alpha = 1.5, beta = 0.5
 
   real(c_double), target :: hA(m,m) = reshape([1.0, 7.0, 2.0, 3.0], [m,m])
   real(c_double), target :: hB(m,n) = reshape([1.0, 4.0, 2.0, 5.0, 3.0, -6.0], [m,n])
@@ -53,7 +53,12 @@ program hip_dsymm
 
   call hipblasCheck(hipblasCreate(handle))
 
-  hC = 0.0
+  ! Nonzero C, so that beta is exercised
+  do j = 1, n
+    do i = 1, m
+      hC(i,j) = real(i - 2*j, c_double) / 4
+    end do
+  end do
 
   ! Host reference built from the upper triangle only, A(2,1) is junk
   do j = 1, m
@@ -61,7 +66,7 @@ program hip_dsymm
       Aref(i,j) = hA(min(i,j), max(i,j))
     end do
   end do
-  expected = alpha*matmul(Aref, hB)
+  expected = alpha*matmul(Aref, hB) + beta*hC
 
   Nbytes = int(m*m, c_size_t) * 8
   call hipCheck(hipMalloc(dA, Nbytes))

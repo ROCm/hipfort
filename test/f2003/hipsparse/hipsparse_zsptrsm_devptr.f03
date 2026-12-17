@@ -82,7 +82,8 @@ program hipsparse_zsptrsm_devptr
   ! On the heap, so 16-byte aligned: the CUDA backend accesses a
   ! cuDoubleComplex scalar with an aligned load or store.
   allocate(alpha)
-  alpha = (1.0d0,0.0d0)
+  ! alpha /= 1, so the solution is alpha times the known one: a dropped scalar is caught.
+  alpha = (2.0d0,1.0d0)
 
   write(*,"(a)",advance="no") "-- Running test 'hipsparse_zsptrsm_devptr' (Fortran 2003 interfaces) - "
 
@@ -141,7 +142,7 @@ program hipsparse_zsptrsm_devptr
   ! Verify C == Y
   do j = 1,nrhs
     do i = 1,M
-      error = abs(h_C(i,j) - h_Y(i,j)) / max(abs(h_Y(i,j)), 1.0_c_double)
+      error = abs(h_C(i,j) - alpha*h_Y(i,j)) / max(abs(alpha*h_Y(i,j)), 1.0_c_double)
       if(error .gt. error_max) then
           write(*,*) "FAILED! Error bigger than max! Error = ", error, " C(", i, ",", j, ") = ", h_C(i,j)
           call exit(1)

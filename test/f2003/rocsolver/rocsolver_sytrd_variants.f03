@@ -27,8 +27,8 @@
 ! rocSOLVER sytrd: every precision and variant that no other test calls
 ! (plain, _64, batched, strided_batched and their _64 forms where they exist).
 ! Tridiagonal reduction (uplo upper) of two symmetric 3x3 matrices (lda = 4).
-! D and E, in device memory, are checked on the host against the invariants of A:
-! trace, Frobenius norm and determinant.
+! D and |E| (E is unique up to sign), in device memory, are checked on the host
+! against a Householder reduction of A. D, E and tau are poisoned before each call.
 !!!!!!!!!!!!!!
 !
 program rocsolver_sytrd_variants
@@ -103,6 +103,9 @@ contains
 
     ! rocsolver_ssytrd
     call up(0, hAp, dA, pA, Abytes)
+    call poison(dD, int(n, c_size_t) * 4 * nbatch)
+    call poison(dE, int(n, c_size_t) * 4 * nbatch)
+    call poison(dtau, int(n, c_size_t) * 4 * nbatch)
     call rocsolverCheck(rocsolver_ssytrd(handle, rocblas_fill_upper, n, dA, lda, dD, dE, dtau))
     call hipCheck(hipMemcpy(c_loc(hD(1,1)), dD, int(n, c_size_t) * 4 * nbatch, hipMemcpyDeviceToHost))
     call hipCheck(hipMemcpy(c_loc(hE(1,1)), dE, int(n, c_size_t) * 4 * nbatch, hipMemcpyDeviceToHost))
@@ -110,6 +113,9 @@ contains
 
     ! rocsolver_ssytrd_batched
     call up(1, hAp, dA, pA, Abytes)
+    call poison(dD, int(n, c_size_t) * 4 * nbatch)
+    call poison(dE, int(n, c_size_t) * 4 * nbatch)
+    call poison(dtau, int(n, c_size_t) * 4 * nbatch)
     call rocsolverCheck(rocsolver_ssytrd_batched(handle, rocblas_fill_upper, n, dAarr, lda, dD, &
          strideD_8, dE, strideE_8, dtau, strideP_8, batch))
     call hipCheck(hipMemcpy(c_loc(hD(1,1)), dD, int(n, c_size_t) * 4 * nbatch, hipMemcpyDeviceToHost))
@@ -118,6 +124,9 @@ contains
 
     ! rocsolver_ssytrd_strided_batched
     call up(2, hAp, dA, pA, Abytes)
+    call poison(dD, int(n, c_size_t) * 4 * nbatch)
+    call poison(dE, int(n, c_size_t) * 4 * nbatch)
+    call poison(dtau, int(n, c_size_t) * 4 * nbatch)
     call rocsolverCheck(rocsolver_ssytrd_strided_batched(handle, rocblas_fill_upper, n, dA, lda, &
          strideA_8, dD, strideD_8, dE, strideE_8, dtau, strideP_8, batch))
     call hipCheck(hipMemcpy(c_loc(hD(1,1)), dD, int(n, c_size_t) * 4 * nbatch, hipMemcpyDeviceToHost))
@@ -162,6 +171,9 @@ contains
 
     ! rocsolver_dsytrd_batched
     call up(1, hAp, dA, pA, Abytes)
+    call poison(dD, int(n, c_size_t) * 8 * nbatch)
+    call poison(dE, int(n, c_size_t) * 8 * nbatch)
+    call poison(dtau, int(n, c_size_t) * 8 * nbatch)
     call rocsolverCheck(rocsolver_dsytrd_batched(handle, rocblas_fill_upper, n, dAarr, lda, dD, &
          strideD_8, dE, strideE_8, dtau, strideP_8, batch))
     call hipCheck(hipMemcpy(c_loc(hD(1,1)), dD, int(n, c_size_t) * 8 * nbatch, hipMemcpyDeviceToHost))
@@ -170,6 +182,9 @@ contains
 
     ! rocsolver_dsytrd_strided_batched
     call up(2, hAp, dA, pA, Abytes)
+    call poison(dD, int(n, c_size_t) * 8 * nbatch)
+    call poison(dE, int(n, c_size_t) * 8 * nbatch)
+    call poison(dtau, int(n, c_size_t) * 8 * nbatch)
     call rocsolverCheck(rocsolver_dsytrd_strided_batched(handle, rocblas_fill_upper, n, dA, lda, &
          strideA_8, dD, strideD_8, dE, strideE_8, dtau, strideP_8, batch))
     call hipCheck(hipMemcpy(c_loc(hD(1,1)), dD, int(n, c_size_t) * 8 * nbatch, hipMemcpyDeviceToHost))
@@ -241,6 +256,14 @@ contains
     call hipCheck(hipFree(dArr))
   end subroutine freeptrs
 
+  ! Fill an output buffer with 0xFF bytes before a call (NaN for floats, -1 for
+  ! integers), so a call that does not write it cannot pass on stale results
+  subroutine poison(d, bytes)
+    type(c_ptr), intent(in) :: d
+    integer(c_size_t), intent(in) :: bytes
+    call hipCheck(hipMemset(d, 255, bytes))
+  end subroutine poison
+
   ! Read cnt integers (int32, or int64 for the _64 routines) from the device
   subroutine get_ints(d, cnt, is64, vals)
     type(c_ptr), intent(in) :: d
@@ -299,7 +322,7 @@ contains
     integer :: i
     scale = max(1.0_c_double, maxval(abs(ref)))
     do i = 1, cnt
-      if (abs(got(i) - ref(i)) > tol * scale) then
+      if (.not. (abs(got(i) - ref(i)) <= tol * scale)) then
         write(*,*) "FAILED! ", what, " entry ", i, " got ", got(i), " expected ", ref(i)
         call exit(1)
       end if
@@ -314,8 +337,8 @@ contains
     integer :: i
     Aref = (0.0_c_double, 0.0_c_double)
     Aref(1:3,1:3,1) = reshape([ &
-        4.0_c_double, 1.0_c_double, 2.0_c_double, 1.0_c_double, 5.0_c_double, 1.0_c_double, &
-        2.0_c_double, 1.0_c_double, 6.0_c_double &
+        4.0_c_double, 2.0_c_double, 1.0_c_double, 2.0_c_double, 5.0_c_double, 3.0_c_double, &
+        1.0_c_double, 3.0_c_double, 6.0_c_double &
         ], [3,3])
     Aref(:,:,2) = Aref(:,:,1)
     do i = 1, min(n, 3)
@@ -323,34 +346,72 @@ contains
     end do
   end subroutine make_a
 
-  ! T = Q^T * A * Q is symmetric tridiagonal (D on the diagonal, E beside it)
-  ! and similar to A: same trace, Frobenius norm and determinant
+  ! T = Q^T * A * Q is symmetric tridiagonal (D on the diagonal, E beside it).
+  ! With Q * e_n = e_n (uplo upper), D is unique and E unique up to sign: both are
+  ! checked against a host Householder reduction of A, each relative to its own
+  ! largest reference entry
   subroutine check_td(Aref, D, E, cnt, tol, what)
     complex(c_double), intent(in) :: Aref(lda,n,nbatch)
     real(c_double), intent(in) :: D(n,nbatch), E(n,nbatch)
     integer, intent(in) :: cnt
     real(c_double), intent(in) :: tol
     character(len=*), intent(in) :: what
-    complex(c_double) :: got(3), ref(3)
-    integer :: i, k
+    real(c_double) :: Dref(n), Eref(n-1)
+    integer :: k
     do k = 1, cnt
-      got(1) = sum(D(:,k))
-      ref(1) = sum([(Aref(i,i,k), i = 1, n)])
-      got(2) = sum(D(:,k)**2) + 2 * sum(E(1:n-1,k)**2)
-      ref(2) = sum(abs(Aref(1:n,1:n,k))**2)
-      got(3) = D(1,k) * D(2,k) * D(3,k) - D(1,k) * E(2,k)**2 - D(3,k) * E(1,k)**2
-      ref(3) = det3(Aref(1:n,1:n,k))
-      call expect(got, ref, 3, tol, what)
+      call trd_ref(Aref(1:n,1:n,k), n, .true., Dref, Eref)
+      call expect(cmplx(D(:,k), kind=c_double), cmplx(Dref, kind=c_double), n, tol, what // " D")
+      call expect(cmplx(abs(E(1:n-1,k)), kind=c_double), cmplx(Eref, kind=c_double), n - 1, tol, what // " |E|")
     end do
   end subroutine check_td
 
-  ! Determinant of a 3x3 matrix
-  function det3(M) result(d)
-    complex(c_double), intent(in) :: M(3,3)
-    complex(c_double) :: d
-    d = M(1,1) * (M(2,2) * M(3,3) - M(2,3) * M(3,2)) &
-      - M(1,2) * (M(2,1) * M(3,3) - M(2,3) * M(3,1)) &
-      + M(1,3) * (M(2,1) * M(3,2) - M(2,2) * M(3,1))
-  end function det3
+  ! Host reference of the Householder reduction of the Hermitian A to the
+  ! tridiagonal T = Q^H * A * Q, LAPACK convention: uplo upper annihilates from
+  ! the last column (Q * e_n = e_n), lower from the first (Q * e_1 = e_1). With
+  ! that column of Q fixed, D is unique and E is unique up to sign: E = |E|.
+  subroutine trd_ref(A, nn, upper, D, E)
+    integer, intent(in) :: nn
+    complex(c_double), intent(in) :: A(nn,nn)
+    logical, intent(in) :: upper
+    real(c_double), intent(out) :: D(nn), E(nn-1)
+    complex(c_double) :: W(nn,nn), v(nn), H(nn,nn), beta
+    real(c_double) :: nx
+    integer :: i, j, l, lo, hi, t, m
+    W = A
+    E = 0
+    do j = 1, nn - 1
+      ! reflector on rows lo:hi of column i + 1 (upper) or i (lower), mapping
+      ! them onto row t
+      if (upper) then
+        i = nn - j
+        lo = 1
+        hi = i
+        t = i
+        v(lo:hi) = W(lo:hi,i+1)
+      else
+        i = j
+        lo = i + 1
+        hi = nn
+        t = i + 1
+        v(lo:hi) = W(lo:hi,i)
+      end if
+      m = hi - lo + 1
+      nx = sqrt(sum(abs(v(lo:hi))**2))
+      E(i) = nx
+      if (nx == 0) cycle
+      beta = -nx
+      if (abs(v(t)) > 0) beta = -nx * v(t) / abs(v(t))
+      v(t) = v(t) - beta
+      H(1:m,1:m) = -2 / sum(abs(v(lo:hi))**2) * &
+          matmul(reshape(v(lo:hi), [m,1]), reshape(conjg(v(lo:hi)), [1,m]))
+      do l = 1, m
+        H(l,l) = H(l,l) + 1
+      end do
+      W(lo:hi,lo:hi) = matmul(H(1:m,1:m), matmul(W(lo:hi,lo:hi), H(1:m,1:m)))
+    end do
+    do i = 1, nn
+      D(i) = real(W(i,i), c_double)
+    end do
+  end subroutine trd_ref
 
 end program rocsolver_sytrd_variants

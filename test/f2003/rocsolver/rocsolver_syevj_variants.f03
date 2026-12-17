@@ -29,6 +29,9 @@
 ! Jacobi, sorted, eigenvectors off, on two 3x3 symmetric tridiagonal matrices
 ! (lda = 4, uplo upper). The eigenvalues are known in closed form and checked on
 ! the host. info and the eigenvalues live in device memory.
+! Every output read back is poisoned (0xFF bytes) before every call and the strictly lower
+! triangle of the uploaded matrices holds garbage, so a call that does not write its
+! outputs or reads the wrong triangle fails.
 !!!!!!!!!!!!!!
 !
 program rocsolver_syevj_variants
@@ -84,7 +87,7 @@ contains
     real(c_double), parameter :: tol = 1.0e-3_c_double
 
     call make_a(Aref, evref, .false., 1.0_c_double)
-    hA = real(Aref, c_float)
+    hA = real(upper_only(Aref), c_float)
     Abytes = int(lda, c_size_t) * int(n, c_size_t) * 4
     call hipCheck(hipMalloc(dA, Abytes * nbatch))
     call mkptrs(pA, dAarr, Abytes)
@@ -100,6 +103,8 @@ contains
 
     ! rocsolver_ssyevj_batched
     call up(1, hAp, dA, pA, Abytes)
+    call poison(dW, c_sizeof(hW))
+    call poison(dInfo, 8_c_size_t * nbatch)
     call rocsolverCheck(rocsolver_ssyevj_batched(handle, rocblas_esort_ascending, rocblas_evect_none, &
          rocblas_fill_upper, n, dAarr, lda, 0.0_c_float, dres, max_sweeps, dSweeps, dW, strideW_8, &
          dInfo, batch))
@@ -109,6 +114,8 @@ contains
 
     ! rocsolver_ssyevj_strided_batched
     call up(2, hAp, dA, pA, Abytes)
+    call poison(dW, c_sizeof(hW))
+    call poison(dInfo, 8_c_size_t * nbatch)
     call rocsolverCheck(rocsolver_ssyevj_strided_batched(handle, rocblas_esort_ascending, &
          rocblas_evect_none, rocblas_fill_upper, n, dA, lda, strideA_8, 0.0_c_float, dres, max_sweeps, &
          dSweeps, dW, strideW_8, dInfo, batch))
@@ -141,7 +148,7 @@ contains
     real(c_double), parameter :: tol = 1.0e-9_c_double
 
     call make_a(Aref, evref, .false., 1.0_c_double)
-    hA = real(Aref, c_double)
+    hA = real(upper_only(Aref), c_double)
     Abytes = int(lda, c_size_t) * int(n, c_size_t) * 8
     call hipCheck(hipMalloc(dA, Abytes * nbatch))
     call mkptrs(pA, dAarr, Abytes)
@@ -157,6 +164,8 @@ contains
 
     ! rocsolver_dsyevj_batched
     call up(1, hAp, dA, pA, Abytes)
+    call poison(dW, c_sizeof(hW))
+    call poison(dInfo, 8_c_size_t * nbatch)
     call rocsolverCheck(rocsolver_dsyevj_batched(handle, rocblas_esort_ascending, rocblas_evect_none, &
          rocblas_fill_upper, n, dAarr, lda, 0.0_c_double, dres, max_sweeps, dSweeps, dW, strideW_8, &
          dInfo, batch))
@@ -166,6 +175,8 @@ contains
 
     ! rocsolver_dsyevj_strided_batched
     call up(2, hAp, dA, pA, Abytes)
+    call poison(dW, c_sizeof(hW))
+    call poison(dInfo, 8_c_size_t * nbatch)
     call rocsolverCheck(rocsolver_dsyevj_strided_batched(handle, rocblas_esort_ascending, &
          rocblas_evect_none, rocblas_fill_upper, n, dA, lda, strideA_8, 0.0_c_double, dres, max_sweeps, &
          dSweeps, dW, strideW_8, dInfo, batch))
@@ -297,7 +308,7 @@ contains
     integer :: i
     scale = max(1.0_c_double, maxval(abs(ref)))
     do i = 1, cnt
-      if (abs(got(i) - ref(i)) > tol * scale) then
+      if (.not. (abs(got(i) - ref(i)) <= tol * scale)) then
         write(*,*) "FAILED! ", what, " entry ", i, " got ", got(i), " expected ", ref(i)
         call exit(1)
       end if
@@ -337,6 +348,29 @@ contains
     evref(:,2) = evref(:,1) + 2.0_c_double
     evref = evref * scale
   end subroutine make_a
+
+  ! Fill bytes of device memory with 0xFF bytes: NaN for the floating point
+  ! outputs and -1 for the integer ones, so an output the routine did not write
+  ! fails its check
+  subroutine poison(d, bytes)
+    type(c_ptr), intent(in) :: d
+    integer(c_size_t), intent(in) :: bytes
+    call hipCheck(hipMemset(d, 255, bytes))
+  end subroutine poison
+
+  ! The copy of a symmetric matrix that is uploaded with uplo upper: its
+  ! strictly lower triangle holds garbage, so reading the wrong triangle fails
+  function upper_only(Mref) result(Mg)
+    complex(c_double), intent(in) :: Mref(:,:,:)
+    complex(c_double) :: Mg(size(Mref,1),size(Mref,2),size(Mref,3))
+    integer :: i, j
+    Mg = Mref
+    do j = 1, n
+      do i = j + 1, n
+        Mg(i,j,:) = (7.0_c_double, 0.0_c_double)
+      end do
+    end do
+  end function upper_only
 
   ! The eigenvalues of every entry, in ascending order
   subroutine check_ev(evref, ev, cnt, tol, what)

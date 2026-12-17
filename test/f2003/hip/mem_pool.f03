@@ -40,6 +40,7 @@
 ! The allocation round-trip that follows proves the queried pool is the one the
 ! allocator really uses: 1 MiB is taken from it on a stream, filled with a known
 ! pattern, copied back and verified before being returned with hipFreeAsync.
+! Exits 77 (skipped) when the device reports no memory pool support.
 !!!!!!!!!!!!!!
 !
 program mem_pool
@@ -59,6 +60,7 @@ program mem_pool
   type(hipMemLocation) :: location
   integer(kind(hipMemAccessFlagsProtNone)) :: flags
   integer(c_size_t) :: nbytes
+  integer(c_int) :: supported
   integer :: i
 
   write(*,"(a)",advance="no") &
@@ -67,6 +69,11 @@ program mem_pool
   nbytes = int(n, c_size_t) * 4
 
   call hipCheck(hipSetDevice(0))
+  call hipCheck(hipDeviceGetAttribute(supported, hipDeviceAttributeMemoryPoolsSupported, 0))
+  if (supported == 0) then
+     write(*,*) "SKIPPED (no memory pool support)"
+     stop 77
+  end if
 
   ! 1. Every device exposes a default pool. It must be a real handle.
   call hipCheck(hipDeviceGetDefaultMemPool(pool, 0))

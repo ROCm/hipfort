@@ -48,8 +48,10 @@ program hipsparse_descr_accessors_test
   use hipfort_enums
   use hipfort_hipsparse
   implicit none
-  integer(c_int64_t), parameter :: n = 4, nnz = 4, bs = 2
+  integer(c_int64_t), parameter :: n = 4, nnz = 4, bs = 1, ellc = 2
   integer(c_int), parameter :: rowptr(5) = (/0, 1, 2, 3, 4/), ind(4) = (/0, 1, 2, 3/)
+  ! Blocked ELL column indices: 1x1 blocks, two per row (the diagonal, then a padding -1)
+  integer(c_int), parameter :: ellind(8) = (/0, -1, 1, -1, 2, -1, 3, -1/)
   complex(c_double), parameter :: vals(8) = (/1, 0, 0, 2, 3, 0, 0, 4/)
   ! Host scalars (alpha, beta, results) of each precision, see hs and rs.
   real(c_float), target :: hs_s(8)
@@ -57,7 +59,7 @@ program hipsparse_descr_accessors_test
   complex(c_float_complex), target :: hs_c(8)
   complex(c_double_complex), target :: hs_z(8)
   type(c_ptr) :: descr = c_null_ptr, A = c_null_ptr, B = c_null_ptr
-  type(c_ptr) :: dPtr, dInd, dVal, dPtr2, dInd2, dVal2, dDense, dDense2
+  type(c_ptr) :: dPtr, dInd, dVal, dPtr2, dInd2, dVal2, dDense, dDense2, dEll
   type(c_ptr) :: p1, p2, p3
   integer(c_int64_t), target :: rows, cols, nz, ld, stride
   integer(c_int), target :: t1, t2, base, vt, order, cnt, fill
@@ -68,6 +70,7 @@ program hipsparse_descr_accessors_test
   call put(2, vals, dVal)
   call puti(rowptr, dPtr2)
   call puti(ind, dInd2)
+  call puti(ellind, dEll)
   call put(2, vals, dVal2)
   call put(2, vals(1:4), dDense)
   call put(2, vals(1:4), dDense2)
@@ -172,15 +175,16 @@ program hipsparse_descr_accessors_test
   call sparse_ok("hipsparseConstCscGet", n, nnz, dPtr, dInd, dVal, HIPSPARSE_INDEX_32I)
   call hipsparseCheck(hipsparseDestroySpMat(A))
 
-  ! Blocked ELL: 2x2 blocks, one block per block row (ellCols = 2)
-  call hipsparseCheck(hipsparseCreateBlockedEll(A, n, n, bs, bs, dInd, dVal, &
+  ! Blocked ELL: 1x1 blocks, ellCols = 2 (distinct, so a swap of the two is caught); the
+  ! values are the 8 entries of dVal, row by row
+  call hipsparseCheck(hipsparseCreateBlockedEll(A, n, n, bs, ellc, dEll, dVal, &
        HIPSPARSE_INDEX_32I, HIPSPARSE_INDEX_BASE_ZERO, HIP_R_64F))
   call clear()
   call hipsparseCheck(hipsparseBlockedEllGet(A, c_loc(rows), c_loc(cols), c_loc(nz), c_loc(ld), p1, p2, &
        c_loc(t1), c_loc(base), c_loc(vt)))
   call ell_ok("hipsparseBlockedEllGet")
   call hipsparseCheck(hipsparseDestroySpMat(A))
-  call hipsparseCheck(hipsparseCreateConstBlockedEll(A, n, n, bs, bs, dInd, dVal, &
+  call hipsparseCheck(hipsparseCreateConstBlockedEll(A, n, n, bs, ellc, dEll, dVal, &
        HIPSPARSE_INDEX_32I, HIPSPARSE_INDEX_BASE_ZERO, HIP_R_64F))
   call clear()
   call hipsparseCheck(hipsparseConstBlockedEllGet(A, c_loc(rows), c_loc(cols), c_loc(nz), c_loc(ld), p1, p2, &
@@ -231,6 +235,7 @@ program hipsparse_descr_accessors_test
   call hipCheck(hipFree(dVal2))
   call hipCheck(hipFree(dDense))
   call hipCheck(hipFree(dDense2))
+  call hipCheck(hipFree(dEll))
   write(*,*) "PASSED!"
 
 contains
@@ -261,7 +266,7 @@ contains
     nz = -1
     ld = -1
     t1 = -1
-    t2 = HIPSPARSE_INDEX_32I
+    t2 = -1
     base = -1
     vt = -1
     p1 = c_null_ptr
@@ -285,15 +290,15 @@ contains
     call same(what, p3, e3)
   end subroutine sparse_ok
 
-  ! The outputs of a Blocked ELL getter: 4x4, block size 2, ellCols 2.
+  ! The outputs of a Blocked ELL getter: 4x4, block size 1, ellCols 2.
   subroutine ell_ok(what)
     character(len=*), intent(in) :: what
-    if (rows /= n .or. cols /= n .or. nz /= bs .or. ld /= bs .or. t1 /= HIPSPARSE_INDEX_32I .or. &
+    if (rows /= n .or. cols /= n .or. nz /= bs .or. ld /= ellc .or. t1 /= HIPSPARSE_INDEX_32I .or. &
         base /= HIPSPARSE_INDEX_BASE_ZERO .or. vt /= HIP_R_64F) then
       write(*,*) "FAILED! ", what, ": ", rows, cols, nz, ld, t1, base, vt
       call exit(1)
     end if
-    call same(what, p1, dInd)
+    call same(what, p1, dEll)
     call same(what, p2, dVal)
   end subroutine ell_ok
 

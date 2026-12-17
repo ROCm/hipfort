@@ -32,21 +32,21 @@ program hipblas_zgemv_test
   implicit none
 
   complex(kind=8), allocatable, target :: alpha, beta
-  integer, parameter :: m = 512, n = 512
+  integer, parameter :: m = 512, n = 384
   integer, parameter :: bytes_per_element = 16
   integer(c_size_t) :: NAbytes, Nxbytes, Nybytes
   complex(kind=8), allocatable, target, dimension(:) :: hA, hx, hy
-  complex(kind=8) :: y_exact
+  complex(kind=8), allocatable :: y_exact(:)
   double precision :: error
-  double precision, parameter :: error_max = 10*epsilon(error)
+  double precision :: error_max
   type(c_ptr) :: dA = c_null_ptr, dx = c_null_ptr, dy = c_null_ptr
   type(c_ptr) :: handle = c_null_ptr
-  integer :: i
+  integer :: i, j
   ! On the heap, so 16-byte aligned: the CUDA backend accesses a
   ! cuDoubleComplex scalar with an aligned load or store.
   allocate(alpha, beta)
-  alpha = (1.1d0, 0.0d0)
-  beta = (0.9d0, 0.0d0)
+  alpha = (1.5d0, -0.5d0)
+  beta = (0.5d0, 0.25d0)
 
   write(*,"(a)",advance="no") "-- Running test 'ZGEMV' (Fortran 2003 interfaces) - "
 
@@ -56,8 +56,19 @@ program hipblas_zgemv_test
   Nxbytes = int(n,   c_size_t) * bytes_per_element
   Nybytes = int(m,   c_size_t) * bytes_per_element
   allocate(hA(m*n), hx(n), hy(m))
-  hA = (1.d0, 0.d0);  hx = (1.d0, 0.d0);  hy = (1.d0, 0.d0)
-  y_exact = alpha * n + beta
+  ! Varying complex entries (small multiples of 1/8), so a swapped dimension, a lost
+  ! imaginary part or a wrong alpha/beta changes the result; reference on the host
+  do j = 1, n
+    do i = 1, m
+      hA(i + (j-1)*m) = cmplx(mod(7*i + 3*j, 13) - 6, mod(5*i + 11*j, 17) - 8, kind=8) / 8
+    end do
+    hx(j) = cmplx(mod(3*j, 11) - 5, mod(7*j, 13) - 6, kind=8) / 8
+  end do
+  do i = 1, m
+    hy(i) = cmplx(mod(5*i, 7) - 3, mod(2*i, 9) - 4, kind=8) / 8
+  end do
+  y_exact = alpha * matmul(reshape(hA, [m,n]), hx) + beta * hy
+  error_max = 100 * epsilon(real(1.0,kind=8)) * (abs(alpha) * n + abs(beta))
 
   call hipCheck(hipMalloc(dA, NAbytes))
   call hipCheck(hipMalloc(dx, Nxbytes))
@@ -71,7 +82,7 @@ program hipblas_zgemv_test
   call hipCheck(hipMemcpy(c_loc(hy(1)), dy, Nybytes, hipMemcpyDeviceToHost))
 
   do i = 1, m
-    error = abs((y_exact - hy(i)) / y_exact)
+    error = abs(y_exact(i) - hy(i))
     if (error > error_max) then
       write(*,*) "FAILED! Error bigger than max! Error = ", error
       call exit(1)

@@ -32,8 +32,10 @@
 ! 2), hipGraphMemcpyNodeSetParams1D (destination dB), hipGraphHostNodeGetParams/
 ! SetParams (counter 2), hipGraphEventRecordNodeGetEvent/SetEvent and
 ! hipGraphEventWaitNodeGetEvent/SetEvent. hipGraphInstantiateWithFlags
-! (AutoFreeOnLaunch) must be reported by hipGraphExecGetFlags. The executable
-! graph is then changed: hipGraphExecMemsetNodeSetParams (value 3),
+! (AutoFreeOnLaunch) must be reported by hipGraphExecGetFlags. A first
+! instantiation launched before, which must write 2 to dA and dB, leave dC alone
+! and count in counter 2, shows the graph-level changes took effect. The
+! executable graph is then changed: hipGraphExecMemsetNodeSetParams (value 3),
 ! hipGraphExecMemcpyNodeSetParams1D (destination dC again),
 ! hipGraphExecHostNodeSetParams (counter 3), hipGraphExecEventRecordNodeSetEvent
 ! and hipGraphExecEventWaitNodeSetEvent. After hipGraphUpload and a launch, dA
@@ -73,7 +75,7 @@ program hip_graph_exec_variants
   type(c_ptr) :: dA = c_null_ptr, dB = c_null_ptr, dC = c_null_ptr, dD = c_null_ptr
   type(c_ptr) :: ev1 = c_null_ptr, ev2 = c_null_ptr, ev3 = c_null_ptr, ev4 = c_null_ptr
   type(c_ptr) :: ev_out = c_null_ptr
-  type(c_ptr) :: graph = c_null_ptr, gexec = c_null_ptr
+  type(c_ptr) :: graph = c_null_ptr, gexec = c_null_ptr, gcheck = c_null_ptr
   type(c_ptr) :: node_set = c_null_ptr, node_cpy = c_null_ptr, node_host = c_null_ptr
   type(c_ptr) :: node_rec = c_null_ptr, node_wait = c_null_ptr
   type(c_ptr) :: child1 = c_null_ptr, child2 = c_null_ptr, parent = c_null_ptr
@@ -158,6 +160,23 @@ program hip_graph_exec_variants
   call hipCheck(hipGraphEventWaitNodeSetEvent(node_wait, ev4))
   call hipCheck(hipGraphEventWaitNodeGetEvent(node_wait, ev_out))
   call expect_same(ev_out, ev4, "hipGraphEventWaitNodeSetEvent")
+
+  ! The graph-level changes take effect: a first executable graph sets dA to 2,
+  ! copies it to dB (not dC) and counts in counter2. dB and counter2 are then reset.
+  call hipCheck(hipGraphInstantiate(gcheck, graph, errnode, c_null_ptr, 0_c_size_t))
+  call hipCheck(hipGraphLaunch(gcheck, stream))
+  call hipCheck(hipStreamSynchronize(stream))
+  call check_bytes(dB, 2, "memcpy destination set by hipGraphMemcpyNodeSetParams1D")
+  call check_bytes(dC, 0, "memcpy destination replaced by hipGraphMemcpyNodeSetParams1D")
+  if (counter1 /= 0 .or. counter2 /= 1 .or. counter3 /= 0) then
+     write(*,*) "FAILED! host node counters ", counter1, counter2, counter3, &
+                " after hipGraphHostNodeSetParams (expected 0 1 0)"
+     call exit(1)
+  end if
+  call hipCheck(hipGraphExecDestroy(gcheck))
+  call hipCheck(hipMemset(dB, 0, nbytes))
+  call hipCheck(hipDeviceSynchronize())
+  counter2 = 0
 
   call hipCheck(hipGraphInstantiateWithFlags(gexec, graph, &
                                              int(hipGraphInstantiateFlagAutoFreeOnLaunch, c_int64_t)))

@@ -105,6 +105,18 @@ contains
     p_ap = make_ptr_array(d_ap, st_ap*4_c_int64_t)
     p_x = make_ptr_array(d_x, st_x*4_c_int64_t)
 
+    label = "hipblasStpsv"
+    h_ap = real(reshape(v_ap, [ns_ap*nb]), c_float)
+    call hipCheck(hipMemcpy(d_ap, c_loc(h_ap), int(ns_ap*nb, c_size_t)*4_c_size_t, hipMemcpyHostToDevice))
+    h_x = real(reshape(v_x, [ns_x*nb]), c_float)
+    call hipCheck(hipMemcpy(d_x, c_loc(h_x), int(ns_x*nb, c_size_t)*4_c_size_t, hipMemcpyHostToDevice))
+    call hipblasCheck(hipblasStpsv(handle, HIPBLAS_FILL_MODE_UPPER, HIPBLAS_OP_N, HIPBLAS_DIAG_NON_UNIT, n, &
+        d_ap, d_x, inc))
+    call hipCheck(hipDeviceSynchronize())
+    call hipCheck(hipMemcpy(c_loc(h_x), d_x, int(ns_x*nb, c_size_t)*4_c_size_t, hipMemcpyDeviceToHost))
+    g_x = reshape(cmplx(h_x, kind=c_double), [ns_x, nb])
+    call check(label, g_x, e_x, ns_x, tol)
+
     label = "hipblasStpsv_64"
     h_ap = real(reshape(v_ap, [ns_ap*nb]), c_float)
     call hipCheck(hipMemcpy(d_ap, c_loc(h_ap), int(ns_ap*nb, c_size_t)*4_c_size_t, hipMemcpyHostToDevice))

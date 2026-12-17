@@ -32,35 +32,41 @@ program hip_sgemm_strided_batched
 
   implicit none
 
+  ! C_b := alpha*A_b*B_b + beta*C_b for every batch entry b, with m, n, k distinct and
+  ! varying entries that differ between the batch entries. Each stride leaves a gap
+  ! after its matrix, which the routine must neither read into C nor write.
   integer(kind(HIPBLAS_OP_N)), parameter :: transa = HIPBLAS_OP_N, transb = HIPBLAS_OP_N
-  real(c_float), target :: alpha = 1.1, beta = 0.9
-  
+  real(c_float), target :: alpha = 1.5_c_float, beta = 0.5_c_float
+
   ! Device-resident copies of the dual-mode scalars; the library reads them
   ! from device memory because the handle is in device pointer mode.
   type(c_ptr) :: d_alpha = c_null_ptr
   type(c_ptr) :: d_beta = c_null_ptr
 
-  integer, parameter :: m = 512, n = 512, k = 512, batch_count = 4
-  integer, parameter :: bytes_per_element = 4 ! single precision
-  integer :: lda, ldb, ldc, i, b
-  integer(c_int64_t) :: stride_a, stride_b, stride_c
-  integer :: size_a, size_b, size_c
-  integer(c_size_t) :: Nabytes, Nbbytes, Ncbytes
+  integer, parameter :: m = 37, n = 23, k = 19, batch_count = 4
+  integer, parameter :: lda = m, ldb = k, ldc = m
+  ! Strides larger than the matrices: a gap of a few elements after each one
+  integer(c_int64_t), parameter :: stride_a = lda*k + 7, stride_b = ldb*n + 5, stride_c = ldc*n + 3
+  integer, parameter :: size_a = int(stride_a), size_b = int(stride_b), size_c = int(stride_c)
+  integer(c_size_t), parameter :: elem = 4
+  integer(c_size_t), parameter :: Nabytes = size_a*batch_count*elem, &
+                                  Nbbytes = size_b*batch_count*elem, &
+                                  Ncbytes = size_c*batch_count*elem
+  integer :: i, b
 
-  real(c_float), allocatable, target, dimension(:) :: ha, hb, hc
-  real(c_float), allocatable, dimension(:) :: hc_exact ! one value per batch
+  real(c_float), allocatable, target, dimension(:,:) :: ha, hb, hc ! (elems, batch)
+  real(c_float), allocatable, dimension(:,:) :: hc_exact
 
   type(c_ptr) :: da = c_null_ptr, db = c_null_ptr, dc = c_null_ptr
   type(c_ptr) :: handle = c_null_ptr
 
-  real :: error
-  real, parameter :: error_max = 10*epsilon(error)
+  real(c_float) :: error, error_max
 
   write(*,"(a)",advance="no") "-- Running test 'SGEMM_STRIDED_BATCHED_devptr' (Fortran 2003 interfaces) - "
 
   ! Create hipBLAS handle
   call hipblasCheck(hipblasCreate(handle))
-  
+
   ! Switch to device pointer mode and stage the scalars in device memory
   call hipblasCheck(hipblasSetPointerMode(handle, HIPBLAS_POINTER_MODE_DEVICE))
   call hipCheck(hipMalloc(d_alpha, c_sizeof(alpha)))
@@ -68,27 +74,31 @@ program hip_sgemm_strided_batched
   call hipCheck(hipMemcpy(d_alpha, c_loc(alpha), c_sizeof(alpha), hipMemcpyHostToDevice))
   call hipCheck(hipMemcpy(d_beta, c_loc(beta), c_sizeof(beta), hipMemcpyHostToDevice))
 
-  lda = m; ldb = k; ldc = m
-  stride_a = int(lda,c_int64_t)*k
-  stride_b = int(ldb,c_int64_t)*n
-  stride_c = int(ldc,c_int64_t)*n
-  size_a = int(stride_a)*batch_count; Nabytes = size_a*bytes_per_element
-  size_b = int(stride_b)*batch_count; Nbbytes = size_b*bytes_per_element
-  size_c = int(stride_c)*batch_count; Ncbytes = size_c*bytes_per_element
+  allocate(ha(size_a,0:batch_count-1))
+  allocate(hb(size_b,0:batch_count-1))
+  allocate(hc(size_c,0:batch_count-1))
 
-  allocate(ha(size_a))
-  allocate(hb(size_b))
-  allocate(hc(size_c))
-  allocate(hc_exact(0:batch_count-1))
-
-  ! Constant matrices with a distinct per-batch value so the exact answer is
-  ! a distinct constant per batch. A is held constant; B varies per batch.
-  ha(:) = 1.0
+  ! Element i of a buffer is entry (mod(i-1,ld)+1, (i-1)/ld+1); the gaps get values too
   do b = 0, batch_count-1
-     hb(b*stride_b+1 : (b+1)*stride_b) = real(b+1)
-     hc(b*stride_c+1 : (b+1)*stride_c) = 3.0
-     hc_exact(b) = alpha*k*real(b+1) + beta*3.0
+     do i = 1, size_a
+        ha(i,b) = fill(mod(i-1,lda)+1, (i-1)/lda+1, 1+4*b)
+     end do
+     do i = 1, size_b
+        hb(i,b) = fill(mod(i-1,ldb)+1, (i-1)/ldb+1, 2+4*b)
+     end do
+     do i = 1, size_c
+        hc(i,b) = fill(mod(i-1,ldc)+1, (i-1)/ldc+1, 3+4*b)
+     end do
   end do
+
+  ! Host reference; the gaps after each C keep their initial values
+  hc_exact = hc
+  do b = 0, batch_count-1
+     hc_exact(1:ldc*n,b) = reshape(alpha*matmul(reshape(ha(1:lda*k,b), [lda,k]), &
+                                               reshape(hb(1:ldb*n,b), [ldb,n])) &
+                                   + beta*reshape(hc(1:ldc*n,b), [ldc,n]), [ldc*n])
+  end do
+  error_max = 100*epsilon(error)*(abs(alpha)*k + abs(beta))
 
   ! Allocate device memory
   call hipCheck(hipMalloc(da,Nabytes))
@@ -96,9 +106,9 @@ program hip_sgemm_strided_batched
   call hipCheck(hipMalloc(dc,Ncbytes))
 
   ! Transfer from host to device
-  call hipCheck(hipMemcpy(da, c_loc(ha(1)), Nabytes, hipMemcpyHostToDevice))
-  call hipCheck(hipMemcpy(db, c_loc(hb(1)), Nbbytes, hipMemcpyHostToDevice))
-  call hipCheck(hipMemcpy(dc, c_loc(hc(1)), Ncbytes, hipMemcpyHostToDevice))
+  call hipCheck(hipMemcpy(da, c_loc(ha(1,0)), Nabytes, hipMemcpyHostToDevice))
+  call hipCheck(hipMemcpy(db, c_loc(hb(1,0)), Nbbytes, hipMemcpyHostToDevice))
+  call hipCheck(hipMemcpy(dc, c_loc(hc(1,0)), Ncbytes, hipMemcpyHostToDevice))
 
   call hipblasCheck(hipblasSgemmStridedBatched(handle,transa,transb,m,n,k, &
        d_alpha,da,lda,stride_a,db,ldb,stride_b,d_beta,dc,ldc,stride_c,batch_count))
@@ -106,31 +116,32 @@ program hip_sgemm_strided_batched
   call hipCheck(hipDeviceSynchronize())
 
   ! Transfer data back to host memory
-  call hipCheck(hipMemcpy(c_loc(hc(1)), dc, Ncbytes, hipMemcpyDeviceToHost))
+  call hipCheck(hipMemcpy(c_loc(hc(1,0)), dc, Ncbytes, hipMemcpyDeviceToHost))
 
-  do b = 0, batch_count-1
-     do i = 1, int(stride_c)
-        error = abs((hc_exact(b) - hc(b*stride_c+i))/hc_exact(b))
-        if( error > error_max )then
-           write(*,*) "FAILED! Error bigger than max! batch = ", b, " error = ", error
-           call exit(1)
-        end if
-     end do
-  end do
+  error = maxval(abs(hc - hc_exact))
+  if (error > error_max) then
+    write(*,*) "FAILED! Error bigger than max! Error = ", error
+    call exit(1)
+  end if
 
   call hipCheck(hipFree(da))
   call hipCheck(hipFree(db))
   call hipCheck(hipFree(dc))
+  call hipCheck(hipFree(d_alpha))
+  call hipCheck(hipFree(d_beta))
 
   call hipblasCheck(hipblasDestroy(handle))
 
-  deallocate(ha)
-  deallocate(hb)
-  deallocate(hc)
-  deallocate(hc_exact)
+  deallocate(ha, hb, hc, hc_exact)
 
-  call hipCheck(hipFree(d_alpha))
-  call hipCheck(hipFree(d_beta))
   write(*,*) "PASSED!"
+
+contains
+
+  ! Varying small multiples of 1/8; s tells the operands and batch entries apart.
+  real(c_float) function fill(i, j, s)
+    integer, intent(in) :: i, j, s
+    fill = real(mod(7*i + 3*j + s, 13) - 6, c_float) / 8
+  end function fill
 
 end program hip_sgemm_strided_batched

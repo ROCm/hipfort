@@ -25,8 +25,9 @@
 
 ! Calls every precision and form of hipblasXtpmv (s, d, c, z; plain, _64, batched,
 ! batched_64, strided batched, strided batched_64) on a 3 x 3 upper triangular,
-! non-unit, untransposed matrix in packed storage, x := A*x, and checks x on the
-! host.
+! untransposed matrix in packed storage, x := A*x, and checks x on the host.
+! The diagonal is non-unit for the plain, batched and strided batched forms and
+! unit for the _64 ones, which must then ignore the stored diagonal (not 1).
 
 program tpmv_variants
 
@@ -70,6 +71,7 @@ contains
     type(c_ptr) :: d_x_p = c_null_ptr
     type(c_ptr), target :: d_x_b(batch_count)
     real(c_float) :: S2(3,3)
+    real(c_float) :: e_xn(3,batch_count), e_xu(3,batch_count)
     character(len=48) :: names(nforms)
     integer :: b, i, j, l, f, ncheck
 
@@ -104,7 +106,12 @@ contains
         end do
       end do
       e_x(:,b) = matmul(S2, h_x(:,b))
+      do i = 1, 3
+        S2(i,i) = real(1, wp)
+      end do
+      e_xu(:,b) = matmul(S2, h_x(:,b))
     end do
+    e_xn = e_x
 
     ! One strided buffer per operand, plus one buffer per batch entry and a
     ! device array of their addresses for the batched forms
@@ -143,22 +150,25 @@ contains
              HIPBLAS_DIAG_NON_UNIT, 3, d_A, d_x, 1))
       case (2)
         call hipblasCheck(hipblasStpmv_64(handle, HIPBLAS_FILL_MODE_UPPER, HIPBLAS_OP_N, &
-             HIPBLAS_DIAG_NON_UNIT, 3_c_int64_t, d_A, d_x, 1_c_int64_t))
+             HIPBLAS_DIAG_UNIT, 3_c_int64_t, d_A, d_x, 1_c_int64_t))
       case (3)
         call hipblasCheck(hipblasStpmvBatched(handle, HIPBLAS_FILL_MODE_UPPER, HIPBLAS_OP_N, &
              HIPBLAS_DIAG_NON_UNIT, 3, d_A_p, d_x_p, 1, batch_count))
       case (4)
         call hipblasCheck(hipblasStpmvBatched_64(handle, HIPBLAS_FILL_MODE_UPPER, HIPBLAS_OP_N, &
-             HIPBLAS_DIAG_NON_UNIT, 3_c_int64_t, d_A_p, d_x_p, 1_c_int64_t, int(batch_count,c_int64_t)))
+             HIPBLAS_DIAG_UNIT, 3_c_int64_t, d_A_p, d_x_p, 1_c_int64_t, int(batch_count,c_int64_t)))
       case (5)
         call hipblasCheck(hipblasStpmvStridedBatched(handle, HIPBLAS_FILL_MODE_UPPER, HIPBLAS_OP_N, &
              HIPBLAS_DIAG_NON_UNIT, 3, d_A, 6_c_int64_t, d_x, 1, 3_c_int64_t, batch_count))
       case (6)
         call hipblasCheck(hipblasStpmvStridedBatched_64(handle, HIPBLAS_FILL_MODE_UPPER, HIPBLAS_OP_N, &
-             HIPBLAS_DIAG_NON_UNIT, 3_c_int64_t, d_A, 6_c_int64_t, d_x, 1_c_int64_t, 3_c_int64_t, &
+             HIPBLAS_DIAG_UNIT, 3_c_int64_t, d_A, 6_c_int64_t, d_x, 1_c_int64_t, 3_c_int64_t, &
              int(batch_count,c_int64_t)))
       end select
       call hipCheck(hipDeviceSynchronize())
+      ! The _64 forms use a unit diagonal, so the stored one must be ignored
+      e_x = e_xn
+      if (mod(f, 2) == 0) e_x = e_xu
 
       ncheck = batch_count
       if (any(f == [1, 2])) ncheck = 1
@@ -209,6 +219,7 @@ contains
     type(c_ptr) :: d_x_p = c_null_ptr
     type(c_ptr), target :: d_x_b(batch_count)
     real(c_double) :: S2(3,3)
+    real(c_double) :: e_xn(3,batch_count), e_xu(3,batch_count)
     character(len=48) :: names(nforms)
     integer :: b, i, j, l, f, ncheck
 
@@ -243,7 +254,12 @@ contains
         end do
       end do
       e_x(:,b) = matmul(S2, h_x(:,b))
+      do i = 1, 3
+        S2(i,i) = real(1, wp)
+      end do
+      e_xu(:,b) = matmul(S2, h_x(:,b))
     end do
+    e_xn = e_x
 
     ! One strided buffer per operand, plus one buffer per batch entry and a
     ! device array of their addresses for the batched forms
@@ -282,22 +298,25 @@ contains
              HIPBLAS_DIAG_NON_UNIT, 3, d_A, d_x, 1))
       case (2)
         call hipblasCheck(hipblasDtpmv_64(handle, HIPBLAS_FILL_MODE_UPPER, HIPBLAS_OP_N, &
-             HIPBLAS_DIAG_NON_UNIT, 3_c_int64_t, d_A, d_x, 1_c_int64_t))
+             HIPBLAS_DIAG_UNIT, 3_c_int64_t, d_A, d_x, 1_c_int64_t))
       case (3)
         call hipblasCheck(hipblasDtpmvBatched(handle, HIPBLAS_FILL_MODE_UPPER, HIPBLAS_OP_N, &
              HIPBLAS_DIAG_NON_UNIT, 3, d_A_p, d_x_p, 1, batch_count))
       case (4)
         call hipblasCheck(hipblasDtpmvBatched_64(handle, HIPBLAS_FILL_MODE_UPPER, HIPBLAS_OP_N, &
-             HIPBLAS_DIAG_NON_UNIT, 3_c_int64_t, d_A_p, d_x_p, 1_c_int64_t, int(batch_count,c_int64_t)))
+             HIPBLAS_DIAG_UNIT, 3_c_int64_t, d_A_p, d_x_p, 1_c_int64_t, int(batch_count,c_int64_t)))
       case (5)
         call hipblasCheck(hipblasDtpmvStridedBatched(handle, HIPBLAS_FILL_MODE_UPPER, HIPBLAS_OP_N, &
              HIPBLAS_DIAG_NON_UNIT, 3, d_A, 6_c_int64_t, d_x, 1, 3_c_int64_t, batch_count))
       case (6)
         call hipblasCheck(hipblasDtpmvStridedBatched_64(handle, HIPBLAS_FILL_MODE_UPPER, HIPBLAS_OP_N, &
-             HIPBLAS_DIAG_NON_UNIT, 3_c_int64_t, d_A, 6_c_int64_t, d_x, 1_c_int64_t, 3_c_int64_t, &
+             HIPBLAS_DIAG_UNIT, 3_c_int64_t, d_A, 6_c_int64_t, d_x, 1_c_int64_t, 3_c_int64_t, &
              int(batch_count,c_int64_t)))
       end select
       call hipCheck(hipDeviceSynchronize())
+      ! The _64 forms use a unit diagonal, so the stored one must be ignored
+      e_x = e_xn
+      if (mod(f, 2) == 0) e_x = e_xu
 
       ncheck = batch_count
       if (any(f == [1, 2])) ncheck = 1
@@ -348,6 +367,7 @@ contains
     type(c_ptr) :: d_x_p = c_null_ptr
     type(c_ptr), target :: d_x_b(batch_count)
     complex(c_float_complex) :: S2(3,3)
+    complex(c_float_complex) :: e_xn(3,batch_count), e_xu(3,batch_count)
     character(len=48) :: names(nforms)
     integer :: b, i, j, l, f, ncheck
 
@@ -382,7 +402,12 @@ contains
         end do
       end do
       e_x(:,b) = matmul(S2, h_x(:,b))
+      do i = 1, 3
+        S2(i,i) = cmplx(1, 0, wp)
+      end do
+      e_xu(:,b) = matmul(S2, h_x(:,b))
     end do
+    e_xn = e_x
 
     ! One strided buffer per operand, plus one buffer per batch entry and a
     ! device array of their addresses for the batched forms
@@ -421,22 +446,25 @@ contains
              HIPBLAS_DIAG_NON_UNIT, 3, d_A, d_x, 1))
       case (2)
         call hipblasCheck(hipblasCtpmv_64(handle, HIPBLAS_FILL_MODE_UPPER, HIPBLAS_OP_N, &
-             HIPBLAS_DIAG_NON_UNIT, 3_c_int64_t, d_A, d_x, 1_c_int64_t))
+             HIPBLAS_DIAG_UNIT, 3_c_int64_t, d_A, d_x, 1_c_int64_t))
       case (3)
         call hipblasCheck(hipblasCtpmvBatched(handle, HIPBLAS_FILL_MODE_UPPER, HIPBLAS_OP_N, &
              HIPBLAS_DIAG_NON_UNIT, 3, d_A_p, d_x_p, 1, batch_count))
       case (4)
         call hipblasCheck(hipblasCtpmvBatched_64(handle, HIPBLAS_FILL_MODE_UPPER, HIPBLAS_OP_N, &
-             HIPBLAS_DIAG_NON_UNIT, 3_c_int64_t, d_A_p, d_x_p, 1_c_int64_t, int(batch_count,c_int64_t)))
+             HIPBLAS_DIAG_UNIT, 3_c_int64_t, d_A_p, d_x_p, 1_c_int64_t, int(batch_count,c_int64_t)))
       case (5)
         call hipblasCheck(hipblasCtpmvStridedBatched(handle, HIPBLAS_FILL_MODE_UPPER, HIPBLAS_OP_N, &
              HIPBLAS_DIAG_NON_UNIT, 3, d_A, 6_c_int64_t, d_x, 1, 3_c_int64_t, batch_count))
       case (6)
         call hipblasCheck(hipblasCtpmvStridedBatched_64(handle, HIPBLAS_FILL_MODE_UPPER, HIPBLAS_OP_N, &
-             HIPBLAS_DIAG_NON_UNIT, 3_c_int64_t, d_A, 6_c_int64_t, d_x, 1_c_int64_t, 3_c_int64_t, &
+             HIPBLAS_DIAG_UNIT, 3_c_int64_t, d_A, 6_c_int64_t, d_x, 1_c_int64_t, 3_c_int64_t, &
              int(batch_count,c_int64_t)))
       end select
       call hipCheck(hipDeviceSynchronize())
+      ! The _64 forms use a unit diagonal, so the stored one must be ignored
+      e_x = e_xn
+      if (mod(f, 2) == 0) e_x = e_xu
 
       ncheck = batch_count
       if (any(f == [1, 2])) ncheck = 1
@@ -487,6 +515,7 @@ contains
     type(c_ptr) :: d_x_p = c_null_ptr
     type(c_ptr), target :: d_x_b(batch_count)
     complex(c_double_complex) :: S2(3,3)
+    complex(c_double_complex) :: e_xn(3,batch_count), e_xu(3,batch_count)
     character(len=48) :: names(nforms)
     integer :: b, i, j, l, f, ncheck
 
@@ -521,7 +550,12 @@ contains
         end do
       end do
       e_x(:,b) = matmul(S2, h_x(:,b))
+      do i = 1, 3
+        S2(i,i) = cmplx(1, 0, wp)
+      end do
+      e_xu(:,b) = matmul(S2, h_x(:,b))
     end do
+    e_xn = e_x
 
     ! One strided buffer per operand, plus one buffer per batch entry and a
     ! device array of their addresses for the batched forms
@@ -560,22 +594,25 @@ contains
              HIPBLAS_DIAG_NON_UNIT, 3, d_A, d_x, 1))
       case (2)
         call hipblasCheck(hipblasZtpmv_64(handle, HIPBLAS_FILL_MODE_UPPER, HIPBLAS_OP_N, &
-             HIPBLAS_DIAG_NON_UNIT, 3_c_int64_t, d_A, d_x, 1_c_int64_t))
+             HIPBLAS_DIAG_UNIT, 3_c_int64_t, d_A, d_x, 1_c_int64_t))
       case (3)
         call hipblasCheck(hipblasZtpmvBatched(handle, HIPBLAS_FILL_MODE_UPPER, HIPBLAS_OP_N, &
              HIPBLAS_DIAG_NON_UNIT, 3, d_A_p, d_x_p, 1, batch_count))
       case (4)
         call hipblasCheck(hipblasZtpmvBatched_64(handle, HIPBLAS_FILL_MODE_UPPER, HIPBLAS_OP_N, &
-             HIPBLAS_DIAG_NON_UNIT, 3_c_int64_t, d_A_p, d_x_p, 1_c_int64_t, int(batch_count,c_int64_t)))
+             HIPBLAS_DIAG_UNIT, 3_c_int64_t, d_A_p, d_x_p, 1_c_int64_t, int(batch_count,c_int64_t)))
       case (5)
         call hipblasCheck(hipblasZtpmvStridedBatched(handle, HIPBLAS_FILL_MODE_UPPER, HIPBLAS_OP_N, &
              HIPBLAS_DIAG_NON_UNIT, 3, d_A, 6_c_int64_t, d_x, 1, 3_c_int64_t, batch_count))
       case (6)
         call hipblasCheck(hipblasZtpmvStridedBatched_64(handle, HIPBLAS_FILL_MODE_UPPER, HIPBLAS_OP_N, &
-             HIPBLAS_DIAG_NON_UNIT, 3_c_int64_t, d_A, 6_c_int64_t, d_x, 1_c_int64_t, 3_c_int64_t, &
+             HIPBLAS_DIAG_UNIT, 3_c_int64_t, d_A, 6_c_int64_t, d_x, 1_c_int64_t, 3_c_int64_t, &
              int(batch_count,c_int64_t)))
       end select
       call hipCheck(hipDeviceSynchronize())
+      ! The _64 forms use a unit diagonal, so the stored one must be ignored
+      e_x = e_xn
+      if (mod(f, 2) == 0) e_x = e_xu
 
       ncheck = batch_count
       if (any(f == [1, 2])) ncheck = 1

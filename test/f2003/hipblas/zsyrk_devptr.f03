@@ -33,7 +33,7 @@ program hip_zsyrk
   implicit none
 
   ! C := alpha*A*A**T + beta*C, upper triangle. A = [1 0; 2 3] gives
-  ! A*A**T = [1 2; 2 13], so the referenced upper triangle is 1, 2, 13.
+  ! A*A**T = [1 2; 2 13]. C is nonzero and its strictly lower triangle must stay untouched.
   integer, parameter :: ld = 2
   integer(c_size_t) :: Nbytes
   complex(c_double_complex), allocatable, target :: alpha, beta
@@ -54,8 +54,8 @@ program hip_zsyrk
   ! On the heap, so 16-byte aligned: the CUDA backend accesses a
   ! cuDoubleComplex scalar with an aligned load or store.
   allocate(alpha, beta)
-  alpha = (1.0, 0.0)
-  beta = (0.0, 0.0)
+  alpha = (1.5, 0.5)
+  beta = (0.5, -0.25)
 
   write(*,"(a)",advance="no") "-- Running test 'zsyrk_devptr' (Fortran 2003 interfaces) - "
 
@@ -68,7 +68,20 @@ program hip_zsyrk
   call hipCheck(hipMemcpy(d_alpha, c_loc(alpha), 16_c_size_t, hipMemcpyHostToDevice))
   call hipCheck(hipMemcpy(d_beta, c_loc(beta), 16_c_size_t, hipMemcpyHostToDevice))
 
-  hC = (0.0, 0.0)
+  ! Nonzero C, so that beta is exercised
+  do j = 1, ld
+    do i = 1, ld
+      hC(i,j) = cmplx(i - 2*j, i + j, c_double) / 4
+    end do
+  end do
+
+  ! Reference: the upper triangle is updated, the strictly lower one must stay untouched
+  expected = alpha*matmul(hA, transpose(hA)) + beta*hC
+  do j = 1, ld
+    do i = j+1, ld
+      expected(i,j) = hC(i,j)
+    end do
+  end do
 
   Nbytes = int(ld*ld, c_size_t) * 16
   call hipCheck(hipMalloc(dA, Nbytes))
@@ -82,7 +95,7 @@ program hip_zsyrk
   call hipCheck(hipMemcpy(c_loc(hC(1,1)), dC, Nbytes, hipMemcpyDeviceToHost))
 
   do j = 1, ld
-    do i = 1, j
+    do i = 1, ld
       error = abs(expected(i,j) - hC(i,j))
       if (error > error_max) then
         write(*,*) "FAILED! error = ", error, " at ", i, j

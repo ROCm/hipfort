@@ -52,6 +52,17 @@ program rocblas_rotmg_variants
 
 contains
 
+  ! Exact power-of-two factor of batch entry b (0-based) in sequence k. Entry 0 is 1, so
+  ! the non-batched forms keep the unscaled operands, and the batch entries differ, so a
+  ! wrong stride or pointer array of a read-only operand is caught.
+  pure real(c_double) function fac(b, k)
+    integer, intent(in) :: b, k
+    real(c_double), parameter :: t(0:2, 4) = reshape([1.0_c_double, -2.0_c_double, 0.5_c_double, &
+        1.0_c_double, 0.5_c_double, 4.0_c_double, 1.0_c_double, 2.0_c_double, 0.5_c_double, &
+        1.0_c_double, 0.5_c_double, 2.0_c_double], [3, 4])
+    fac = t(b, k)
+  end function fac
+
   ! Build a device array of NB device pointers into the NB consecutive entries of
   ! a device buffer, entry_bytes apart, as the batched routines expect
   subroutine make_ptr_array(base, entry_bytes, parr)
@@ -108,12 +119,12 @@ contains
     call make_ptr_array(d_param, int(L_param, c_size_t)*8_c_size_t, p_param)
 
     do v = 1, 6
-      ! Reset every operand of every batch entry to its initial value
+      ! Reset every operand of every batch entry to its initial value times the factor of the entry
       do b = 0, NB-1
-        h_d1(b*L_d1+1:(b+1)*L_d1) = i_d1
-        h_d2(b*L_d2+1:(b+1)*L_d2) = i_d2
-        h_x1(b*L_x1+1:(b+1)*L_x1) = i_x1
-        h_y1(b*L_y1+1:(b+1)*L_y1) = i_y1
+        h_d1(b*L_d1+1:(b+1)*L_d1) = real(fac(b,3), c_double)*i_d1
+        h_d2(b*L_d2+1:(b+1)*L_d2) = real(fac(b,3), c_double)*i_d2
+        h_x1(b*L_x1+1:(b+1)*L_x1) = real(fac(b,4), c_double)*i_x1
+        h_y1(b*L_y1+1:(b+1)*L_y1) = real(fac(b,4), c_double)*i_y1
         h_param(b*L_param+1:(b+1)*L_param) = i_param
       end do
       call hipCheck(hipMemcpy(d_d1, c_loc(h_d1(1)), int(L_d1*NB, c_size_t)*8_c_size_t, &
@@ -165,30 +176,30 @@ contains
                               hipMemcpyDeviceToHost))
       do b = 0, nchk-1
         do i = 1, L_d1
-          if (abs(h_d1(b*L_d1+i) - e_d1(i)) > &
-              1.0e-10_c_double*max(1.0_c_double, abs(e_d1(i)))) then
+          if (abs(h_d1(b*L_d1+i) - (real(fac(b,3), c_double)*e_d1(i))) > &
+              1.0e-10_c_double*max(1.0_c_double, abs((real(fac(b,3), c_double)*e_d1(i))))) then
             write(*,*) "FAILED! ", trim(rname), " d1: batch ", b, " index ", i, &
-                       " got ", h_d1(b*L_d1+i), " expected ", e_d1(i)
+                       " got ", h_d1(b*L_d1+i), " expected ", (real(fac(b,3), c_double)*e_d1(i))
             call exit(1)
           end if
         end do
       end do
       do b = 0, nchk-1
         do i = 1, L_d2
-          if (abs(h_d2(b*L_d2+i) - e_d2(i)) > &
-              1.0e-10_c_double*max(1.0_c_double, abs(e_d2(i)))) then
+          if (abs(h_d2(b*L_d2+i) - (real(fac(b,3), c_double)*e_d2(i))) > &
+              1.0e-10_c_double*max(1.0_c_double, abs((real(fac(b,3), c_double)*e_d2(i))))) then
             write(*,*) "FAILED! ", trim(rname), " d2: batch ", b, " index ", i, &
-                       " got ", h_d2(b*L_d2+i), " expected ", e_d2(i)
+                       " got ", h_d2(b*L_d2+i), " expected ", (real(fac(b,3), c_double)*e_d2(i))
             call exit(1)
           end if
         end do
       end do
       do b = 0, nchk-1
         do i = 1, L_x1
-          if (abs(h_x1(b*L_x1+i) - e_x1(i)) > &
-              1.0e-10_c_double*max(1.0_c_double, abs(e_x1(i)))) then
+          if (abs(h_x1(b*L_x1+i) - (real(fac(b,4), c_double)*e_x1(i))) > &
+              1.0e-10_c_double*max(1.0_c_double, abs((real(fac(b,4), c_double)*e_x1(i))))) then
             write(*,*) "FAILED! ", trim(rname), " x1: batch ", b, " index ", i, &
-                       " got ", h_x1(b*L_x1+i), " expected ", e_x1(i)
+                       " got ", h_x1(b*L_x1+i), " expected ", (real(fac(b,4), c_double)*e_x1(i))
             call exit(1)
           end if
         end do
@@ -256,12 +267,12 @@ contains
     call make_ptr_array(d_param, int(L_param, c_size_t)*4_c_size_t, p_param)
 
     do v = 1, 6
-      ! Reset every operand of every batch entry to its initial value
+      ! Reset every operand of every batch entry to its initial value times the factor of the entry
       do b = 0, NB-1
-        h_d1(b*L_d1+1:(b+1)*L_d1) = i_d1
-        h_d2(b*L_d2+1:(b+1)*L_d2) = i_d2
-        h_x1(b*L_x1+1:(b+1)*L_x1) = i_x1
-        h_y1(b*L_y1+1:(b+1)*L_y1) = i_y1
+        h_d1(b*L_d1+1:(b+1)*L_d1) = real(fac(b,3), c_float)*i_d1
+        h_d2(b*L_d2+1:(b+1)*L_d2) = real(fac(b,3), c_float)*i_d2
+        h_x1(b*L_x1+1:(b+1)*L_x1) = real(fac(b,4), c_float)*i_x1
+        h_y1(b*L_y1+1:(b+1)*L_y1) = real(fac(b,4), c_float)*i_y1
         h_param(b*L_param+1:(b+1)*L_param) = i_param
       end do
       call hipCheck(hipMemcpy(d_d1, c_loc(h_d1(1)), int(L_d1*NB, c_size_t)*4_c_size_t, &
@@ -313,30 +324,30 @@ contains
                               hipMemcpyDeviceToHost))
       do b = 0, nchk-1
         do i = 1, L_d1
-          if (abs(h_d1(b*L_d1+i) - e_d1(i)) > &
-              1.0e-4_c_float*max(1.0_c_float, abs(e_d1(i)))) then
+          if (abs(h_d1(b*L_d1+i) - (real(fac(b,3), c_float)*e_d1(i))) > &
+              1.0e-4_c_float*max(1.0_c_float, abs((real(fac(b,3), c_float)*e_d1(i))))) then
             write(*,*) "FAILED! ", trim(rname), " d1: batch ", b, " index ", i, &
-                       " got ", h_d1(b*L_d1+i), " expected ", e_d1(i)
+                       " got ", h_d1(b*L_d1+i), " expected ", (real(fac(b,3), c_float)*e_d1(i))
             call exit(1)
           end if
         end do
       end do
       do b = 0, nchk-1
         do i = 1, L_d2
-          if (abs(h_d2(b*L_d2+i) - e_d2(i)) > &
-              1.0e-4_c_float*max(1.0_c_float, abs(e_d2(i)))) then
+          if (abs(h_d2(b*L_d2+i) - (real(fac(b,3), c_float)*e_d2(i))) > &
+              1.0e-4_c_float*max(1.0_c_float, abs((real(fac(b,3), c_float)*e_d2(i))))) then
             write(*,*) "FAILED! ", trim(rname), " d2: batch ", b, " index ", i, &
-                       " got ", h_d2(b*L_d2+i), " expected ", e_d2(i)
+                       " got ", h_d2(b*L_d2+i), " expected ", (real(fac(b,3), c_float)*e_d2(i))
             call exit(1)
           end if
         end do
       end do
       do b = 0, nchk-1
         do i = 1, L_x1
-          if (abs(h_x1(b*L_x1+i) - e_x1(i)) > &
-              1.0e-4_c_float*max(1.0_c_float, abs(e_x1(i)))) then
+          if (abs(h_x1(b*L_x1+i) - (real(fac(b,4), c_float)*e_x1(i))) > &
+              1.0e-4_c_float*max(1.0_c_float, abs((real(fac(b,4), c_float)*e_x1(i))))) then
             write(*,*) "FAILED! ", trim(rname), " x1: batch ", b, " index ", i, &
-                       " got ", h_x1(b*L_x1+i), " expected ", e_x1(i)
+                       " got ", h_x1(b*L_x1+i), " expected ", (real(fac(b,4), c_float)*e_x1(i))
             call exit(1)
           end if
         end do

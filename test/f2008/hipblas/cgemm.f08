@@ -24,6 +24,7 @@
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 
 program hip_cgemm
+
   use iso_c_binding
   use hipfort
   use hipfort_check
@@ -31,65 +32,63 @@ program hip_cgemm
 
   implicit none
 
-  integer(kind(HIPBLAS_OP_N)), parameter :: transa = HIPBLAS_OP_N, transb = HIPBLAS_OP_N;
-  complex(kind=4), target :: alpha = 1.1d0, beta = 0.9d0;
+  ! C := alpha*A*B + beta*C with A m x k, B k x n and m, n, k distinct, varying
+  ! entries and padded leading dimensions, so that swapped dimensions, operands or
+  ! leading dimensions change the result. The padding rows of C must stay untouched.
+  integer(kind(HIPBLAS_OP_N)), parameter :: transa = HIPBLAS_OP_N, transb = HIPBLAS_OP_N
+  complex(c_float_complex), target :: alpha = (1.5_c_float, -0.5_c_float), beta = (0.5_c_float, 0.25_c_float)
 
-  integer, parameter :: m = 512, n = 512, k = 512;
+  integer, parameter :: m = 67, n = 45, k = 29
+  integer, parameter :: lda = m + 3, ldb = k + 2, ldc = m + 1
 
-  complex(kind=4), allocatable, dimension(:,:) :: ha, hb, hc
-  complex(kind=4), allocatable, dimension(:,:) :: hc_exact
+  complex(c_float_complex), allocatable, target, dimension(:,:) :: ha, hb, hc
+  complex(c_float_complex), allocatable, dimension(:,:) :: hc_exact
 
-  complex(kind=4), pointer, dimension(:,:) :: da, db, dc
+  complex(c_float_complex), pointer, dimension(:,:) :: da, db, dc
   type(c_ptr) :: handle = c_null_ptr
 
-  integer :: i,j
-  double precision :: error
-  double precision, parameter :: error_max = 10*epsilon(real(1.0,kind=4))
+  integer :: i, j
+  real(c_float) :: error, error_max
 
   write(*,"(a)",advance="no") "-- Running test 'CGEMM' (Fortran 2008 interfaces) - "
 
   call hipblasCheck(hipblasCreate(handle))
 
-  ! C = A_MxK * B_KxN
-  
-  allocate(ha(m,k))
-  allocate(hb(k,n))
-  allocate(hc(m,n))
-  allocate(hc_exact(m,n))
+  allocate(ha(lda,k), hb(ldb,n), hc(ldc,n), hc_exact(ldc,n))
+  do j = 1, k
+    do i = 1, lda
+      ha(i,j) = fill(i, j, 1)
+    end do
+  end do
+  do j = 1, n
+    do i = 1, ldb
+      hb(i,j) = fill(i, j, 2)
+    end do
+    do i = 1, ldc
+      hc(i,j) = fill(i, j, 3)
+    end do
+  end do
 
-  ! Use these constant matrices so the exact answer is also a
-  ! constant matrix and therefore easy to check
-  ha(:,:) = 1.d0
-  hb(:,:) = 2.d0
-  hc(:,:) = 3.d0
-  hc_exact(:,:) = alpha*k*2.d0 + beta*3.d0
+  ! Host reference; the padding rows of C keep their initial values
+  hc_exact = hc
+  hc_exact(1:m,1:n) = alpha*matmul(ha(1:m,1:k), hb(1:k,1:n)) + beta*hc(1:m,1:n)
+  error_max = 100*epsilon(error)*(abs(alpha)*k + abs(beta))
 
-  ! Allocate device memory
-  call hipCheck(hipMalloc(da,mold=ha))
-  call hipCheck(hipMalloc(db,mold=hb))
-  call hipCheck(hipMalloc(dc,mold=hc))
-
-  ! Transfer from host to device
-  call hipCheck(hipMemcpy(da, ha, hipMemcpyHostToDevice))
-  call hipCheck(hipMemcpy(db, hb, hipMemcpyHostToDevice))
-  call hipCheck(hipMemcpy(dc, hc, hipMemcpyHostToDevice))
+  call hipCheck(hipMalloc(da,source=ha)) ! implies (blocking) memcpy
+  call hipCheck(hipMalloc(db,source=hb))
+  call hipCheck(hipMalloc(dc,source=hc))
 
   call hipblasCheck(hipblasCgemm(handle,transa,transb,m,n,k,alpha,da,size(da,1),db,size(db,1),beta,dc,size(dc,1)))
 
   call hipCheck(hipDeviceSynchronize())
 
-  ! Transfer data back to host memory
   call hipCheck(hipMemcpy(hc, dc, hipMemcpyDeviceToHost))
 
-  do j = 1,n
-    do i = 1,m
-      error = abs((hc_exact(i,j) - hc(i,j))/hc_exact(i,j))
-      if( error > error_max )then
-         write(*,*) "FAILED! Error bigger than max! Error = ", error
-         call exit(1)
-      end if
-    end do
-  end do
+  error = maxval(abs(hc - hc_exact))
+  if (error > error_max) then
+    write(*,*) "FAILED! Error bigger than max! Error = ", error
+    call exit(1)
+  end if
 
   call hipCheck(hipFree(da))
   call hipCheck(hipFree(db))
@@ -97,8 +96,17 @@ program hip_cgemm
 
   call hipblasCheck(hipblasDestroy(handle))
 
-  deallocate(ha,hb,hc,hc_exact)
+  deallocate(ha, hb, hc, hc_exact)
 
   write(*,*) "PASSED!"
+
+contains
+
+  ! Varying small multiples of 1/8; s tells the operands and batch entries apart.
+  complex(c_float_complex) function fill(i, j, s)
+    integer, intent(in) :: i, j, s
+    fill = cmplx(real(mod(7*i + 3*j + s, 13) - 6, c_float) / 8, &
+                 real(mod(5*i + 11*j + s, 17) - 8, c_float) / 8, c_float)
+  end function fill
 
 end program hip_cgemm

@@ -25,10 +25,11 @@
 
 ! Calls every precision of rocBLAS trsv (strsv, dtrsv, ctrsv, ztrsv) in its
 ! plain, ILP64 (_64), batched, batched_64, strided_batched and
-! strided_batched_64 forms on a 4 x 4 upper triangular matrix with 2 on the
-! diagonal and an unreferenced strictly lower part filled with 7, one per batch
-! entry. The right-hand side is A*xt for a known xt of small integers, so the
-! solve is exact and x must equal xt.
+! strided_batched_64 forms with uplo = lower and trans = transpose (conjugate
+! transpose for c and z), one per batch entry. A holds the (conjugate) transpose
+! of a 4 x 4 upper triangular Am with 2 on the diagonal, so op(A) = Am, and an
+! unreferenced strictly upper part filled with 7. The right-hand side is Am*xt for
+! a known xt of small integers, so the solve is exact and x must equal xt.
 
 program rocblas_trsv_variants
 
@@ -123,9 +124,9 @@ contains
         do j = 1, n
           do i = 1, n
             if (i <= j) then
-              h_A((j-1)*n + i, b) = Am(i,j)
+              h_A((i-1)*n + j, b) = Am(i,j)
             else
-              h_A((j-1)*n + i, b) = real(7, c_float)
+              h_A((i-1)*n + j, b) = real(7, c_float)
             end if
           end do
         end do
@@ -142,38 +143,38 @@ contains
       case (1)
         rname = "rocblas_strsv"
         nbv = 1
-        call rocblasCheck(rocblas_strsv(handle, int(rocblas_fill_upper, c_int), &
-            int(rocblas_operation_none, c_int), int(rocblas_diagonal_non_unit, c_int), int(n, c_int), d_A, &
+        call rocblasCheck(rocblas_strsv(handle, int(rocblas_fill_lower, c_int), &
+            int(rocblas_operation_transpose, c_int), int(rocblas_diagonal_non_unit, c_int), int(n, c_int), d_A, &
             int(n, c_int), d_x, int(1, c_int)))
       case (2)
         rname = "rocblas_strsv_64"
         nbv = 1
-        call rocblasCheck(rocblas_strsv_64(handle, int(rocblas_fill_upper, c_int), &
-            int(rocblas_operation_none, c_int), int(rocblas_diagonal_non_unit, c_int), int(n, c_int64_t), d_A, &
+        call rocblasCheck(rocblas_strsv_64(handle, int(rocblas_fill_lower, c_int), &
+            int(rocblas_operation_transpose, c_int), int(rocblas_diagonal_non_unit, c_int), int(n, c_int64_t), d_A, &
             int(n, c_int64_t), d_x, int(1, c_int64_t)))
       case (3)
         rname = "rocblas_strsv_batched"
         nbv = nb
-        call rocblasCheck(rocblas_strsv_batched(handle, int(rocblas_fill_upper, c_int), &
-            int(rocblas_operation_none, c_int), int(rocblas_diagonal_non_unit, c_int), int(n, c_int), p_A, &
+        call rocblasCheck(rocblas_strsv_batched(handle, int(rocblas_fill_lower, c_int), &
+            int(rocblas_operation_transpose, c_int), int(rocblas_diagonal_non_unit, c_int), int(n, c_int), p_A, &
             int(n, c_int), p_x, int(1, c_int), int(nb, c_int)))
       case (4)
         rname = "rocblas_strsv_batched_64"
         nbv = nb
-        call rocblasCheck(rocblas_strsv_batched_64(handle, int(rocblas_fill_upper, c_int), &
-            int(rocblas_operation_none, c_int), int(rocblas_diagonal_non_unit, c_int), int(n, c_int64_t), p_A, &
+        call rocblasCheck(rocblas_strsv_batched_64(handle, int(rocblas_fill_lower, c_int), &
+            int(rocblas_operation_transpose, c_int), int(rocblas_diagonal_non_unit, c_int), int(n, c_int64_t), p_A, &
             int(n, c_int64_t), p_x, int(1, c_int64_t), int(nb, c_int64_t)))
       case (5)
         rname = "rocblas_strsv_strided_batched"
         nbv = nb
-        call rocblasCheck(rocblas_strsv_strided_batched(handle, int(rocblas_fill_upper, c_int), &
-            int(rocblas_operation_none, c_int), int(rocblas_diagonal_non_unit, c_int), int(n, c_int), d_A, &
+        call rocblasCheck(rocblas_strsv_strided_batched(handle, int(rocblas_fill_lower, c_int), &
+            int(rocblas_operation_transpose, c_int), int(rocblas_diagonal_non_unit, c_int), int(n, c_int), d_A, &
             int(n, c_int), int(sz_A, c_int64_t), d_x, int(1, c_int), int(sz_x, c_int64_t), int(nb, c_int)))
       case (6)
         rname = "rocblas_strsv_strided_batched_64"
         nbv = nb
-        call rocblasCheck(rocblas_strsv_strided_batched_64(handle, int(rocblas_fill_upper, c_int), &
-            int(rocblas_operation_none, c_int), int(rocblas_diagonal_non_unit, c_int), int(n, c_int64_t), d_A, &
+        call rocblasCheck(rocblas_strsv_strided_batched_64(handle, int(rocblas_fill_lower, c_int), &
+            int(rocblas_operation_transpose, c_int), int(rocblas_diagonal_non_unit, c_int), int(n, c_int64_t), d_A, &
             int(n, c_int64_t), int(sz_A, c_int64_t), d_x, int(1, c_int64_t), int(sz_x, c_int64_t), &
             int(nb, c_int64_t)))
       end select
@@ -241,9 +242,9 @@ contains
         do j = 1, n
           do i = 1, n
             if (i <= j) then
-              h_A((j-1)*n + i, b) = Am(i,j)
+              h_A((i-1)*n + j, b) = Am(i,j)
             else
-              h_A((j-1)*n + i, b) = real(7, c_double)
+              h_A((i-1)*n + j, b) = real(7, c_double)
             end if
           end do
         end do
@@ -260,38 +261,38 @@ contains
       case (1)
         rname = "rocblas_dtrsv"
         nbv = 1
-        call rocblasCheck(rocblas_dtrsv(handle, int(rocblas_fill_upper, c_int), &
-            int(rocblas_operation_none, c_int), int(rocblas_diagonal_non_unit, c_int), int(n, c_int), d_A, &
+        call rocblasCheck(rocblas_dtrsv(handle, int(rocblas_fill_lower, c_int), &
+            int(rocblas_operation_transpose, c_int), int(rocblas_diagonal_non_unit, c_int), int(n, c_int), d_A, &
             int(n, c_int), d_x, int(1, c_int)))
       case (2)
         rname = "rocblas_dtrsv_64"
         nbv = 1
-        call rocblasCheck(rocblas_dtrsv_64(handle, int(rocblas_fill_upper, c_int), &
-            int(rocblas_operation_none, c_int), int(rocblas_diagonal_non_unit, c_int), int(n, c_int64_t), d_A, &
+        call rocblasCheck(rocblas_dtrsv_64(handle, int(rocblas_fill_lower, c_int), &
+            int(rocblas_operation_transpose, c_int), int(rocblas_diagonal_non_unit, c_int), int(n, c_int64_t), d_A, &
             int(n, c_int64_t), d_x, int(1, c_int64_t)))
       case (3)
         rname = "rocblas_dtrsv_batched"
         nbv = nb
-        call rocblasCheck(rocblas_dtrsv_batched(handle, int(rocblas_fill_upper, c_int), &
-            int(rocblas_operation_none, c_int), int(rocblas_diagonal_non_unit, c_int), int(n, c_int), p_A, &
+        call rocblasCheck(rocblas_dtrsv_batched(handle, int(rocblas_fill_lower, c_int), &
+            int(rocblas_operation_transpose, c_int), int(rocblas_diagonal_non_unit, c_int), int(n, c_int), p_A, &
             int(n, c_int), p_x, int(1, c_int), int(nb, c_int)))
       case (4)
         rname = "rocblas_dtrsv_batched_64"
         nbv = nb
-        call rocblasCheck(rocblas_dtrsv_batched_64(handle, int(rocblas_fill_upper, c_int), &
-            int(rocblas_operation_none, c_int), int(rocblas_diagonal_non_unit, c_int), int(n, c_int64_t), p_A, &
+        call rocblasCheck(rocblas_dtrsv_batched_64(handle, int(rocblas_fill_lower, c_int), &
+            int(rocblas_operation_transpose, c_int), int(rocblas_diagonal_non_unit, c_int), int(n, c_int64_t), p_A, &
             int(n, c_int64_t), p_x, int(1, c_int64_t), int(nb, c_int64_t)))
       case (5)
         rname = "rocblas_dtrsv_strided_batched"
         nbv = nb
-        call rocblasCheck(rocblas_dtrsv_strided_batched(handle, int(rocblas_fill_upper, c_int), &
-            int(rocblas_operation_none, c_int), int(rocblas_diagonal_non_unit, c_int), int(n, c_int), d_A, &
+        call rocblasCheck(rocblas_dtrsv_strided_batched(handle, int(rocblas_fill_lower, c_int), &
+            int(rocblas_operation_transpose, c_int), int(rocblas_diagonal_non_unit, c_int), int(n, c_int), d_A, &
             int(n, c_int), int(sz_A, c_int64_t), d_x, int(1, c_int), int(sz_x, c_int64_t), int(nb, c_int)))
       case (6)
         rname = "rocblas_dtrsv_strided_batched_64"
         nbv = nb
-        call rocblasCheck(rocblas_dtrsv_strided_batched_64(handle, int(rocblas_fill_upper, c_int), &
-            int(rocblas_operation_none, c_int), int(rocblas_diagonal_non_unit, c_int), int(n, c_int64_t), d_A, &
+        call rocblasCheck(rocblas_dtrsv_strided_batched_64(handle, int(rocblas_fill_lower, c_int), &
+            int(rocblas_operation_transpose, c_int), int(rocblas_diagonal_non_unit, c_int), int(n, c_int64_t), d_A, &
             int(n, c_int64_t), int(sz_A, c_int64_t), d_x, int(1, c_int64_t), int(sz_x, c_int64_t), &
             int(nb, c_int64_t)))
       end select
@@ -359,9 +360,9 @@ contains
         do j = 1, n
           do i = 1, n
             if (i <= j) then
-              h_A((j-1)*n + i, b) = Am(i,j)
+              h_A((i-1)*n + j, b) = conjg(Am(i,j))
             else
-              h_A((j-1)*n + i, b) = cmplx(7, 7, c_float)
+              h_A((i-1)*n + j, b) = cmplx(7, 7, c_float)
             end if
           end do
         end do
@@ -378,38 +379,38 @@ contains
       case (1)
         rname = "rocblas_ctrsv"
         nbv = 1
-        call rocblasCheck(rocblas_ctrsv(handle, int(rocblas_fill_upper, c_int), &
-            int(rocblas_operation_none, c_int), int(rocblas_diagonal_non_unit, c_int), int(n, c_int), d_A, &
+        call rocblasCheck(rocblas_ctrsv(handle, int(rocblas_fill_lower, c_int), &
+            int(rocblas_operation_conjugate_transpose, c_int), int(rocblas_diagonal_non_unit, c_int), int(n, c_int), d_A, &
             int(n, c_int), d_x, int(1, c_int)))
       case (2)
         rname = "rocblas_ctrsv_64"
         nbv = 1
-        call rocblasCheck(rocblas_ctrsv_64(handle, int(rocblas_fill_upper, c_int), &
-            int(rocblas_operation_none, c_int), int(rocblas_diagonal_non_unit, c_int), int(n, c_int64_t), d_A, &
+        call rocblasCheck(rocblas_ctrsv_64(handle, int(rocblas_fill_lower, c_int), &
+            int(rocblas_operation_conjugate_transpose, c_int), int(rocblas_diagonal_non_unit, c_int), int(n, c_int64_t), d_A, &
             int(n, c_int64_t), d_x, int(1, c_int64_t)))
       case (3)
         rname = "rocblas_ctrsv_batched"
         nbv = nb
-        call rocblasCheck(rocblas_ctrsv_batched(handle, int(rocblas_fill_upper, c_int), &
-            int(rocblas_operation_none, c_int), int(rocblas_diagonal_non_unit, c_int), int(n, c_int), p_A, &
+        call rocblasCheck(rocblas_ctrsv_batched(handle, int(rocblas_fill_lower, c_int), &
+            int(rocblas_operation_conjugate_transpose, c_int), int(rocblas_diagonal_non_unit, c_int), int(n, c_int), p_A, &
             int(n, c_int), p_x, int(1, c_int), int(nb, c_int)))
       case (4)
         rname = "rocblas_ctrsv_batched_64"
         nbv = nb
-        call rocblasCheck(rocblas_ctrsv_batched_64(handle, int(rocblas_fill_upper, c_int), &
-            int(rocblas_operation_none, c_int), int(rocblas_diagonal_non_unit, c_int), int(n, c_int64_t), p_A, &
+        call rocblasCheck(rocblas_ctrsv_batched_64(handle, int(rocblas_fill_lower, c_int), &
+            int(rocblas_operation_conjugate_transpose, c_int), int(rocblas_diagonal_non_unit, c_int), int(n, c_int64_t), p_A, &
             int(n, c_int64_t), p_x, int(1, c_int64_t), int(nb, c_int64_t)))
       case (5)
         rname = "rocblas_ctrsv_strided_batched"
         nbv = nb
-        call rocblasCheck(rocblas_ctrsv_strided_batched(handle, int(rocblas_fill_upper, c_int), &
-            int(rocblas_operation_none, c_int), int(rocblas_diagonal_non_unit, c_int), int(n, c_int), d_A, &
+        call rocblasCheck(rocblas_ctrsv_strided_batched(handle, int(rocblas_fill_lower, c_int), &
+            int(rocblas_operation_conjugate_transpose, c_int), int(rocblas_diagonal_non_unit, c_int), int(n, c_int), d_A, &
             int(n, c_int), int(sz_A, c_int64_t), d_x, int(1, c_int), int(sz_x, c_int64_t), int(nb, c_int)))
       case (6)
         rname = "rocblas_ctrsv_strided_batched_64"
         nbv = nb
-        call rocblasCheck(rocblas_ctrsv_strided_batched_64(handle, int(rocblas_fill_upper, c_int), &
-            int(rocblas_operation_none, c_int), int(rocblas_diagonal_non_unit, c_int), int(n, c_int64_t), d_A, &
+        call rocblasCheck(rocblas_ctrsv_strided_batched_64(handle, int(rocblas_fill_lower, c_int), &
+            int(rocblas_operation_conjugate_transpose, c_int), int(rocblas_diagonal_non_unit, c_int), int(n, c_int64_t), d_A, &
             int(n, c_int64_t), int(sz_A, c_int64_t), d_x, int(1, c_int64_t), int(sz_x, c_int64_t), &
             int(nb, c_int64_t)))
       end select
@@ -477,9 +478,9 @@ contains
         do j = 1, n
           do i = 1, n
             if (i <= j) then
-              h_A((j-1)*n + i, b) = Am(i,j)
+              h_A((i-1)*n + j, b) = conjg(Am(i,j))
             else
-              h_A((j-1)*n + i, b) = cmplx(7, 7, c_double)
+              h_A((i-1)*n + j, b) = cmplx(7, 7, c_double)
             end if
           end do
         end do
@@ -496,38 +497,38 @@ contains
       case (1)
         rname = "rocblas_ztrsv"
         nbv = 1
-        call rocblasCheck(rocblas_ztrsv(handle, int(rocblas_fill_upper, c_int), &
-            int(rocblas_operation_none, c_int), int(rocblas_diagonal_non_unit, c_int), int(n, c_int), d_A, &
+        call rocblasCheck(rocblas_ztrsv(handle, int(rocblas_fill_lower, c_int), &
+            int(rocblas_operation_conjugate_transpose, c_int), int(rocblas_diagonal_non_unit, c_int), int(n, c_int), d_A, &
             int(n, c_int), d_x, int(1, c_int)))
       case (2)
         rname = "rocblas_ztrsv_64"
         nbv = 1
-        call rocblasCheck(rocblas_ztrsv_64(handle, int(rocblas_fill_upper, c_int), &
-            int(rocblas_operation_none, c_int), int(rocblas_diagonal_non_unit, c_int), int(n, c_int64_t), d_A, &
+        call rocblasCheck(rocblas_ztrsv_64(handle, int(rocblas_fill_lower, c_int), &
+            int(rocblas_operation_conjugate_transpose, c_int), int(rocblas_diagonal_non_unit, c_int), int(n, c_int64_t), d_A, &
             int(n, c_int64_t), d_x, int(1, c_int64_t)))
       case (3)
         rname = "rocblas_ztrsv_batched"
         nbv = nb
-        call rocblasCheck(rocblas_ztrsv_batched(handle, int(rocblas_fill_upper, c_int), &
-            int(rocblas_operation_none, c_int), int(rocblas_diagonal_non_unit, c_int), int(n, c_int), p_A, &
+        call rocblasCheck(rocblas_ztrsv_batched(handle, int(rocblas_fill_lower, c_int), &
+            int(rocblas_operation_conjugate_transpose, c_int), int(rocblas_diagonal_non_unit, c_int), int(n, c_int), p_A, &
             int(n, c_int), p_x, int(1, c_int), int(nb, c_int)))
       case (4)
         rname = "rocblas_ztrsv_batched_64"
         nbv = nb
-        call rocblasCheck(rocblas_ztrsv_batched_64(handle, int(rocblas_fill_upper, c_int), &
-            int(rocblas_operation_none, c_int), int(rocblas_diagonal_non_unit, c_int), int(n, c_int64_t), p_A, &
+        call rocblasCheck(rocblas_ztrsv_batched_64(handle, int(rocblas_fill_lower, c_int), &
+            int(rocblas_operation_conjugate_transpose, c_int), int(rocblas_diagonal_non_unit, c_int), int(n, c_int64_t), p_A, &
             int(n, c_int64_t), p_x, int(1, c_int64_t), int(nb, c_int64_t)))
       case (5)
         rname = "rocblas_ztrsv_strided_batched"
         nbv = nb
-        call rocblasCheck(rocblas_ztrsv_strided_batched(handle, int(rocblas_fill_upper, c_int), &
-            int(rocblas_operation_none, c_int), int(rocblas_diagonal_non_unit, c_int), int(n, c_int), d_A, &
+        call rocblasCheck(rocblas_ztrsv_strided_batched(handle, int(rocblas_fill_lower, c_int), &
+            int(rocblas_operation_conjugate_transpose, c_int), int(rocblas_diagonal_non_unit, c_int), int(n, c_int), d_A, &
             int(n, c_int), int(sz_A, c_int64_t), d_x, int(1, c_int), int(sz_x, c_int64_t), int(nb, c_int)))
       case (6)
         rname = "rocblas_ztrsv_strided_batched_64"
         nbv = nb
-        call rocblasCheck(rocblas_ztrsv_strided_batched_64(handle, int(rocblas_fill_upper, c_int), &
-            int(rocblas_operation_none, c_int), int(rocblas_diagonal_non_unit, c_int), int(n, c_int64_t), d_A, &
+        call rocblasCheck(rocblas_ztrsv_strided_batched_64(handle, int(rocblas_fill_lower, c_int), &
+            int(rocblas_operation_conjugate_transpose, c_int), int(rocblas_diagonal_non_unit, c_int), int(n, c_int64_t), d_A, &
             int(n, c_int64_t), int(sz_A, c_int64_t), d_x, int(1, c_int64_t), int(sz_x, c_int64_t), &
             int(nb, c_int64_t)))
       end select

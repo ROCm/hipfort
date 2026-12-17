@@ -23,10 +23,12 @@
 !
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 
-! Checks C := alpha*A*B (side left, upper, no transpose, non-unit diagonal,
-! out of place) for the s/d/c/z trmm routines, their ILP64 _64 forms and the
-! batched and strided batched forms, with nb = 3 problems of m = 3, n = 2. The
-! strict lower triangle of A holds 50 and must be ignored.
+! Checks C := alpha*A**H*B (side left, lower, conjugate transpose, which is the
+! transpose for s/d, non-unit diagonal, out of place) for the s/d/c/z trmm
+! routines, their ILP64 _64 forms and the batched and strided batched forms,
+! with nb = 3 problems of m = 3, n = 2, lda = 6, ldb = 5, ldc = 4. The strict
+! upper triangle of A holds 50 and must be ignored, and the padding rows of C
+! must be left untouched.
 program trmm_variants
 
   use iso_c_binding
@@ -59,13 +61,13 @@ contains
   subroutine run_s()
     integer(c_int), parameter :: m = 3
     integer(c_int), parameter :: n = 2
-    integer(c_int), parameter :: lda = 3
-    integer(c_int), parameter :: ldb = 3
-    integer(c_int), parameter :: ldc = 3
+    integer(c_int), parameter :: lda = 6
+    integer(c_int), parameter :: ldb = 5
+    integer(c_int), parameter :: ldc = 4
     integer(c_int64_t), parameter :: m_64 = m, n_64 = n, lda_64 = lda, ldb_64 = ldb, ldc_64 = ldc
     integer, parameter :: ns_a = 16
     integer(c_int64_t), parameter :: st_a = ns_a
-    integer, parameter :: ns_bb = 8
+    integer, parameter :: ns_bb = 10
     integer(c_int64_t), parameter :: st_bb = ns_bb
     integer, parameter :: ns_c = 8
     integer(c_int64_t), parameter :: st_c = ns_c
@@ -89,12 +91,12 @@ contains
     v_a = (0.0_c_double, 0.0_c_double)
     v_bb = (0.0_c_double, 0.0_c_double)
     v_c = (0.0_c_double, 0.0_c_double)
-    ! upper triangle of A: power-of-two diagonal, small off-diagonal integers,
-    ! the strict lower triangle holds 50 and must never be read
+    ! lower triangle of A: power-of-two diagonal, small off-diagonal integers,
+    ! the strict upper triangle holds 50 and must never be read
     do b = 0, nb-1
       do l = 1, m
         do i = 1, m
-          if (i < l) then
+          if (i > l) then
             v_a(i+(l-1)*lda,b) = cmplx(i + l - b, im*(l - i), c_double)
           else if (i == l) then
             v_a(i+(l-1)*lda,b) = cmplx(2, 0, c_double)
@@ -119,7 +121,8 @@ contains
     do b = 0, nb-1
       do j = 1, n
         do i = 1, m
-          e_c(i+(j-1)*ldc,b) = va_alpha*sum(v_a(i+(i-1)*lda:i+(m-1)*lda:lda,b)*v_bb(i+(j-1)*ldb:m+(j-1)*ldb,b))
+          ! op(A)(i,l) = conjg(A(l,i)), nonzero for l >= i
+          e_c(i+(j-1)*ldc,b) = va_alpha*sum(conjg(v_a(i+(i-1)*lda:m+(i-1)*lda,b))*v_bb(i+(j-1)*ldb:m+(j-1)*ldb,b))
         end do
       end do
     end do
@@ -138,7 +141,7 @@ contains
     call hipCheck(hipMemcpy(d_bb, c_loc(h_bb), int(ns_bb*nb, c_size_t)*4_c_size_t, hipMemcpyHostToDevice))
     h_c = real(reshape(v_c, [ns_c*nb]), c_float)
     call hipCheck(hipMemcpy(d_c, c_loc(h_c), int(ns_c*nb, c_size_t)*4_c_size_t, hipMemcpyHostToDevice))
-    call hipblasCheck(hipblasStrmm_64(handle, HIPBLAS_SIDE_LEFT, HIPBLAS_FILL_MODE_UPPER, HIPBLAS_OP_N, &
+    call hipblasCheck(hipblasStrmm_64(handle, HIPBLAS_SIDE_LEFT, HIPBLAS_FILL_MODE_LOWER, HIPBLAS_OP_C, &
         HIPBLAS_DIAG_NON_UNIT, m_64, n_64, c_loc(s_alpha), d_a, lda_64, d_bb, ldb_64, d_c, ldc_64))
     call hipCheck(hipDeviceSynchronize())
     call hipCheck(hipMemcpy(c_loc(h_c), d_c, int(ns_c*nb, c_size_t)*4_c_size_t, hipMemcpyDeviceToHost))
@@ -152,7 +155,7 @@ contains
     call hipCheck(hipMemcpy(d_bb, c_loc(h_bb), int(ns_bb*nb, c_size_t)*4_c_size_t, hipMemcpyHostToDevice))
     h_c = real(reshape(v_c, [ns_c*nb]), c_float)
     call hipCheck(hipMemcpy(d_c, c_loc(h_c), int(ns_c*nb, c_size_t)*4_c_size_t, hipMemcpyHostToDevice))
-    call hipblasCheck(hipblasStrmmBatched(handle, HIPBLAS_SIDE_LEFT, HIPBLAS_FILL_MODE_UPPER, HIPBLAS_OP_N, &
+    call hipblasCheck(hipblasStrmmBatched(handle, HIPBLAS_SIDE_LEFT, HIPBLAS_FILL_MODE_LOWER, HIPBLAS_OP_C, &
         HIPBLAS_DIAG_NON_UNIT, m, n, c_loc(s_alpha), p_a, lda, p_bb, ldb, p_c, ldc, nb))
     call hipCheck(hipDeviceSynchronize())
     call hipCheck(hipMemcpy(c_loc(h_c), d_c, int(ns_c*nb, c_size_t)*4_c_size_t, hipMemcpyDeviceToHost))
@@ -166,8 +169,8 @@ contains
     call hipCheck(hipMemcpy(d_bb, c_loc(h_bb), int(ns_bb*nb, c_size_t)*4_c_size_t, hipMemcpyHostToDevice))
     h_c = real(reshape(v_c, [ns_c*nb]), c_float)
     call hipCheck(hipMemcpy(d_c, c_loc(h_c), int(ns_c*nb, c_size_t)*4_c_size_t, hipMemcpyHostToDevice))
-    call hipblasCheck(hipblasStrmmBatched_64(handle, HIPBLAS_SIDE_LEFT, HIPBLAS_FILL_MODE_UPPER, &
-        HIPBLAS_OP_N, HIPBLAS_DIAG_NON_UNIT, m_64, n_64, c_loc(s_alpha), p_a, lda_64, p_bb, ldb_64, p_c, &
+    call hipblasCheck(hipblasStrmmBatched_64(handle, HIPBLAS_SIDE_LEFT, HIPBLAS_FILL_MODE_LOWER, &
+        HIPBLAS_OP_C, HIPBLAS_DIAG_NON_UNIT, m_64, n_64, c_loc(s_alpha), p_a, lda_64, p_bb, ldb_64, p_c, &
         ldc_64, nb_64))
     call hipCheck(hipDeviceSynchronize())
     call hipCheck(hipMemcpy(c_loc(h_c), d_c, int(ns_c*nb, c_size_t)*4_c_size_t, hipMemcpyDeviceToHost))
@@ -181,8 +184,8 @@ contains
     call hipCheck(hipMemcpy(d_bb, c_loc(h_bb), int(ns_bb*nb, c_size_t)*4_c_size_t, hipMemcpyHostToDevice))
     h_c = real(reshape(v_c, [ns_c*nb]), c_float)
     call hipCheck(hipMemcpy(d_c, c_loc(h_c), int(ns_c*nb, c_size_t)*4_c_size_t, hipMemcpyHostToDevice))
-    call hipblasCheck(hipblasStrmmStridedBatched(handle, HIPBLAS_SIDE_LEFT, HIPBLAS_FILL_MODE_UPPER, &
-        HIPBLAS_OP_N, HIPBLAS_DIAG_NON_UNIT, m, n, c_loc(s_alpha), d_a, lda, st_a, d_bb, ldb, st_bb, d_c, &
+    call hipblasCheck(hipblasStrmmStridedBatched(handle, HIPBLAS_SIDE_LEFT, HIPBLAS_FILL_MODE_LOWER, &
+        HIPBLAS_OP_C, HIPBLAS_DIAG_NON_UNIT, m, n, c_loc(s_alpha), d_a, lda, st_a, d_bb, ldb, st_bb, d_c, &
         ldc, st_c, nb))
     call hipCheck(hipDeviceSynchronize())
     call hipCheck(hipMemcpy(c_loc(h_c), d_c, int(ns_c*nb, c_size_t)*4_c_size_t, hipMemcpyDeviceToHost))
@@ -196,8 +199,8 @@ contains
     call hipCheck(hipMemcpy(d_bb, c_loc(h_bb), int(ns_bb*nb, c_size_t)*4_c_size_t, hipMemcpyHostToDevice))
     h_c = real(reshape(v_c, [ns_c*nb]), c_float)
     call hipCheck(hipMemcpy(d_c, c_loc(h_c), int(ns_c*nb, c_size_t)*4_c_size_t, hipMemcpyHostToDevice))
-    call hipblasCheck(hipblasStrmmStridedBatched_64(handle, HIPBLAS_SIDE_LEFT, HIPBLAS_FILL_MODE_UPPER, &
-        HIPBLAS_OP_N, HIPBLAS_DIAG_NON_UNIT, m_64, n_64, c_loc(s_alpha), d_a, lda_64, st_a, d_bb, ldb_64, &
+    call hipblasCheck(hipblasStrmmStridedBatched_64(handle, HIPBLAS_SIDE_LEFT, HIPBLAS_FILL_MODE_LOWER, &
+        HIPBLAS_OP_C, HIPBLAS_DIAG_NON_UNIT, m_64, n_64, c_loc(s_alpha), d_a, lda_64, st_a, d_bb, ldb_64, &
         st_bb, d_c, ldc_64, st_c, nb_64))
     call hipCheck(hipDeviceSynchronize())
     call hipCheck(hipMemcpy(c_loc(h_c), d_c, int(ns_c*nb, c_size_t)*4_c_size_t, hipMemcpyDeviceToHost))
@@ -215,13 +218,13 @@ contains
   subroutine run_d()
     integer(c_int), parameter :: m = 3
     integer(c_int), parameter :: n = 2
-    integer(c_int), parameter :: lda = 3
-    integer(c_int), parameter :: ldb = 3
-    integer(c_int), parameter :: ldc = 3
+    integer(c_int), parameter :: lda = 6
+    integer(c_int), parameter :: ldb = 5
+    integer(c_int), parameter :: ldc = 4
     integer(c_int64_t), parameter :: m_64 = m, n_64 = n, lda_64 = lda, ldb_64 = ldb, ldc_64 = ldc
     integer, parameter :: ns_a = 16
     integer(c_int64_t), parameter :: st_a = ns_a
-    integer, parameter :: ns_bb = 8
+    integer, parameter :: ns_bb = 10
     integer(c_int64_t), parameter :: st_bb = ns_bb
     integer, parameter :: ns_c = 8
     integer(c_int64_t), parameter :: st_c = ns_c
@@ -245,12 +248,12 @@ contains
     v_a = (0.0_c_double, 0.0_c_double)
     v_bb = (0.0_c_double, 0.0_c_double)
     v_c = (0.0_c_double, 0.0_c_double)
-    ! upper triangle of A: power-of-two diagonal, small off-diagonal integers,
-    ! the strict lower triangle holds 50 and must never be read
+    ! lower triangle of A: power-of-two diagonal, small off-diagonal integers,
+    ! the strict upper triangle holds 50 and must never be read
     do b = 0, nb-1
       do l = 1, m
         do i = 1, m
-          if (i < l) then
+          if (i > l) then
             v_a(i+(l-1)*lda,b) = cmplx(i + l - b, im*(l - i), c_double)
           else if (i == l) then
             v_a(i+(l-1)*lda,b) = cmplx(2, 0, c_double)
@@ -275,7 +278,8 @@ contains
     do b = 0, nb-1
       do j = 1, n
         do i = 1, m
-          e_c(i+(j-1)*ldc,b) = va_alpha*sum(v_a(i+(i-1)*lda:i+(m-1)*lda:lda,b)*v_bb(i+(j-1)*ldb:m+(j-1)*ldb,b))
+          ! op(A)(i,l) = conjg(A(l,i)), nonzero for l >= i
+          e_c(i+(j-1)*ldc,b) = va_alpha*sum(conjg(v_a(i+(i-1)*lda:m+(i-1)*lda,b))*v_bb(i+(j-1)*ldb:m+(j-1)*ldb,b))
         end do
       end do
     end do
@@ -294,7 +298,7 @@ contains
     call hipCheck(hipMemcpy(d_bb, c_loc(h_bb), int(ns_bb*nb, c_size_t)*8_c_size_t, hipMemcpyHostToDevice))
     h_c = real(reshape(v_c, [ns_c*nb]), c_double)
     call hipCheck(hipMemcpy(d_c, c_loc(h_c), int(ns_c*nb, c_size_t)*8_c_size_t, hipMemcpyHostToDevice))
-    call hipblasCheck(hipblasDtrmm_64(handle, HIPBLAS_SIDE_LEFT, HIPBLAS_FILL_MODE_UPPER, HIPBLAS_OP_N, &
+    call hipblasCheck(hipblasDtrmm_64(handle, HIPBLAS_SIDE_LEFT, HIPBLAS_FILL_MODE_LOWER, HIPBLAS_OP_C, &
         HIPBLAS_DIAG_NON_UNIT, m_64, n_64, c_loc(s_alpha), d_a, lda_64, d_bb, ldb_64, d_c, ldc_64))
     call hipCheck(hipDeviceSynchronize())
     call hipCheck(hipMemcpy(c_loc(h_c), d_c, int(ns_c*nb, c_size_t)*8_c_size_t, hipMemcpyDeviceToHost))
@@ -308,7 +312,7 @@ contains
     call hipCheck(hipMemcpy(d_bb, c_loc(h_bb), int(ns_bb*nb, c_size_t)*8_c_size_t, hipMemcpyHostToDevice))
     h_c = real(reshape(v_c, [ns_c*nb]), c_double)
     call hipCheck(hipMemcpy(d_c, c_loc(h_c), int(ns_c*nb, c_size_t)*8_c_size_t, hipMemcpyHostToDevice))
-    call hipblasCheck(hipblasDtrmmBatched(handle, HIPBLAS_SIDE_LEFT, HIPBLAS_FILL_MODE_UPPER, HIPBLAS_OP_N, &
+    call hipblasCheck(hipblasDtrmmBatched(handle, HIPBLAS_SIDE_LEFT, HIPBLAS_FILL_MODE_LOWER, HIPBLAS_OP_C, &
         HIPBLAS_DIAG_NON_UNIT, m, n, c_loc(s_alpha), p_a, lda, p_bb, ldb, p_c, ldc, nb))
     call hipCheck(hipDeviceSynchronize())
     call hipCheck(hipMemcpy(c_loc(h_c), d_c, int(ns_c*nb, c_size_t)*8_c_size_t, hipMemcpyDeviceToHost))
@@ -322,8 +326,8 @@ contains
     call hipCheck(hipMemcpy(d_bb, c_loc(h_bb), int(ns_bb*nb, c_size_t)*8_c_size_t, hipMemcpyHostToDevice))
     h_c = real(reshape(v_c, [ns_c*nb]), c_double)
     call hipCheck(hipMemcpy(d_c, c_loc(h_c), int(ns_c*nb, c_size_t)*8_c_size_t, hipMemcpyHostToDevice))
-    call hipblasCheck(hipblasDtrmmBatched_64(handle, HIPBLAS_SIDE_LEFT, HIPBLAS_FILL_MODE_UPPER, &
-        HIPBLAS_OP_N, HIPBLAS_DIAG_NON_UNIT, m_64, n_64, c_loc(s_alpha), p_a, lda_64, p_bb, ldb_64, p_c, &
+    call hipblasCheck(hipblasDtrmmBatched_64(handle, HIPBLAS_SIDE_LEFT, HIPBLAS_FILL_MODE_LOWER, &
+        HIPBLAS_OP_C, HIPBLAS_DIAG_NON_UNIT, m_64, n_64, c_loc(s_alpha), p_a, lda_64, p_bb, ldb_64, p_c, &
         ldc_64, nb_64))
     call hipCheck(hipDeviceSynchronize())
     call hipCheck(hipMemcpy(c_loc(h_c), d_c, int(ns_c*nb, c_size_t)*8_c_size_t, hipMemcpyDeviceToHost))
@@ -337,8 +341,8 @@ contains
     call hipCheck(hipMemcpy(d_bb, c_loc(h_bb), int(ns_bb*nb, c_size_t)*8_c_size_t, hipMemcpyHostToDevice))
     h_c = real(reshape(v_c, [ns_c*nb]), c_double)
     call hipCheck(hipMemcpy(d_c, c_loc(h_c), int(ns_c*nb, c_size_t)*8_c_size_t, hipMemcpyHostToDevice))
-    call hipblasCheck(hipblasDtrmmStridedBatched(handle, HIPBLAS_SIDE_LEFT, HIPBLAS_FILL_MODE_UPPER, &
-        HIPBLAS_OP_N, HIPBLAS_DIAG_NON_UNIT, m, n, c_loc(s_alpha), d_a, lda, st_a, d_bb, ldb, st_bb, d_c, &
+    call hipblasCheck(hipblasDtrmmStridedBatched(handle, HIPBLAS_SIDE_LEFT, HIPBLAS_FILL_MODE_LOWER, &
+        HIPBLAS_OP_C, HIPBLAS_DIAG_NON_UNIT, m, n, c_loc(s_alpha), d_a, lda, st_a, d_bb, ldb, st_bb, d_c, &
         ldc, st_c, nb))
     call hipCheck(hipDeviceSynchronize())
     call hipCheck(hipMemcpy(c_loc(h_c), d_c, int(ns_c*nb, c_size_t)*8_c_size_t, hipMemcpyDeviceToHost))
@@ -352,8 +356,8 @@ contains
     call hipCheck(hipMemcpy(d_bb, c_loc(h_bb), int(ns_bb*nb, c_size_t)*8_c_size_t, hipMemcpyHostToDevice))
     h_c = real(reshape(v_c, [ns_c*nb]), c_double)
     call hipCheck(hipMemcpy(d_c, c_loc(h_c), int(ns_c*nb, c_size_t)*8_c_size_t, hipMemcpyHostToDevice))
-    call hipblasCheck(hipblasDtrmmStridedBatched_64(handle, HIPBLAS_SIDE_LEFT, HIPBLAS_FILL_MODE_UPPER, &
-        HIPBLAS_OP_N, HIPBLAS_DIAG_NON_UNIT, m_64, n_64, c_loc(s_alpha), d_a, lda_64, st_a, d_bb, ldb_64, &
+    call hipblasCheck(hipblasDtrmmStridedBatched_64(handle, HIPBLAS_SIDE_LEFT, HIPBLAS_FILL_MODE_LOWER, &
+        HIPBLAS_OP_C, HIPBLAS_DIAG_NON_UNIT, m_64, n_64, c_loc(s_alpha), d_a, lda_64, st_a, d_bb, ldb_64, &
         st_bb, d_c, ldc_64, st_c, nb_64))
     call hipCheck(hipDeviceSynchronize())
     call hipCheck(hipMemcpy(c_loc(h_c), d_c, int(ns_c*nb, c_size_t)*8_c_size_t, hipMemcpyDeviceToHost))
@@ -371,13 +375,13 @@ contains
   subroutine run_c()
     integer(c_int), parameter :: m = 3
     integer(c_int), parameter :: n = 2
-    integer(c_int), parameter :: lda = 3
-    integer(c_int), parameter :: ldb = 3
-    integer(c_int), parameter :: ldc = 3
+    integer(c_int), parameter :: lda = 6
+    integer(c_int), parameter :: ldb = 5
+    integer(c_int), parameter :: ldc = 4
     integer(c_int64_t), parameter :: m_64 = m, n_64 = n, lda_64 = lda, ldb_64 = ldb, ldc_64 = ldc
     integer, parameter :: ns_a = 16
     integer(c_int64_t), parameter :: st_a = ns_a
-    integer, parameter :: ns_bb = 8
+    integer, parameter :: ns_bb = 10
     integer(c_int64_t), parameter :: st_bb = ns_bb
     integer, parameter :: ns_c = 8
     integer(c_int64_t), parameter :: st_c = ns_c
@@ -401,12 +405,12 @@ contains
     v_a = (0.0_c_double, 0.0_c_double)
     v_bb = (0.0_c_double, 0.0_c_double)
     v_c = (0.0_c_double, 0.0_c_double)
-    ! upper triangle of A: power-of-two diagonal, small off-diagonal integers,
-    ! the strict lower triangle holds 50 and must never be read
+    ! lower triangle of A: power-of-two diagonal, small off-diagonal integers,
+    ! the strict upper triangle holds 50 and must never be read
     do b = 0, nb-1
       do l = 1, m
         do i = 1, m
-          if (i < l) then
+          if (i > l) then
             v_a(i+(l-1)*lda,b) = cmplx(i + l - b, im*(l - i), c_double)
           else if (i == l) then
             v_a(i+(l-1)*lda,b) = cmplx(2, 0, c_double)
@@ -431,7 +435,8 @@ contains
     do b = 0, nb-1
       do j = 1, n
         do i = 1, m
-          e_c(i+(j-1)*ldc,b) = va_alpha*sum(v_a(i+(i-1)*lda:i+(m-1)*lda:lda,b)*v_bb(i+(j-1)*ldb:m+(j-1)*ldb,b))
+          ! op(A)(i,l) = conjg(A(l,i)), nonzero for l >= i
+          e_c(i+(j-1)*ldc,b) = va_alpha*sum(conjg(v_a(i+(i-1)*lda:m+(i-1)*lda,b))*v_bb(i+(j-1)*ldb:m+(j-1)*ldb,b))
         end do
       end do
     end do
@@ -450,7 +455,7 @@ contains
     call hipCheck(hipMemcpy(d_bb, c_loc(h_bb), int(ns_bb*nb, c_size_t)*8_c_size_t, hipMemcpyHostToDevice))
     h_c = cmplx(reshape(v_c, [ns_c*nb]), kind=c_float)
     call hipCheck(hipMemcpy(d_c, c_loc(h_c), int(ns_c*nb, c_size_t)*8_c_size_t, hipMemcpyHostToDevice))
-    call hipblasCheck(hipblasCtrmm_64(handle, HIPBLAS_SIDE_LEFT, HIPBLAS_FILL_MODE_UPPER, HIPBLAS_OP_N, &
+    call hipblasCheck(hipblasCtrmm_64(handle, HIPBLAS_SIDE_LEFT, HIPBLAS_FILL_MODE_LOWER, HIPBLAS_OP_C, &
         HIPBLAS_DIAG_NON_UNIT, m_64, n_64, c_loc(s_alpha), d_a, lda_64, d_bb, ldb_64, d_c, ldc_64))
     call hipCheck(hipDeviceSynchronize())
     call hipCheck(hipMemcpy(c_loc(h_c), d_c, int(ns_c*nb, c_size_t)*8_c_size_t, hipMemcpyDeviceToHost))
@@ -464,7 +469,7 @@ contains
     call hipCheck(hipMemcpy(d_bb, c_loc(h_bb), int(ns_bb*nb, c_size_t)*8_c_size_t, hipMemcpyHostToDevice))
     h_c = cmplx(reshape(v_c, [ns_c*nb]), kind=c_float)
     call hipCheck(hipMemcpy(d_c, c_loc(h_c), int(ns_c*nb, c_size_t)*8_c_size_t, hipMemcpyHostToDevice))
-    call hipblasCheck(hipblasCtrmmBatched(handle, HIPBLAS_SIDE_LEFT, HIPBLAS_FILL_MODE_UPPER, HIPBLAS_OP_N, &
+    call hipblasCheck(hipblasCtrmmBatched(handle, HIPBLAS_SIDE_LEFT, HIPBLAS_FILL_MODE_LOWER, HIPBLAS_OP_C, &
         HIPBLAS_DIAG_NON_UNIT, m, n, c_loc(s_alpha), p_a, lda, p_bb, ldb, p_c, ldc, nb))
     call hipCheck(hipDeviceSynchronize())
     call hipCheck(hipMemcpy(c_loc(h_c), d_c, int(ns_c*nb, c_size_t)*8_c_size_t, hipMemcpyDeviceToHost))
@@ -478,8 +483,8 @@ contains
     call hipCheck(hipMemcpy(d_bb, c_loc(h_bb), int(ns_bb*nb, c_size_t)*8_c_size_t, hipMemcpyHostToDevice))
     h_c = cmplx(reshape(v_c, [ns_c*nb]), kind=c_float)
     call hipCheck(hipMemcpy(d_c, c_loc(h_c), int(ns_c*nb, c_size_t)*8_c_size_t, hipMemcpyHostToDevice))
-    call hipblasCheck(hipblasCtrmmBatched_64(handle, HIPBLAS_SIDE_LEFT, HIPBLAS_FILL_MODE_UPPER, &
-        HIPBLAS_OP_N, HIPBLAS_DIAG_NON_UNIT, m_64, n_64, c_loc(s_alpha), p_a, lda_64, p_bb, ldb_64, p_c, &
+    call hipblasCheck(hipblasCtrmmBatched_64(handle, HIPBLAS_SIDE_LEFT, HIPBLAS_FILL_MODE_LOWER, &
+        HIPBLAS_OP_C, HIPBLAS_DIAG_NON_UNIT, m_64, n_64, c_loc(s_alpha), p_a, lda_64, p_bb, ldb_64, p_c, &
         ldc_64, nb_64))
     call hipCheck(hipDeviceSynchronize())
     call hipCheck(hipMemcpy(c_loc(h_c), d_c, int(ns_c*nb, c_size_t)*8_c_size_t, hipMemcpyDeviceToHost))
@@ -493,8 +498,8 @@ contains
     call hipCheck(hipMemcpy(d_bb, c_loc(h_bb), int(ns_bb*nb, c_size_t)*8_c_size_t, hipMemcpyHostToDevice))
     h_c = cmplx(reshape(v_c, [ns_c*nb]), kind=c_float)
     call hipCheck(hipMemcpy(d_c, c_loc(h_c), int(ns_c*nb, c_size_t)*8_c_size_t, hipMemcpyHostToDevice))
-    call hipblasCheck(hipblasCtrmmStridedBatched(handle, HIPBLAS_SIDE_LEFT, HIPBLAS_FILL_MODE_UPPER, &
-        HIPBLAS_OP_N, HIPBLAS_DIAG_NON_UNIT, m, n, c_loc(s_alpha), d_a, lda, st_a, d_bb, ldb, st_bb, d_c, &
+    call hipblasCheck(hipblasCtrmmStridedBatched(handle, HIPBLAS_SIDE_LEFT, HIPBLAS_FILL_MODE_LOWER, &
+        HIPBLAS_OP_C, HIPBLAS_DIAG_NON_UNIT, m, n, c_loc(s_alpha), d_a, lda, st_a, d_bb, ldb, st_bb, d_c, &
         ldc, st_c, nb))
     call hipCheck(hipDeviceSynchronize())
     call hipCheck(hipMemcpy(c_loc(h_c), d_c, int(ns_c*nb, c_size_t)*8_c_size_t, hipMemcpyDeviceToHost))
@@ -508,8 +513,8 @@ contains
     call hipCheck(hipMemcpy(d_bb, c_loc(h_bb), int(ns_bb*nb, c_size_t)*8_c_size_t, hipMemcpyHostToDevice))
     h_c = cmplx(reshape(v_c, [ns_c*nb]), kind=c_float)
     call hipCheck(hipMemcpy(d_c, c_loc(h_c), int(ns_c*nb, c_size_t)*8_c_size_t, hipMemcpyHostToDevice))
-    call hipblasCheck(hipblasCtrmmStridedBatched_64(handle, HIPBLAS_SIDE_LEFT, HIPBLAS_FILL_MODE_UPPER, &
-        HIPBLAS_OP_N, HIPBLAS_DIAG_NON_UNIT, m_64, n_64, c_loc(s_alpha), d_a, lda_64, st_a, d_bb, ldb_64, &
+    call hipblasCheck(hipblasCtrmmStridedBatched_64(handle, HIPBLAS_SIDE_LEFT, HIPBLAS_FILL_MODE_LOWER, &
+        HIPBLAS_OP_C, HIPBLAS_DIAG_NON_UNIT, m_64, n_64, c_loc(s_alpha), d_a, lda_64, st_a, d_bb, ldb_64, &
         st_bb, d_c, ldc_64, st_c, nb_64))
     call hipCheck(hipDeviceSynchronize())
     call hipCheck(hipMemcpy(c_loc(h_c), d_c, int(ns_c*nb, c_size_t)*8_c_size_t, hipMemcpyDeviceToHost))
@@ -527,13 +532,13 @@ contains
   subroutine run_z()
     integer(c_int), parameter :: m = 3
     integer(c_int), parameter :: n = 2
-    integer(c_int), parameter :: lda = 3
-    integer(c_int), parameter :: ldb = 3
-    integer(c_int), parameter :: ldc = 3
+    integer(c_int), parameter :: lda = 6
+    integer(c_int), parameter :: ldb = 5
+    integer(c_int), parameter :: ldc = 4
     integer(c_int64_t), parameter :: m_64 = m, n_64 = n, lda_64 = lda, ldb_64 = ldb, ldc_64 = ldc
     integer, parameter :: ns_a = 16
     integer(c_int64_t), parameter :: st_a = ns_a
-    integer, parameter :: ns_bb = 8
+    integer, parameter :: ns_bb = 10
     integer(c_int64_t), parameter :: st_bb = ns_bb
     integer, parameter :: ns_c = 8
     integer(c_int64_t), parameter :: st_c = ns_c
@@ -557,12 +562,12 @@ contains
     v_a = (0.0_c_double, 0.0_c_double)
     v_bb = (0.0_c_double, 0.0_c_double)
     v_c = (0.0_c_double, 0.0_c_double)
-    ! upper triangle of A: power-of-two diagonal, small off-diagonal integers,
-    ! the strict lower triangle holds 50 and must never be read
+    ! lower triangle of A: power-of-two diagonal, small off-diagonal integers,
+    ! the strict upper triangle holds 50 and must never be read
     do b = 0, nb-1
       do l = 1, m
         do i = 1, m
-          if (i < l) then
+          if (i > l) then
             v_a(i+(l-1)*lda,b) = cmplx(i + l - b, im*(l - i), c_double)
           else if (i == l) then
             v_a(i+(l-1)*lda,b) = cmplx(2, 0, c_double)
@@ -587,7 +592,8 @@ contains
     do b = 0, nb-1
       do j = 1, n
         do i = 1, m
-          e_c(i+(j-1)*ldc,b) = va_alpha*sum(v_a(i+(i-1)*lda:i+(m-1)*lda:lda,b)*v_bb(i+(j-1)*ldb:m+(j-1)*ldb,b))
+          ! op(A)(i,l) = conjg(A(l,i)), nonzero for l >= i
+          e_c(i+(j-1)*ldc,b) = va_alpha*sum(conjg(v_a(i+(i-1)*lda:m+(i-1)*lda,b))*v_bb(i+(j-1)*ldb:m+(j-1)*ldb,b))
         end do
       end do
     end do
@@ -606,7 +612,7 @@ contains
     call hipCheck(hipMemcpy(d_bb, c_loc(h_bb), int(ns_bb*nb, c_size_t)*16_c_size_t, hipMemcpyHostToDevice))
     h_c = cmplx(reshape(v_c, [ns_c*nb]), kind=c_double)
     call hipCheck(hipMemcpy(d_c, c_loc(h_c), int(ns_c*nb, c_size_t)*16_c_size_t, hipMemcpyHostToDevice))
-    call hipblasCheck(hipblasZtrmm_64(handle, HIPBLAS_SIDE_LEFT, HIPBLAS_FILL_MODE_UPPER, HIPBLAS_OP_N, &
+    call hipblasCheck(hipblasZtrmm_64(handle, HIPBLAS_SIDE_LEFT, HIPBLAS_FILL_MODE_LOWER, HIPBLAS_OP_C, &
         HIPBLAS_DIAG_NON_UNIT, m_64, n_64, c_loc(s_alpha), d_a, lda_64, d_bb, ldb_64, d_c, ldc_64))
     call hipCheck(hipDeviceSynchronize())
     call hipCheck(hipMemcpy(c_loc(h_c), d_c, int(ns_c*nb, c_size_t)*16_c_size_t, hipMemcpyDeviceToHost))
@@ -620,7 +626,7 @@ contains
     call hipCheck(hipMemcpy(d_bb, c_loc(h_bb), int(ns_bb*nb, c_size_t)*16_c_size_t, hipMemcpyHostToDevice))
     h_c = cmplx(reshape(v_c, [ns_c*nb]), kind=c_double)
     call hipCheck(hipMemcpy(d_c, c_loc(h_c), int(ns_c*nb, c_size_t)*16_c_size_t, hipMemcpyHostToDevice))
-    call hipblasCheck(hipblasZtrmmBatched(handle, HIPBLAS_SIDE_LEFT, HIPBLAS_FILL_MODE_UPPER, HIPBLAS_OP_N, &
+    call hipblasCheck(hipblasZtrmmBatched(handle, HIPBLAS_SIDE_LEFT, HIPBLAS_FILL_MODE_LOWER, HIPBLAS_OP_C, &
         HIPBLAS_DIAG_NON_UNIT, m, n, c_loc(s_alpha), p_a, lda, p_bb, ldb, p_c, ldc, nb))
     call hipCheck(hipDeviceSynchronize())
     call hipCheck(hipMemcpy(c_loc(h_c), d_c, int(ns_c*nb, c_size_t)*16_c_size_t, hipMemcpyDeviceToHost))
@@ -634,8 +640,8 @@ contains
     call hipCheck(hipMemcpy(d_bb, c_loc(h_bb), int(ns_bb*nb, c_size_t)*16_c_size_t, hipMemcpyHostToDevice))
     h_c = cmplx(reshape(v_c, [ns_c*nb]), kind=c_double)
     call hipCheck(hipMemcpy(d_c, c_loc(h_c), int(ns_c*nb, c_size_t)*16_c_size_t, hipMemcpyHostToDevice))
-    call hipblasCheck(hipblasZtrmmBatched_64(handle, HIPBLAS_SIDE_LEFT, HIPBLAS_FILL_MODE_UPPER, &
-        HIPBLAS_OP_N, HIPBLAS_DIAG_NON_UNIT, m_64, n_64, c_loc(s_alpha), p_a, lda_64, p_bb, ldb_64, p_c, &
+    call hipblasCheck(hipblasZtrmmBatched_64(handle, HIPBLAS_SIDE_LEFT, HIPBLAS_FILL_MODE_LOWER, &
+        HIPBLAS_OP_C, HIPBLAS_DIAG_NON_UNIT, m_64, n_64, c_loc(s_alpha), p_a, lda_64, p_bb, ldb_64, p_c, &
         ldc_64, nb_64))
     call hipCheck(hipDeviceSynchronize())
     call hipCheck(hipMemcpy(c_loc(h_c), d_c, int(ns_c*nb, c_size_t)*16_c_size_t, hipMemcpyDeviceToHost))
@@ -649,8 +655,8 @@ contains
     call hipCheck(hipMemcpy(d_bb, c_loc(h_bb), int(ns_bb*nb, c_size_t)*16_c_size_t, hipMemcpyHostToDevice))
     h_c = cmplx(reshape(v_c, [ns_c*nb]), kind=c_double)
     call hipCheck(hipMemcpy(d_c, c_loc(h_c), int(ns_c*nb, c_size_t)*16_c_size_t, hipMemcpyHostToDevice))
-    call hipblasCheck(hipblasZtrmmStridedBatched(handle, HIPBLAS_SIDE_LEFT, HIPBLAS_FILL_MODE_UPPER, &
-        HIPBLAS_OP_N, HIPBLAS_DIAG_NON_UNIT, m, n, c_loc(s_alpha), d_a, lda, st_a, d_bb, ldb, st_bb, d_c, &
+    call hipblasCheck(hipblasZtrmmStridedBatched(handle, HIPBLAS_SIDE_LEFT, HIPBLAS_FILL_MODE_LOWER, &
+        HIPBLAS_OP_C, HIPBLAS_DIAG_NON_UNIT, m, n, c_loc(s_alpha), d_a, lda, st_a, d_bb, ldb, st_bb, d_c, &
         ldc, st_c, nb))
     call hipCheck(hipDeviceSynchronize())
     call hipCheck(hipMemcpy(c_loc(h_c), d_c, int(ns_c*nb, c_size_t)*16_c_size_t, hipMemcpyDeviceToHost))
@@ -664,8 +670,8 @@ contains
     call hipCheck(hipMemcpy(d_bb, c_loc(h_bb), int(ns_bb*nb, c_size_t)*16_c_size_t, hipMemcpyHostToDevice))
     h_c = cmplx(reshape(v_c, [ns_c*nb]), kind=c_double)
     call hipCheck(hipMemcpy(d_c, c_loc(h_c), int(ns_c*nb, c_size_t)*16_c_size_t, hipMemcpyHostToDevice))
-    call hipblasCheck(hipblasZtrmmStridedBatched_64(handle, HIPBLAS_SIDE_LEFT, HIPBLAS_FILL_MODE_UPPER, &
-        HIPBLAS_OP_N, HIPBLAS_DIAG_NON_UNIT, m_64, n_64, c_loc(s_alpha), d_a, lda_64, st_a, d_bb, ldb_64, &
+    call hipblasCheck(hipblasZtrmmStridedBatched_64(handle, HIPBLAS_SIDE_LEFT, HIPBLAS_FILL_MODE_LOWER, &
+        HIPBLAS_OP_C, HIPBLAS_DIAG_NON_UNIT, m_64, n_64, c_loc(s_alpha), d_a, lda_64, st_a, d_bb, ldb_64, &
         st_bb, d_c, ldc_64, st_c, nb_64))
     call hipCheck(hipDeviceSynchronize())
     call hipCheck(hipMemcpy(c_loc(h_c), d_c, int(ns_c*nb, c_size_t)*16_c_size_t, hipMemcpyDeviceToHost))

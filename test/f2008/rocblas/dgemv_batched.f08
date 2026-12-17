@@ -29,7 +29,9 @@
 !
 ! Exercises the "array of device pointers" argument class for rocBLAS: A, x and
 ! y are each a device array of pointers, one per batch. Computes y = A*x for two
-! batches (alpha=1, beta=0) and checks the result.
+! batches (alpha=1, beta=0) and checks the result against the host product. A is
+! neither diagonal nor symmetric, so a transposed A is caught, and x differs between
+! the batches, so a pointer array whose entries point to the same x is caught.
 !!!!!!!!!!!!!!
 !
 program rocblas_dgemv_batched_test
@@ -42,11 +44,11 @@ program rocblas_dgemv_batched_test
   integer :: b, i
   integer(c_int), parameter :: M = 2, N = 2, lda = 2, incx = 1, incy = 1, batch = 2
   real(c_double), target :: alpha = 1.0d0, beta = 0.0d0
-  ! A = [[2,0],[0,3]] (column-major), x = [1,1] -> y = [2,3]
-  real(c_double), target :: hA(2,2) = reshape((/2.0d0, 0.0d0, 0.0d0, 3.0d0/), (/2,2/))
-  real(c_double), target :: hx(2)   = (/1.0d0, 1.0d0/)
+  ! A = [[2,1],[-1,3]] (column-major below); batch 1 has x = [1,1], batch 2 x = [2,-1]
+  real(c_double), target :: hA(2,2) = reshape((/2.0d0, -1.0d0, 1.0d0, 3.0d0/), (/2,2/))
+  real(c_double), target :: hx(2,2) = reshape((/1.0d0, 1.0d0, 2.0d0, -1.0d0/), (/2,2/))
   real(c_double), target :: hy(2)
-  real(c_double) :: hy_ref(2) = (/2.0d0, 3.0d0/)
+  real(c_double) :: hy_ref(2)
   type(c_ptr) :: dA1=c_null_ptr, dA2=c_null_ptr, dx1=c_null_ptr, dx2=c_null_ptr, dy1=c_null_ptr, dy2=c_null_ptr
   type(c_ptr), target :: hAp(batch), hxp(batch), hyp(batch)
   type(c_ptr) :: dAp=c_null_ptr, dxp=c_null_ptr, dyp=c_null_ptr, handle=c_null_ptr
@@ -65,8 +67,8 @@ program rocblas_dgemv_batched_test
   call hipCheck(hipMalloc(dy1, vbytes)); call hipCheck(hipMalloc(dy2, vbytes))
   call hipCheck(hipMemcpy(dA1, c_loc(hA(1,1)), mbytes, hipMemcpyHostToDevice))
   call hipCheck(hipMemcpy(dA2, c_loc(hA(1,1)), mbytes, hipMemcpyHostToDevice))
-  call hipCheck(hipMemcpy(dx1, c_loc(hx(1)),   vbytes, hipMemcpyHostToDevice))
-  call hipCheck(hipMemcpy(dx2, c_loc(hx(1)),   vbytes, hipMemcpyHostToDevice))
+  call hipCheck(hipMemcpy(dx1, c_loc(hx(1,1)), vbytes, hipMemcpyHostToDevice))
+  call hipCheck(hipMemcpy(dx2, c_loc(hx(1,2)), vbytes, hipMemcpyHostToDevice))
 
   hAp(1) = dA1; hAp(2) = dA2
   hxp(1) = dx1; hxp(2) = dx2
@@ -84,6 +86,7 @@ program rocblas_dgemv_batched_test
   call hipCheck(hipDeviceSynchronize())
 
   do b = 1, batch
+     hy_ref = matmul(hA, hx(:,b))
      hy = 0.0d0
      if (b == 1) then
         call hipCheck(hipMemcpy(c_loc(hy(1)), dy1, vbytes, hipMemcpyDeviceToHost))

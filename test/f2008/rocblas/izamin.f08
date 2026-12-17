@@ -49,10 +49,14 @@ program rocblas_izamin_test
     call rocblasCheck(rocblas_create_handle(rocblas_handle))
     call rocblasCheck(rocblas_set_pointer_mode(rocblas_handle, rocblas_pointer_mode_host)) ! host pointer mode
 
-    ! Allocate and initialize host memory so that the smallest |x| is at index 3
+    ! Allocate and initialize host memory so that the smallest |Re x| + |Im x| is at
+    ! index 3, while the smallest |x| is at index 6 and the smallest |Re x| at
+    ! index 1, so a modulus or a real-part comparison picks the wrong index
     allocate(hx(N))
-    hx = (10.0, 0.0)
-    hx(3) = (1.0, 0.0)
+    hx = (3.0, -3.0)
+    hx(3) = (0.5, -4.0)
+    hx(6) = (2.5, 2.5)
+    hx(1) = (0.25, -5.5)
 
     ! Allocate device-side memory and transfer the input
     call hipCheck(hipMalloc(dx, source=hx))

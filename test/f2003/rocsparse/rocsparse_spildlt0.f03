@@ -31,8 +31,11 @@
 ! descriptor, set inputs (algorithm, compute datatype, analysis policy), then run
 ! the analysis and compute stages (each with its own workspace queried by
 ! spildlt0_buffer_size). The matrix to factorize (A) is also passed as the
-! preconditioner (P), as required. Success is verified by the post-compute
-! singularity output being rocsparse_singularity_none.
+! preconditioner (P), as required. The post-compute singularity output must be
+! rocsparse_singularity_none, and the values of P (= A), which are overwritten
+! with L + D - I (strict lower part = unit lower L, diagonal = D), are checked
+! against the exact LDL^T factors: the matrix is tridiagonal, so there is no
+! fill-in and ILDLT(0) is exact (D = 4, 7, 55/7, 192/55; L = 1/2, 1/7, 14/55).
 !
 ! f2003 style: device buffers are type(c_ptr) allocated by byte count; host data
 ! is moved with hipMemcpy + c_loc.
@@ -56,7 +59,19 @@ program spildlt0
   integer(kind(rocsparse_datatype_f64_r)), target :: cdt = rocsparse_datatype_f64_r
   integer(kind(rocsparse_singularity_none)), target :: sing
   integer(c_size_t) :: bufSize
+  real(c_double), target :: h_out(7)
+  real(c_double) :: h_exp(7), l
+  integer :: i
   write(*,"(a)",advance="no") "-- Running test 'rocsparse_spildlt0' (Fortran 2003 interfaces) - "
+
+  ! Host reference: LDL^T of the tridiagonal SPD A, stored as L + D - I in CSR
+  ! order (row i holds L(i,i-1) at position 2i-2 and D(i) at position 2i-1).
+  h_exp(1) = h_val(1)
+  do i = 2, m
+     l = h_val(2*i-2) / h_exp(2*i-3)
+     h_exp(2*i-2) = l
+     h_exp(2*i-1) = h_val(2*i-1) - l * l * h_exp(2*i-3)
+  end do
 
   call hipCheck(hipMalloc(d_row_ptr, int(m+1,c_size_t) * 4))
   call hipCheck(hipMalloc(d_col_ind, int(nnz,c_size_t) * 4))
@@ -100,6 +115,14 @@ program spildlt0
   if (sing /= rocsparse_singularity_none) then
      write(*,*) "FAILED! singularity = ", sing, " (expected none=0)"; call exit(1)
   end if
+
+  ! The factor overwrote the values of A: compare L + D - I with the host reference.
+  call hipCheck(hipMemcpy(c_loc(h_out(1)), d_val, int(nnz,c_size_t) * 8, hipMemcpyDeviceToHost))
+  do i = 1, nnz
+     if (abs(h_out(i) - h_exp(i)) > 1.0d-12 * max(abs(h_exp(i)), 1.0d0)) then
+        write(*,*) "FAILED! val(", i, ") = ", h_out(i), " expected ", h_exp(i); call exit(1)
+     end if
+  end do
 
   call rocsparseCheck(rocsparse_spildlt0_descr_destroy(handle, descr, c_null_ptr))
   call rocsparseCheck(rocsparse_destroy_spmat_descr(matA))

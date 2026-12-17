@@ -69,6 +69,7 @@ program hip_sswap
   call hipCheck(hipMemcpy(dy, c_loc(y(1)), Nybytes, hipMemcpyHostToDevice))
   
   call hipblasCheck(hipblasSswap(handle,n,dx,1,dy,1))
+  call hipCheck(hipDeviceSynchronize())
   
   call hipCheck(hipMemcpy(c_loc(x(1)), dx, Nxbytes, hipMemcpyDeviceToHost))
   call hipCheck(hipMemcpy(c_loc(y(1)), dy, Nybytes, hipMemcpyDeviceToHost))

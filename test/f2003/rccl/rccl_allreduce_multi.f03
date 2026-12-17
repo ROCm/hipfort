@@ -29,8 +29,10 @@
 ! Creates one communicator per GPU from a single process with ncclCommInitAll,
 ! which fills an array of communicators. Each GPU holds a buffer filled with its
 ! rank plus one. An in-place ncclAllReduce sum, issued for every GPU between
-! ncclGroupStart and ncclGroupEnd, leaves ndev*(ndev+1)/2 everywhere. Needs two
-! GPUs: with fewer it stops with 77, which CTest reports as skipped.
+! ncclGroupStart and ncclGroupEnd, leaves ndev*(ndev+1)/2 everywhere. An
+! in-place ncclBcast from rank 0 then overwrites the poisoned buffers of the
+! other ranks. Needs two GPUs: with fewer it stops with 77, which CTest reports
+! as skipped.
 !!!!!!!!!!!!!!
 !
 program rccl_allreduce_multi
@@ -90,6 +92,36 @@ program rccl_allreduce_multi
      do i = 1, N
         if (hx(i) /= expected) then
            write(*,*) "FAILED! GPU ", devlist(r), ": x(", i, ") = ", hx(i), " expected ", expected
+           call exit(1)
+        end if
+     end do
+  end do
+
+  ! In-place ncclBcast from rank 0: the root holds 1, 2, ..., N, every other rank
+  ! a poison value, which the broadcast must overwrite.
+  do i = 1, N
+     hx(i) = real(i, c_float)
+  end do
+  call hipCheck(hipSetDevice(devlist(1)))
+  call hipCheck(hipMemcpy(dbuf(1), c_loc(hx), Nbytes, hipMemcpyHostToDevice))
+  hx = -1.0
+  do r = 2, ndev
+     call hipCheck(hipSetDevice(devlist(r)))
+     call hipCheck(hipMemcpy(dbuf(r), c_loc(hx), Nbytes, hipMemcpyHostToDevice))
+  end do
+  call ncclCheck(ncclGroupStart())
+  do r = 1, ndev
+     call ncclCheck(ncclBcast(dbuf(r), int(N, c_size_t), ncclFloat32, 0, comms(r), streams(r)))
+  end do
+  call ncclCheck(ncclGroupEnd())
+  do r = 1, ndev
+     call hipCheck(hipSetDevice(devlist(r)))
+     call hipCheck(hipStreamSynchronize(streams(r)))
+     hx = 0.0
+     call hipCheck(hipMemcpy(c_loc(hx), dbuf(r), Nbytes, hipMemcpyDeviceToHost))
+     do i = 1, N
+        if (hx(i) /= real(i, c_float)) then
+           write(*,*) "FAILED! ncclBcast on GPU ", devlist(r), ": x(", i, ") = ", hx(i), " expected ", i
            call exit(1)
         end if
      end do

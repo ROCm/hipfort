@@ -26,10 +26,11 @@
 !!!!!!!!!!!!!!
 ! rocSOLVER sytrs: every precision and variant that no other test calls
 ! (plain, _64, batched, strided_batched and their _64 forms where they exist).
-! Each call solves A * X = B from given Bunch-Kaufman factors (uplo upper, 1x1 pivots,
-! ipiv(i) = i): A = U * D * U^T, U unit upper triangular, complex symmetric for c and z,
-! on two 3x3 matrices (lda = 4), and is checked on the host against the known
-! solution X (2 right-hand sides, ldb = 4).
+! Each call solves A * X = B from given Bunch-Kaufman factors (uplo upper) with
+! interchanges and, in entry 1, a 2x2 pivot block (a different ipiv per entry):
+! A = U * D * U^T rebuilt on the host, complex symmetric for c and z, on two 3x3
+! matrices (lda = 4), and is checked on the host against the known solution X
+! (2 right-hand sides, ldb = 4).
 ! ipiv lives in device memory, int64 for the _64 routines.
 !!!!!!!!!!!!!!
 !
@@ -61,6 +62,11 @@ program rocsolver_sytrs_variants
   integer(c_int64_t), parameter :: nrhs_8 = nrhs
   integer(c_int64_t), parameter :: ldb_8 = ldb
   integer(c_int64_t), parameter :: strideB_8 = strideB
+  ! ipiv of the two factors (LAPACK sytrf convention): entry 1 has a 1x1 block
+  ! at 1 and a 2x2 block at 2:3 with rows 2 and 1 interchanged, entry 2 three
+  ! 1x1 blocks with rows 3 and 2, then 2 and 1 interchanged
+  integer(c_int64_t), parameter :: pivref(n*nbatch) = [1_c_int64_t, -1_c_int64_t, -1_c_int64_t, &
+      1_c_int64_t, 1_c_int64_t, 2_c_int64_t]
   type(c_ptr) :: handle = c_null_ptr
 
   write(*,"(a)",advance="no") "-- Running test 'rocsolver_sytrs_variants' (Fortran 2003 interfaces) - "
@@ -118,9 +124,7 @@ contains
       hBop(k) = c_loc(hBo(1,1,k))
     end do
     call hipCheck(hipMalloc(dIpiv, 8_c_size_t * n * nbatch))
-    do k = 1, n*nbatch
-      piv(k) = mod(k - 1, n) + 1
-    end do
+    piv = pivref
 
     ! rocsolver_ssytrs_64
     call up(0, hAp, dA, pA, Abytes)
@@ -215,9 +219,7 @@ contains
       hBop(k) = c_loc(hBo(1,1,k))
     end do
     call hipCheck(hipMalloc(dIpiv, 8_c_size_t * n * nbatch))
-    do k = 1, n*nbatch
-      piv(k) = mod(k - 1, n) + 1
-    end do
+    piv = pivref
 
     ! rocsolver_dsytrs_64
     call up(0, hAp, dA, pA, Abytes)
@@ -312,9 +314,7 @@ contains
       hBop(k) = c_loc(hBo(1,1,k))
     end do
     call hipCheck(hipMalloc(dIpiv, 8_c_size_t * n * nbatch))
-    do k = 1, n*nbatch
-      piv(k) = mod(k - 1, n) + 1
-    end do
+    piv = pivref
 
     ! rocsolver_csytrs_64
     call up(0, hAp, dA, pA, Abytes)
@@ -409,9 +409,7 @@ contains
       hBop(k) = c_loc(hBo(1,1,k))
     end do
     call hipCheck(hipMalloc(dIpiv, 8_c_size_t * n * nbatch))
-    do k = 1, n*nbatch
-      piv(k) = mod(k - 1, n) + 1
-    end do
+    piv = pivref
 
     ! rocsolver_zsytrs_64
     call up(0, hAp, dA, pA, Abytes)
@@ -581,49 +579,102 @@ contains
     integer :: i
     scale = max(1.0_c_double, maxval(abs(ref)))
     do i = 1, cnt
-      if (abs(got(i) - ref(i)) > tol * scale) then
+      if (.not. (abs(got(i) - ref(i)) <= tol * scale)) then
         write(*,*) "FAILED! ", what, " entry ", i, " got ", got(i), " expected ", ref(i)
         call exit(1)
       end if
     end do
   end subroutine expect
 
-  ! Entry 1 is the matrix below, entry 2 the same plus 2 on the diagonal.
-  ! The complex precisions add an imaginary part. Ao is the matrix A these
-  ! inputs stand for.
+  ! Aref holds the Bunch-Kaufman factors (uplo upper) that go with pivref, the
+  ! complex precisions add an imaginary part. Ao is the matrix A they stand for,
+  ! A = U * D * U^T rebuilt with the pivots.
   subroutine make_a(Aref, Ao, cplx)
     complex(c_double), intent(out) :: Aref(lda,n,nbatch), Ao(n,n,nbatch)
     logical, intent(in) :: cplx
-    complex(c_double) :: U(n,n), D(n,n), row(n)
-    integer :: i, j, k
+    logical :: ok
+    integer :: k
     Aref = (0.0_c_double, 0.0_c_double)
     Aref(1:3,1:3,1) = reshape([ &
-        4.0_c_double, 0.0_c_double, 0.0_c_double, 1.0_c_double, -3.0_c_double, 0.0_c_double, &
-        2.0_c_double, -1.0_c_double, 2.0_c_double &
+        2.0_c_double, 0.0_c_double, 0.0_c_double, 0.5_c_double, 1.0_c_double, 0.0_c_double, &
+        -1.0_c_double, 3.0_c_double, -2.0_c_double &
+        ], [3,3])
+    Aref(1:3,1:3,2) = reshape([ &
+        3.0_c_double, 0.0_c_double, 0.0_c_double, -0.5_c_double, -2.0_c_double, 0.0_c_double, &
+        1.0_c_double, 0.25_c_double, 4.0_c_double &
         ], [3,3])
     if (cplx) then
-      Aref(1:3,1:3,1) = Aref(1:3,1:3,1) + (0.0_c_double, 1.0_c_double) * reshape([ &
-          1.0_c_double, 0.0_c_double, 0.0_c_double, 1.0_c_double, 0.0_c_double, 0.0_c_double, &
-          0.0_c_double, 1.0_c_double, 1.0_c_double &
-          ], [3,3])
-    end if
-    Aref(:,:,2) = Aref(:,:,1)
-    do i = 1, n
-      Aref(i,i,2) = Aref(i,i,2) + 2.0_c_double
-    end do
-    do k = 1, nbatch
-      ! Bunch-Kaufman factors with 1x1 pivots and no interchange (ipiv(i) = i):
-      ! A = U * D * U^T, U unit upper triangular from the strict upper triangle
-      U = (0.0_c_double, 0.0_c_double)
-      D = (0.0_c_double, 0.0_c_double)
-      do j = 1, n
-        U(1:j-1,j) = Aref(1:j-1,j,k)
-        U(j,j) = (1.0_c_double, 0.0_c_double)
-        D(j,j) = Aref(j,j,k)
+      do k = 1, nbatch
+        Aref(1:3,1:3,k) = Aref(1:3,1:3,k) + (0.0_c_double, 1.0_c_double) * reshape([ &
+            0.5_c_double, 0.0_c_double, 0.0_c_double, 1.0_c_double, 0.5_c_double, 0.0_c_double, &
+            0.0_c_double, -1.0_c_double, 1.0_c_double &
+            ], [3,3])
       end do
-      Ao(:,:,k) = matmul(matmul(U, D), transpose(U))
+    end if
+    do k = 1, nbatch
+      call rebuild(Aref(1:n,1:n,k), pivref(n*(k-1)+1:n*k), Ao(:,:,k), ok)
     end do
   end subroutine make_a
+
+  ! A = U * D * U^T rebuilt on the host from a Bunch-Kaufman factor F (uplo upper)
+  ! and its ipiv, LAPACK sytrf convention (1-based): going from k = n down,
+  ! ipiv(k) > 0 is a 1x1 block with rows k and ipiv(k) interchanged, and
+  ! ipiv(k-1) = ipiv(k) < 0 a 2x2 block (k-1:k) with rows k-1 and -ipiv(k)
+  ! interchanged. U = P(n) * U(n) * ... * P(k) * U(k) * ..., U(k) the identity
+  ! with F(1:k-s,k-s+1:k) above the block. ok is false for an invalid ipiv.
+  subroutine rebuild(F, piv, A, ok)
+    complex(c_double), intent(in) :: F(n,n)
+    integer(c_int64_t), intent(in) :: piv(n)
+    complex(c_double), intent(out) :: A(n,n)
+    logical, intent(out) :: ok
+    complex(c_double) :: Uk(n,n), tmp(n)
+    integer :: kb(n), ks(n), kp(n), nb, k, s, b, i, p
+    ok = .false.
+    A = (0.0_c_double, 0.0_c_double)
+    nb = 0
+    k = n
+    do while (k >= 1)
+      nb = nb + 1
+      kb(nb) = k
+      if (piv(k) > 0) then
+        if (piv(k) > k) return
+        ks(nb) = 1
+        kp(nb) = int(piv(k))
+      else
+        if (k < 2 .or. piv(k) == 0 .or. piv(k-1) /= piv(k) .or. -piv(k) > k - 1) return
+        ks(nb) = 2
+        kp(nb) = int(-piv(k))
+      end if
+      k = k - ks(nb)
+    end do
+    do b = 1, nb
+      k = kb(b)
+      s = ks(b)
+      A(k-s+1:k,k-s+1:k) = F(k-s+1:k,k-s+1:k)
+      A(k,k-s+1) = F(k-s+1,k)
+    end do
+    do b = nb, 1, -1
+      k = kb(b)
+      s = ks(b)
+      Uk = (0.0_c_double, 0.0_c_double)
+      do i = 1, n
+        Uk(i,i) = (1.0_c_double, 0.0_c_double)
+      end do
+      Uk(1:k-s,k-s+1:k) = F(1:k-s,k-s+1:k)
+      A = matmul(matmul(Uk, A), transpose(Uk))
+      i = k - s + 1
+      p = kp(b)
+      if (p /= i) then
+        tmp = A(i,:)
+        A(i,:) = A(p,:)
+        A(p,:) = tmp
+        tmp = A(:,i)
+        A(:,i) = A(:,p)
+        A(:,p) = tmp
+      end if
+    end do
+    ok = .true.
+  end subroutine rebuild
 
   subroutine make_x(X, cplx)
     complex(c_double), intent(out) :: X(n,nrhs)

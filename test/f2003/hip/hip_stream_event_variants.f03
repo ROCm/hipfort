@@ -60,6 +60,7 @@ program hip_stream_event_variants
   type(c_ptr) :: s1 = c_null_ptr, s2 = c_null_ptr, dptr = c_null_ptr, mptr = c_null_ptr
   type(c_ptr) :: ev = c_null_ptr
   integer(c_size_t) :: nbytes
+  integer(c_int) :: managed
 
   write(*,"(a)",advance="no") "-- Running test 'hip_stream_event_variants' (Fortran 2003 interfaces) - "
 
@@ -136,18 +137,22 @@ program hip_stream_event_variants
     call exit(1)
   end if
 
-  ! Managed buffer attached to a stream, written on that stream.
-  call hipCheck(hipMallocManaged(mptr, nbytes, hipMemAttachGlobal))
-  call hipCheck(hipStreamAttachMemAsync(s2, mptr, 0_c_size_t, hipMemAttachGlobal))
-  call hipCheck(hipMemsetAsync(mptr, 3, nbytes, s2))
-  call hipCheck(hipStreamSynchronize(s2))
-  call c_f_pointer(mptr, mbuf, [n])
-  if (any(mbuf /= 3_c_int8_t)) then
-    write(*,*) "FAILED! managed buffer attached with hipStreamAttachMemAsync does not hold 3"
-    call exit(1)
-  end if
+  ! Managed buffer attached to a stream, written on that stream, if the device
+  ! has managed memory.
+  call hipCheck(hipDeviceGetAttribute(managed, hipDeviceAttributeManagedMemory, 0))
+  if (managed /= 0) then
+     call hipCheck(hipMallocManaged(mptr, nbytes, hipMemAttachGlobal))
+     call hipCheck(hipStreamAttachMemAsync(s2, mptr, 0_c_size_t, hipMemAttachGlobal))
+     call hipCheck(hipMemsetAsync(mptr, 3, nbytes, s2))
+     call hipCheck(hipStreamSynchronize(s2))
+     call c_f_pointer(mptr, mbuf, [n])
+     if (any(mbuf /= 3_c_int8_t)) then
+       write(*,*) "FAILED! managed buffer attached with hipStreamAttachMemAsync does not hold 3"
+       call exit(1)
+     end if
 
-  call hipCheck(hipFree(mptr))
+     call hipCheck(hipFree(mptr))
+  end if
   call hipCheck(hipEventDestroy(ev))
   call hipCheck(hipFree(dptr))
   call hipCheck(hipStreamDestroy(s2))

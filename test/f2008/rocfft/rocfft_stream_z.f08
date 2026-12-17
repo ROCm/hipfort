@@ -45,13 +45,14 @@ program rocfft_stream_z
      type(c_ptr) :: info = c_null_ptr
      type(c_ptr) :: plan_fwd = c_null_ptr
      type(c_ptr) :: plan_bwd = c_null_ptr
+     type(c_ptr) :: work = c_null_ptr
   end type fft_t
 
   type(fft_t) :: ffts(Nfft)
   complex(8), allocatable, target, dimension(:,:) :: hx, hx_input
   integer(c_size_t), allocatable, target, dimension(:) :: lengths
   integer(c_size_t), parameter :: one = 1
-  integer(c_size_t) :: work_size
+  integer(c_size_t) :: work_size, work_bwd
   integer :: i, k
   double precision :: error
   double precision, parameter :: error_max = 1.0d-8
@@ -102,11 +103,15 @@ program rocfft_stream_z
                                          one,&
                                          c_null_ptr))
 
-     ! A simple 1D in-place transform needs no extra work buffer.
+     ! Whether a plan needs scratch memory depends on the rocFFT version and the
+     ! GPU. If it does, give each transform its own buffer: the two run at the
+     ! same time on different streams, so they must not share one.
      call rocfftCheck(rocfft_plan_get_work_buffer_size(ffts(k)%plan_fwd, work_size))
-     if (work_size /= 0) then
-        write(*,*) "FAILED! unexpected work buffer size ", work_size
-        STOP 1
+     call rocfftCheck(rocfft_plan_get_work_buffer_size(ffts(k)%plan_bwd, work_bwd))
+     work_size = max(work_size, work_bwd)
+     if (work_size > 0) then
+        call hipCheck(hipMalloc(ffts(k)%work, work_size))
+        call rocfftCheck(rocfft_execution_info_set_work_buffer(ffts(k)%info, ffts(k)%work, work_size))
      end if
   end do
 
@@ -131,6 +136,7 @@ program rocfft_stream_z
      call rocfftCheck(rocfft_execution_info_destroy(ffts(k)%info))
      call hipCheck(hipStreamDestroy(ffts(k)%stream))
      call hipCheck(hipFree(ffts(k)%buf))
+     if (c_associated(ffts(k)%work)) call hipCheck(hipFree(ffts(k)%work))
   end do
 
   ! rocFFT is unnormalized, so each round trip yields N*input.
