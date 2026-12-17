@@ -36,7 +36,7 @@ Building and testing hipFORT from source
 
       git clone https://github.com/ROCm/hipfort.git
       cd hipfort
-      cmake -S. -Bbuild -DCMAKE_INSTALL_PREFIX=/tmp/hipfort -DHIPFORT_BUILD_NVPTX=OFF -DBUILD_TESTING=ON
+      cmake -S . -B build -DCMAKE_INSTALL_PREFIX=/tmp/hipfort -DHIPFORT_BUILD_NVPTX=OFF -DBUILD_TESTING=ON
       cmake --build build
       cmake --install build
       ctest --test-dir build
@@ -70,6 +70,14 @@ useful:
 *  ``HIPFORT_ASSUMED_RANK``: Use the experimental Fortran 2018 assumed-rank array interfaces instead of the per-rank overloads (``OFF`` by default)
 *  ``HIPFORT_MULTITOOLCHAIN_LAYOUT``: Install the modules and the library into compiler-specific subdirectories (``ON`` by default)
 *  ``BUILD_TESTING``: Build the CTest suite (``OFF`` by default)
+*  ``HIPFORT_CODE_COVERAGE``: Instrument the bindings with gcov and add the ``coverage`` target, with ``gfortran`` only (``OFF`` by default)
+
+These cache variables only affect the tests:
+
+*  ``HIPFORT_OFFLOAD_ARCH``: The GPU architecture of the tests that build GPU code, such as ``gfx942``. By default, the first GPU that ``rocm_agent_enumerator`` reports. Without a GPU, these tests are skipped.
+*  ``HIPFORT_XNACK_MATRIX``: Also run every test with ``HSA_XNACK=1`` (``OFF`` by default)
+*  ``HIPFORT_EXTENDED_TESTS``: Build the per-library symbol tests and link each backend archive into a shared library, failing on undefined symbols. Needs a complete ROCm install (``OFF`` by default).
+*  ``HIPFORT_ROCM_LIB_DIR`` and ``HIPFORT_CUDA_LIB_DIR``: The runtime library directories of the shared-link checks of ``HIPFORT_EXTENDED_TESTS``. By default, ``<ROCM_PATH>/lib`` and the directory found by ``find_package(CUDAToolkit)``.
 
 .. _hipfort-toolchain-files:
 
@@ -81,10 +89,13 @@ toolchain files in ``cmake/toolchains/`` with ``-DCMAKE_TOOLCHAIN_FILE``:
 
 .. code-block:: shell
 
-   cmake -S . -Bbuild -DHIPFORT_BUILD_NVPTX=OFF -DCMAKE_TOOLCHAIN_FILE=cmake/toolchains/amdflang.cmake
+   cmake -S . -B build -DHIPFORT_BUILD_NVPTX=OFF -DCMAKE_TOOLCHAIN_FILE=cmake/toolchains/amdflang.cmake
 
 Each file only sets the Fortran and C compilers, so you can combine it with the
 options above. hipFORT is pure Fortran and needs no C++ compiler.
+
+The files ``amdflang.cmake``, ``gnu.cmake`` and ``cray.cmake`` cover the
+officially supported compilers.
 
 .. _hipfort-cray-example:
 
@@ -175,8 +186,8 @@ Examples and tests
 The programs in the ``f2003`` and ``f2008`` subdirectories of ``test`` are both
 examples and tests. The two sets largely overlap, but some tests exist in only
 one of them. The ``f2008`` tests need a compiler that supports Fortran 2008 or
-newer. The ``f2003`` tests only need Fortran 2003. Both directories have one
-subdirectory per library.
+newer. The ``f2003`` tests only need Fortran 2003. Each directory has one
+subdirectory per library it tests.
 
 The ``f2018`` subdirectory holds an experimental example of the Fortran 2018
 assumed-rank interfaces. CTest only registers it when hipFORT is configured with
@@ -196,7 +207,7 @@ override it.
 
 .. code-block:: shell
 
-   cmake -S. -Bbuild -DCMAKE_INSTALL_PREFIX=/tmp/hipfort -DHIPFORT_BUILD_NVPTX=OFF -DBUILD_TESTING=ON
+   cmake -S . -B build -DCMAKE_INSTALL_PREFIX=/tmp/hipfort -DHIPFORT_BUILD_NVPTX=OFF -DBUILD_TESTING=ON
    cmake --build build
    ctest --test-dir build
 

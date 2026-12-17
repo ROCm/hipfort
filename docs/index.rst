@@ -8,7 +8,7 @@ hipFORT documentation
 *********************
 
 hipFORT provides Fortran interfaces to the HIP runtime and the ROCm libraries.
-The interfaces are standard Fortran modules, open source and portable.
+The interfaces are Fortran modules that call the C APIs through ``bind(c)``.
 
 The source code is at `<https://github.com/ROCm/hipfort>`_.
 
