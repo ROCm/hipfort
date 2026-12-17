@@ -18,9 +18,8 @@ Using RCCL from hipFORT
 The interfaces are in the ``hipfort_rccl`` module. The data types, reduction
 operations and status codes are in ``hipfort_rccl_enums``, and ``ncclUniqueId``
 and ``ncclConfig_t`` in ``hipfort_rccl_types``. The status of each RCCL call is
-checked with ``ncclCheck``. Unlike most pages, this one mixes Fortran 2008 and
-Fortran 2003 programs, from ``test/f2008/rccl`` and ``test/f2003/rccl``.
-:ref:`hipfort-examples` explains how they are built.
+checked with ``ncclCheck``. The programs come from ``test/f2008/rccl`` and
+``test/f2003/rccl``. :ref:`hipfort-examples` explains how they are built.
 
 Structure of an RCCL program
 ============================
@@ -74,19 +73,22 @@ enough.
    :start-at: program rccl_allreduce_single
 
 With MPI, rank 0 calls ``ncclGetUniqueId`` and broadcasts the identifier, 128
-bytes long (``NCCL_UNIQUE_ID_BYTES``), before every rank creates its
-communicator. This excerpt is not part of the test suite.
+bytes long (``NCCL_UNIQUE_ID_BYTES``). Every rank then selects its GPU and
+creates its communicator. This excerpt is not part of the test suite. It assumes
+one rank per GPU, with ``local_rank`` the index of the rank on its node.
 
 .. code-block:: fortran
 
    use mpi_f08
    type(ncclUniqueId) :: id
-   integer :: rank, nranks
+   type(c_ptr) :: comm
+   integer :: rank, nranks, local_rank
 
    call MPI_Comm_rank(MPI_COMM_WORLD, rank)
    call MPI_Comm_size(MPI_COMM_WORLD, nranks)
    if (rank == 0) call ncclCheck(ncclGetUniqueId(id))
    call MPI_Bcast(id, NCCL_UNIQUE_ID_BYTES, MPI_BYTE, 0, MPI_COMM_WORLD)
+   call hipCheck(hipSetDevice(local_rank))
    call ncclCheck(ncclCommInitRank(comm, nranks, id, rank))
 
 ``test/f2003/rccl/rccl_version.f03`` calls ``ncclGetVersion``, and

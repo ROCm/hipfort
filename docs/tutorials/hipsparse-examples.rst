@@ -26,28 +26,29 @@ Conventions
 A handle is created with ``hipsparseCreate`` at the start of each program and
 released with ``hipsparseDestroy`` at the end.
 
-* **Precisions.** Many routines exist in four precisions, ``s`` (real single),
-  ``d`` (real double), ``c`` (complex single) and ``z`` (complex double). The
-  programs shown are in double precision unless noted. The others only differ in
-  the host data type, the precision letter after ``hipsparse`` and, in the
-  generic API, the ``HIP_R_*`` or ``HIP_C_*`` value given to the descriptors.
-* **Sparse formats.** Most programs store the matrix in CSR (compressed sparse
-  row), with a row-pointer array, a column-index array and a values array. A few
-  routines take COO row and column arrays.
-* **Zero-based indices.** The programs use ``HIPSPARSE_INDEX_BASE_ZERO``, like
-  the hipSPARSE C samples. The host arrays are ordinary Fortran arrays that
-  start at 1, but the indices they hold start at 0.
-* **Two APIs.** The generic API (SpMV, SpMM, SDDMM, SpSV, SpSM) takes
-  descriptors for its operands (``hipsparseCreateCsr``,
-  ``hipsparseCreateDnMat``, ``hipsparseCreateDnVec``) and runs in stages. You
-  query the size of a workspace, run the preprocessing or analysis if any, then
-  compute. The older API (``csrsv2``, ``csrilu02``) uses an info handle and a
-  matrix descriptor (``hipsparseCreateMatDescr``). ``gemvi`` only needs a
-  workspace buffer.
-* **Empty workspaces.** When the workspace query of SpMV, SpMM or SDDMM returns
-  0, pass a null pointer as the buffer. hipSPARSE returns
-  ``HIPSPARSE_STATUS_INVALID_VALUE`` if it gets a non-null buffer for an empty
-  workspace. These programs only allocate the buffer when its size is positive.
+Many routines exist in four precisions, ``s`` (real single), ``d`` (real
+double), ``c`` (complex single) and ``z`` (complex double). The programs shown
+are in double precision unless noted. The others only differ in the host data
+type, the precision letter after ``hipsparse`` and, in the generic API, the
+``HIP_R_*`` or ``HIP_C_*`` value given to the descriptors.
+
+Most programs store the matrix in CSR (compressed sparse row), with a
+row-pointer array, a column-index array and a values array. A few routines take
+COO row and column arrays. The programs use ``HIPSPARSE_INDEX_BASE_ZERO``, like
+the hipSPARSE C samples. The host arrays are ordinary Fortran arrays that start
+at 1, but the indices they hold start at 0.
+
+The generic API (SpMV, SpMM, SDDMM, SpSV, SpSM) takes descriptors for its
+operands (``hipsparseCreateCsr``, ``hipsparseCreateDnMat``,
+``hipsparseCreateDnVec``) and runs in stages. You query the size of a
+workspace, run the preprocessing or analysis if any, then compute. The older API
+(``csrsv2``, ``csrilu02``) uses an info handle and a matrix descriptor
+(``hipsparseCreateMatDescr``). ``gemvi`` only needs a workspace buffer.
+
+When the workspace query of SpMV, SpMM or SDDMM returns 0, pass a null pointer
+as the buffer. hipSPARSE returns ``HIPSPARSE_STATUS_INVALID_VALUE`` if it gets a
+non-null buffer for an empty workspace. These programs only allocate the buffer
+when its size is positive.
 
 Sparse matrix-vector and matrix-matrix products
 ===============================================
@@ -81,7 +82,7 @@ step.
    :language: fortran
    :start-at: program hipsparse_pointer_mode
 
-The trap is that the mode stays on the handle. After
+The mode stays set on the handle. After
 ``HIPSPARSE_POINTER_MODE_DEVICE``, every later call with that handle reads its
 scalars at device addresses, and ``c_loc`` of a host variable is taken as one.
 The scalars have to move to the device with the mode.
@@ -134,10 +135,10 @@ the analysis, then solves.
 Sparse matrix-matrix multiplication
 ===================================
 
-``csrgemm`` computes ``C = A*B`` for sparse ``A`` and ``B``. The pattern of
-``C`` is not known in advance, so it takes two passes. The ``nnz`` pass computes
-the number of nonzeros and the row pointers of ``C``, then the second pass fills
-in its column indices and values.
+``csrgemm`` computes ``C = A*B`` for sparse ``A`` and ``B``. As explained on
+the :doc:`rocSPARSE page <rocsparse-examples>`, it takes two passes.
+``hipsparseXcsrgemmNnz`` computes the number of nonzeros and the row pointers of
+``C``, then ``hipsparseDcsrgemm`` fills in its column indices and values.
 
 .. literalinclude:: ../../test/f2008/hipsparse/hipsparse_dcsrgemm.f08
    :language: fortran
@@ -209,9 +210,8 @@ diagonals. The test suite only has it in single precision.
 Sparse vector operations
 ========================
 
-``gthr`` gathers the entries of a dense vector ``y`` at given indices into a
-sparse vector ``x_val``, and ``sctr`` scatters a sparse vector back into a dense
-one.
+``gthr`` and ``sctr`` gather and scatter between a dense and a sparse vector,
+as on the :doc:`rocSPARSE page <rocsparse-examples>`.
 
 .. literalinclude:: ../../test/f2008/hipsparse/hipsparse_dgthr.f08
    :language: fortran

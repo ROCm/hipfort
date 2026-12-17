@@ -7,9 +7,9 @@ rocFFT examples
 ***************
 
 `rocFFT <https://rocm.docs.amd.com/projects/rocFFT/en/latest/>`_ is the fast
-Fourier transform library of ROCm. The programs on this page start with a
-one-dimensional transform and end with callbacks and kernel caching. They also
-introduce the FFT conventions that the hipFFT and hipFFTW pages rely on.
+Fourier transform library of ROCm. The programs on this page cover plans,
+data layouts, work buffers, streams, callbacks and kernel caching. This page
+also explains the FFT conventions that the hipFFT and hipFFTW pages rely on.
 
 hipFFT offers the same transforms through an API that follows cuFFT. See the
 :doc:`hipFFT examples <hipfft-examples>`, or the
@@ -41,7 +41,7 @@ Most programs are Fortran versions of the C++ samples shipped with rocFFT in
    * - ``rocfft_example_set_stream.cpp``
      - `Running on HIP streams`_
    * - ``rocfft_example_callback.cpp``
-     - `Callbacks`_, in part: the sample registers a JIT callback compiled
+     - `Callbacks`_, in part. The sample registers a JIT callback compiled
        from HIP source with hipRTC, which this program does not do.
 
 The others follow the rocFFT how-to guides: `Normalizing with a scale factor`_,
@@ -56,9 +56,9 @@ sample. It splits a two-dimensional transform over two GPUs with
 ``rocfft_plan_description_add_outfield``. The test is skipped when fewer than
 two GPUs are visible.
 
-The MPI transforms have no Fortran program. They need a rocFFT built with MPI
-support, so ``rocfft_plan_description_set_comm`` and the related routines are
-generated and callable, but the test suite does not run them.
+The MPI transforms have no Fortran program. ``rocfft_plan_description_set_comm``
+and the related routines are bound, but they only work with a rocFFT built with
+MPI support, and the test suite does not run them.
 
 Plans and execution
 ===================
@@ -84,8 +84,8 @@ Hermitian symmetric, so only ``N/2 + 1`` complex values are stored. Size the
 complex buffer for that.
 
 The ``lengths`` array given to ``rocfft_plan_create`` starts with the
-fastest-varying dimension. This matches the column-major storage of Fortran: an
-``Nx`` by ``Ny`` transform has ``lengths = [Nx, Ny]``.
+fastest-varying dimension. This matches the column-major storage of Fortran, so
+an ``Nx`` by ``Ny`` transform has ``lengths = [Nx, Ny]``.
 
 ``rocfft_execute`` takes *arrays* of buffer pointers. A Fortran program passes a
 ``type(c_ptr)`` expression such as ``c_loc(dx)``, and the compiler passes its
@@ -233,8 +233,8 @@ Inspecting a plan
 
 ``rocfft_plan_get_print`` prints a summary of a plan to stdout. It shows the
 precision, the transform type, the placement, the array types, and the strides,
-offsets and distances that rocFFT derived from the plan description. This is
-the quickest way to check a data layout. The call writes from C, so flush the
+offsets and distances that rocFFT derived from the plan description. The call
+writes from C, so flush the
 Fortran output unit first to keep the two outputs in order.
 
 .. literalinclude:: ../../test/f2008/rocfft/rocfft_plan_print_z.f08

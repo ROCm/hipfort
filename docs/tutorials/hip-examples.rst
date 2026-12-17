@@ -8,9 +8,8 @@ HIP runtime examples
 
 The `HIP runtime <https://rocm.docs.amd.com/projects/HIP/en/latest/>`_ manages
 devices, memory, streams, events, graphs and kernel launches. The Fortran
-programs below exercise each of these. Unlike most library pages, this one shows
-the Fortran 2003 programs. :ref:`hipfort-examples` explains how the tests are
-built.
+programs below exercise each of these. They are the Fortran 2003 versions.
+:ref:`hipfort-examples` explains how the tests are built.
 
 Using the HIP runtime from hipFORT
 ==================================

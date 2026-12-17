@@ -7,9 +7,9 @@ rocSPARSE examples
 ******************
 
 `rocSPARSE <https://rocm.docs.amd.com/projects/rocSPARSE/en/latest/>`_ is the
-sparse linear algebra library of ROCm. The programs below go from sparse
-matrix-vector products to incomplete factorizations. For the same operations
-through an API that follows cuSPARSE, see the
+sparse linear algebra library of ROCm. The programs below cover its generic
+API, its preconditioners, solvers and format conversions. For the same
+operations through an API that follows cuSPARSE, see the
 :doc:`hipSPARSE examples <hipsparse-examples>`.
 
 Using rocSPARSE from hipFORT
@@ -100,9 +100,8 @@ Sampled dense-dense matrix multiplication
 =========================================
 
 In ``sddmm``, the dense product ``A*B`` is only computed where the sparse ``C``
-has nonzeros, ``C = alpha * (A*B) .* spy(C) + beta*C``. It is the core of
-attention and graph neural network kernels. ``A`` and ``B`` are dense
-descriptors and ``C`` a CSR descriptor.
+has nonzeros, ``C = alpha * (A*B) .* spy(C) + beta*C``. ``A`` and ``B`` are
+dense descriptors and ``C`` a CSR descriptor.
 
 .. literalinclude:: ../../test/f2008/rocsparse/rocsparse_dsddmm.f08
    :language: fortran
@@ -244,7 +243,7 @@ Only its single-precision program is in the test suite.
 
 ``gpsv_interleaved_batch`` solves a batch of pentadiagonal systems stored
 interleaved, so that the GPU reads the independent systems with coalesced
-memory accesses.
+memory accesses. Its only program is in complex double precision.
 
 .. literalinclude:: ../../test/f2008/rocsparse/zgpsv_interleaved_batch.f08
    :language: fortran
