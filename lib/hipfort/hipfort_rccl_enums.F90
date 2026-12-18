@@ -127,6 +127,7 @@ module hipfort_rccl_enums
   integer(c_int), parameter :: RCCL_ALLREDUCE_WITH_BIAS = 1
   integer(c_int), parameter :: RCCL_SUSPEND_RESUME = 1
   integer(c_int), parameter :: NCCL_UNIQUE_ID_BYTES = 128
+  integer(c_int), parameter :: NCCL_CONFIG_UNDEF_INT = -2147483647 - 1
   integer(c_int), parameter :: NCCL_SPLIT_NOCOLOR = -1
   integer(c_int), parameter :: NCCL_API_MAGIC = -889274641  ! 0xcafebeef
   integer(c_int), parameter :: NCCL_WIN_DEFAULT = 0
