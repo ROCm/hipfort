@@ -32,6 +32,10 @@
 ! matrices (lda = 4), and is checked on the host against the known solution X
 ! (2 right-hand sides, ldb = 4).
 ! ipiv lives in device memory, int64 for the _64 routines.
+! Before rocSOLVER 3.39 (ROCm 10.3), SYTRS2, which sytrs uses when
+! nrhs >= ceil(n/2), applies the interchanges of ipiv in the wrong order and
+! gives entry 2 a permuted solution (fixed by ROCm/rocm-libraries#11516): the
+! test stops with 77 there, which CTest reports as skipped.
 !!!!!!!!!!!!!!
 !
 program rocsolver_sytrs_variants
@@ -68,8 +72,18 @@ program rocsolver_sytrs_variants
   integer(c_int64_t), parameter :: pivref(n*nbatch) = [1_c_int64_t, -1_c_int64_t, -1_c_int64_t, &
       1_c_int64_t, 1_c_int64_t, 2_c_int64_t]
   type(c_ptr) :: handle = c_null_ptr
+  character(kind=c_char), target :: vbuf(128)
+  integer :: vmajor, vminor
 
   write(*,"(a)",advance="no") "-- Running test 'rocsolver_sytrs_variants' (Fortran 2003 interfaces) - "
+
+  call rocsolverCheck(rocsolver_get_version_string(c_loc(vbuf), int(size(vbuf), c_size_t)))
+  call version_of(vbuf, vmajor, vminor)
+  if (vmajor < 3 .or. (vmajor == 3 .and. vminor < 39)) then
+     write(*,"(a,i0,a,i0,a)") "SKIPPED (rocSOLVER ", vmajor, ".", vminor, &
+         " predates the SYTRS2 interchange fix of 3.39)"
+     stop 77
+  end if
 
   call rocblasCheck(rocblas_create_handle(handle))
   call run_s()
@@ -82,6 +96,23 @@ program rocsolver_sytrs_variants
   write(*,*) "PASSED!"
 
 contains
+
+  ! Major and minor version from rocSOLVER's version string ("3.39.0.xxxx-...")
+  subroutine version_of(b, major, minor)
+    character(kind=c_char), intent(in) :: b(:)
+    integer, intent(out) :: major, minor
+    character(len=size(b)) :: v
+    integer :: i, d1, d2
+    v = " "
+    do i = 1, size(b)
+      if (b(i) == c_null_char) exit
+      v(i:i) = b(i)
+    end do
+    d1 = index(v, ".")
+    d2 = d1 + index(v(d1+1:), ".")
+    read(v(1:d1-1), *) major
+    read(v(d1+1:d2-1), *) minor
+  end subroutine version_of
 
   subroutine run_s()
     real(c_float), target :: hA(lda,n,nbatch), hAo(lda,n,nbatch)
