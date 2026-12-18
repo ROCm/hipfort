@@ -2319,6 +2319,7 @@ if(BUILD_TESTING)
     hipfort_add_test(hip memory_ops f2003)
     hipfort_add_test(hip device_properties f2003)
     hipfort_add_test(hip error_version f2003)
+    hipfort_add_test(hip types_default f2003)
     # hipblasCheck on a failing status: it must name the status, then stop. The
     # nvptx build reports CUDA statuses, which the HIP names do not describe, so
     # it prints the code alone, and HIPBLAS_STATUS_INVALID_VALUE there carries
@@ -2555,6 +2556,7 @@ if(BUILD_TESTING)
     hipfort_add_test(rccl rccl_comm_single f2003)
     hipfort_add_test(rccl rccl_window_single f2003)
     hipfort_add_test(rccl rccl_param f2003)
+    hipfort_add_test(rccl rccl_config_default f2003)
     # Needs two GPUs, else exits 77 (skipped).
     hipfort_add_test(rccl rccl_allreduce_multi f2003)
     hipfort_add_test(rccl rccl_allreduce_multi f2008)

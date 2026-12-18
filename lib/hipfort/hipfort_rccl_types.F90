@@ -28,80 +28,80 @@ module hipfort_rccl_types
   implicit none
 
   type, bind(c) :: ncclUniqueId
-    character(c_char) :: internal(128) !< Opaque array>
+    character(c_char) :: internal(128) = c_null_char !< Opaque array>
   end type ncclUniqueId
 
   type, bind(c) :: ncclConfig_t
-    integer(c_size_t) :: size !< Should not be touched
-    integer(c_int) :: magic !< Should not be touched
-    integer(c_int) :: version !< Should not be touched
-    integer(c_int) :: blocking !< Whether or not calls should block or not
-    integer(c_int) :: cgaClusterSize !< Cooperative group array cluster size
-    integer(c_int) :: minCTAs !< Minimum number of cooperative thread arrays (blocks)
-    integer(c_int) :: maxCTAs !< Maximum number of cooperative thread arrays (blocks)
-    type(c_ptr) :: netName !< Force NCCL to use a specfic network
-    integer(c_int) :: splitShare !< Allow communicators to share resources
-    integer(c_int) :: trafficClass !< Traffic class
-    type(c_ptr) :: commName !< Name of the communicator
-    integer(c_int) :: collnetEnable !< Check for collnet enablement
-    integer(c_int) :: CTAPolicy !< CTA Policy
-    integer(c_int) :: shrinkShare !< Shrink size
-    integer(c_int) :: nvlsCTAs !< Number of NVLS cooperative thread arrays (blocks)
-    integer(c_int) :: nChannelsPerNetPeer !< Number of channels per NET peer
-    integer(c_int) :: nvlinkCentricSched !< nvlinkCentricSched
-    integer(c_int) :: graphUsageMode !< CUDA Graph usage mode hint
-    integer(c_int) :: numRmaCtx !< Number of RMA contexts
-    integer(c_int) :: maxP2pPeers !< Maximum number of P2P peers
-    integer(c_int) :: graphStreamOrdering !< CUDA Graph stream ordering mode
-    integer(c_int) :: launchOrderImplicit !< Implicit launch order between communicators
-    integer(c_int) :: numRmaSig !< Number of RMA signals
-    integer(c_int) :: rmaEagerInit !< Eagerly initialize RMA resources
-    integer(c_int) :: hostCftMode !< Host collective fault tolerance mode, see ncclHostCftMode_t
-    integer(c_int) :: nvlsHostMode
+    integer(c_size_t) :: size = 120_c_size_t !< Should not be touched
+    integer(c_int) :: magic = -889274641 !< Should not be touched
+    integer(c_int) :: version = 23203 !< Should not be touched
+    integer(c_int) :: blocking = -2147483647 - 1 !< Whether or not calls should block or not
+    integer(c_int) :: cgaClusterSize = -2147483647 - 1 !< Cooperative group array cluster size
+    integer(c_int) :: minCTAs = -2147483647 - 1 !< Minimum number of cooperative thread arrays (blocks)
+    integer(c_int) :: maxCTAs = -2147483647 - 1 !< Maximum number of cooperative thread arrays (blocks)
+    type(c_ptr) :: netName = c_null_ptr !< Force NCCL to use a specfic network
+    integer(c_int) :: splitShare = -2147483647 - 1 !< Allow communicators to share resources
+    integer(c_int) :: trafficClass = -2147483647 - 1 !< Traffic class
+    type(c_ptr) :: commName = c_null_ptr !< Name of the communicator
+    integer(c_int) :: collnetEnable = -2147483647 - 1 !< Check for collnet enablement
+    integer(c_int) :: CTAPolicy = -2147483647 - 1 !< CTA Policy
+    integer(c_int) :: shrinkShare = -2147483647 - 1 !< Shrink size
+    integer(c_int) :: nvlsCTAs = -2147483647 - 1 !< Number of NVLS cooperative thread arrays (blocks)
+    integer(c_int) :: nChannelsPerNetPeer = -2147483647 - 1 !< Number of channels per NET peer
+    integer(c_int) :: nvlinkCentricSched = -2147483647 - 1 !< nvlinkCentricSched
+    integer(c_int) :: graphUsageMode = -2147483647 - 1 !< CUDA Graph usage mode hint
+    integer(c_int) :: numRmaCtx = -2147483647 - 1 !< Number of RMA contexts
+    integer(c_int) :: maxP2pPeers = -2147483647 - 1 !< Maximum number of P2P peers
+    integer(c_int) :: graphStreamOrdering = -2147483647 - 1 !< CUDA Graph stream ordering mode
+    integer(c_int) :: launchOrderImplicit = -2147483647 - 1 !< Implicit launch order between communicators
+    integer(c_int) :: numRmaSig = -2147483647 - 1 !< Number of RMA signals
+    integer(c_int) :: rmaEagerInit = -2147483647 - 1 !< Eagerly initialize RMA resources
+    integer(c_int) :: hostCftMode = -2147483647 - 1 !< Host collective fault tolerance mode, see ncclHostCftMode_t
+    integer(c_int) :: nvlsHostMode = -2147483647 - 1
   end type ncclConfig_t
 
   type, bind(c) :: ncclConfigExt_t
-    type(c_ptr) :: next
-    integer(c_int32_t) :: key(2) !< 8-byte unnamed C struct: keeps the layout exact, fields not individually accessible
-    integer(c_int64_t) :: val(1) !< 8-byte C union: keeps the layout exact, members not individually accessible
+    type(c_ptr) :: next = c_null_ptr
+    integer(c_int32_t) :: key(2) = 0 !< 8-byte unnamed C struct: keeps the layout exact, fields not individually accessible
+    integer(c_int64_t) :: val(1) = 0 !< 8-byte C union: keeps the layout exact, members not individually accessible
   end type ncclConfigExt_t
 
   type, bind(c) :: ncclCollConfig_t
-    integer(c_size_t) :: size
-    integer(c_int) :: magic
-    integer(c_int) :: version
-    type(c_ptr) :: ext
-    integer(c_int) :: minCTAs
-    integer(c_int) :: maxCTAs
-    integer(c_int) :: nvlsCTAs
-    integer(c_int) :: cgaClusterSize
-    type(c_ptr) :: algSelection
-    integer(c_int) :: forceAlgSelection
-    integer(c_int) :: CTAPolicy
-    integer(c_int64_t) :: userProfilerTag
-    type(c_ptr) :: launchCompletionEvent
+    integer(c_size_t) :: size = 72_c_size_t
+    integer(c_int) :: magic = -889274641
+    integer(c_int) :: version = 23203
+    type(c_ptr) :: ext = c_null_ptr
+    integer(c_int) :: minCTAs = -2147483647 - 1
+    integer(c_int) :: maxCTAs = -2147483647 - 1
+    integer(c_int) :: nvlsCTAs = -2147483647 - 1
+    integer(c_int) :: cgaClusterSize = -2147483647 - 1
+    type(c_ptr) :: algSelection = c_null_ptr
+    integer(c_int) :: forceAlgSelection = 1
+    integer(c_int) :: CTAPolicy = -2147483647 - 1
+    integer(c_int64_t) :: userProfilerTag = 0_c_int64_t
+    type(c_ptr) :: launchCompletionEvent = c_null_ptr
   end type ncclCollConfig_t
 
   type, bind(c) :: ncclSimInfo_t
-    integer(c_size_t) :: size
-    integer(c_int) :: magic
-    integer(c_int) :: version
-    real(c_float) :: estimatedTime
+    integer(c_size_t) :: size = 24_c_size_t
+    integer(c_int) :: magic = 1952993923
+    integer(c_int) :: version = 23203
+    real(c_float) :: estimatedTime = -1.0_c_float
   end type ncclSimInfo_t
 
   type, bind(c) :: ncclWaitSignalDesc_t
-    integer(c_int) :: opCnt
-    integer(c_int) :: peer
-    integer(c_int) :: sigIdx
-    integer(c_int) :: ctx
+    integer(c_int) :: opCnt = 0
+    integer(c_int) :: peer = 0
+    integer(c_int) :: sigIdx = 0
+    integer(c_int) :: ctx = 0
   end type ncclWaitSignalDesc_t
 
   type, bind(c) :: ncclEncryptionConfig_t
-    integer(c_size_t) :: size
-    integer(c_int) :: magic
-    integer(c_int) :: version
-    integer(c_int) :: mode
-    type(c_ptr) :: psk
+    integer(c_size_t) :: size = 32_c_size_t
+    integer(c_int) :: magic = -889274641
+    integer(c_int) :: version = 23203
+    integer(c_int) :: mode = 0
+    type(c_ptr) :: psk = c_null_ptr
   end type ncclEncryptionConfig_t
 
 end module hipfort_rccl_types

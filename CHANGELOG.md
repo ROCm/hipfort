@@ -37,6 +37,17 @@
   `hipGraphAddMemFreeNode` and `hipStreamBeginCaptureToGraph` reject, and which
   a debug build of HIP aborts on for a launch with `extra`.
   `hipStreamBeginCaptureToGraph` could not be called before.
+* Every component of the derived types has a default value, what `= {}` gives
+  it in C: zero, `.false.`, `c_null_ptr`, `c_null_funptr` or `c_null_char`. A
+  declared variable no longer holds whatever was in memory, so the reserved
+  fields of the HIP structs (`hipMemPoolProps`, ...) are zero, and the
+  structure constructor can omit components. `ncclConfig_t`,
+  `ncclCollConfig_t`, `ncclSimInfo_t` and `ncclEncryptionConfig_t` default to
+  the values of their `NCCL_*_INITIALIZER` macro, so a declared `ncclConfig_t`
+  can be passed to `ncclCommInitRankConfig` as is. `NCCL_CONFIG_UNDEF_INT` is
+  exported, to reset a field to the library default.
+* The field comments that were too long for their line are written in full
+  above the field.
 
 ## hipfort 0.11.0 for ROCm 10.2.0
 
