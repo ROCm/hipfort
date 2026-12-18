@@ -1938,6 +1938,13 @@ if(BUILD_TESTING)
     hipfort_add_test(rocsolver rocsolver_getrs_variants f2003)
     hipfort_add_test(rocsolver rocsolver_potrs_variants f2003)
     hipfort_add_test(rocsolver rocsolver_sytrs_variants f2003)
+    # Before rocSOLVER 3.39 (ROCm 10.3), sytrs gives a wrong solution on its data
+    # and the test exits with 77
+    foreach(_t hipfort_test_f2003_rocsolver_rocsolver_sytrs_variants hipfort_test_f2003_rocsolver_rocsolver_sytrs_variants_xnack)
+      if(TEST ${_t})
+        set_tests_properties(${_t} PROPERTIES SKIP_RETURN_CODE 77)
+      endif()
+    endforeach()
     hipfort_add_test(rocsolver rocsolver_gesv_variants f2003)
     hipfort_add_test(rocsolver rocsolver_posv_variants f2003)
     hipfort_add_test(rocsolver rocsolver_getri_variants f2003)
