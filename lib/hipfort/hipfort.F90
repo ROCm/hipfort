@@ -463,8 +463,8 @@ module hipfort
   !>
   !>  @returns `hipSuccess`, `hipErrorInvalidDevice`, `hipErrorInvalidValue`
   !>
-  !>  @see `hipGetDevice`, `hipGetDeviceCount`. `hipSetDevice`. `hipGetDeviceProperties`.
-  !>  `hipSetDeviceFlags`. `hipChooseDevice`
+  !>  @see `hipGetDevice`, `hipGetDeviceCount`, `hipSetDevice`, hipGetDeviceProperties,
+  !>  `hipSetDeviceFlags`, hipChooseDevice
   interface hipSetValidDevices
 #ifdef USE_CUDA_NAMES
     function hipSetValidDevices_(device_arr,len) bind(c, name="cudaSetValidDevices")
@@ -599,6 +599,52 @@ module hipfort
     end function
   end interface
 
+  !>  @brief Returns whether the device supports an execution affinity type, and the
+  !>  device's CU-masking granularity.
+  !>
+  !>  For `hipExecAffinityTypeCUCount`, @p pi is always set to 1.
+  !>
+  !>  For `hipExtExecAffinityTypeGranularityCU` and `hipExtExecAffinityTypeGranularityWGP`,
+  !>  @p pi reports the granularity the runtime will actually apply to a CU mask on this
+  !>  device, so exactly one of the two is reported as supported and the other as
+  !>  unsupported. This is an effective runtime property rather than a fixed hardware one:
+  !>  WGP granularity is used on gfx10 through gfx12.4 and is controlled by the
+  !>  GPU_ENABLE_WGP_MODE environment variable, which defaults to 1. Setting
+  !>  GPU_ENABLE_WGP_MODE=0 makes those devices report CU granularity instead. gfx9 and
+  !>  gfx12.5 and later always report CU granularity, regardless of that variable.
+  !>
+  !>  @param [out] pi   Set to 1 if @p type is supported, 0 otherwise.
+  !>  @param [in]  type The `hipExecAffinityType` to query.
+  !>  @param [in]  dev  The device ordinal to query.
+  !>
+  !>  @returns `hipSuccess`, `hipErrorInvalidValue`, `hipErrorInvalidDevice`
+  interface hipDeviceGetExecAffinitySupport
+#ifdef USE_CUDA_NAMES
+    function hipDeviceGetExecAffinitySupport_(pi,myType,dev) &
+        bind(c, name="cuDeviceGetExecAffinitySupport")
+#else
+    function hipDeviceGetExecAffinitySupport_(pi,myType,dev) &
+        bind(c, name="hipDeviceGetExecAffinitySupport")
+#endif
+      import
+      implicit none
+      integer(c_int) :: hipDeviceGetExecAffinitySupport_
+      type(c_ptr),value :: pi
+      integer(c_int),value :: myType
+      integer(c_int),value :: dev
+    end function
+
+#ifdef USE_ASSUMED_RANK
+    module procedure hipDeviceGetExecAffinitySupport_assumed_rank
+#else
+#ifdef USE_ASSUMED_SHAPE
+    module procedure &
+      hipDeviceGetExecAffinitySupport_rank_0,&
+      hipDeviceGetExecAffinitySupport_rank_1
+#endif
+#endif
+  end interface
+
   !>  @brief Returns the default memory pool of the specified device
   !>
   !>  @param [out] mem_pool Default memory pool to return
@@ -729,10 +775,11 @@ module hipfort
   !>
   !>  @param [in] cacheConfig Cache configuration
   !>
-  !>  @returns `hipSuccess`, `hipErrorNotInitialized`, `hipErrorNotSupported`
+  !>  @returns `hipSuccess`, `hipErrorNotInitialized`, `hipErrorInvalidValue`
   !>
-  !>  Note: AMD devices do not support reconfigurable cache. This API is not implemented
-  !>  on AMD platform. If the function is called, it will return hipErrorNotSupported.
+  !>  Note: On AMD devices with a configurable LDS carveout, this is a hint used for kernels without
+  !>  a
+  !>  per-function preference. It is ignored on devices whose carveout is fixed.
   interface hipDeviceSetCacheConfig
 #ifdef USE_CUDA_NAMES
     function hipDeviceSetCacheConfig_(cacheConfig) bind(c, name="cudaDeviceSetCacheConfig")
@@ -750,9 +797,10 @@ module hipfort
   !>
   !>  @param [out] cacheConfig Pointer of cache configuration
   !>
-  !>  @returns `hipSuccess`, `hipErrorNotInitialized`
-  !>  Note: AMD devices do not support reconfigurable cache. This hint is ignored
-  !>  on these architectures.
+  !>  @returns `hipSuccess`, `hipErrorNotInitialized`, `hipErrorInvalidValue`
+  !>  Note: Returns the value set by hipDeviceSetCacheConfig() on AMD devices with a configurable
+  !>  LDS
+  !>  carveout, and hipFuncCachePreferNone on devices whose carveout is fixed.
   interface hipDeviceGetCacheConfig
 #ifdef USE_CUDA_NAMES
     function hipDeviceGetCacheConfig_(cacheConfig) bind(c, name="cudaDeviceGetCacheConfig")
@@ -771,8 +819,9 @@ module hipfort
   !>  @brief Gets resource limits of current device
   !>
   !>  The function queries the size of limit value, as required by the input enum value hipLimit_t,
-  !>  which can be either `hipLimitStackSize`, or `hipLimitMallocHeapSize`. Any other input as
-  !>  default, the function will return `hipErrorUnsupportedLimit`.
+  !>  which can be either `hipLimitStackSize`, `hipLimitMallocHeapSize`, or
+  !>  `hipLimitPersistingL2CacheSize`. Any other input as default, the function will return
+  !>  `hipErrorUnsupportedLimit`.
   !>
   !>  @param [out] pValue Returns the size of the limit in bytes
   !>  @param [in]  limit The limit to query
@@ -805,6 +854,12 @@ module hipfort
   !>
   !>  `hipLimitMallocHeapSize` sets the limit value of the heap used by the malloc()/free()
   !>  calls. For limit size, use the `hipDeviceGetLimit` API.
+  !>
+  !>  `hipLimitPersistingL2CacheSize` sets the persisting L2 cache size in bytes for the current
+  !>  device.
+  !>  The value must not exceed hipDeviceProp_t::persistingL2CacheMaxSize. Applications should
+  !>  verify
+  !>  that persistingL2CacheMaxSize is greater than 0 before using this limit.
   !>
   !>  Any other input as default, the funtion will return hipErrorUnsupportedLimit.
   !>
@@ -1309,6 +1364,52 @@ module hipfort
     end function
   end interface
 
+  !>  @brief Sets the preferred carveout setting for the specific kernel on a device
+  !>
+  !>  On devices that allow setting a L1/shared memory split, this function allows to specify a
+  !>  preference:
+  !>  - hipFuncCachePreferNone no preference for shared memory or L1 (default)
+  !>  - hipFuncCachePreferShared prefer larger shared memory and smaller L1 cache
+  !>  - hipFuncCachePreferL1 prefer larger L1 cache and smaller shared memory
+  !>  - hipFuncCachePreferEqual prefer equal size L1 cache and shared memory
+  !>  This is only a hint and the underlying driver might not honor the setting. Additionally,
+  !>  a call to hipFuncSetCacheConfig(), referring to the same symbol and device, would override the
+  !>  value passed here, regardless of the relative execution order between the calls.
+  !>
+  !>  hipKernelSetAttributeForDevice() can also be used to set a L1/shared memory split preference,
+  !>  in a more fine grained fashion. All AMD devices that support setting the carveout support this
+  !>  function too.
+  !>
+  !>  As not all Nvidia devices allow setting a fine grained (numeric percentage) carveout
+  !>  value, when having a mixture of devices, where some support and others do not support numeric
+  !>  carveouts, hipKernelSetCacheConfig could be use to establish a baseline.
+  !>
+  !>  The call does nothing on devices whose carveout is fixed.
+  !>
+  !>  @param [in] kernel  The kernel whose carveout will be specified
+  !>  @param [in] config  The enumeration specifying the L1/shared memory split
+  !>  @param [in] device  The device where change the carveout for the specific kernel
+  !>
+  !>  @returns `hipErrorInvalidResourceHandle`, `hipErrorInvalidDevice`,
+  !>  `hipErrorInvalidDeviceFunction`,
+  !>  `hipErrorMissingConfiguration`, `hipErrorInvalidValue`
+  !>
+  !>  @see hipKernelSetAttributeForDevice
+  interface hipKernelSetCacheConfig
+#ifdef USE_CUDA_NAMES
+    function hipKernelSetCacheConfig_(kernel,config,device) bind(c, name="cuKernelSetCacheConfig")
+#else
+    function hipKernelSetCacheConfig_(kernel,config,device) bind(c, name="hipKernelSetCacheConfig")
+#endif
+      import
+      implicit none
+      integer(c_int) :: hipKernelSetCacheConfig_
+      type(c_ptr),value :: kernel
+      integer(c_int),value :: config
+      integer(c_int),value :: device
+    end function
+  end interface
+
   !>  @brief Set Cache configuration for a specific function
   !>
   !>  @param [in] func Pointer of the function.
@@ -1746,15 +1847,26 @@ module hipfort
   !>  All future work submitted to @p stream will wait until @p event reports completion before
   !>  beginning execution.
   !>
+  !>  The wait captures the state of @p event at the time of this call. A subsequent
+  !>  hipEventRecord() on the same event does not modify or extend a wait already enqueued:
+  !>  the pending wait still completes when the work of the earlier record completes.
+  !>
+  !>  @p event may have been recorded on a different device than @p stream. The synchronization
+  !>  is enforced on the GPU without blocking the host.
+  !>
+  !>  This function uses standard default stream semantics. When @p stream is the legacy default
+  !>  stream (@p hipStreamLegacy, or NULL when the per-thread default stream is not enabled), the
+  !>  wait is inserted after all prior work on every blocking stream of the same device has been
+  !>  observed, and all subsequent work on those blocking streams waits for the wait to complete.
+  !>  When @p stream is the per-thread default stream (@p hipStreamPerThread, or NULL or
+  !>  @p hipStreamLegacy when the per-thread default stream is enabled), the wait applies only
+  !>  to that per-thread stream. It still synchronizes bidirectionally with the legacy default
+  !>  stream, but does not synchronize with other user-created blocking streams on the device.
+  !>
   !>  Flags include:
   !>    hipEventWaitDefault: Default event creation flag.
   !>    hipEventWaitExternal: Wait is captured in the graph as an external event node when
   !>                            performing stream capture
-  !>
-  !>  This function only waits for commands in the current stream to complete. Notably, this
-  !>  function
-  !>  does not implicitly wait for commands in the default stream to complete, even if the specified
-  !>  stream is created with hipStreamNonBlocking = 0.
   !>
   !>  @see hipStreamCreate, hipStreamCreateWithFlags, hipStreamCreateWithPriority,
   !>  hipStreamSynchronize, hipStreamDestroy
@@ -1799,7 +1911,8 @@ module hipfort
   !>  @brief Queries the Id of a stream.
   !>
   !>  @param[in] stream - Stream to be queried
-  !>  flags - Pointer to an unsigned long long in which the stream's id is returned
+  !>  @param[in,out] streamId - Pointer to an unsigned long long in which the stream's id is
+  !>  returned
   !>  @returns `hipSuccess`, `hipErrorInvalidValue`, `hipErrorInvalidHandle`.
   !>
   !>  @see hipStreamCreateWithFlags, hipStreamGetFlags, hipStreamCreateWithPriority,
@@ -2002,9 +2115,9 @@ module hipfort
   end interface
 
   !> @brief queries stream attribute.
-  !>  @param[in] stream - Stream to geet attributes from
+  !>  @param[in] stream - Stream to get attributes from
   !>  @param[in] attr - Attribute ID for the attribute to query
-  !>  value - Attribute value output
+  !>  @param[out] value_out - Attribute value output
   !>  @returns `hipSuccess`, `hipErrorInvalidValue`, `hipErrorInvalidResourceHandle`
   interface hipStreamGetAttribute
 #ifdef USE_CUDA_NAMES
@@ -2479,12 +2592,15 @@ module hipfort
   !>    hipEventRecordExternal: Event is captured in the graph as an external event node when
   !>                            performing stream capture
   !>
-  !>  If hipEventRecord() has been previously called on this event, then this call will overwrite
-  !>  any
-  !>  existing state in event.
+  !>  This function can be called multiple times on the same event and will overwrite the previously
+  !>  captured state. The event then refers to the new record. Any hipStreamWaitEvent() calls
+  !>  enqueued after this call will wait on the new record. Calls to hipStreamWaitEvent() that were
+  !>  already enqueued before this call are not affected and will complete when the earlier record
+  !>  completes.
   !>
-  !>  If this function is called on an event that is currently being recorded, results are undefined
-  !>  - either outstanding recording may save state into the event, and the order is not guaranteed.
+  !>  If this function is called on an event whose previous record has not yet completed, the new
+  !>  record replaces the previous one. Timing data from hipEventElapsedTime() may be undefined if
+  !>  the previous record has not completed when this function is called.
   !>
   !>  @note: If this function is not called before use hipEventQuery() or hipEventSynchronize(),
   !>  `hipSuccess` is returned, meaning no pending event in the stream.
@@ -2526,13 +2642,15 @@ module hipfort
   !>   @returns `hipSuccess`, `hipErrorNotInitialized`, `hipErrorInvalidValue`,
   !>  `hipErrorLaunchFailure`
   !>
-  !>   Releases memory associated with the event.  If the event is recording but has not completed
-  !>  recording when hipEventDestroy() is called, the function will return immediately and the
-  !>  completion_future resources will be released later, when the hipDevice is synchronized.
+  !>   @p hipEventDestroy returns immediately. An event may be destroyed before it is complete
+  !>  (i.e., before all work preceding the last hipEventRecord() has finished). Associated resources
+  !>  are automatically released asynchronously at completion. Any hipStreamWaitEvent() waits that
+  !>  were already enqueued on other streams or devices before the event is destroyed will still
+  !>  complete correctly when the recorded work finishes; destroying the event does not break or
+  !>  cancel those pending waits.
   !>
   !>  @see hipEventCreate, hipEventCreateWithFlags, hipEventQuery, hipEventSynchronize,
-  !>  hipEventRecord,
-  !>  hipEventElapsedTime
+  !>  hipEventRecord, hipEventElapsedTime
   !>
   !>  @returns `hipSuccess`
   interface hipEventDestroy
@@ -2784,8 +2902,6 @@ module hipfort
   !>
   !>   @returns `hipSuccess`, `hipErrorInvalidDevice`, `hipErrorInvalidValue`
   !>
-  !>   @see
-  !>
   !>   @note  This API is currently not supported on Linux.
   interface hipImportExternalSemaphore
 #ifdef USE_CUDA_NAMES
@@ -2811,8 +2927,6 @@ module hipfort
   !>   @param[in] stream - Stream to enqueue the wait operations in
   !>
   !>   @returns `hipSuccess`, `hipErrorInvalidDevice`, `hipErrorInvalidValue`
-  !>
-  !>   @see
   !>
   !>   @note  This API is currently not supported on Linux.
   interface hipSignalExternalSemaphoresAsync
@@ -2842,8 +2956,6 @@ module hipfort
   !>
   !>   @returns `hipSuccess`, `hipErrorInvalidDevice`, `hipErrorInvalidValue`
   !>
-  !>   @see
-  !>
   !>   @note  This API is currently not supported on Linux.
   interface hipWaitExternalSemaphoresAsync
 #ifdef USE_CUDA_NAMES
@@ -2871,8 +2983,6 @@ module hipfort
   !>
   !>   @returns `hipSuccess`, `hipErrorInvalidDevice`, `hipErrorInvalidValue`
   !>
-  !>   @see
-  !>
   !>   @note  This API is currently not supported on Linux.
   interface hipDestroyExternalSemaphore
 #ifdef USE_CUDA_NAMES
@@ -2893,8 +3003,6 @@ module hipfort
   !>   @param[in] memHandleDesc - Memory import handle descriptor
   !>
   !>   @returns `hipSuccess`, `hipErrorInvalidDevice`, `hipErrorInvalidValue`
-  !>
-  !>   @see
   interface hipImportExternalMemory
 #ifdef USE_CUDA_NAMES
     function hipImportExternalMemory_(extMem_out,memHandleDesc) &
@@ -2918,8 +3026,6 @@ module hipfort
   !>   @param[in] bufferDesc - Buffer descriptor
   !>
   !>   @returns `hipSuccess`, `hipErrorInvalidDevice`, `hipErrorInvalidValue`
-  !>
-  !>   @see
   interface hipExternalMemoryGetMappedBuffer
 #ifdef USE_CUDA_NAMES
     function hipExternalMemoryGetMappedBuffer_(devPtr,extMem,bufferDesc) &
@@ -2942,8 +3048,6 @@ module hipfort
   !>   @param[in] extMem - External memory object to be destroyed
   !>
   !>   @returns `hipSuccess`, `hipErrorInvalidDevice`, `hipErrorInvalidValue`
-  !>
-  !>   @see
   interface hipDestroyExternalMemory
 #ifdef USE_CUDA_NAMES
     function hipDestroyExternalMemory_(extMem) bind(c, name="cudaDestroyExternalMemory")
@@ -3567,8 +3671,6 @@ module hipfort
   !>
   !>  @warning This API is marked as Beta. While this feature is complete, it can
   !>           change and might have outstanding issues.
-  !>
-  !>  @note  This API is implemented on Linux and is under development on Microsoft Windows.
   interface hipMallocAsync
 #ifdef USE_CUDA_NAMES
     function hipMallocAsync_(dev_ptr,mySize,stream) bind(c, name="cudaMallocAsync")
@@ -3605,8 +3707,6 @@ module hipfort
   !>
   !>  @warning This API is marked as Beta. While this feature is complete, it can
   !>           change and might have outstanding issues.
-  !>
-  !>  @note  This API is implemented on Linux and is under development on Microsoft Windows.
   interface hipFreeAsync
 #ifdef USE_CUDA_NAMES
     function hipFreeAsync_(dev_ptr,stream) bind(c, name="cudaFreeAsync")
@@ -3644,8 +3744,6 @@ module hipfort
   !>
   !>  @warning This API is marked as Beta. While this feature is complete, it can
   !>           change and might have outstanding issues.
-  !>
-  !>  @note  This API is implemented on Linux and is under development on Microsoft Windows.
   interface hipMemPoolTrimTo
 #ifdef USE_CUDA_NAMES
     function hipMemPoolTrimTo_(mem_pool,min_bytes_to_hold) bind(c, name="cudaMemPoolTrimTo")
@@ -3697,8 +3795,6 @@ module hipfort
   !>
   !>  @warning This API is marked as Beta. While this feature is complete, it can
   !>           change and might have outstanding issues.
-  !>
-  !>  @note  This API is implemented on Linux and is under development on Microsoft Windows.
   interface hipMemPoolSetAttribute
 #ifdef USE_CUDA_NAMES
     function hipMemPoolSetAttribute_(mem_pool,attr,myValue) bind(c, name="cudaMemPoolSetAttribute")
@@ -3752,8 +3848,6 @@ module hipfort
   !>
   !>  @warning This API is marked as Beta. While this feature is complete, it can
   !>           change and might have outstanding issues.
-  !>
-  !>  @note  This API is implemented on Linux and is under development on Microsoft Windows.
   interface hipMemPoolGetAttribute
 #ifdef USE_CUDA_NAMES
     function hipMemPoolGetAttribute_(mem_pool,attr,myValue) bind(c, name="cudaMemPoolGetAttribute")
@@ -3783,8 +3877,6 @@ module hipfort
   !>
   !>  @warning This API is marked as Beta. While this feature is complete, it can
   !>           change and might have outstanding issues.
-  !>
-  !>  @note  This API is implemented on Linux and is under development on Microsoft Windows.
   interface hipMemPoolSetAccess
 #ifdef USE_CUDA_NAMES
     function hipMemPoolSetAccess_(mem_pool,desc_list,count) bind(c, name="cudaMemPoolSetAccess")
@@ -3815,8 +3907,6 @@ module hipfort
   !>
   !>  @warning This API is marked as Beta. While this feature is complete, it can
   !>           change and might have outstanding issues.
-  !>
-  !>  @note  This API is implemented on Linux and is under development on Microsoft Windows.
   interface hipMemPoolGetAccess
 #ifdef USE_CUDA_NAMES
     function hipMemPoolGetAccess_(flags,mem_pool,location) bind(c, name="cudaMemPoolGetAccess")
@@ -3854,8 +3944,6 @@ module hipfort
   !>
   !>  @warning This API is marked as Beta. While this feature is complete, it can
   !>           change and might have outstanding issues.
-  !>
-  !>  @note  This API is implemented on Linux and is under development on Microsoft Windows.
   interface hipMemPoolCreate
 #ifdef USE_CUDA_NAMES
     function hipMemPoolCreate_(mem_pool,pool_props) bind(c, name="cudaMemPoolCreate")
@@ -3893,8 +3981,6 @@ module hipfort
   !>
   !>  @warning This API is marked as Beta. While this feature is complete, it can
   !>           change and might have outstanding issues.
-  !>
-  !>  @note  This API is implemented on Linux and is under development on Microsoft Windows.
   interface hipMemPoolDestroy
 #ifdef USE_CUDA_NAMES
     function hipMemPoolDestroy_(mem_pool) bind(c, name="cudaMemPoolDestroy")
@@ -3940,8 +4026,6 @@ module hipfort
   !>
   !>  @warning This API is marked as Beta. While this feature is complete, it can
   !>           change and might have outstanding issues.
-  !>
-  !>  @note  This API is implemented on Linux and is under development on Microsoft Windows.
   interface hipMallocFromPoolAsync
 #ifdef USE_CUDA_NAMES
     function hipMallocFromPoolAsync_(dev_ptr,mySize,mem_pool,stream) &
@@ -3982,8 +4066,6 @@ module hipfort
   !>
   !>  @warning This API is marked as Beta. While this feature is complete, it can
   !>           change and might have outstanding issues.
-  !>
-  !>  @note  This API is implemented on Linux and is under development on Microsoft Windows.
   interface hipMemPoolExportToShareableHandle
 #ifdef USE_CUDA_NAMES
     function hipMemPoolExportToShareableHandle_(shared_handle,mem_pool,handle_type,flags) &
@@ -4021,8 +4103,6 @@ module hipfort
   !>
   !>  @warning This API is marked as Beta. While this feature is complete, it can
   !>           change and might have outstanding issues.
-  !>
-  !>  @note  This API is implemented on Linux and is under development on Microsoft Windows.
   interface hipMemPoolImportFromShareableHandle
 #ifdef USE_CUDA_NAMES
     function hipMemPoolImportFromShareableHandle_(mem_pool,shared_handle,handle_type,flags) &
@@ -4057,8 +4137,6 @@ module hipfort
   !>
   !>  @warning This API is marked as Beta. While this feature is complete, it can
   !>           change and might have outstanding issues.
-  !>
-  !>  @note  This API is implemented on Linux and is under development on Microsoft Windows.
   interface hipMemPoolExportPointer
 #ifdef USE_CUDA_NAMES
     function hipMemPoolExportPointer_(export_data,dev_ptr) bind(c, name="cudaMemPoolExportPointer")
@@ -4098,8 +4176,6 @@ module hipfort
   !>
   !>  @warning This API is marked as Beta. While this feature is complete, it can
   !>           change and might have outstanding issues.
-  !>
-  !>  @note  This API is implemented on Linux and is under development on Microsoft Windows.
   interface hipMemPoolImportPointer
 #ifdef USE_CUDA_NAMES
     function hipMemPoolImportPointer_(dev_ptr,mem_pool,export_data) &
@@ -4118,6 +4194,13 @@ module hipfort
   end interface
 
   !>  @brief Sets memory pool for memory location and allocation type.
+  !>  @param [in] location location type to set the memory pool, currently only
+  !>  hipMemLocationTypeDevice is supported
+  !>  @param [in] type allocation type for which to set the default memory pool,
+  !>  currently only hipMemAllocationTypePinned & hipMemAllocationTypeManaged are supported
+  !>  @param [in] pool memory pool to set
+  !>
+  !>  @returns `hipSuccess`, `hipErrorInvalidValue`
   interface hipMemSetMemPool
 #ifdef USE_CUDA_NAMES
     function hipMemSetMemPool_(location,myType,pool) bind(c, name="cudaMemSetMemPool")
@@ -4133,7 +4216,14 @@ module hipfort
     end function
   end interface
 
-  !>  @brief Retrieves memory pool for memory location and allocation type.
+  !>  @brief Retrieves memory pool for a given memory location and allocation type.
+  !>  @param [out] pool returns memory pool to retrieve.
+  !>  @param [in] location location type to get the memory pool, currently only
+  !>  hipMemLocationTypeDevice is supported
+  !>  @param [in] type allocation type for which to get the default memory pool,
+  !>  currently only hipMemAllocationTypePinned & hipMemAllocationTypeManaged are supported
+  !>
+  !>  @returns `hipSuccess`, `hipErrorInvalidValue`
   interface hipMemGetMemPool
 #ifdef USE_CUDA_NAMES
     function hipMemGetMemPool_(pool,location,myType) bind(c, name="cudaMemGetMemPool")
@@ -5747,6 +5837,38 @@ module hipfort
     end function
   end interface
 
+  !>  @brief Gets a HIP array plane from a multiplanar HIP array.
+  !>
+  !>  @note HIP does not implement multiplanar arrays. On AMD devices no array a caller can create
+  !>  has planes, so well-formed calls always report `hipErrorNotSupported`. On NVIDIA devices the
+  !>  call forwards to cuArrayGetPlane, which succeeds for an array created as multiplanar through
+  !>  the CUDA driver API.
+  !>
+  !>  @param[out] pPlaneArray - pointer to the returned HIP array that represents a single format
+  !>  plane of the input HIP array hArray
+  !>  @param[in] hArray - multiplanar HIP array
+  !>  @param[in] planeIdx - index of the array plane
+  !>
+  !>  @returns `hipErrorInvalidValue` if @p pPlaneArray is nullptr, `hipErrorInvalidHandle` if
+  !>  @p hArray is not a valid array. Otherwise `hipErrorNotSupported` on AMD devices, or on NVIDIA
+  !>  devices `hipSuccess` and the requested plane for a multiplanar array.
+  !>
+  !>  @see hipArrayCreate, hipArray3DCreate, hipArrayDestroy
+  interface hipArrayGetPlane
+#ifdef USE_CUDA_NAMES
+    function hipArrayGetPlane_(pPlaneArray,hArray,planeIdx) bind(c, name="cudaArrayGetPlane")
+#else
+    function hipArrayGetPlane_(pPlaneArray,hArray,planeIdx) bind(c, name="hipArrayGetPlane")
+#endif
+      import
+      implicit none
+      integer(c_int) :: hipArrayGetPlane_
+      type(c_ptr) :: pPlaneArray
+      type(c_ptr),value :: hArray
+      integer(c_int),value :: planeIdx
+    end function
+  end interface
+
   !>   @brief Copies memory for 2D arrays.
   !>   @param[in] pCopy - Parameters for the memory copy
   !>   @returns     `hipSuccess`, `hipErrorInvalidValue`, `hipErrorInvalidPitchValue`,
@@ -6262,6 +6384,68 @@ module hipfort
   end interface
 #endif
 
+  !>  @brief Perform Batch of 1D copies with extended operation support.[BETA]
+  !>
+  !>  Extended hipMemcpyBatchAsync. The operation and hints for each copy are selected
+  !>  through attrs[i].flags (hipMemcpyFlags). Not supported during stream capture.
+  !>
+  !>  @param [in] dsts        - Array of destination pointers.
+  !>  @param [in] srcs        - Array of source pointers.
+  !>  @param [in] sizes       - Bytes copied from srcs[i] to dsts[i].
+  !>  @param [in] sizesDst    - Swap entries: bytes copied from dsts[i] to srcs[i],
+  !>                             0 < sizesDst[i] <= sizes[i]. Must be 0 for non-swap entries.
+  !>                             NULL = symmetric.
+  !>  @param [in] waits       - Reserved for future use. Must be NULL.
+  !>  @param [in] signals     - Reserved for future use. Must be NULL.
+  !>  @param [in] count       - Number of copy operations.
+  !>  @param [in] attrs       - Array of hipExtMemcpyAttributes.
+  !>  @param [in] attrsIdxs   - Array mapping attributes to copy index ranges.
+  !>  @param [in] numAttrs    - Number of entries in attrs/attrsIdxs.
+  !>  @param [in] stream      - Stream to execute on.
+  !>
+  !>  @returns `hipSuccess`, `hipErrorInvalidValue`, `hipErrorNotSupported`,
+  !>           `hipErrorInvalidResourceHandle`, `hipErrorStreamCaptureUnsupported`
+  !>
+  !>  @warning This API is marked as Beta. While this feature is complete, it can
+  !>           change and might have outstanding issues.
+#ifndef USE_CUDA_NAMES
+  interface
+    function hipExtMemcpyBatchAsync_(dsts,srcs,sizes,sizesDst,waits,signals,count,attrs,attrsIdxs, &
+        numAttrs,stream) &
+        bind(c, name="hipExtMemcpyBatchAsync")
+      import
+      implicit none
+      integer(c_int) :: hipExtMemcpyBatchAsync_
+      type(c_ptr) :: dsts(*)
+      type(c_ptr) :: srcs(*)
+      type(c_ptr),value :: sizes
+      type(c_ptr),value :: sizesDst
+      type(c_ptr),value :: waits
+      type(c_ptr),value :: signals
+      integer(c_size_t),value :: count
+      type(hipExtMemcpyAttributes) :: attrs(*)
+      type(c_ptr),value :: attrsIdxs
+      integer(c_size_t),value :: numAttrs
+      type(c_ptr),value :: stream
+    end function
+  end interface
+
+  interface hipExtMemcpyBatchAsync
+
+    module procedure hipExtMemcpyBatchAsync_opt
+
+#ifdef USE_ASSUMED_RANK
+    module procedure hipExtMemcpyBatchAsync_assumed_rank
+#else
+#ifdef USE_ASSUMED_SHAPE
+    module procedure &
+      hipExtMemcpyBatchAsync_rank_0,&
+      hipExtMemcpyBatchAsync_rank_1
+#endif
+#endif
+  end interface
+#endif
+
   !>  @brief Perform Batch of 3D copies
   !>
   !>  @param [in] numOps  - Total number of memcpy operations.
@@ -6289,6 +6473,77 @@ module hipfort
     module procedure hipMemcpy3DBatchAsync_typed
   end interface
 #endif
+
+  !>  @brief Performs asynchronous memory copy operation with the specified attributes.
+  !>
+  !>  Performs asynchronous memory copy operation where @p dst and @p src are the destination
+  !>  and source pointers respectively. @p size specifies the number of bytes to copy. @p attr
+  !>  specifies the attributes for the copy and @p stream specifies the stream to enqueue the
+  !>  operation in.
+  !>
+  !>  The @p srcLocHint and @p dstLocHint members of @p attr are ignored when the pointers are not
+  !>  managed memory or memory allocated outside HIP.
+  !>
+  !>  @param [out] dst   - Destination memory address. Must not be NULL.
+  !>  @param [in] src    - Source memory address. Must not be NULL.
+  !>  @param [in] size   - Number of bytes to copy. Must be nonzero.
+  !>  @param [in] attr   - Pointer to hipMemcpyAttributes structure. Must not be NULL.
+  !>  @param [in] stream - Stream for the asynchronous operation
+  !>
+  !>  @returns `hipSuccess`, `hipErrorInvalidValue`, `hipErrorInvalidResourceHandle`,
+  !>  `hipErrorNotSupported`
+  !>
+  !>  @see hipMemcpy, hipMemcpyAsync, hipMemcpyBatchAsync, hipMemcpy3DWithAttributesAsync
+  interface hipMemcpyWithAttributesAsync
+#ifdef USE_CUDA_NAMES
+    function hipMemcpyWithAttributesAsync_(dst,src,mySize,attr,stream) &
+        bind(c, name="cudaMemcpyWithAttributesAsync")
+#else
+    function hipMemcpyWithAttributesAsync_(dst,src,mySize,attr,stream) &
+        bind(c, name="hipMemcpyWithAttributesAsync")
+#endif
+      import
+      implicit none
+      integer(c_int) :: hipMemcpyWithAttributesAsync_
+      type(c_ptr),value :: dst
+      type(c_ptr),value :: src
+      integer(c_size_t),value :: mySize
+      type(hipMemcpyAttributes) :: attr
+      type(c_ptr),value :: stream
+    end function
+  end interface
+
+  !>  @brief Performs 3D memory copy with attributes asynchronously.
+  !>
+  !>  Performs the copy operation specified in @p op. @p flags specifies the flags for the copy
+  !>  and @p stream specifies the stream to enqueue the operation in.
+  !>
+  !>  @param [in] op     - Pointer to hipMemcpy3DBatchOp structure containing copy parameters.
+  !>                       Must not be NULL. The width, height and depth components of
+  !>                       @p op->extent must not be 0.
+  !>  @param [in] flags  - Operation flags. Reserved for future use, must be zero now.
+  !>  @param [in] stream - Stream for asynchronous execution
+  !>
+  !>  @returns `hipSuccess`, `hipErrorInvalidValue`, `hipErrorInvalidResourceHandle`,
+  !>  `hipErrorNotSupported`
+  !>
+  !>  @see hipMemcpy3DBatchAsync, hipMemcpyWithAttributesAsync
+  interface hipMemcpy3DWithAttributesAsync
+#ifdef USE_CUDA_NAMES
+    function hipMemcpy3DWithAttributesAsync_(op,flags,stream) &
+        bind(c, name="cudaMemcpy3DWithAttributesAsync")
+#else
+    function hipMemcpy3DWithAttributesAsync_(op,flags,stream) &
+        bind(c, name="hipMemcpy3DWithAttributesAsync")
+#endif
+      import
+      implicit none
+      integer(c_int) :: hipMemcpy3DWithAttributesAsync_
+      type(hipMemcpy3DBatchOp) :: op
+      integer(c_int64_t),value :: flags
+      type(c_ptr),value :: stream
+    end function
+  end interface
 
   !>  @brief Performs 3D memory copies between devices
   !>  This API is asynchronous with respect to host
@@ -6351,6 +6606,68 @@ module hipfort
       integer(c_int) :: hipMipmappedArrayGetMemoryRequirements_
       type(hipArrayMemoryRequirements) :: memoryRequirements
       type(c_ptr),value :: mipmap
+      integer(c_int),value :: device
+    end function
+  end interface
+#endif
+
+  !>  @brief Returns the layout properties of a sparse HIP array.
+  !>
+  !>  @param [out] sparseProperties - Pointer to hipArraySparseProperties
+  !>  @param [in] array - HIP array to get the sparse properties of
+  !>
+  !>  @returns `hipErrorInvalidValue`, `hipErrorInvalidHandle`, `hipErrorNotSupported`
+  !>
+  !>  @note Sparse HIP arrays are not currently supported on AMD devices;
+  !>  This function always reports `hipErrorNotSupported` for well-formed arguments.
+  interface hipArrayGetSparseProperties
+#ifdef USE_CUDA_NAMES
+    function hipArrayGetSparseProperties_(sparseProperties,array) &
+        bind(c, name="cudaArrayGetSparseProperties")
+#else
+    function hipArrayGetSparseProperties_(sparseProperties,array) &
+        bind(c, name="hipArrayGetSparseProperties")
+#endif
+      import
+      implicit none
+      integer(c_int) :: hipArrayGetSparseProperties_
+      type(hipArraySparseProperties) :: sparseProperties
+      type(c_ptr),value :: array
+    end function
+  end interface
+
+  !>  @brief Returns the memory requirements of a HIP array.
+  !>
+  !>  @param[out] memoryRequirements - Pointer to hipArrayMemoryRequirements
+  !>  @param[in] array - HIP array to get the memory requirements of
+  !>  @param[in] device - Device to get the memory requirements for
+  !>
+  !>  @returns `hipSuccess`, `hipErrorInvalidValue`, `hipErrorInvalidHandle`,
+  !>  `hipErrorInvalidDevice`,
+  !>  `hipErrorNotSupported`
+  !>
+  !>  Returns the memory requirements of a HIP array in memoryRequirements.
+  !>
+  !>  The returned value in hipArrayMemoryRequirements::size represents the total size of the HIP
+  !>  array. The returned value in hipArrayMemoryRequirements::alignment represents the alignment
+  !>  necessary for mapping the HIP array.
+  !>
+  !>  A mipmap level array obtained with hipMipmappedArrayGetLevel or hipGetMipmappedArrayLevel owns
+  !>  no memory of its own, so `hipErrorInvalidValue` is returned for it. Use
+  !>  hipMipmappedArrayGetMemoryRequirements on the mipmapped array it belongs to instead.
+  !>
+  !>  @note Unlike CUDA, HIP has no deferred-mapping array flag, so this query is accepted for any
+  !>  other HIP array. The values describe the memory backing the array on the device it was created
+  !>  on.
+#ifndef USE_CUDA_NAMES
+  interface hipArrayGetMemoryRequirements
+    function hipArrayGetMemoryRequirements_(memoryRequirements,array,device) &
+        bind(c, name="hipArrayGetMemoryRequirements")
+      import
+      implicit none
+      integer(c_int) :: hipArrayGetMemoryRequirements_
+      type(hipArrayMemoryRequirements) :: memoryRequirements
+      type(c_ptr),value :: array
       integer(c_int),value :: device
     end function
   end interface
@@ -6454,7 +6771,7 @@ module hipfort
     end function
   end interface
 
-  !>  @brief Copies memory between two peer accessible devices.
+  !>  @brief Copies memory between two devices.
   !>
   !>  @param [out] dst - Destination device pointer
   !>  @param [in] dstDeviceId - Destination device
@@ -6481,7 +6798,7 @@ module hipfort
     end function
   end interface
 
-  !>  @brief Copies memory between two peer accessible devices asynchronously.
+  !>  @brief Copies memory between two devices asynchronously.
   !>
   !>  @param [out] dst - Destination device pointer
   !>  @param [in] dstDeviceId - Destination device
@@ -6919,10 +7236,12 @@ module hipfort
   !>
   !>  @param [in] ctx Context to destroy
   !>
-  !>  @returns `hipSuccess`, `hipErrorInvalidValue`
+  !>  @returns `hipSuccess`, `hipErrorInvalidValue`, `hipErrorInvalidContext`
   !>
   !>  @see hipCtxCreate, hipCtxGetFlags, hipCtxPopCurrent, hipCtxGetCurrent,hipCtxSetCurrent,
   !>  hipCtxPushCurrent, hipCtxSetCacheConfig, hipCtxSynchronize , hipCtxGetDevice
+  !>  @warning Returns `hipErrorInvalidContext` when the context was not created by a prior
+  !>  hipCtxCreate.
   !>
   !>  @warning This API is deprecated on the AMD platform, only for equivalent cuCtx driver API on
   !>  the
@@ -7897,7 +8216,7 @@ module hipfort
 
   !>  @brief Get the module handle backing a library.
   !>
-  !>  Returns the `hipModule_t` that @p library was loaded into, so a library can be
+  !>  Returns the hipModule_t that @p library was loaded into, so a library can be
   !>  consumed by the module-based APIs
   !>
   !>  @param [out] pMod    Pointer to receive the module handle.
@@ -10991,6 +11310,98 @@ module hipfort
     module procedure hipGraphNodeGetType_typed
   end interface
 
+  !>  @brief Returns the local node ID of a graph node.
+  !>
+  !>  @param [in] node - Node to query.
+  !>  @param [out] nodeId - Returns the node ID.
+  !>  @returns `hipSuccess`, `hipErrorInvalidValue`, `hipErrorNotSupported`
+  !>
+  !>  Returns the node ID of @p node in @p nodeId. The value matches the node ID reported by
+  !>  `hipGraphDebugDotPrint`. The local node ID and graph ID together uniquely identify the node.
+  interface hipGraphNodeGetLocalId
+#ifdef USE_CUDA_NAMES
+    function hipGraphNodeGetLocalId_(node,nodeId) bind(c, name="cudaGraphNodeGetLocalId")
+#else
+    function hipGraphNodeGetLocalId_(node,nodeId) bind(c, name="hipGraphNodeGetLocalId")
+#endif
+      import
+      implicit none
+      integer(c_int) :: hipGraphNodeGetLocalId_
+      type(c_ptr),value :: node
+      type(c_ptr),value :: nodeId
+    end function
+
+    module procedure hipGraphNodeGetLocalId_typed
+  end interface
+
+  !>  @brief Returns an ID used by tools to identify a graph node.
+  !>
+  !>  @param [in] node - Node to query.
+  !>  @param [out] toolsId - Returns the ID used by tools.
+  !>  @returns `hipSuccess`, `hipErrorInvalidValue`, `hipErrorNotSupported`
+  interface hipGraphNodeGetToolsId
+#ifdef USE_CUDA_NAMES
+    function hipGraphNodeGetToolsId_(node,toolsId) bind(c, name="cudaGraphNodeGetToolsId")
+#else
+    function hipGraphNodeGetToolsId_(node,toolsId) bind(c, name="hipGraphNodeGetToolsId")
+#endif
+      import
+      implicit none
+      integer(c_int) :: hipGraphNodeGetToolsId_
+      type(c_ptr),value :: node
+      type(c_ptr),value :: toolsId
+    end function
+
+    module procedure hipGraphNodeGetToolsId_typed
+  end interface
+
+  !>  @brief Returns the ID of a graph.
+  !>
+  !>  @param [in] graph - Graph to query.
+  !>  @param [out] graphId - Returns the graph ID.
+  !>  @returns `hipSuccess`, `hipErrorInvalidValue`, `hipErrorNotSupported`
+  !>
+  !>  Returns the ID of @p graph in @p graphId. The value matches the graph ID reported by
+  !>  `hipGraphDebugDotPrint`.
+  interface hipGraphGetId
+#ifdef USE_CUDA_NAMES
+    function hipGraphGetId_(graph,graphId) bind(c, name="cudaGraphGetId")
+#else
+    function hipGraphGetId_(graph,graphId) bind(c, name="hipGraphGetId")
+#endif
+      import
+      implicit none
+      integer(c_int) :: hipGraphGetId_
+      type(c_ptr),value :: graph
+      type(c_ptr),value :: graphId
+    end function
+
+    module procedure hipGraphGetId_typed
+  end interface
+
+  !>  @brief Returns the ID of an executable graph.
+  !>
+  !>  @param [in] graphExec - Executable graph to query.
+  !>  @param [out] graphId - Returns the executable graph ID.
+  !>  @returns `hipSuccess`, `hipErrorInvalidValue`, `hipErrorNotSupported`
+  !>
+  !>  Returns the ID of @p graphExec in @p graphId.
+  interface hipGraphExecGetId
+#ifdef USE_CUDA_NAMES
+    function hipGraphExecGetId_(graphExec,graphId) bind(c, name="cudaGraphExecGetId")
+#else
+    function hipGraphExecGetId_(graphExec,graphId) bind(c, name="hipGraphExecGetId")
+#endif
+      import
+      implicit none
+      integer(c_int) :: hipGraphExecGetId_
+      type(c_ptr),value :: graphExec
+      type(c_ptr),value :: graphId
+    end function
+
+    module procedure hipGraphExecGetId_typed
+  end interface
+
   !>  @brief Remove a node from the graph.
   !>
   !>  @param [in] node - graph node to remove
@@ -13112,8 +13523,6 @@ module hipfort
   !>  @param [in] devPtr - starting address of the range.
   !>  @param [in] size - size of the range.
   !>  @returns `hipSuccess`, `hipErrorInvalidValue`, `hipErrorNotSupported`
-  !>
-  !>  @note  This API is implemented on Linux and is under development on Microsoft Windows.
   interface hipMemAddressFree
 #ifdef USE_CUDA_NAMES
     function hipMemAddressFree_(devPtr,mySize) bind(c, name="cuMemAddressFree")
@@ -13136,8 +13545,6 @@ module hipfort
   !>  @param [in] addr - requested starting address of the range.
   !>  @param [in] flags - currently unused, must be zero.
   !>  @returns `hipSuccess`, `hipErrorInvalidValue`, `hipErrorNotSupported`
-  !>
-  !>  @note  This API is implemented on Linux and is under development on Microsoft Windows.
   interface hipMemAddressReserve
 #ifdef USE_CUDA_NAMES
     function hipMemAddressReserve_(ptr,mySize,alignment,addr,flags) &
@@ -13172,8 +13579,6 @@ module hipfort
   !>  The prop location type must be specified as `hipMemLocationTypeDevice` or
   !>  `hipMemLocationTypeHost`.
   !>  Any other value results in `hipErrorInvalidValue`.
-  !>
-  !>  @note  This API is implemented on Linux and is under development on Microsoft Windows.
   interface hipMemCreate
 #ifdef USE_CUDA_NAMES
     function hipMemCreate_(handle,mySize,prop,flags) bind(c, name="cuMemCreate")
@@ -13223,8 +13628,6 @@ module hipfort
   !>  @param [in] location - target location.
   !>  @param [in] ptr - address to check the access flags.
   !>  @returns `hipSuccess`, `hipErrorInvalidValue`, `hipErrorNotSupported`
-  !>
-  !>  @note  This API is implemented on Linux and is under development on Microsoft Windows.
   interface hipMemGetAccess
 #ifdef USE_CUDA_NAMES
     function hipMemGetAccess_(flags,location,ptr) bind(c, name="cuMemGetAccess")
@@ -13250,8 +13653,6 @@ module hipfort
   !>  @param [in] prop - location properties.
   !>  @param [in] option - determines which granularity to return.
   !>  @returns `hipSuccess`, `hipErrorInvalidValue`, `hipErrorNotSupported`
-  !>
-  !>  @note  This API is implemented on Linux and is under development on Microsoft Windows.
   interface hipMemGetAllocationGranularity
 #ifdef USE_CUDA_NAMES
     function hipMemGetAllocationGranularity_(granularity,prop,option) &
@@ -13278,8 +13679,6 @@ module hipfort
   !>  @param [out] prop - properties of the given handle.
   !>  @param [in] handle - handle to perform the query on.
   !>  @returns `hipSuccess`, `hipErrorInvalidValue`, `hipErrorNotSupported`
-  !>
-  !>  @note  This API is implemented on Linux and is under development on Microsoft Windows.
   interface hipMemGetAllocationPropertiesFromHandle
 #ifdef USE_CUDA_NAMES
     function hipMemGetAllocationPropertiesFromHandle_(prop,handle) &
@@ -13329,8 +13728,6 @@ module hipfort
   !>  @param [in] handle - memory allocation to be mapped.
   !>  @param [in] flags - currently unused, must be zero.
   !>  @returns `hipSuccess`, `hipErrorInvalidValue`, `hipErrorNotSupported`
-  !>
-  !>  @note  This API is implemented on Linux and is under development on Microsoft Windows.
   interface hipMemMap
 #ifdef USE_CUDA_NAMES
     function hipMemMap_(ptr,mySize,offset,handle,flags) bind(c, name="cuMemMap")
@@ -13374,8 +13771,6 @@ module hipfort
   !>
   !>  @param [in] handle - handle of the memory allocation.
   !>  @returns `hipSuccess`, `hipErrorInvalidValue`, `hipErrorNotSupported`
-  !>
-  !>  @note  This API is implemented on Linux and is under development on Microsoft Windows.
   interface hipMemRelease
 #ifdef USE_CUDA_NAMES
     function hipMemRelease_(handle) bind(c, name="cuMemRelease")
@@ -13394,8 +13789,6 @@ module hipfort
   !>  @param [out] handle - handle representing addr.
   !>  @param [in] addr - address to look up.
   !>  @returns `hipSuccess`, `hipErrorInvalidValue`, `hipErrorNotSupported`
-  !>
-  !>  @note  This API is implemented on Linux and is under development on Microsoft Windows.
   interface hipMemRetainAllocationHandle
 #ifdef USE_CUDA_NAMES
     function hipMemRetainAllocationHandle_(handle,addr) bind(c, name="cuMemRetainAllocationHandle")
@@ -13418,8 +13811,6 @@ module hipfort
   !>  @param [in] desc - array of hipMemAccessDesc.
   !>  @param [in] count - number of hipMemAccessDesc in desc.
   !>  @returns `hipSuccess`, `hipErrorInvalidValue`, `hipErrorNotSupported`
-  !>
-  !>  @note  This API is implemented on Linux and is under development on Microsoft Windows.
   interface hipMemSetAccess
 #ifdef USE_CUDA_NAMES
     function hipMemSetAccess_(ptr,mySize,desc,count) bind(c, name="cuMemSetAccess")
@@ -13441,8 +13832,6 @@ module hipfort
   !>  @param [in] ptr - starting address of the range to unmap.
   !>  @param [in] size - size of the virtual address range.
   !>  @returns `hipSuccess`, `hipErrorInvalidValue`, `hipErrorNotSupported`
-  !>
-  !>  @note  This API is implemented on Linux and is under development on Microsoft Windows.
   interface hipMemUnmap
 #ifdef USE_CUDA_NAMES
     function hipMemUnmap_(ptr,mySize) bind(c, name="cuMemUnmap")
@@ -14826,6 +15215,34 @@ module hipfort
 
 #endif
 #ifndef USE_CUDA_NAMES
+    function hipExtMemcpyBatchAsync_opt(dsts,srcs,sizes,sizesDst,waits,signals,count,attrs, &
+        attrsIdxs,numAttrs,stream)
+      implicit none
+      integer(kind(hipSuccess)) :: hipExtMemcpyBatchAsync_opt
+      type(c_ptr) :: dsts(*)
+      type(c_ptr) :: srcs(*)
+      type(c_ptr) :: sizes
+      type(c_ptr) :: sizesDst
+      type(hipExtMemcpyWait),optional,target :: waits(*)
+      type(hipExtMemcpySignal),optional,target :: signals(*)
+      integer(c_size_t) :: count
+      type(hipExtMemcpyAttributes) :: attrs(*)
+      type(c_ptr) :: attrsIdxs
+      integer(c_size_t) :: numAttrs
+      type(c_ptr), value :: stream
+      type(c_ptr) :: waits__p
+      type(c_ptr) :: signals__p
+      !
+      waits__p = c_null_ptr
+      if (present(waits)) waits__p = c_loc(waits(1))
+      signals__p = c_null_ptr
+      if (present(signals)) signals__p = c_loc(signals(1))
+      hipExtMemcpyBatchAsync_opt = hipExtMemcpyBatchAsync_(dsts,srcs,sizes,sizesDst,waits__p, &
+        signals__p,count,attrs,attrsIdxs,numAttrs,stream)
+    end function
+
+#endif
+#ifndef USE_CUDA_NAMES
     function hipMemcpy3DBatchAsync_typed(numOps,opList,failIdx,flags,stream)
       implicit none
       integer(kind(hipSuccess)) :: hipMemcpy3DBatchAsync_typed
@@ -15997,6 +16414,42 @@ module hipfort
       hipGraphNodeGetType_typed = hipGraphNodeGetType_(node,c_loc(pType))
     end function
 
+    function hipGraphNodeGetLocalId_typed(node,nodeId)
+      implicit none
+      integer(kind(hipSuccess)) :: hipGraphNodeGetLocalId_typed
+      type(c_ptr), value :: node
+      integer(c_int),target :: nodeId
+      !
+      hipGraphNodeGetLocalId_typed = hipGraphNodeGetLocalId_(node,c_loc(nodeId))
+    end function
+
+    function hipGraphNodeGetToolsId_typed(node,toolsId)
+      implicit none
+      integer(kind(hipSuccess)) :: hipGraphNodeGetToolsId_typed
+      type(c_ptr), value :: node
+      integer(c_int64_t),target :: toolsId
+      !
+      hipGraphNodeGetToolsId_typed = hipGraphNodeGetToolsId_(node,c_loc(toolsId))
+    end function
+
+    function hipGraphGetId_typed(graph,graphId)
+      implicit none
+      integer(kind(hipSuccess)) :: hipGraphGetId_typed
+      type(c_ptr), value :: graph
+      integer(c_int),target :: graphId
+      !
+      hipGraphGetId_typed = hipGraphGetId_(graph,c_loc(graphId))
+    end function
+
+    function hipGraphExecGetId_typed(graphExec,graphId)
+      implicit none
+      integer(kind(hipSuccess)) :: hipGraphExecGetId_typed
+      type(c_ptr), value :: graphExec
+      integer(c_int),target :: graphId
+      !
+      hipGraphExecGetId_typed = hipGraphExecGetId_(graphExec,c_loc(graphId))
+    end function
+
 #ifndef USE_CUDA_NAMES
     function hipGraphAddNode_opt(pGraphNode,graph,pDependencies,numDependencies,nodeParams)
       implicit none
@@ -16578,6 +17031,42 @@ module hipfort
     end function
 
 #endif
+#ifdef USE_ASSUMED_RANK
+    function hipDeviceGetExecAffinitySupport_assumed_rank(pi,myType,dev)
+      implicit none
+      integer(kind(hipSuccess)) :: hipDeviceGetExecAffinitySupport_assumed_rank
+      integer(c_int),target,dimension(..) :: pi
+      integer(kind(hipExecAffinityTypeCUCount)) :: myType
+      integer(c_int) :: dev
+      !
+      hipDeviceGetExecAffinitySupport_assumed_rank = hipDeviceGetExecAffinitySupport_(c_loc(pi), &
+        myType,dev)
+    end function
+
+#else
+    function hipDeviceGetExecAffinitySupport_rank_0(pi,myType,dev)
+      implicit none
+      integer(kind(hipSuccess)) :: hipDeviceGetExecAffinitySupport_rank_0
+      integer(c_int),target :: pi
+      integer(kind(hipExecAffinityTypeCUCount)) :: myType
+      integer(c_int) :: dev
+      !
+      hipDeviceGetExecAffinitySupport_rank_0 = hipDeviceGetExecAffinitySupport_(c_loc(pi),myType, &
+        dev)
+    end function
+
+    function hipDeviceGetExecAffinitySupport_rank_1(pi,myType,dev)
+      implicit none
+      integer(kind(hipSuccess)) :: hipDeviceGetExecAffinitySupport_rank_1
+      integer(c_int),target,dimension(:) :: pi
+      integer(kind(hipExecAffinityTypeCUCount)) :: myType
+      integer(c_int) :: dev
+      !
+      hipDeviceGetExecAffinitySupport_rank_1 = hipDeviceGetExecAffinitySupport_(c_loc(pi),myType, &
+        dev)
+    end function
+
+#endif
 #ifndef USE_CUDA_NAMES
 #ifdef USE_ASSUMED_RANK
     function hipExtStreamCreateWithCUMask_assumed_rank(stream,cuMaskSize,cuMask)
@@ -17045,6 +17534,89 @@ module hipfort
       !
       hipMemcpyBatchAsync_rank_1 = hipMemcpyBatchAsync_(dsts,srcs,c_loc(sizes),count,attrs, &
         c_loc(attrsIdxs),numAttrs,c_loc(failIdx),stream)
+    end function
+
+#endif
+#endif
+#ifndef USE_CUDA_NAMES
+#ifdef USE_ASSUMED_RANK
+    function hipExtMemcpyBatchAsync_assumed_rank(dsts,srcs,sizes,sizesDst,waits,signals,count, &
+        attrs,attrsIdxs,numAttrs,stream)
+      implicit none
+      integer(kind(hipSuccess)) :: hipExtMemcpyBatchAsync_assumed_rank
+      type(c_ptr) :: dsts(*)
+      type(c_ptr) :: srcs(*)
+      integer(c_size_t),target,dimension(..) :: sizes
+      integer(c_size_t),target,dimension(..) :: sizesDst
+      type(hipExtMemcpyWait),optional,target :: waits(*)
+      type(hipExtMemcpySignal),optional,target :: signals(*)
+      integer(c_size_t) :: count
+      type(hipExtMemcpyAttributes) :: attrs(*)
+      integer(c_size_t),target,dimension(..) :: attrsIdxs
+      integer(c_size_t) :: numAttrs
+      type(c_ptr), value :: stream
+      type(c_ptr) :: waits__p
+      type(c_ptr) :: signals__p
+      !
+      waits__p = c_null_ptr
+      if (present(waits)) waits__p = c_loc(waits(1))
+      signals__p = c_null_ptr
+      if (present(signals)) signals__p = c_loc(signals(1))
+      hipExtMemcpyBatchAsync_assumed_rank = hipExtMemcpyBatchAsync_(dsts,srcs,c_loc(sizes), &
+        c_loc(sizesDst),waits__p,signals__p,count,attrs,c_loc(attrsIdxs),numAttrs,stream)
+    end function
+
+#else
+    function hipExtMemcpyBatchAsync_rank_0(dsts,srcs,sizes,sizesDst,waits,signals,count,attrs, &
+        attrsIdxs,numAttrs,stream)
+      implicit none
+      integer(kind(hipSuccess)) :: hipExtMemcpyBatchAsync_rank_0
+      type(c_ptr) :: dsts(*)
+      type(c_ptr) :: srcs(*)
+      integer(c_size_t),target :: sizes
+      integer(c_size_t),target :: sizesDst
+      type(hipExtMemcpyWait),optional,target :: waits(*)
+      type(hipExtMemcpySignal),optional,target :: signals(*)
+      integer(c_size_t) :: count
+      type(hipExtMemcpyAttributes) :: attrs(*)
+      integer(c_size_t),target :: attrsIdxs
+      integer(c_size_t) :: numAttrs
+      type(c_ptr), value :: stream
+      type(c_ptr) :: waits__p
+      type(c_ptr) :: signals__p
+      !
+      waits__p = c_null_ptr
+      if (present(waits)) waits__p = c_loc(waits(1))
+      signals__p = c_null_ptr
+      if (present(signals)) signals__p = c_loc(signals(1))
+      hipExtMemcpyBatchAsync_rank_0 = hipExtMemcpyBatchAsync_(dsts,srcs,c_loc(sizes), &
+        c_loc(sizesDst),waits__p,signals__p,count,attrs,c_loc(attrsIdxs),numAttrs,stream)
+    end function
+
+    function hipExtMemcpyBatchAsync_rank_1(dsts,srcs,sizes,sizesDst,waits,signals,count,attrs, &
+        attrsIdxs,numAttrs,stream)
+      implicit none
+      integer(kind(hipSuccess)) :: hipExtMemcpyBatchAsync_rank_1
+      type(c_ptr) :: dsts(*)
+      type(c_ptr) :: srcs(*)
+      integer(c_size_t),target,dimension(:) :: sizes
+      integer(c_size_t),target,dimension(:) :: sizesDst
+      type(hipExtMemcpyWait),optional,target :: waits(*)
+      type(hipExtMemcpySignal),optional,target :: signals(*)
+      integer(c_size_t) :: count
+      type(hipExtMemcpyAttributes) :: attrs(*)
+      integer(c_size_t),target,dimension(:) :: attrsIdxs
+      integer(c_size_t) :: numAttrs
+      type(c_ptr), value :: stream
+      type(c_ptr) :: waits__p
+      type(c_ptr) :: signals__p
+      !
+      waits__p = c_null_ptr
+      if (present(waits)) waits__p = c_loc(waits(1))
+      signals__p = c_null_ptr
+      if (present(signals)) signals__p = c_loc(signals(1))
+      hipExtMemcpyBatchAsync_rank_1 = hipExtMemcpyBatchAsync_(dsts,srcs,c_loc(sizes), &
+        c_loc(sizesDst),waits__p,signals__p,count,attrs,c_loc(attrsIdxs),numAttrs,stream)
     end function
 
 #endif

@@ -197,7 +197,9 @@ module hipfort_types
     integer(c_int) :: memoryClockRate = 0 !< Max global memory clock frequency in khz.
     integer(c_int) :: memoryBusWidth = 0 !< Global memory bus width in bits.
     integer(c_int) :: l2CacheSize = 0 !< L2 cache size.
-    integer(c_int) :: persistingL2CacheMaxSize = 0 !< Device's max L2 persisting lines in bytes
+    !> Maximum L2 cache size in bytes available for persisting accesses. 0 when the device does not support L2 persistence.
+    !> Applications should check this value before calling hipDeviceSetLimit with hipLimitPersistingL2CacheSize.
+    integer(c_int) :: persistingL2CacheMaxSize = 0
     integer(c_int) :: maxThreadsPerMultiProcessor = 0 !< Maximum resident threads per multi-processor.
     integer(c_int) :: streamPrioritiesSupported = 0 !< Device supports stream priority
     integer(c_int) :: globalL1CacheSupported = 0 !< Indicates globals are cached in L1
@@ -464,12 +466,37 @@ module hipfort_types
     integer(c_int) :: id = 0 !< Identifier for the provided location type @p hipMemLocationType
   end type hipMemLocation
 
+  type, bind(c) :: hipExtMemcpyWait
+    type(c_ptr) :: addr = c_null_ptr !< GPU address to poll; NULL iff compareOp is None
+    integer(c_int64_t) :: value = 0 !< Reference value for comparison
+    integer(c_int64_t) :: mask = 0 !< AND mask applied before comparison (0 = full 64-bit word)
+    integer(c_int32_t) :: compareOp = 0 !< Comparison function; see hipExtMemcpyWaitOp
+    integer(c_int32_t) :: reserved0 = 0 !< Reserved; must be 0
+    integer(c_int64_t) :: reserved(4) = 0 !< Reserved; must be 0 (future use)
+  end type hipExtMemcpyWait
+
+  type, bind(c) :: hipExtMemcpySignal
+    type(c_ptr) :: addr = c_null_ptr !< GPU address to signal; NULL iff signalOp is None
+    integer(c_int64_t) :: data = 0 !< Data value for the atomic operation
+    integer(c_int32_t) :: signalOp = 0 !< Atomic operation; see hipExtMemcpySignalOp
+    integer(c_int32_t) :: reserved0 = 0 !< Reserved; must be 0
+    integer(c_int64_t) :: reserved(5) = 0 !< Reserved; must be 0 (future use)
+  end type hipExtMemcpySignal
+
   type, bind(c) :: hipMemcpyAttributes
     integer(c_int) :: srcAccessOrder = 0 !< Source access ordering to be observed for copies with this attribute.
     type(hipMemLocation) :: srcLocHint = hipMemLocation() !< Location hint for src operand.
     type(hipMemLocation) :: dstLocHint = hipMemLocation() !< Location hint for destination operand.
     integer(c_int) :: flags = 0 !< Additional Flags for copies. See hipMemcpyFlags.
   end type hipMemcpyAttributes
+
+  type, bind(c) :: hipExtMemcpyAttributes
+    integer(c_int) :: srcAccessOrder = 0 !< Source access ordering; see hipMemcpySrcAccessOrder.
+    type(hipMemLocation) :: srcLocHint = hipMemLocation() !< Location hint for src operand.
+    type(hipMemLocation) :: dstLocHint = hipMemLocation() !< Location hint for destination operand.
+    integer(c_int) :: flags = 0 !< Op selection and hints; see hipMemcpyFlags.
+    integer(c_int32_t) :: reserved(8) = 0 !< Reserved; must be 0 (future use).
+  end type hipExtMemcpyAttributes
 
   type, bind(c) :: hipOffset3D
     integer(c_size_t) :: x = 0
@@ -984,5 +1011,14 @@ module hipfort_types
     integer(c_size_t) :: alignment = 0
     integer(c_size_t) :: size = 0
   end type hipArrayMemoryRequirements
+
+  type, bind(c) :: hipArraySparseProperties
+    !> 12-byte unnamed C struct: keeps the layout exact, fields not individually accessible
+    integer(c_int32_t) :: tileExtent(3) = 0
+    integer(c_int) :: miptailFirstLevel = 0 !< First mip level at which the mip tail begins
+    integer(c_int64_t) :: miptailSize = 0 !< Total size of the mip tail
+    integer(c_int) :: flags = 0 !< Zero or `hipArraySparsePropertiesSingleMipTail`
+    integer(c_int) :: reserved(4) = 0 !< Reserved for future use, must be zero now
+  end type hipArraySparseProperties
 
 end module hipfort_types
