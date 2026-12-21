@@ -3388,8 +3388,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipMalloc: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipMalloc: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipMalloc: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipMalloc: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipMalloc: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipMalloc_(cptr, size(dsource, kind=c_size_t)*4_c_size_t)
       if (res /= 0) then
@@ -3398,7 +3397,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*4_c_size_t, hipMemcpyDeviceToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):) => tmp
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*4_c_size_t)
       if (res /= 0) then
@@ -3407,7 +3405,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*4_c_size_t, hipMemcpyHostToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):) => tmp
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*4_c_size_t)
       if (res /= 0) then
@@ -3415,7 +3412,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -3428,11 +3424,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -3445,11 +3436,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipMalloc_i4_1_source
 
@@ -3474,8 +3467,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipMalloc: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipMalloc: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipMalloc: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipMalloc: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipMalloc: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipMalloc_(cptr, size(dsource, kind=c_size_t)*4_c_size_t)
       if (res /= 0) then
@@ -3484,7 +3476,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*4_c_size_t, hipMemcpyDeviceToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):,LBOUND(dsource,2):) => tmp
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*4_c_size_t)
       if (res /= 0) then
@@ -3493,7 +3484,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*4_c_size_t, hipMemcpyHostToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):,LBOUND(source,2):) => tmp
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*4_c_size_t)
       if (res /= 0) then
@@ -3501,7 +3491,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):,LBOUND(mold,2):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -3514,11 +3503,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):,lbounds8(2):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -3531,11 +3515,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):,lbounds8(2):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):,lbounds(2):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipMalloc_i4_2_source
 
@@ -3560,8 +3546,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipMalloc: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipMalloc: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipMalloc: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipMalloc: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipMalloc: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipMalloc_(cptr, size(dsource, kind=c_size_t)*4_c_size_t)
       if (res /= 0) then
@@ -3570,7 +3555,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*4_c_size_t, hipMemcpyDeviceToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):,LBOUND(dsource,2):,LBOUND(dsource,3):) => tmp
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*4_c_size_t)
       if (res /= 0) then
@@ -3579,7 +3563,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*4_c_size_t, hipMemcpyHostToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):) => tmp
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*4_c_size_t)
       if (res /= 0) then
@@ -3587,7 +3570,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -3600,11 +3582,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -3617,11 +3594,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):,lbounds(2):,lbounds(3):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipMalloc_i4_3_source
 
@@ -3646,8 +3625,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipMalloc: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipMalloc: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipMalloc: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipMalloc: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipMalloc: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipMalloc_(cptr, size(dsource, kind=c_size_t)*4_c_size_t)
       if (res /= 0) then
@@ -3656,7 +3634,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*4_c_size_t, hipMemcpyDeviceToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):,LBOUND(dsource,2):,LBOUND(dsource,3):,LBOUND(dsource,4):) => tmp
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*4_c_size_t)
       if (res /= 0) then
@@ -3665,7 +3642,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*4_c_size_t, hipMemcpyHostToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):,LBOUND(source,4):) => tmp
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*4_c_size_t)
       if (res /= 0) then
@@ -3673,7 +3649,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -3686,11 +3661,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -3703,11 +3673,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):,lbounds(2):,lbounds(3):,lbounds(4):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipMalloc_i4_4_source
 
@@ -3732,8 +3704,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipMalloc: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipMalloc: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipMalloc: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipMalloc: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipMalloc: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipMalloc_(cptr, size(dsource, kind=c_size_t)*4_c_size_t)
       if (res /= 0) then
@@ -3742,7 +3713,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*4_c_size_t, hipMemcpyDeviceToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):,LBOUND(dsource,2):,LBOUND(dsource,3):,LBOUND(dsource,4):,LBOUND(dsource,5):) => tmp
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*4_c_size_t)
       if (res /= 0) then
@@ -3751,7 +3721,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*4_c_size_t, hipMemcpyHostToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):,LBOUND(source,4):,LBOUND(source,5):) => tmp
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*4_c_size_t)
       if (res /= 0) then
@@ -3759,7 +3728,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):,LBOUND(mold,5):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -3772,11 +3740,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):,lbounds8(5):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -3789,11 +3752,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):,lbounds8(5):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):,lbounds(2):,lbounds(3):,lbounds(4):,lbounds(5):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipMalloc_i4_5_source
 
@@ -3818,8 +3783,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipMalloc: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipMalloc: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipMalloc: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipMalloc: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipMalloc: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipMalloc_(cptr, size(dsource, kind=c_size_t)*4_c_size_t)
       if (res /= 0) then
@@ -3828,12 +3792,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*4_c_size_t, hipMemcpyDeviceToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):,&
-        LBOUND(dsource,2):,&
-        LBOUND(dsource,3):,&
-        LBOUND(dsource,4):,&
-        LBOUND(dsource,5):,&
-        LBOUND(dsource,6):) => tmp
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*4_c_size_t)
       if (res /= 0) then
@@ -3842,7 +3800,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*4_c_size_t, hipMemcpyHostToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):,LBOUND(source,4):,LBOUND(source,5):,LBOUND(source,6):) => tmp
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*4_c_size_t)
       if (res /= 0) then
@@ -3850,7 +3807,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):,LBOUND(mold,5):,LBOUND(mold,6):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -3863,11 +3819,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):,lbounds8(5):,lbounds8(6):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -3880,11 +3831,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):,lbounds8(5):,lbounds8(6):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):,lbounds(2):,lbounds(3):,lbounds(4):,lbounds(5):,lbounds(6):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipMalloc_i4_6_source
 
@@ -3909,8 +3862,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipMalloc: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipMalloc: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipMalloc: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipMalloc: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipMalloc: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipMalloc_(cptr, size(dsource, kind=c_size_t)*4_c_size_t)
       if (res /= 0) then
@@ -3919,13 +3871,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*4_c_size_t, hipMemcpyDeviceToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):,&
-        LBOUND(dsource,2):,&
-        LBOUND(dsource,3):,&
-        LBOUND(dsource,4):,&
-        LBOUND(dsource,5):,&
-        LBOUND(dsource,6):,&
-        LBOUND(dsource,7):) => tmp
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*4_c_size_t)
       if (res /= 0) then
@@ -3934,13 +3879,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*4_c_size_t, hipMemcpyHostToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):,&
-        LBOUND(source,2):,&
-        LBOUND(source,3):,&
-        LBOUND(source,4):,&
-        LBOUND(source,5):,&
-        LBOUND(source,6):,&
-        LBOUND(source,7):) => tmp
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*4_c_size_t)
       if (res /= 0) then
@@ -3948,13 +3886,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):,&
-        LBOUND(mold,2):,&
-        LBOUND(mold,3):,&
-        LBOUND(mold,4):,&
-        LBOUND(mold,5):,&
-        LBOUND(mold,6):,&
-        LBOUND(mold,7):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -3967,11 +3898,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):,lbounds8(5):,lbounds8(6):,lbounds8(7):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -3984,11 +3910,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):,lbounds8(5):,lbounds8(6):,lbounds8(7):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):,lbounds(2):,lbounds(3):,lbounds(4):,lbounds(5):,lbounds(6):,lbounds(7):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipMalloc_i4_7_source
 
@@ -4053,8 +3981,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipMalloc: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipMalloc: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipMalloc: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipMalloc: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipMalloc: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipMalloc_(cptr, size(dsource, kind=c_size_t)*8_c_size_t)
       if (res /= 0) then
@@ -4063,7 +3990,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):) => tmp
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*8_c_size_t)
       if (res /= 0) then
@@ -4072,7 +3998,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):) => tmp
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*8_c_size_t)
       if (res /= 0) then
@@ -4080,7 +4005,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -4093,11 +4017,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -4110,11 +4029,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipMalloc_i8_1_source
 
@@ -4139,8 +4060,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipMalloc: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipMalloc: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipMalloc: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipMalloc: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipMalloc: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipMalloc_(cptr, size(dsource, kind=c_size_t)*8_c_size_t)
       if (res /= 0) then
@@ -4149,7 +4069,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):,LBOUND(dsource,2):) => tmp
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*8_c_size_t)
       if (res /= 0) then
@@ -4158,7 +4077,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):,LBOUND(source,2):) => tmp
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*8_c_size_t)
       if (res /= 0) then
@@ -4166,7 +4084,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):,LBOUND(mold,2):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -4179,11 +4096,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):,lbounds8(2):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -4196,11 +4108,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):,lbounds8(2):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):,lbounds(2):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipMalloc_i8_2_source
 
@@ -4225,8 +4139,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipMalloc: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipMalloc: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipMalloc: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipMalloc: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipMalloc: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipMalloc_(cptr, size(dsource, kind=c_size_t)*8_c_size_t)
       if (res /= 0) then
@@ -4235,7 +4148,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):,LBOUND(dsource,2):,LBOUND(dsource,3):) => tmp
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*8_c_size_t)
       if (res /= 0) then
@@ -4244,7 +4156,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):) => tmp
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*8_c_size_t)
       if (res /= 0) then
@@ -4252,7 +4163,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -4265,11 +4175,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -4282,11 +4187,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):,lbounds(2):,lbounds(3):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipMalloc_i8_3_source
 
@@ -4311,8 +4218,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipMalloc: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipMalloc: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipMalloc: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipMalloc: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipMalloc: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipMalloc_(cptr, size(dsource, kind=c_size_t)*8_c_size_t)
       if (res /= 0) then
@@ -4321,7 +4227,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):,LBOUND(dsource,2):,LBOUND(dsource,3):,LBOUND(dsource,4):) => tmp
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*8_c_size_t)
       if (res /= 0) then
@@ -4330,7 +4235,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):,LBOUND(source,4):) => tmp
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*8_c_size_t)
       if (res /= 0) then
@@ -4338,7 +4242,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -4351,11 +4254,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -4368,11 +4266,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):,lbounds(2):,lbounds(3):,lbounds(4):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipMalloc_i8_4_source
 
@@ -4397,8 +4297,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipMalloc: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipMalloc: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipMalloc: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipMalloc: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipMalloc: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipMalloc_(cptr, size(dsource, kind=c_size_t)*8_c_size_t)
       if (res /= 0) then
@@ -4407,7 +4306,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):,LBOUND(dsource,2):,LBOUND(dsource,3):,LBOUND(dsource,4):,LBOUND(dsource,5):) => tmp
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*8_c_size_t)
       if (res /= 0) then
@@ -4416,7 +4314,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):,LBOUND(source,4):,LBOUND(source,5):) => tmp
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*8_c_size_t)
       if (res /= 0) then
@@ -4424,7 +4321,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):,LBOUND(mold,5):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -4437,11 +4333,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):,lbounds8(5):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -4454,11 +4345,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):,lbounds8(5):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):,lbounds(2):,lbounds(3):,lbounds(4):,lbounds(5):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipMalloc_i8_5_source
 
@@ -4483,8 +4376,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipMalloc: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipMalloc: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipMalloc: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipMalloc: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipMalloc: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipMalloc_(cptr, size(dsource, kind=c_size_t)*8_c_size_t)
       if (res /= 0) then
@@ -4493,12 +4385,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):,&
-        LBOUND(dsource,2):,&
-        LBOUND(dsource,3):,&
-        LBOUND(dsource,4):,&
-        LBOUND(dsource,5):,&
-        LBOUND(dsource,6):) => tmp
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*8_c_size_t)
       if (res /= 0) then
@@ -4507,7 +4393,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):,LBOUND(source,4):,LBOUND(source,5):,LBOUND(source,6):) => tmp
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*8_c_size_t)
       if (res /= 0) then
@@ -4515,7 +4400,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):,LBOUND(mold,5):,LBOUND(mold,6):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -4528,11 +4412,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):,lbounds8(5):,lbounds8(6):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -4545,11 +4424,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):,lbounds8(5):,lbounds8(6):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):,lbounds(2):,lbounds(3):,lbounds(4):,lbounds(5):,lbounds(6):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipMalloc_i8_6_source
 
@@ -4574,8 +4455,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipMalloc: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipMalloc: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipMalloc: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipMalloc: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipMalloc: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipMalloc_(cptr, size(dsource, kind=c_size_t)*8_c_size_t)
       if (res /= 0) then
@@ -4584,13 +4464,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):,&
-        LBOUND(dsource,2):,&
-        LBOUND(dsource,3):,&
-        LBOUND(dsource,4):,&
-        LBOUND(dsource,5):,&
-        LBOUND(dsource,6):,&
-        LBOUND(dsource,7):) => tmp
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*8_c_size_t)
       if (res /= 0) then
@@ -4599,13 +4472,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):,&
-        LBOUND(source,2):,&
-        LBOUND(source,3):,&
-        LBOUND(source,4):,&
-        LBOUND(source,5):,&
-        LBOUND(source,6):,&
-        LBOUND(source,7):) => tmp
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*8_c_size_t)
       if (res /= 0) then
@@ -4613,13 +4479,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):,&
-        LBOUND(mold,2):,&
-        LBOUND(mold,3):,&
-        LBOUND(mold,4):,&
-        LBOUND(mold,5):,&
-        LBOUND(mold,6):,&
-        LBOUND(mold,7):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -4632,11 +4491,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):,lbounds8(5):,lbounds8(6):,lbounds8(7):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -4649,11 +4503,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):,lbounds8(5):,lbounds8(6):,lbounds8(7):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):,lbounds(2):,lbounds(3):,lbounds(4):,lbounds(5):,lbounds(6):,lbounds(7):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipMalloc_i8_7_source
 
@@ -4718,8 +4574,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipMalloc: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipMalloc: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipMalloc: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipMalloc: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipMalloc: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipMalloc_(cptr, size(dsource, kind=c_size_t)*4_c_size_t)
       if (res /= 0) then
@@ -4728,7 +4583,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*4_c_size_t, hipMemcpyDeviceToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):) => tmp
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*4_c_size_t)
       if (res /= 0) then
@@ -4737,7 +4591,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*4_c_size_t, hipMemcpyHostToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):) => tmp
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*4_c_size_t)
       if (res /= 0) then
@@ -4745,7 +4598,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -4758,11 +4610,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -4775,11 +4622,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipMalloc_r4_1_source
 
@@ -4804,8 +4653,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipMalloc: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipMalloc: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipMalloc: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipMalloc: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipMalloc: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipMalloc_(cptr, size(dsource, kind=c_size_t)*4_c_size_t)
       if (res /= 0) then
@@ -4814,7 +4662,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*4_c_size_t, hipMemcpyDeviceToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):,LBOUND(dsource,2):) => tmp
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*4_c_size_t)
       if (res /= 0) then
@@ -4823,7 +4670,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*4_c_size_t, hipMemcpyHostToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):,LBOUND(source,2):) => tmp
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*4_c_size_t)
       if (res /= 0) then
@@ -4831,7 +4677,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):,LBOUND(mold,2):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -4844,11 +4689,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):,lbounds8(2):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -4861,11 +4701,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):,lbounds8(2):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):,lbounds(2):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipMalloc_r4_2_source
 
@@ -4890,8 +4732,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipMalloc: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipMalloc: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipMalloc: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipMalloc: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipMalloc: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipMalloc_(cptr, size(dsource, kind=c_size_t)*4_c_size_t)
       if (res /= 0) then
@@ -4900,7 +4741,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*4_c_size_t, hipMemcpyDeviceToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):,LBOUND(dsource,2):,LBOUND(dsource,3):) => tmp
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*4_c_size_t)
       if (res /= 0) then
@@ -4909,7 +4749,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*4_c_size_t, hipMemcpyHostToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):) => tmp
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*4_c_size_t)
       if (res /= 0) then
@@ -4917,7 +4756,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -4930,11 +4768,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -4947,11 +4780,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):,lbounds(2):,lbounds(3):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipMalloc_r4_3_source
 
@@ -4976,8 +4811,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipMalloc: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipMalloc: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipMalloc: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipMalloc: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipMalloc: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipMalloc_(cptr, size(dsource, kind=c_size_t)*4_c_size_t)
       if (res /= 0) then
@@ -4986,7 +4820,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*4_c_size_t, hipMemcpyDeviceToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):,LBOUND(dsource,2):,LBOUND(dsource,3):,LBOUND(dsource,4):) => tmp
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*4_c_size_t)
       if (res /= 0) then
@@ -4995,7 +4828,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*4_c_size_t, hipMemcpyHostToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):,LBOUND(source,4):) => tmp
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*4_c_size_t)
       if (res /= 0) then
@@ -5003,7 +4835,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -5016,11 +4847,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -5033,11 +4859,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):,lbounds(2):,lbounds(3):,lbounds(4):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipMalloc_r4_4_source
 
@@ -5062,8 +4890,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipMalloc: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipMalloc: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipMalloc: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipMalloc: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipMalloc: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipMalloc_(cptr, size(dsource, kind=c_size_t)*4_c_size_t)
       if (res /= 0) then
@@ -5072,7 +4899,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*4_c_size_t, hipMemcpyDeviceToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):,LBOUND(dsource,2):,LBOUND(dsource,3):,LBOUND(dsource,4):,LBOUND(dsource,5):) => tmp
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*4_c_size_t)
       if (res /= 0) then
@@ -5081,7 +4907,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*4_c_size_t, hipMemcpyHostToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):,LBOUND(source,4):,LBOUND(source,5):) => tmp
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*4_c_size_t)
       if (res /= 0) then
@@ -5089,7 +4914,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):,LBOUND(mold,5):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -5102,11 +4926,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):,lbounds8(5):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -5119,11 +4938,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):,lbounds8(5):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):,lbounds(2):,lbounds(3):,lbounds(4):,lbounds(5):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipMalloc_r4_5_source
 
@@ -5148,8 +4969,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipMalloc: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipMalloc: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipMalloc: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipMalloc: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipMalloc: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipMalloc_(cptr, size(dsource, kind=c_size_t)*4_c_size_t)
       if (res /= 0) then
@@ -5158,12 +4978,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*4_c_size_t, hipMemcpyDeviceToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):,&
-        LBOUND(dsource,2):,&
-        LBOUND(dsource,3):,&
-        LBOUND(dsource,4):,&
-        LBOUND(dsource,5):,&
-        LBOUND(dsource,6):) => tmp
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*4_c_size_t)
       if (res /= 0) then
@@ -5172,7 +4986,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*4_c_size_t, hipMemcpyHostToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):,LBOUND(source,4):,LBOUND(source,5):,LBOUND(source,6):) => tmp
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*4_c_size_t)
       if (res /= 0) then
@@ -5180,7 +4993,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):,LBOUND(mold,5):,LBOUND(mold,6):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -5193,11 +5005,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):,lbounds8(5):,lbounds8(6):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -5210,11 +5017,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):,lbounds8(5):,lbounds8(6):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):,lbounds(2):,lbounds(3):,lbounds(4):,lbounds(5):,lbounds(6):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipMalloc_r4_6_source
 
@@ -5239,8 +5048,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipMalloc: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipMalloc: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipMalloc: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipMalloc: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipMalloc: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipMalloc_(cptr, size(dsource, kind=c_size_t)*4_c_size_t)
       if (res /= 0) then
@@ -5249,13 +5057,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*4_c_size_t, hipMemcpyDeviceToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):,&
-        LBOUND(dsource,2):,&
-        LBOUND(dsource,3):,&
-        LBOUND(dsource,4):,&
-        LBOUND(dsource,5):,&
-        LBOUND(dsource,6):,&
-        LBOUND(dsource,7):) => tmp
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*4_c_size_t)
       if (res /= 0) then
@@ -5264,13 +5065,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*4_c_size_t, hipMemcpyHostToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):,&
-        LBOUND(source,2):,&
-        LBOUND(source,3):,&
-        LBOUND(source,4):,&
-        LBOUND(source,5):,&
-        LBOUND(source,6):,&
-        LBOUND(source,7):) => tmp
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*4_c_size_t)
       if (res /= 0) then
@@ -5278,13 +5072,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):,&
-        LBOUND(mold,2):,&
-        LBOUND(mold,3):,&
-        LBOUND(mold,4):,&
-        LBOUND(mold,5):,&
-        LBOUND(mold,6):,&
-        LBOUND(mold,7):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -5297,11 +5084,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):,lbounds8(5):,lbounds8(6):,lbounds8(7):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -5314,11 +5096,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):,lbounds8(5):,lbounds8(6):,lbounds8(7):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):,lbounds(2):,lbounds(3):,lbounds(4):,lbounds(5):,lbounds(6):,lbounds(7):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipMalloc_r4_7_source
 
@@ -5383,8 +5167,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipMalloc: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipMalloc: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipMalloc: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipMalloc: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipMalloc: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipMalloc_(cptr, size(dsource, kind=c_size_t)*8_c_size_t)
       if (res /= 0) then
@@ -5393,7 +5176,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):) => tmp
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*8_c_size_t)
       if (res /= 0) then
@@ -5402,7 +5184,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):) => tmp
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*8_c_size_t)
       if (res /= 0) then
@@ -5410,7 +5191,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -5423,11 +5203,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -5440,11 +5215,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipMalloc_r8_1_source
 
@@ -5469,8 +5246,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipMalloc: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipMalloc: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipMalloc: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipMalloc: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipMalloc: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipMalloc_(cptr, size(dsource, kind=c_size_t)*8_c_size_t)
       if (res /= 0) then
@@ -5479,7 +5255,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):,LBOUND(dsource,2):) => tmp
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*8_c_size_t)
       if (res /= 0) then
@@ -5488,7 +5263,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):,LBOUND(source,2):) => tmp
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*8_c_size_t)
       if (res /= 0) then
@@ -5496,7 +5270,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):,LBOUND(mold,2):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -5509,11 +5282,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):,lbounds8(2):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -5526,11 +5294,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):,lbounds8(2):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):,lbounds(2):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipMalloc_r8_2_source
 
@@ -5555,8 +5325,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipMalloc: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipMalloc: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipMalloc: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipMalloc: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipMalloc: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipMalloc_(cptr, size(dsource, kind=c_size_t)*8_c_size_t)
       if (res /= 0) then
@@ -5565,7 +5334,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):,LBOUND(dsource,2):,LBOUND(dsource,3):) => tmp
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*8_c_size_t)
       if (res /= 0) then
@@ -5574,7 +5342,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):) => tmp
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*8_c_size_t)
       if (res /= 0) then
@@ -5582,7 +5349,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -5595,11 +5361,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -5612,11 +5373,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):,lbounds(2):,lbounds(3):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipMalloc_r8_3_source
 
@@ -5641,8 +5404,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipMalloc: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipMalloc: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipMalloc: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipMalloc: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipMalloc: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipMalloc_(cptr, size(dsource, kind=c_size_t)*8_c_size_t)
       if (res /= 0) then
@@ -5651,7 +5413,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):,LBOUND(dsource,2):,LBOUND(dsource,3):,LBOUND(dsource,4):) => tmp
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*8_c_size_t)
       if (res /= 0) then
@@ -5660,7 +5421,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):,LBOUND(source,4):) => tmp
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*8_c_size_t)
       if (res /= 0) then
@@ -5668,7 +5428,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -5681,11 +5440,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -5698,11 +5452,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):,lbounds(2):,lbounds(3):,lbounds(4):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipMalloc_r8_4_source
 
@@ -5727,8 +5483,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipMalloc: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipMalloc: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipMalloc: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipMalloc: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipMalloc: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipMalloc_(cptr, size(dsource, kind=c_size_t)*8_c_size_t)
       if (res /= 0) then
@@ -5737,7 +5492,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):,LBOUND(dsource,2):,LBOUND(dsource,3):,LBOUND(dsource,4):,LBOUND(dsource,5):) => tmp
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*8_c_size_t)
       if (res /= 0) then
@@ -5746,7 +5500,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):,LBOUND(source,4):,LBOUND(source,5):) => tmp
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*8_c_size_t)
       if (res /= 0) then
@@ -5754,7 +5507,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):,LBOUND(mold,5):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -5767,11 +5519,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):,lbounds8(5):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -5784,11 +5531,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):,lbounds8(5):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):,lbounds(2):,lbounds(3):,lbounds(4):,lbounds(5):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipMalloc_r8_5_source
 
@@ -5813,8 +5562,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipMalloc: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipMalloc: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipMalloc: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipMalloc: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipMalloc: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipMalloc_(cptr, size(dsource, kind=c_size_t)*8_c_size_t)
       if (res /= 0) then
@@ -5823,12 +5571,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):,&
-        LBOUND(dsource,2):,&
-        LBOUND(dsource,3):,&
-        LBOUND(dsource,4):,&
-        LBOUND(dsource,5):,&
-        LBOUND(dsource,6):) => tmp
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*8_c_size_t)
       if (res /= 0) then
@@ -5837,7 +5579,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):,LBOUND(source,4):,LBOUND(source,5):,LBOUND(source,6):) => tmp
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*8_c_size_t)
       if (res /= 0) then
@@ -5845,7 +5586,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):,LBOUND(mold,5):,LBOUND(mold,6):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -5858,11 +5598,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):,lbounds8(5):,lbounds8(6):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -5875,11 +5610,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):,lbounds8(5):,lbounds8(6):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):,lbounds(2):,lbounds(3):,lbounds(4):,lbounds(5):,lbounds(6):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipMalloc_r8_6_source
 
@@ -5904,8 +5641,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipMalloc: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipMalloc: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipMalloc: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipMalloc: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipMalloc: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipMalloc_(cptr, size(dsource, kind=c_size_t)*8_c_size_t)
       if (res /= 0) then
@@ -5914,13 +5650,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):,&
-        LBOUND(dsource,2):,&
-        LBOUND(dsource,3):,&
-        LBOUND(dsource,4):,&
-        LBOUND(dsource,5):,&
-        LBOUND(dsource,6):,&
-        LBOUND(dsource,7):) => tmp
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*8_c_size_t)
       if (res /= 0) then
@@ -5929,13 +5658,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):,&
-        LBOUND(source,2):,&
-        LBOUND(source,3):,&
-        LBOUND(source,4):,&
-        LBOUND(source,5):,&
-        LBOUND(source,6):,&
-        LBOUND(source,7):) => tmp
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*8_c_size_t)
       if (res /= 0) then
@@ -5943,13 +5665,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):,&
-        LBOUND(mold,2):,&
-        LBOUND(mold,3):,&
-        LBOUND(mold,4):,&
-        LBOUND(mold,5):,&
-        LBOUND(mold,6):,&
-        LBOUND(mold,7):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -5962,11 +5677,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):,lbounds8(5):,lbounds8(6):,lbounds8(7):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -5979,11 +5689,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):,lbounds8(5):,lbounds8(6):,lbounds8(7):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):,lbounds(2):,lbounds(3):,lbounds(4):,lbounds(5):,lbounds(6):,lbounds(7):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipMalloc_r8_7_source
 
@@ -6048,8 +5760,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipMalloc: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipMalloc: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipMalloc: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipMalloc: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipMalloc: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipMalloc_(cptr, size(dsource, kind=c_size_t)*8_c_size_t)
       if (res /= 0) then
@@ -6058,7 +5769,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):) => tmp
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*8_c_size_t)
       if (res /= 0) then
@@ -6067,7 +5777,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):) => tmp
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*8_c_size_t)
       if (res /= 0) then
@@ -6075,7 +5784,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -6088,11 +5796,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -6105,11 +5808,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipMalloc_c4_1_source
 
@@ -6134,8 +5839,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipMalloc: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipMalloc: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipMalloc: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipMalloc: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipMalloc: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipMalloc_(cptr, size(dsource, kind=c_size_t)*8_c_size_t)
       if (res /= 0) then
@@ -6144,7 +5848,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):,LBOUND(dsource,2):) => tmp
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*8_c_size_t)
       if (res /= 0) then
@@ -6153,7 +5856,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):,LBOUND(source,2):) => tmp
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*8_c_size_t)
       if (res /= 0) then
@@ -6161,7 +5863,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):,LBOUND(mold,2):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -6174,11 +5875,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):,lbounds8(2):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -6191,11 +5887,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):,lbounds8(2):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):,lbounds(2):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipMalloc_c4_2_source
 
@@ -6220,8 +5918,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipMalloc: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipMalloc: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipMalloc: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipMalloc: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipMalloc: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipMalloc_(cptr, size(dsource, kind=c_size_t)*8_c_size_t)
       if (res /= 0) then
@@ -6230,7 +5927,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):,LBOUND(dsource,2):,LBOUND(dsource,3):) => tmp
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*8_c_size_t)
       if (res /= 0) then
@@ -6239,7 +5935,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):) => tmp
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*8_c_size_t)
       if (res /= 0) then
@@ -6247,7 +5942,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -6260,11 +5954,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -6277,11 +5966,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):,lbounds(2):,lbounds(3):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipMalloc_c4_3_source
 
@@ -6306,8 +5997,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipMalloc: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipMalloc: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipMalloc: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipMalloc: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipMalloc: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipMalloc_(cptr, size(dsource, kind=c_size_t)*8_c_size_t)
       if (res /= 0) then
@@ -6316,7 +6006,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):,LBOUND(dsource,2):,LBOUND(dsource,3):,LBOUND(dsource,4):) => tmp
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*8_c_size_t)
       if (res /= 0) then
@@ -6325,7 +6014,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):,LBOUND(source,4):) => tmp
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*8_c_size_t)
       if (res /= 0) then
@@ -6333,7 +6021,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -6346,11 +6033,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -6363,11 +6045,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):,lbounds(2):,lbounds(3):,lbounds(4):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipMalloc_c4_4_source
 
@@ -6392,8 +6076,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipMalloc: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipMalloc: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipMalloc: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipMalloc: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipMalloc: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipMalloc_(cptr, size(dsource, kind=c_size_t)*8_c_size_t)
       if (res /= 0) then
@@ -6402,7 +6085,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):,LBOUND(dsource,2):,LBOUND(dsource,3):,LBOUND(dsource,4):,LBOUND(dsource,5):) => tmp
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*8_c_size_t)
       if (res /= 0) then
@@ -6411,7 +6093,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):,LBOUND(source,4):,LBOUND(source,5):) => tmp
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*8_c_size_t)
       if (res /= 0) then
@@ -6419,7 +6100,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):,LBOUND(mold,5):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -6432,11 +6112,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):,lbounds8(5):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -6449,11 +6124,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):,lbounds8(5):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):,lbounds(2):,lbounds(3):,lbounds(4):,lbounds(5):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipMalloc_c4_5_source
 
@@ -6478,8 +6155,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipMalloc: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipMalloc: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipMalloc: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipMalloc: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipMalloc: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipMalloc_(cptr, size(dsource, kind=c_size_t)*8_c_size_t)
       if (res /= 0) then
@@ -6488,12 +6164,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):,&
-        LBOUND(dsource,2):,&
-        LBOUND(dsource,3):,&
-        LBOUND(dsource,4):,&
-        LBOUND(dsource,5):,&
-        LBOUND(dsource,6):) => tmp
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*8_c_size_t)
       if (res /= 0) then
@@ -6502,7 +6172,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):,LBOUND(source,4):,LBOUND(source,5):,LBOUND(source,6):) => tmp
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*8_c_size_t)
       if (res /= 0) then
@@ -6510,7 +6179,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):,LBOUND(mold,5):,LBOUND(mold,6):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -6523,11 +6191,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):,lbounds8(5):,lbounds8(6):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -6540,11 +6203,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):,lbounds8(5):,lbounds8(6):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):,lbounds(2):,lbounds(3):,lbounds(4):,lbounds(5):,lbounds(6):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipMalloc_c4_6_source
 
@@ -6569,8 +6234,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipMalloc: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipMalloc: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipMalloc: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipMalloc: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipMalloc: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipMalloc_(cptr, size(dsource, kind=c_size_t)*8_c_size_t)
       if (res /= 0) then
@@ -6579,13 +6243,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):,&
-        LBOUND(dsource,2):,&
-        LBOUND(dsource,3):,&
-        LBOUND(dsource,4):,&
-        LBOUND(dsource,5):,&
-        LBOUND(dsource,6):,&
-        LBOUND(dsource,7):) => tmp
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*8_c_size_t)
       if (res /= 0) then
@@ -6594,13 +6251,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):,&
-        LBOUND(source,2):,&
-        LBOUND(source,3):,&
-        LBOUND(source,4):,&
-        LBOUND(source,5):,&
-        LBOUND(source,6):,&
-        LBOUND(source,7):) => tmp
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*8_c_size_t)
       if (res /= 0) then
@@ -6608,13 +6258,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):,&
-        LBOUND(mold,2):,&
-        LBOUND(mold,3):,&
-        LBOUND(mold,4):,&
-        LBOUND(mold,5):,&
-        LBOUND(mold,6):,&
-        LBOUND(mold,7):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -6627,11 +6270,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):,lbounds8(5):,lbounds8(6):,lbounds8(7):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -6644,11 +6282,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):,lbounds8(5):,lbounds8(6):,lbounds8(7):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):,lbounds(2):,lbounds(3):,lbounds(4):,lbounds(5):,lbounds(6):,lbounds(7):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipMalloc_c4_7_source
 
@@ -6713,8 +6353,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipMalloc: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipMalloc: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipMalloc: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipMalloc: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipMalloc: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipMalloc_(cptr, size(dsource, kind=c_size_t)*16_c_size_t)
       if (res /= 0) then
@@ -6723,7 +6362,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*16_c_size_t, hipMemcpyDeviceToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):) => tmp
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*16_c_size_t)
       if (res /= 0) then
@@ -6732,7 +6370,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*16_c_size_t, hipMemcpyHostToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):) => tmp
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*16_c_size_t)
       if (res /= 0) then
@@ -6740,7 +6377,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -6753,11 +6389,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -6770,11 +6401,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipMalloc_c8_1_source
 
@@ -6799,8 +6432,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipMalloc: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipMalloc: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipMalloc: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipMalloc: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipMalloc: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipMalloc_(cptr, size(dsource, kind=c_size_t)*16_c_size_t)
       if (res /= 0) then
@@ -6809,7 +6441,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*16_c_size_t, hipMemcpyDeviceToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):,LBOUND(dsource,2):) => tmp
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*16_c_size_t)
       if (res /= 0) then
@@ -6818,7 +6449,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*16_c_size_t, hipMemcpyHostToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):,LBOUND(source,2):) => tmp
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*16_c_size_t)
       if (res /= 0) then
@@ -6826,7 +6456,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):,LBOUND(mold,2):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -6839,11 +6468,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):,lbounds8(2):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -6856,11 +6480,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):,lbounds8(2):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):,lbounds(2):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipMalloc_c8_2_source
 
@@ -6885,8 +6511,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipMalloc: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipMalloc: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipMalloc: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipMalloc: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipMalloc: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipMalloc_(cptr, size(dsource, kind=c_size_t)*16_c_size_t)
       if (res /= 0) then
@@ -6895,7 +6520,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*16_c_size_t, hipMemcpyDeviceToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):,LBOUND(dsource,2):,LBOUND(dsource,3):) => tmp
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*16_c_size_t)
       if (res /= 0) then
@@ -6904,7 +6528,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*16_c_size_t, hipMemcpyHostToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):) => tmp
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*16_c_size_t)
       if (res /= 0) then
@@ -6912,7 +6535,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -6925,11 +6547,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -6942,11 +6559,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):,lbounds(2):,lbounds(3):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipMalloc_c8_3_source
 
@@ -6971,8 +6590,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipMalloc: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipMalloc: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipMalloc: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipMalloc: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipMalloc: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipMalloc_(cptr, size(dsource, kind=c_size_t)*16_c_size_t)
       if (res /= 0) then
@@ -6981,7 +6599,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*16_c_size_t, hipMemcpyDeviceToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):,LBOUND(dsource,2):,LBOUND(dsource,3):,LBOUND(dsource,4):) => tmp
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*16_c_size_t)
       if (res /= 0) then
@@ -6990,7 +6607,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*16_c_size_t, hipMemcpyHostToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):,LBOUND(source,4):) => tmp
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*16_c_size_t)
       if (res /= 0) then
@@ -6998,7 +6614,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -7011,11 +6626,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -7028,11 +6638,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):,lbounds(2):,lbounds(3):,lbounds(4):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipMalloc_c8_4_source
 
@@ -7057,8 +6669,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipMalloc: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipMalloc: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipMalloc: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipMalloc: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipMalloc: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipMalloc_(cptr, size(dsource, kind=c_size_t)*16_c_size_t)
       if (res /= 0) then
@@ -7067,7 +6678,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*16_c_size_t, hipMemcpyDeviceToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):,LBOUND(dsource,2):,LBOUND(dsource,3):,LBOUND(dsource,4):,LBOUND(dsource,5):) => tmp
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*16_c_size_t)
       if (res /= 0) then
@@ -7076,7 +6686,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*16_c_size_t, hipMemcpyHostToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):,LBOUND(source,4):,LBOUND(source,5):) => tmp
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*16_c_size_t)
       if (res /= 0) then
@@ -7084,7 +6693,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):,LBOUND(mold,5):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -7097,11 +6705,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):,lbounds8(5):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -7114,11 +6717,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):,lbounds8(5):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):,lbounds(2):,lbounds(3):,lbounds(4):,lbounds(5):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipMalloc_c8_5_source
 
@@ -7143,8 +6748,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipMalloc: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipMalloc: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipMalloc: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipMalloc: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipMalloc: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipMalloc_(cptr, size(dsource, kind=c_size_t)*16_c_size_t)
       if (res /= 0) then
@@ -7153,12 +6757,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*16_c_size_t, hipMemcpyDeviceToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):,&
-        LBOUND(dsource,2):,&
-        LBOUND(dsource,3):,&
-        LBOUND(dsource,4):,&
-        LBOUND(dsource,5):,&
-        LBOUND(dsource,6):) => tmp
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*16_c_size_t)
       if (res /= 0) then
@@ -7167,7 +6765,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*16_c_size_t, hipMemcpyHostToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):,LBOUND(source,4):,LBOUND(source,5):,LBOUND(source,6):) => tmp
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*16_c_size_t)
       if (res /= 0) then
@@ -7175,7 +6772,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):,LBOUND(mold,5):,LBOUND(mold,6):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -7188,11 +6784,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):,lbounds8(5):,lbounds8(6):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -7205,11 +6796,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):,lbounds8(5):,lbounds8(6):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):,lbounds(2):,lbounds(3):,lbounds(4):,lbounds(5):,lbounds(6):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipMalloc_c8_6_source
 
@@ -7234,8 +6827,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipMalloc: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipMalloc: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipMalloc: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipMalloc: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipMalloc: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipMalloc_(cptr, size(dsource, kind=c_size_t)*16_c_size_t)
       if (res /= 0) then
@@ -7244,13 +6836,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*16_c_size_t, hipMemcpyDeviceToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):,&
-        LBOUND(dsource,2):,&
-        LBOUND(dsource,3):,&
-        LBOUND(dsource,4):,&
-        LBOUND(dsource,5):,&
-        LBOUND(dsource,6):,&
-        LBOUND(dsource,7):) => tmp
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*16_c_size_t)
       if (res /= 0) then
@@ -7259,13 +6844,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*16_c_size_t, hipMemcpyHostToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):,&
-        LBOUND(source,2):,&
-        LBOUND(source,3):,&
-        LBOUND(source,4):,&
-        LBOUND(source,5):,&
-        LBOUND(source,6):,&
-        LBOUND(source,7):) => tmp
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*16_c_size_t)
       if (res /= 0) then
@@ -7273,13 +6851,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):,&
-        LBOUND(mold,2):,&
-        LBOUND(mold,3):,&
-        LBOUND(mold,4):,&
-        LBOUND(mold,5):,&
-        LBOUND(mold,6):,&
-        LBOUND(mold,7):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -7292,11 +6863,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):,lbounds8(5):,lbounds8(6):,lbounds8(7):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -7309,11 +6875,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):,lbounds8(5):,lbounds8(6):,lbounds8(7):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):,lbounds(2):,lbounds(3):,lbounds(4):,lbounds(5):,lbounds(6):,lbounds(7):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipMalloc_c8_7_source
 
@@ -7378,8 +6946,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipMalloc: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipMalloc: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipMalloc: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipMalloc: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipMalloc: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipMalloc_(cptr, size(dsource, kind=c_size_t)*1_c_size_t)
       if (res /= 0) then
@@ -7388,7 +6955,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*1_c_size_t, hipMemcpyDeviceToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):) => tmp
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*1_c_size_t)
       if (res /= 0) then
@@ -7397,7 +6963,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*1_c_size_t, hipMemcpyHostToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):) => tmp
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*1_c_size_t)
       if (res /= 0) then
@@ -7405,7 +6970,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -7418,11 +6982,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -7435,11 +6994,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipMalloc_l_1_source
 
@@ -7464,8 +7025,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipMalloc: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipMalloc: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipMalloc: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipMalloc: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipMalloc: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipMalloc_(cptr, size(dsource, kind=c_size_t)*1_c_size_t)
       if (res /= 0) then
@@ -7474,7 +7034,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*1_c_size_t, hipMemcpyDeviceToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):,LBOUND(dsource,2):) => tmp
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*1_c_size_t)
       if (res /= 0) then
@@ -7483,7 +7042,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*1_c_size_t, hipMemcpyHostToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):,LBOUND(source,2):) => tmp
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*1_c_size_t)
       if (res /= 0) then
@@ -7491,7 +7049,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):,LBOUND(mold,2):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -7504,11 +7061,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):,lbounds8(2):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -7521,11 +7073,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):,lbounds8(2):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):,lbounds(2):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipMalloc_l_2_source
 
@@ -7550,8 +7104,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipMalloc: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipMalloc: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipMalloc: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipMalloc: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipMalloc: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipMalloc_(cptr, size(dsource, kind=c_size_t)*1_c_size_t)
       if (res /= 0) then
@@ -7560,7 +7113,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*1_c_size_t, hipMemcpyDeviceToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):,LBOUND(dsource,2):,LBOUND(dsource,3):) => tmp
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*1_c_size_t)
       if (res /= 0) then
@@ -7569,7 +7121,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*1_c_size_t, hipMemcpyHostToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):) => tmp
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*1_c_size_t)
       if (res /= 0) then
@@ -7577,7 +7128,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -7590,11 +7140,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -7607,11 +7152,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):,lbounds(2):,lbounds(3):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipMalloc_l_3_source
 
@@ -7636,8 +7183,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipMalloc: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipMalloc: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipMalloc: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipMalloc: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipMalloc: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipMalloc_(cptr, size(dsource, kind=c_size_t)*1_c_size_t)
       if (res /= 0) then
@@ -7646,7 +7192,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*1_c_size_t, hipMemcpyDeviceToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):,LBOUND(dsource,2):,LBOUND(dsource,3):,LBOUND(dsource,4):) => tmp
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*1_c_size_t)
       if (res /= 0) then
@@ -7655,7 +7200,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*1_c_size_t, hipMemcpyHostToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):,LBOUND(source,4):) => tmp
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*1_c_size_t)
       if (res /= 0) then
@@ -7663,7 +7207,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -7676,11 +7219,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -7693,11 +7231,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):,lbounds(2):,lbounds(3):,lbounds(4):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipMalloc_l_4_source
 
@@ -7722,8 +7262,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipMalloc: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipMalloc: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipMalloc: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipMalloc: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipMalloc: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipMalloc_(cptr, size(dsource, kind=c_size_t)*1_c_size_t)
       if (res /= 0) then
@@ -7732,7 +7271,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*1_c_size_t, hipMemcpyDeviceToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):,LBOUND(dsource,2):,LBOUND(dsource,3):,LBOUND(dsource,4):,LBOUND(dsource,5):) => tmp
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*1_c_size_t)
       if (res /= 0) then
@@ -7741,7 +7279,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*1_c_size_t, hipMemcpyHostToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):,LBOUND(source,4):,LBOUND(source,5):) => tmp
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*1_c_size_t)
       if (res /= 0) then
@@ -7749,7 +7286,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):,LBOUND(mold,5):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -7762,11 +7298,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):,lbounds8(5):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -7779,11 +7310,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):,lbounds8(5):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):,lbounds(2):,lbounds(3):,lbounds(4):,lbounds(5):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipMalloc_l_5_source
 
@@ -7808,8 +7341,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipMalloc: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipMalloc: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipMalloc: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipMalloc: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipMalloc: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipMalloc_(cptr, size(dsource, kind=c_size_t)*1_c_size_t)
       if (res /= 0) then
@@ -7818,12 +7350,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*1_c_size_t, hipMemcpyDeviceToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):,&
-        LBOUND(dsource,2):,&
-        LBOUND(dsource,3):,&
-        LBOUND(dsource,4):,&
-        LBOUND(dsource,5):,&
-        LBOUND(dsource,6):) => tmp
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*1_c_size_t)
       if (res /= 0) then
@@ -7832,7 +7358,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*1_c_size_t, hipMemcpyHostToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):,LBOUND(source,4):,LBOUND(source,5):,LBOUND(source,6):) => tmp
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*1_c_size_t)
       if (res /= 0) then
@@ -7840,7 +7365,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):,LBOUND(mold,5):,LBOUND(mold,6):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -7853,11 +7377,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):,lbounds8(5):,lbounds8(6):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -7870,11 +7389,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):,lbounds8(5):,lbounds8(6):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):,lbounds(2):,lbounds(3):,lbounds(4):,lbounds(5):,lbounds(6):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipMalloc_l_6_source
 
@@ -7899,8 +7420,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipMalloc: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipMalloc: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipMalloc: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipMalloc: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipMalloc: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipMalloc_(cptr, size(dsource, kind=c_size_t)*1_c_size_t)
       if (res /= 0) then
@@ -7909,13 +7429,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*1_c_size_t, hipMemcpyDeviceToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):,&
-        LBOUND(dsource,2):,&
-        LBOUND(dsource,3):,&
-        LBOUND(dsource,4):,&
-        LBOUND(dsource,5):,&
-        LBOUND(dsource,6):,&
-        LBOUND(dsource,7):) => tmp
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*1_c_size_t)
       if (res /= 0) then
@@ -7924,13 +7437,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*1_c_size_t, hipMemcpyHostToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):,&
-        LBOUND(source,2):,&
-        LBOUND(source,3):,&
-        LBOUND(source,4):,&
-        LBOUND(source,5):,&
-        LBOUND(source,6):,&
-        LBOUND(source,7):) => tmp
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*1_c_size_t)
       if (res /= 0) then
@@ -7938,13 +7444,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):,&
-        LBOUND(mold,2):,&
-        LBOUND(mold,3):,&
-        LBOUND(mold,4):,&
-        LBOUND(mold,5):,&
-        LBOUND(mold,6):,&
-        LBOUND(mold,7):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -7957,11 +7456,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):,lbounds8(5):,lbounds8(6):,lbounds8(7):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -7974,11 +7468,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):,lbounds8(5):,lbounds8(6):,lbounds8(7):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):,lbounds(2):,lbounds(3):,lbounds(4):,lbounds(5):,lbounds(6):,lbounds(7):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipMalloc_l_7_source
 
@@ -11083,8 +10579,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipMallocManaged: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipMallocManaged: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipMallocManaged: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipMallocManaged: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipMallocManaged: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipMallocManaged_(cptr, size(dsource, kind=c_size_t)*4_c_size_t, flags)
       if (res /= 0) then
@@ -11093,7 +10588,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*4_c_size_t, hipMemcpyDeviceToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):) => tmp
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*4_c_size_t, flags)
       if (res /= 0) then
@@ -11102,7 +10596,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*4_c_size_t, hipMemcpyHostToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):) => tmp
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*4_c_size_t, flags)
       if (res /= 0) then
@@ -11110,7 +10603,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -11123,11 +10615,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -11140,11 +10627,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipMallocManaged_i4_1_source
 
@@ -11170,8 +10659,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipMallocManaged: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipMallocManaged: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipMallocManaged: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipMallocManaged: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipMallocManaged: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipMallocManaged_(cptr, size(dsource, kind=c_size_t)*4_c_size_t, flags)
       if (res /= 0) then
@@ -11180,7 +10668,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*4_c_size_t, hipMemcpyDeviceToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):,LBOUND(dsource,2):) => tmp
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*4_c_size_t, flags)
       if (res /= 0) then
@@ -11189,7 +10676,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*4_c_size_t, hipMemcpyHostToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):,LBOUND(source,2):) => tmp
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*4_c_size_t, flags)
       if (res /= 0) then
@@ -11197,7 +10683,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):,LBOUND(mold,2):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -11210,11 +10695,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):,lbounds8(2):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -11227,11 +10707,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):,lbounds8(2):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):,lbounds(2):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipMallocManaged_i4_2_source
 
@@ -11257,8 +10739,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipMallocManaged: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipMallocManaged: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipMallocManaged: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipMallocManaged: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipMallocManaged: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipMallocManaged_(cptr, size(dsource, kind=c_size_t)*4_c_size_t, flags)
       if (res /= 0) then
@@ -11267,7 +10748,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*4_c_size_t, hipMemcpyDeviceToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):,LBOUND(dsource,2):,LBOUND(dsource,3):) => tmp
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*4_c_size_t, flags)
       if (res /= 0) then
@@ -11276,7 +10756,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*4_c_size_t, hipMemcpyHostToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):) => tmp
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*4_c_size_t, flags)
       if (res /= 0) then
@@ -11284,7 +10763,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -11297,11 +10775,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -11314,11 +10787,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):,lbounds(2):,lbounds(3):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipMallocManaged_i4_3_source
 
@@ -11344,8 +10819,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipMallocManaged: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipMallocManaged: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipMallocManaged: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipMallocManaged: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipMallocManaged: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipMallocManaged_(cptr, size(dsource, kind=c_size_t)*4_c_size_t, flags)
       if (res /= 0) then
@@ -11354,7 +10828,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*4_c_size_t, hipMemcpyDeviceToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):,LBOUND(dsource,2):,LBOUND(dsource,3):,LBOUND(dsource,4):) => tmp
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*4_c_size_t, flags)
       if (res /= 0) then
@@ -11363,7 +10836,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*4_c_size_t, hipMemcpyHostToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):,LBOUND(source,4):) => tmp
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*4_c_size_t, flags)
       if (res /= 0) then
@@ -11371,7 +10843,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -11384,11 +10855,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -11401,11 +10867,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):,lbounds(2):,lbounds(3):,lbounds(4):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipMallocManaged_i4_4_source
 
@@ -11431,8 +10899,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipMallocManaged: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipMallocManaged: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipMallocManaged: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipMallocManaged: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipMallocManaged: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipMallocManaged_(cptr, size(dsource, kind=c_size_t)*4_c_size_t, flags)
       if (res /= 0) then
@@ -11441,7 +10908,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*4_c_size_t, hipMemcpyDeviceToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):,LBOUND(dsource,2):,LBOUND(dsource,3):,LBOUND(dsource,4):,LBOUND(dsource,5):) => tmp
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*4_c_size_t, flags)
       if (res /= 0) then
@@ -11450,7 +10916,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*4_c_size_t, hipMemcpyHostToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):,LBOUND(source,4):,LBOUND(source,5):) => tmp
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*4_c_size_t, flags)
       if (res /= 0) then
@@ -11458,7 +10923,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):,LBOUND(mold,5):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -11471,11 +10935,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):,lbounds8(5):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -11488,11 +10947,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):,lbounds8(5):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):,lbounds(2):,lbounds(3):,lbounds(4):,lbounds(5):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipMallocManaged_i4_5_source
 
@@ -11518,8 +10979,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipMallocManaged: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipMallocManaged: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipMallocManaged: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipMallocManaged: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipMallocManaged: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipMallocManaged_(cptr, size(dsource, kind=c_size_t)*4_c_size_t, flags)
       if (res /= 0) then
@@ -11528,12 +10988,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*4_c_size_t, hipMemcpyDeviceToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):,&
-        LBOUND(dsource,2):,&
-        LBOUND(dsource,3):,&
-        LBOUND(dsource,4):,&
-        LBOUND(dsource,5):,&
-        LBOUND(dsource,6):) => tmp
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*4_c_size_t, flags)
       if (res /= 0) then
@@ -11542,7 +10996,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*4_c_size_t, hipMemcpyHostToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):,LBOUND(source,4):,LBOUND(source,5):,LBOUND(source,6):) => tmp
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*4_c_size_t, flags)
       if (res /= 0) then
@@ -11550,7 +11003,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):,LBOUND(mold,5):,LBOUND(mold,6):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -11563,11 +11015,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):,lbounds8(5):,lbounds8(6):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -11580,11 +11027,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):,lbounds8(5):,lbounds8(6):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):,lbounds(2):,lbounds(3):,lbounds(4):,lbounds(5):,lbounds(6):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipMallocManaged_i4_6_source
 
@@ -11610,8 +11059,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipMallocManaged: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipMallocManaged: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipMallocManaged: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipMallocManaged: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipMallocManaged: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipMallocManaged_(cptr, size(dsource, kind=c_size_t)*4_c_size_t, flags)
       if (res /= 0) then
@@ -11620,13 +11068,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*4_c_size_t, hipMemcpyDeviceToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):,&
-        LBOUND(dsource,2):,&
-        LBOUND(dsource,3):,&
-        LBOUND(dsource,4):,&
-        LBOUND(dsource,5):,&
-        LBOUND(dsource,6):,&
-        LBOUND(dsource,7):) => tmp
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*4_c_size_t, flags)
       if (res /= 0) then
@@ -11635,13 +11076,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*4_c_size_t, hipMemcpyHostToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):,&
-        LBOUND(source,2):,&
-        LBOUND(source,3):,&
-        LBOUND(source,4):,&
-        LBOUND(source,5):,&
-        LBOUND(source,6):,&
-        LBOUND(source,7):) => tmp
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*4_c_size_t, flags)
       if (res /= 0) then
@@ -11649,13 +11083,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):,&
-        LBOUND(mold,2):,&
-        LBOUND(mold,3):,&
-        LBOUND(mold,4):,&
-        LBOUND(mold,5):,&
-        LBOUND(mold,6):,&
-        LBOUND(mold,7):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -11668,11 +11095,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):,lbounds8(5):,lbounds8(6):,lbounds8(7):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -11685,11 +11107,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):,lbounds8(5):,lbounds8(6):,lbounds8(7):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):,lbounds(2):,lbounds(3):,lbounds(4):,lbounds(5):,lbounds(6):,lbounds(7):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipMallocManaged_i4_7_source
 
@@ -11756,8 +11180,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipMallocManaged: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipMallocManaged: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipMallocManaged: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipMallocManaged: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipMallocManaged: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipMallocManaged_(cptr, size(dsource, kind=c_size_t)*8_c_size_t, flags)
       if (res /= 0) then
@@ -11766,7 +11189,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):) => tmp
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*8_c_size_t, flags)
       if (res /= 0) then
@@ -11775,7 +11197,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):) => tmp
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*8_c_size_t, flags)
       if (res /= 0) then
@@ -11783,7 +11204,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -11796,11 +11216,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -11813,11 +11228,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipMallocManaged_i8_1_source
 
@@ -11843,8 +11260,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipMallocManaged: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipMallocManaged: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipMallocManaged: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipMallocManaged: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipMallocManaged: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipMallocManaged_(cptr, size(dsource, kind=c_size_t)*8_c_size_t, flags)
       if (res /= 0) then
@@ -11853,7 +11269,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):,LBOUND(dsource,2):) => tmp
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*8_c_size_t, flags)
       if (res /= 0) then
@@ -11862,7 +11277,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):,LBOUND(source,2):) => tmp
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*8_c_size_t, flags)
       if (res /= 0) then
@@ -11870,7 +11284,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):,LBOUND(mold,2):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -11883,11 +11296,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):,lbounds8(2):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -11900,11 +11308,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):,lbounds8(2):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):,lbounds(2):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipMallocManaged_i8_2_source
 
@@ -11930,8 +11340,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipMallocManaged: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipMallocManaged: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipMallocManaged: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipMallocManaged: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipMallocManaged: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipMallocManaged_(cptr, size(dsource, kind=c_size_t)*8_c_size_t, flags)
       if (res /= 0) then
@@ -11940,7 +11349,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):,LBOUND(dsource,2):,LBOUND(dsource,3):) => tmp
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*8_c_size_t, flags)
       if (res /= 0) then
@@ -11949,7 +11357,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):) => tmp
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*8_c_size_t, flags)
       if (res /= 0) then
@@ -11957,7 +11364,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -11970,11 +11376,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -11987,11 +11388,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):,lbounds(2):,lbounds(3):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipMallocManaged_i8_3_source
 
@@ -12017,8 +11420,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipMallocManaged: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipMallocManaged: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipMallocManaged: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipMallocManaged: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipMallocManaged: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipMallocManaged_(cptr, size(dsource, kind=c_size_t)*8_c_size_t, flags)
       if (res /= 0) then
@@ -12027,7 +11429,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):,LBOUND(dsource,2):,LBOUND(dsource,3):,LBOUND(dsource,4):) => tmp
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*8_c_size_t, flags)
       if (res /= 0) then
@@ -12036,7 +11437,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):,LBOUND(source,4):) => tmp
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*8_c_size_t, flags)
       if (res /= 0) then
@@ -12044,7 +11444,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -12057,11 +11456,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -12074,11 +11468,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):,lbounds(2):,lbounds(3):,lbounds(4):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipMallocManaged_i8_4_source
 
@@ -12104,8 +11500,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipMallocManaged: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipMallocManaged: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipMallocManaged: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipMallocManaged: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipMallocManaged: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipMallocManaged_(cptr, size(dsource, kind=c_size_t)*8_c_size_t, flags)
       if (res /= 0) then
@@ -12114,7 +11509,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):,LBOUND(dsource,2):,LBOUND(dsource,3):,LBOUND(dsource,4):,LBOUND(dsource,5):) => tmp
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*8_c_size_t, flags)
       if (res /= 0) then
@@ -12123,7 +11517,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):,LBOUND(source,4):,LBOUND(source,5):) => tmp
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*8_c_size_t, flags)
       if (res /= 0) then
@@ -12131,7 +11524,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):,LBOUND(mold,5):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -12144,11 +11536,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):,lbounds8(5):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -12161,11 +11548,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):,lbounds8(5):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):,lbounds(2):,lbounds(3):,lbounds(4):,lbounds(5):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipMallocManaged_i8_5_source
 
@@ -12191,8 +11580,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipMallocManaged: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipMallocManaged: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipMallocManaged: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipMallocManaged: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipMallocManaged: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipMallocManaged_(cptr, size(dsource, kind=c_size_t)*8_c_size_t, flags)
       if (res /= 0) then
@@ -12201,12 +11589,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):,&
-        LBOUND(dsource,2):,&
-        LBOUND(dsource,3):,&
-        LBOUND(dsource,4):,&
-        LBOUND(dsource,5):,&
-        LBOUND(dsource,6):) => tmp
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*8_c_size_t, flags)
       if (res /= 0) then
@@ -12215,7 +11597,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):,LBOUND(source,4):,LBOUND(source,5):,LBOUND(source,6):) => tmp
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*8_c_size_t, flags)
       if (res /= 0) then
@@ -12223,7 +11604,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):,LBOUND(mold,5):,LBOUND(mold,6):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -12236,11 +11616,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):,lbounds8(5):,lbounds8(6):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -12253,11 +11628,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):,lbounds8(5):,lbounds8(6):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):,lbounds(2):,lbounds(3):,lbounds(4):,lbounds(5):,lbounds(6):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipMallocManaged_i8_6_source
 
@@ -12283,8 +11660,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipMallocManaged: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipMallocManaged: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipMallocManaged: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipMallocManaged: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipMallocManaged: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipMallocManaged_(cptr, size(dsource, kind=c_size_t)*8_c_size_t, flags)
       if (res /= 0) then
@@ -12293,13 +11669,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):,&
-        LBOUND(dsource,2):,&
-        LBOUND(dsource,3):,&
-        LBOUND(dsource,4):,&
-        LBOUND(dsource,5):,&
-        LBOUND(dsource,6):,&
-        LBOUND(dsource,7):) => tmp
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*8_c_size_t, flags)
       if (res /= 0) then
@@ -12308,13 +11677,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):,&
-        LBOUND(source,2):,&
-        LBOUND(source,3):,&
-        LBOUND(source,4):,&
-        LBOUND(source,5):,&
-        LBOUND(source,6):,&
-        LBOUND(source,7):) => tmp
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*8_c_size_t, flags)
       if (res /= 0) then
@@ -12322,13 +11684,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):,&
-        LBOUND(mold,2):,&
-        LBOUND(mold,3):,&
-        LBOUND(mold,4):,&
-        LBOUND(mold,5):,&
-        LBOUND(mold,6):,&
-        LBOUND(mold,7):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -12341,11 +11696,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):,lbounds8(5):,lbounds8(6):,lbounds8(7):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -12358,11 +11708,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):,lbounds8(5):,lbounds8(6):,lbounds8(7):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):,lbounds(2):,lbounds(3):,lbounds(4):,lbounds(5):,lbounds(6):,lbounds(7):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipMallocManaged_i8_7_source
 
@@ -12429,8 +11781,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipMallocManaged: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipMallocManaged: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipMallocManaged: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipMallocManaged: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipMallocManaged: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipMallocManaged_(cptr, size(dsource, kind=c_size_t)*4_c_size_t, flags)
       if (res /= 0) then
@@ -12439,7 +11790,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*4_c_size_t, hipMemcpyDeviceToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):) => tmp
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*4_c_size_t, flags)
       if (res /= 0) then
@@ -12448,7 +11798,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*4_c_size_t, hipMemcpyHostToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):) => tmp
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*4_c_size_t, flags)
       if (res /= 0) then
@@ -12456,7 +11805,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -12469,11 +11817,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -12486,11 +11829,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipMallocManaged_r4_1_source
 
@@ -12516,8 +11861,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipMallocManaged: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipMallocManaged: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipMallocManaged: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipMallocManaged: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipMallocManaged: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipMallocManaged_(cptr, size(dsource, kind=c_size_t)*4_c_size_t, flags)
       if (res /= 0) then
@@ -12526,7 +11870,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*4_c_size_t, hipMemcpyDeviceToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):,LBOUND(dsource,2):) => tmp
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*4_c_size_t, flags)
       if (res /= 0) then
@@ -12535,7 +11878,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*4_c_size_t, hipMemcpyHostToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):,LBOUND(source,2):) => tmp
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*4_c_size_t, flags)
       if (res /= 0) then
@@ -12543,7 +11885,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):,LBOUND(mold,2):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -12556,11 +11897,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):,lbounds8(2):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -12573,11 +11909,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):,lbounds8(2):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):,lbounds(2):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipMallocManaged_r4_2_source
 
@@ -12603,8 +11941,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipMallocManaged: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipMallocManaged: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipMallocManaged: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipMallocManaged: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipMallocManaged: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipMallocManaged_(cptr, size(dsource, kind=c_size_t)*4_c_size_t, flags)
       if (res /= 0) then
@@ -12613,7 +11950,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*4_c_size_t, hipMemcpyDeviceToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):,LBOUND(dsource,2):,LBOUND(dsource,3):) => tmp
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*4_c_size_t, flags)
       if (res /= 0) then
@@ -12622,7 +11958,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*4_c_size_t, hipMemcpyHostToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):) => tmp
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*4_c_size_t, flags)
       if (res /= 0) then
@@ -12630,7 +11965,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -12643,11 +11977,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -12660,11 +11989,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):,lbounds(2):,lbounds(3):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipMallocManaged_r4_3_source
 
@@ -12690,8 +12021,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipMallocManaged: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipMallocManaged: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipMallocManaged: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipMallocManaged: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipMallocManaged: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipMallocManaged_(cptr, size(dsource, kind=c_size_t)*4_c_size_t, flags)
       if (res /= 0) then
@@ -12700,7 +12030,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*4_c_size_t, hipMemcpyDeviceToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):,LBOUND(dsource,2):,LBOUND(dsource,3):,LBOUND(dsource,4):) => tmp
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*4_c_size_t, flags)
       if (res /= 0) then
@@ -12709,7 +12038,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*4_c_size_t, hipMemcpyHostToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):,LBOUND(source,4):) => tmp
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*4_c_size_t, flags)
       if (res /= 0) then
@@ -12717,7 +12045,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -12730,11 +12057,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -12747,11 +12069,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):,lbounds(2):,lbounds(3):,lbounds(4):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipMallocManaged_r4_4_source
 
@@ -12777,8 +12101,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipMallocManaged: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipMallocManaged: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipMallocManaged: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipMallocManaged: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipMallocManaged: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipMallocManaged_(cptr, size(dsource, kind=c_size_t)*4_c_size_t, flags)
       if (res /= 0) then
@@ -12787,7 +12110,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*4_c_size_t, hipMemcpyDeviceToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):,LBOUND(dsource,2):,LBOUND(dsource,3):,LBOUND(dsource,4):,LBOUND(dsource,5):) => tmp
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*4_c_size_t, flags)
       if (res /= 0) then
@@ -12796,7 +12118,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*4_c_size_t, hipMemcpyHostToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):,LBOUND(source,4):,LBOUND(source,5):) => tmp
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*4_c_size_t, flags)
       if (res /= 0) then
@@ -12804,7 +12125,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):,LBOUND(mold,5):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -12817,11 +12137,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):,lbounds8(5):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -12834,11 +12149,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):,lbounds8(5):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):,lbounds(2):,lbounds(3):,lbounds(4):,lbounds(5):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipMallocManaged_r4_5_source
 
@@ -12864,8 +12181,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipMallocManaged: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipMallocManaged: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipMallocManaged: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipMallocManaged: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipMallocManaged: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipMallocManaged_(cptr, size(dsource, kind=c_size_t)*4_c_size_t, flags)
       if (res /= 0) then
@@ -12874,12 +12190,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*4_c_size_t, hipMemcpyDeviceToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):,&
-        LBOUND(dsource,2):,&
-        LBOUND(dsource,3):,&
-        LBOUND(dsource,4):,&
-        LBOUND(dsource,5):,&
-        LBOUND(dsource,6):) => tmp
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*4_c_size_t, flags)
       if (res /= 0) then
@@ -12888,7 +12198,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*4_c_size_t, hipMemcpyHostToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):,LBOUND(source,4):,LBOUND(source,5):,LBOUND(source,6):) => tmp
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*4_c_size_t, flags)
       if (res /= 0) then
@@ -12896,7 +12205,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):,LBOUND(mold,5):,LBOUND(mold,6):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -12909,11 +12217,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):,lbounds8(5):,lbounds8(6):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -12926,11 +12229,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):,lbounds8(5):,lbounds8(6):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):,lbounds(2):,lbounds(3):,lbounds(4):,lbounds(5):,lbounds(6):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipMallocManaged_r4_6_source
 
@@ -12956,8 +12261,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipMallocManaged: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipMallocManaged: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipMallocManaged: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipMallocManaged: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipMallocManaged: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipMallocManaged_(cptr, size(dsource, kind=c_size_t)*4_c_size_t, flags)
       if (res /= 0) then
@@ -12966,13 +12270,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*4_c_size_t, hipMemcpyDeviceToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):,&
-        LBOUND(dsource,2):,&
-        LBOUND(dsource,3):,&
-        LBOUND(dsource,4):,&
-        LBOUND(dsource,5):,&
-        LBOUND(dsource,6):,&
-        LBOUND(dsource,7):) => tmp
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*4_c_size_t, flags)
       if (res /= 0) then
@@ -12981,13 +12278,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*4_c_size_t, hipMemcpyHostToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):,&
-        LBOUND(source,2):,&
-        LBOUND(source,3):,&
-        LBOUND(source,4):,&
-        LBOUND(source,5):,&
-        LBOUND(source,6):,&
-        LBOUND(source,7):) => tmp
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*4_c_size_t, flags)
       if (res /= 0) then
@@ -12995,13 +12285,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):,&
-        LBOUND(mold,2):,&
-        LBOUND(mold,3):,&
-        LBOUND(mold,4):,&
-        LBOUND(mold,5):,&
-        LBOUND(mold,6):,&
-        LBOUND(mold,7):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -13014,11 +12297,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):,lbounds8(5):,lbounds8(6):,lbounds8(7):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -13031,11 +12309,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):,lbounds8(5):,lbounds8(6):,lbounds8(7):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):,lbounds(2):,lbounds(3):,lbounds(4):,lbounds(5):,lbounds(6):,lbounds(7):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipMallocManaged_r4_7_source
 
@@ -13102,8 +12382,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipMallocManaged: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipMallocManaged: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipMallocManaged: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipMallocManaged: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipMallocManaged: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipMallocManaged_(cptr, size(dsource, kind=c_size_t)*8_c_size_t, flags)
       if (res /= 0) then
@@ -13112,7 +12391,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):) => tmp
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*8_c_size_t, flags)
       if (res /= 0) then
@@ -13121,7 +12399,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):) => tmp
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*8_c_size_t, flags)
       if (res /= 0) then
@@ -13129,7 +12406,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -13142,11 +12418,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -13159,11 +12430,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipMallocManaged_r8_1_source
 
@@ -13189,8 +12462,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipMallocManaged: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipMallocManaged: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipMallocManaged: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipMallocManaged: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipMallocManaged: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipMallocManaged_(cptr, size(dsource, kind=c_size_t)*8_c_size_t, flags)
       if (res /= 0) then
@@ -13199,7 +12471,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):,LBOUND(dsource,2):) => tmp
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*8_c_size_t, flags)
       if (res /= 0) then
@@ -13208,7 +12479,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):,LBOUND(source,2):) => tmp
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*8_c_size_t, flags)
       if (res /= 0) then
@@ -13216,7 +12486,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):,LBOUND(mold,2):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -13229,11 +12498,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):,lbounds8(2):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -13246,11 +12510,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):,lbounds8(2):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):,lbounds(2):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipMallocManaged_r8_2_source
 
@@ -13276,8 +12542,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipMallocManaged: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipMallocManaged: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipMallocManaged: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipMallocManaged: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipMallocManaged: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipMallocManaged_(cptr, size(dsource, kind=c_size_t)*8_c_size_t, flags)
       if (res /= 0) then
@@ -13286,7 +12551,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):,LBOUND(dsource,2):,LBOUND(dsource,3):) => tmp
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*8_c_size_t, flags)
       if (res /= 0) then
@@ -13295,7 +12559,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):) => tmp
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*8_c_size_t, flags)
       if (res /= 0) then
@@ -13303,7 +12566,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -13316,11 +12578,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -13333,11 +12590,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):,lbounds(2):,lbounds(3):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipMallocManaged_r8_3_source
 
@@ -13363,8 +12622,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipMallocManaged: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipMallocManaged: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipMallocManaged: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipMallocManaged: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipMallocManaged: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipMallocManaged_(cptr, size(dsource, kind=c_size_t)*8_c_size_t, flags)
       if (res /= 0) then
@@ -13373,7 +12631,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):,LBOUND(dsource,2):,LBOUND(dsource,3):,LBOUND(dsource,4):) => tmp
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*8_c_size_t, flags)
       if (res /= 0) then
@@ -13382,7 +12639,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):,LBOUND(source,4):) => tmp
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*8_c_size_t, flags)
       if (res /= 0) then
@@ -13390,7 +12646,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -13403,11 +12658,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -13420,11 +12670,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):,lbounds(2):,lbounds(3):,lbounds(4):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipMallocManaged_r8_4_source
 
@@ -13450,8 +12702,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipMallocManaged: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipMallocManaged: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipMallocManaged: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipMallocManaged: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipMallocManaged: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipMallocManaged_(cptr, size(dsource, kind=c_size_t)*8_c_size_t, flags)
       if (res /= 0) then
@@ -13460,7 +12711,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):,LBOUND(dsource,2):,LBOUND(dsource,3):,LBOUND(dsource,4):,LBOUND(dsource,5):) => tmp
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*8_c_size_t, flags)
       if (res /= 0) then
@@ -13469,7 +12719,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):,LBOUND(source,4):,LBOUND(source,5):) => tmp
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*8_c_size_t, flags)
       if (res /= 0) then
@@ -13477,7 +12726,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):,LBOUND(mold,5):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -13490,11 +12738,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):,lbounds8(5):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -13507,11 +12750,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):,lbounds8(5):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):,lbounds(2):,lbounds(3):,lbounds(4):,lbounds(5):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipMallocManaged_r8_5_source
 
@@ -13537,8 +12782,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipMallocManaged: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipMallocManaged: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipMallocManaged: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipMallocManaged: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipMallocManaged: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipMallocManaged_(cptr, size(dsource, kind=c_size_t)*8_c_size_t, flags)
       if (res /= 0) then
@@ -13547,12 +12791,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):,&
-        LBOUND(dsource,2):,&
-        LBOUND(dsource,3):,&
-        LBOUND(dsource,4):,&
-        LBOUND(dsource,5):,&
-        LBOUND(dsource,6):) => tmp
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*8_c_size_t, flags)
       if (res /= 0) then
@@ -13561,7 +12799,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):,LBOUND(source,4):,LBOUND(source,5):,LBOUND(source,6):) => tmp
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*8_c_size_t, flags)
       if (res /= 0) then
@@ -13569,7 +12806,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):,LBOUND(mold,5):,LBOUND(mold,6):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -13582,11 +12818,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):,lbounds8(5):,lbounds8(6):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -13599,11 +12830,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):,lbounds8(5):,lbounds8(6):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):,lbounds(2):,lbounds(3):,lbounds(4):,lbounds(5):,lbounds(6):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipMallocManaged_r8_6_source
 
@@ -13629,8 +12862,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipMallocManaged: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipMallocManaged: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipMallocManaged: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipMallocManaged: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipMallocManaged: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipMallocManaged_(cptr, size(dsource, kind=c_size_t)*8_c_size_t, flags)
       if (res /= 0) then
@@ -13639,13 +12871,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):,&
-        LBOUND(dsource,2):,&
-        LBOUND(dsource,3):,&
-        LBOUND(dsource,4):,&
-        LBOUND(dsource,5):,&
-        LBOUND(dsource,6):,&
-        LBOUND(dsource,7):) => tmp
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*8_c_size_t, flags)
       if (res /= 0) then
@@ -13654,13 +12879,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):,&
-        LBOUND(source,2):,&
-        LBOUND(source,3):,&
-        LBOUND(source,4):,&
-        LBOUND(source,5):,&
-        LBOUND(source,6):,&
-        LBOUND(source,7):) => tmp
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*8_c_size_t, flags)
       if (res /= 0) then
@@ -13668,13 +12886,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):,&
-        LBOUND(mold,2):,&
-        LBOUND(mold,3):,&
-        LBOUND(mold,4):,&
-        LBOUND(mold,5):,&
-        LBOUND(mold,6):,&
-        LBOUND(mold,7):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -13687,11 +12898,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):,lbounds8(5):,lbounds8(6):,lbounds8(7):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -13704,11 +12910,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):,lbounds8(5):,lbounds8(6):,lbounds8(7):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):,lbounds(2):,lbounds(3):,lbounds(4):,lbounds(5):,lbounds(6):,lbounds(7):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipMallocManaged_r8_7_source
 
@@ -13775,8 +12983,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipMallocManaged: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipMallocManaged: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipMallocManaged: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipMallocManaged: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipMallocManaged: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipMallocManaged_(cptr, size(dsource, kind=c_size_t)*8_c_size_t, flags)
       if (res /= 0) then
@@ -13785,7 +12992,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):) => tmp
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*8_c_size_t, flags)
       if (res /= 0) then
@@ -13794,7 +13000,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):) => tmp
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*8_c_size_t, flags)
       if (res /= 0) then
@@ -13802,7 +13007,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -13815,11 +13019,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -13832,11 +13031,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipMallocManaged_c4_1_source
 
@@ -13862,8 +13063,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipMallocManaged: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipMallocManaged: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipMallocManaged: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipMallocManaged: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipMallocManaged: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipMallocManaged_(cptr, size(dsource, kind=c_size_t)*8_c_size_t, flags)
       if (res /= 0) then
@@ -13872,7 +13072,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):,LBOUND(dsource,2):) => tmp
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*8_c_size_t, flags)
       if (res /= 0) then
@@ -13881,7 +13080,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):,LBOUND(source,2):) => tmp
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*8_c_size_t, flags)
       if (res /= 0) then
@@ -13889,7 +13087,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):,LBOUND(mold,2):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -13902,11 +13099,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):,lbounds8(2):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -13919,11 +13111,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):,lbounds8(2):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):,lbounds(2):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipMallocManaged_c4_2_source
 
@@ -13949,8 +13143,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipMallocManaged: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipMallocManaged: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipMallocManaged: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipMallocManaged: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipMallocManaged: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipMallocManaged_(cptr, size(dsource, kind=c_size_t)*8_c_size_t, flags)
       if (res /= 0) then
@@ -13959,7 +13152,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):,LBOUND(dsource,2):,LBOUND(dsource,3):) => tmp
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*8_c_size_t, flags)
       if (res /= 0) then
@@ -13968,7 +13160,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):) => tmp
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*8_c_size_t, flags)
       if (res /= 0) then
@@ -13976,7 +13167,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -13989,11 +13179,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -14006,11 +13191,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):,lbounds(2):,lbounds(3):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipMallocManaged_c4_3_source
 
@@ -14036,8 +13223,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipMallocManaged: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipMallocManaged: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipMallocManaged: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipMallocManaged: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipMallocManaged: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipMallocManaged_(cptr, size(dsource, kind=c_size_t)*8_c_size_t, flags)
       if (res /= 0) then
@@ -14046,7 +13232,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):,LBOUND(dsource,2):,LBOUND(dsource,3):,LBOUND(dsource,4):) => tmp
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*8_c_size_t, flags)
       if (res /= 0) then
@@ -14055,7 +13240,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):,LBOUND(source,4):) => tmp
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*8_c_size_t, flags)
       if (res /= 0) then
@@ -14063,7 +13247,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -14076,11 +13259,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -14093,11 +13271,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):,lbounds(2):,lbounds(3):,lbounds(4):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipMallocManaged_c4_4_source
 
@@ -14123,8 +13303,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipMallocManaged: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipMallocManaged: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipMallocManaged: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipMallocManaged: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipMallocManaged: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipMallocManaged_(cptr, size(dsource, kind=c_size_t)*8_c_size_t, flags)
       if (res /= 0) then
@@ -14133,7 +13312,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):,LBOUND(dsource,2):,LBOUND(dsource,3):,LBOUND(dsource,4):,LBOUND(dsource,5):) => tmp
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*8_c_size_t, flags)
       if (res /= 0) then
@@ -14142,7 +13320,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):,LBOUND(source,4):,LBOUND(source,5):) => tmp
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*8_c_size_t, flags)
       if (res /= 0) then
@@ -14150,7 +13327,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):,LBOUND(mold,5):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -14163,11 +13339,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):,lbounds8(5):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -14180,11 +13351,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):,lbounds8(5):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):,lbounds(2):,lbounds(3):,lbounds(4):,lbounds(5):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipMallocManaged_c4_5_source
 
@@ -14210,8 +13383,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipMallocManaged: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipMallocManaged: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipMallocManaged: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipMallocManaged: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipMallocManaged: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipMallocManaged_(cptr, size(dsource, kind=c_size_t)*8_c_size_t, flags)
       if (res /= 0) then
@@ -14220,12 +13392,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):,&
-        LBOUND(dsource,2):,&
-        LBOUND(dsource,3):,&
-        LBOUND(dsource,4):,&
-        LBOUND(dsource,5):,&
-        LBOUND(dsource,6):) => tmp
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*8_c_size_t, flags)
       if (res /= 0) then
@@ -14234,7 +13400,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):,LBOUND(source,4):,LBOUND(source,5):,LBOUND(source,6):) => tmp
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*8_c_size_t, flags)
       if (res /= 0) then
@@ -14242,7 +13407,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):,LBOUND(mold,5):,LBOUND(mold,6):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -14255,11 +13419,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):,lbounds8(5):,lbounds8(6):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -14272,11 +13431,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):,lbounds8(5):,lbounds8(6):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):,lbounds(2):,lbounds(3):,lbounds(4):,lbounds(5):,lbounds(6):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipMallocManaged_c4_6_source
 
@@ -14302,8 +13463,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipMallocManaged: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipMallocManaged: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipMallocManaged: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipMallocManaged: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipMallocManaged: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipMallocManaged_(cptr, size(dsource, kind=c_size_t)*8_c_size_t, flags)
       if (res /= 0) then
@@ -14312,13 +13472,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):,&
-        LBOUND(dsource,2):,&
-        LBOUND(dsource,3):,&
-        LBOUND(dsource,4):,&
-        LBOUND(dsource,5):,&
-        LBOUND(dsource,6):,&
-        LBOUND(dsource,7):) => tmp
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*8_c_size_t, flags)
       if (res /= 0) then
@@ -14327,13 +13480,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):,&
-        LBOUND(source,2):,&
-        LBOUND(source,3):,&
-        LBOUND(source,4):,&
-        LBOUND(source,5):,&
-        LBOUND(source,6):,&
-        LBOUND(source,7):) => tmp
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*8_c_size_t, flags)
       if (res /= 0) then
@@ -14341,13 +13487,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):,&
-        LBOUND(mold,2):,&
-        LBOUND(mold,3):,&
-        LBOUND(mold,4):,&
-        LBOUND(mold,5):,&
-        LBOUND(mold,6):,&
-        LBOUND(mold,7):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -14360,11 +13499,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):,lbounds8(5):,lbounds8(6):,lbounds8(7):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -14377,11 +13511,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):,lbounds8(5):,lbounds8(6):,lbounds8(7):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):,lbounds(2):,lbounds(3):,lbounds(4):,lbounds(5):,lbounds(6):,lbounds(7):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipMallocManaged_c4_7_source
 
@@ -14448,8 +13584,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipMallocManaged: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipMallocManaged: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipMallocManaged: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipMallocManaged: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipMallocManaged: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipMallocManaged_(cptr, size(dsource, kind=c_size_t)*16_c_size_t, flags)
       if (res /= 0) then
@@ -14458,7 +13593,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*16_c_size_t, hipMemcpyDeviceToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):) => tmp
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*16_c_size_t, flags)
       if (res /= 0) then
@@ -14467,7 +13601,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*16_c_size_t, hipMemcpyHostToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):) => tmp
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*16_c_size_t, flags)
       if (res /= 0) then
@@ -14475,7 +13608,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -14488,11 +13620,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -14505,11 +13632,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipMallocManaged_c8_1_source
 
@@ -14535,8 +13664,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipMallocManaged: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipMallocManaged: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipMallocManaged: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipMallocManaged: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipMallocManaged: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipMallocManaged_(cptr, size(dsource, kind=c_size_t)*16_c_size_t, flags)
       if (res /= 0) then
@@ -14545,7 +13673,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*16_c_size_t, hipMemcpyDeviceToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):,LBOUND(dsource,2):) => tmp
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*16_c_size_t, flags)
       if (res /= 0) then
@@ -14554,7 +13681,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*16_c_size_t, hipMemcpyHostToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):,LBOUND(source,2):) => tmp
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*16_c_size_t, flags)
       if (res /= 0) then
@@ -14562,7 +13688,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):,LBOUND(mold,2):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -14575,11 +13700,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):,lbounds8(2):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -14592,11 +13712,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):,lbounds8(2):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):,lbounds(2):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipMallocManaged_c8_2_source
 
@@ -14622,8 +13744,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipMallocManaged: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipMallocManaged: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipMallocManaged: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipMallocManaged: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipMallocManaged: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipMallocManaged_(cptr, size(dsource, kind=c_size_t)*16_c_size_t, flags)
       if (res /= 0) then
@@ -14632,7 +13753,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*16_c_size_t, hipMemcpyDeviceToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):,LBOUND(dsource,2):,LBOUND(dsource,3):) => tmp
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*16_c_size_t, flags)
       if (res /= 0) then
@@ -14641,7 +13761,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*16_c_size_t, hipMemcpyHostToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):) => tmp
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*16_c_size_t, flags)
       if (res /= 0) then
@@ -14649,7 +13768,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -14662,11 +13780,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -14679,11 +13792,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):,lbounds(2):,lbounds(3):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipMallocManaged_c8_3_source
 
@@ -14709,8 +13824,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipMallocManaged: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipMallocManaged: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipMallocManaged: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipMallocManaged: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipMallocManaged: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipMallocManaged_(cptr, size(dsource, kind=c_size_t)*16_c_size_t, flags)
       if (res /= 0) then
@@ -14719,7 +13833,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*16_c_size_t, hipMemcpyDeviceToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):,LBOUND(dsource,2):,LBOUND(dsource,3):,LBOUND(dsource,4):) => tmp
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*16_c_size_t, flags)
       if (res /= 0) then
@@ -14728,7 +13841,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*16_c_size_t, hipMemcpyHostToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):,LBOUND(source,4):) => tmp
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*16_c_size_t, flags)
       if (res /= 0) then
@@ -14736,7 +13848,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -14749,11 +13860,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -14766,11 +13872,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):,lbounds(2):,lbounds(3):,lbounds(4):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipMallocManaged_c8_4_source
 
@@ -14796,8 +13904,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipMallocManaged: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipMallocManaged: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipMallocManaged: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipMallocManaged: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipMallocManaged: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipMallocManaged_(cptr, size(dsource, kind=c_size_t)*16_c_size_t, flags)
       if (res /= 0) then
@@ -14806,7 +13913,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*16_c_size_t, hipMemcpyDeviceToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):,LBOUND(dsource,2):,LBOUND(dsource,3):,LBOUND(dsource,4):,LBOUND(dsource,5):) => tmp
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*16_c_size_t, flags)
       if (res /= 0) then
@@ -14815,7 +13921,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*16_c_size_t, hipMemcpyHostToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):,LBOUND(source,4):,LBOUND(source,5):) => tmp
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*16_c_size_t, flags)
       if (res /= 0) then
@@ -14823,7 +13928,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):,LBOUND(mold,5):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -14836,11 +13940,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):,lbounds8(5):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -14853,11 +13952,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):,lbounds8(5):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):,lbounds(2):,lbounds(3):,lbounds(4):,lbounds(5):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipMallocManaged_c8_5_source
 
@@ -14883,8 +13984,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipMallocManaged: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipMallocManaged: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipMallocManaged: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipMallocManaged: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipMallocManaged: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipMallocManaged_(cptr, size(dsource, kind=c_size_t)*16_c_size_t, flags)
       if (res /= 0) then
@@ -14893,12 +13993,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*16_c_size_t, hipMemcpyDeviceToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):,&
-        LBOUND(dsource,2):,&
-        LBOUND(dsource,3):,&
-        LBOUND(dsource,4):,&
-        LBOUND(dsource,5):,&
-        LBOUND(dsource,6):) => tmp
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*16_c_size_t, flags)
       if (res /= 0) then
@@ -14907,7 +14001,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*16_c_size_t, hipMemcpyHostToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):,LBOUND(source,4):,LBOUND(source,5):,LBOUND(source,6):) => tmp
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*16_c_size_t, flags)
       if (res /= 0) then
@@ -14915,7 +14008,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):,LBOUND(mold,5):,LBOUND(mold,6):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -14928,11 +14020,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):,lbounds8(5):,lbounds8(6):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -14945,11 +14032,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):,lbounds8(5):,lbounds8(6):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):,lbounds(2):,lbounds(3):,lbounds(4):,lbounds(5):,lbounds(6):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipMallocManaged_c8_6_source
 
@@ -14975,8 +14064,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipMallocManaged: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipMallocManaged: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipMallocManaged: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipMallocManaged: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipMallocManaged: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipMallocManaged_(cptr, size(dsource, kind=c_size_t)*16_c_size_t, flags)
       if (res /= 0) then
@@ -14985,13 +14073,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*16_c_size_t, hipMemcpyDeviceToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):,&
-        LBOUND(dsource,2):,&
-        LBOUND(dsource,3):,&
-        LBOUND(dsource,4):,&
-        LBOUND(dsource,5):,&
-        LBOUND(dsource,6):,&
-        LBOUND(dsource,7):) => tmp
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*16_c_size_t, flags)
       if (res /= 0) then
@@ -15000,13 +14081,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*16_c_size_t, hipMemcpyHostToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):,&
-        LBOUND(source,2):,&
-        LBOUND(source,3):,&
-        LBOUND(source,4):,&
-        LBOUND(source,5):,&
-        LBOUND(source,6):,&
-        LBOUND(source,7):) => tmp
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*16_c_size_t, flags)
       if (res /= 0) then
@@ -15014,13 +14088,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):,&
-        LBOUND(mold,2):,&
-        LBOUND(mold,3):,&
-        LBOUND(mold,4):,&
-        LBOUND(mold,5):,&
-        LBOUND(mold,6):,&
-        LBOUND(mold,7):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -15033,11 +14100,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):,lbounds8(5):,lbounds8(6):,lbounds8(7):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -15050,11 +14112,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):,lbounds8(5):,lbounds8(6):,lbounds8(7):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):,lbounds(2):,lbounds(3):,lbounds(4):,lbounds(5):,lbounds(6):,lbounds(7):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipMallocManaged_c8_7_source
 
@@ -15121,8 +14185,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipMallocManaged: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipMallocManaged: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipMallocManaged: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipMallocManaged: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipMallocManaged: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipMallocManaged_(cptr, size(dsource, kind=c_size_t)*1_c_size_t, flags)
       if (res /= 0) then
@@ -15131,7 +14194,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*1_c_size_t, hipMemcpyDeviceToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):) => tmp
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*1_c_size_t, flags)
       if (res /= 0) then
@@ -15140,7 +14202,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*1_c_size_t, hipMemcpyHostToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):) => tmp
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*1_c_size_t, flags)
       if (res /= 0) then
@@ -15148,7 +14209,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -15161,11 +14221,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -15178,11 +14233,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipMallocManaged_l_1_source
 
@@ -15208,8 +14265,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipMallocManaged: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipMallocManaged: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipMallocManaged: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipMallocManaged: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipMallocManaged: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipMallocManaged_(cptr, size(dsource, kind=c_size_t)*1_c_size_t, flags)
       if (res /= 0) then
@@ -15218,7 +14274,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*1_c_size_t, hipMemcpyDeviceToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):,LBOUND(dsource,2):) => tmp
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*1_c_size_t, flags)
       if (res /= 0) then
@@ -15227,7 +14282,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*1_c_size_t, hipMemcpyHostToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):,LBOUND(source,2):) => tmp
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*1_c_size_t, flags)
       if (res /= 0) then
@@ -15235,7 +14289,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):,LBOUND(mold,2):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -15248,11 +14301,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):,lbounds8(2):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -15265,11 +14313,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):,lbounds8(2):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):,lbounds(2):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipMallocManaged_l_2_source
 
@@ -15295,8 +14345,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipMallocManaged: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipMallocManaged: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipMallocManaged: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipMallocManaged: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipMallocManaged: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipMallocManaged_(cptr, size(dsource, kind=c_size_t)*1_c_size_t, flags)
       if (res /= 0) then
@@ -15305,7 +14354,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*1_c_size_t, hipMemcpyDeviceToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):,LBOUND(dsource,2):,LBOUND(dsource,3):) => tmp
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*1_c_size_t, flags)
       if (res /= 0) then
@@ -15314,7 +14362,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*1_c_size_t, hipMemcpyHostToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):) => tmp
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*1_c_size_t, flags)
       if (res /= 0) then
@@ -15322,7 +14369,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -15335,11 +14381,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -15352,11 +14393,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):,lbounds(2):,lbounds(3):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipMallocManaged_l_3_source
 
@@ -15382,8 +14425,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipMallocManaged: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipMallocManaged: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipMallocManaged: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipMallocManaged: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipMallocManaged: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipMallocManaged_(cptr, size(dsource, kind=c_size_t)*1_c_size_t, flags)
       if (res /= 0) then
@@ -15392,7 +14434,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*1_c_size_t, hipMemcpyDeviceToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):,LBOUND(dsource,2):,LBOUND(dsource,3):,LBOUND(dsource,4):) => tmp
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*1_c_size_t, flags)
       if (res /= 0) then
@@ -15401,7 +14442,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*1_c_size_t, hipMemcpyHostToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):,LBOUND(source,4):) => tmp
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*1_c_size_t, flags)
       if (res /= 0) then
@@ -15409,7 +14449,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -15422,11 +14461,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -15439,11 +14473,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):,lbounds(2):,lbounds(3):,lbounds(4):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipMallocManaged_l_4_source
 
@@ -15469,8 +14505,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipMallocManaged: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipMallocManaged: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipMallocManaged: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipMallocManaged: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipMallocManaged: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipMallocManaged_(cptr, size(dsource, kind=c_size_t)*1_c_size_t, flags)
       if (res /= 0) then
@@ -15479,7 +14514,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*1_c_size_t, hipMemcpyDeviceToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):,LBOUND(dsource,2):,LBOUND(dsource,3):,LBOUND(dsource,4):,LBOUND(dsource,5):) => tmp
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*1_c_size_t, flags)
       if (res /= 0) then
@@ -15488,7 +14522,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*1_c_size_t, hipMemcpyHostToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):,LBOUND(source,4):,LBOUND(source,5):) => tmp
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*1_c_size_t, flags)
       if (res /= 0) then
@@ -15496,7 +14529,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):,LBOUND(mold,5):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -15509,11 +14541,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):,lbounds8(5):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -15526,11 +14553,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):,lbounds8(5):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):,lbounds(2):,lbounds(3):,lbounds(4):,lbounds(5):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipMallocManaged_l_5_source
 
@@ -15556,8 +14585,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipMallocManaged: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipMallocManaged: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipMallocManaged: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipMallocManaged: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipMallocManaged: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipMallocManaged_(cptr, size(dsource, kind=c_size_t)*1_c_size_t, flags)
       if (res /= 0) then
@@ -15566,12 +14594,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*1_c_size_t, hipMemcpyDeviceToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):,&
-        LBOUND(dsource,2):,&
-        LBOUND(dsource,3):,&
-        LBOUND(dsource,4):,&
-        LBOUND(dsource,5):,&
-        LBOUND(dsource,6):) => tmp
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*1_c_size_t, flags)
       if (res /= 0) then
@@ -15580,7 +14602,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*1_c_size_t, hipMemcpyHostToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):,LBOUND(source,4):,LBOUND(source,5):,LBOUND(source,6):) => tmp
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*1_c_size_t, flags)
       if (res /= 0) then
@@ -15588,7 +14609,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):,LBOUND(mold,5):,LBOUND(mold,6):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -15601,11 +14621,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):,lbounds8(5):,lbounds8(6):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -15618,11 +14633,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):,lbounds8(5):,lbounds8(6):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):,lbounds(2):,lbounds(3):,lbounds(4):,lbounds(5):,lbounds(6):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipMallocManaged_l_6_source
 
@@ -15648,8 +14665,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipMallocManaged: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipMallocManaged: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipMallocManaged: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipMallocManaged: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipMallocManaged: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipMallocManaged_(cptr, size(dsource, kind=c_size_t)*1_c_size_t, flags)
       if (res /= 0) then
@@ -15658,13 +14674,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*1_c_size_t, hipMemcpyDeviceToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):,&
-        LBOUND(dsource,2):,&
-        LBOUND(dsource,3):,&
-        LBOUND(dsource,4):,&
-        LBOUND(dsource,5):,&
-        LBOUND(dsource,6):,&
-        LBOUND(dsource,7):) => tmp
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*1_c_size_t, flags)
       if (res /= 0) then
@@ -15673,13 +14682,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*1_c_size_t, hipMemcpyHostToDevice)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):,&
-        LBOUND(source,2):,&
-        LBOUND(source,3):,&
-        LBOUND(source,4):,&
-        LBOUND(source,5):,&
-        LBOUND(source,6):,&
-        LBOUND(source,7):) => tmp
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*1_c_size_t, flags)
       if (res /= 0) then
@@ -15687,13 +14689,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):,&
-        LBOUND(mold,2):,&
-        LBOUND(mold,3):,&
-        LBOUND(mold,4):,&
-        LBOUND(mold,5):,&
-        LBOUND(mold,6):,&
-        LBOUND(mold,7):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -15706,11 +14701,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):,lbounds8(5):,lbounds8(6):,lbounds8(7):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -15723,11 +14713,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):,lbounds8(5):,lbounds8(6):,lbounds8(7):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):,lbounds(2):,lbounds(3):,lbounds(4):,lbounds(5):,lbounds(6):,lbounds(7):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipMallocManaged_l_7_source
 
@@ -18832,8 +17824,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipHostMalloc: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipHostMalloc: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipHostMalloc: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipHostMalloc: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipHostMalloc: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipHostMalloc_(cptr, size(dsource, kind=c_size_t)*4_c_size_t, flags)
       if (res /= 0) then
@@ -18842,7 +17833,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*4_c_size_t, hipMemcpyDeviceToHost)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):) => tmp
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*4_c_size_t, flags)
       if (res /= 0) then
@@ -18851,7 +17841,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*4_c_size_t, hipMemcpyHostToHost)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):) => tmp
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*4_c_size_t, flags)
       if (res /= 0) then
@@ -18859,7 +17848,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -18872,11 +17860,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -18889,11 +17872,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipHostMalloc_i4_1_source
 
@@ -18919,8 +17904,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipHostMalloc: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipHostMalloc: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipHostMalloc: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipHostMalloc: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipHostMalloc: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipHostMalloc_(cptr, size(dsource, kind=c_size_t)*4_c_size_t, flags)
       if (res /= 0) then
@@ -18929,7 +17913,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*4_c_size_t, hipMemcpyDeviceToHost)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):,LBOUND(dsource,2):) => tmp
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*4_c_size_t, flags)
       if (res /= 0) then
@@ -18938,7 +17921,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*4_c_size_t, hipMemcpyHostToHost)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):,LBOUND(source,2):) => tmp
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*4_c_size_t, flags)
       if (res /= 0) then
@@ -18946,7 +17928,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):,LBOUND(mold,2):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -18959,11 +17940,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):,lbounds8(2):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -18976,11 +17952,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):,lbounds8(2):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):,lbounds(2):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipHostMalloc_i4_2_source
 
@@ -19006,8 +17984,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipHostMalloc: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipHostMalloc: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipHostMalloc: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipHostMalloc: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipHostMalloc: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipHostMalloc_(cptr, size(dsource, kind=c_size_t)*4_c_size_t, flags)
       if (res /= 0) then
@@ -19016,7 +17993,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*4_c_size_t, hipMemcpyDeviceToHost)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):,LBOUND(dsource,2):,LBOUND(dsource,3):) => tmp
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*4_c_size_t, flags)
       if (res /= 0) then
@@ -19025,7 +18001,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*4_c_size_t, hipMemcpyHostToHost)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):) => tmp
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*4_c_size_t, flags)
       if (res /= 0) then
@@ -19033,7 +18008,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -19046,11 +18020,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -19063,11 +18032,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):,lbounds(2):,lbounds(3):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipHostMalloc_i4_3_source
 
@@ -19093,8 +18064,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipHostMalloc: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipHostMalloc: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipHostMalloc: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipHostMalloc: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipHostMalloc: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipHostMalloc_(cptr, size(dsource, kind=c_size_t)*4_c_size_t, flags)
       if (res /= 0) then
@@ -19103,7 +18073,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*4_c_size_t, hipMemcpyDeviceToHost)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):,LBOUND(dsource,2):,LBOUND(dsource,3):,LBOUND(dsource,4):) => tmp
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*4_c_size_t, flags)
       if (res /= 0) then
@@ -19112,7 +18081,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*4_c_size_t, hipMemcpyHostToHost)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):,LBOUND(source,4):) => tmp
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*4_c_size_t, flags)
       if (res /= 0) then
@@ -19120,7 +18088,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -19133,11 +18100,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -19150,11 +18112,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):,lbounds(2):,lbounds(3):,lbounds(4):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipHostMalloc_i4_4_source
 
@@ -19180,8 +18144,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipHostMalloc: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipHostMalloc: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipHostMalloc: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipHostMalloc: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipHostMalloc: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipHostMalloc_(cptr, size(dsource, kind=c_size_t)*4_c_size_t, flags)
       if (res /= 0) then
@@ -19190,7 +18153,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*4_c_size_t, hipMemcpyDeviceToHost)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):,LBOUND(dsource,2):,LBOUND(dsource,3):,LBOUND(dsource,4):,LBOUND(dsource,5):) => tmp
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*4_c_size_t, flags)
       if (res /= 0) then
@@ -19199,7 +18161,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*4_c_size_t, hipMemcpyHostToHost)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):,LBOUND(source,4):,LBOUND(source,5):) => tmp
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*4_c_size_t, flags)
       if (res /= 0) then
@@ -19207,7 +18168,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):,LBOUND(mold,5):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -19220,11 +18180,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):,lbounds8(5):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -19237,11 +18192,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):,lbounds8(5):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):,lbounds(2):,lbounds(3):,lbounds(4):,lbounds(5):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipHostMalloc_i4_5_source
 
@@ -19267,8 +18224,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipHostMalloc: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipHostMalloc: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipHostMalloc: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipHostMalloc: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipHostMalloc: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipHostMalloc_(cptr, size(dsource, kind=c_size_t)*4_c_size_t, flags)
       if (res /= 0) then
@@ -19277,12 +18233,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*4_c_size_t, hipMemcpyDeviceToHost)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):,&
-        LBOUND(dsource,2):,&
-        LBOUND(dsource,3):,&
-        LBOUND(dsource,4):,&
-        LBOUND(dsource,5):,&
-        LBOUND(dsource,6):) => tmp
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*4_c_size_t, flags)
       if (res /= 0) then
@@ -19291,7 +18241,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*4_c_size_t, hipMemcpyHostToHost)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):,LBOUND(source,4):,LBOUND(source,5):,LBOUND(source,6):) => tmp
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*4_c_size_t, flags)
       if (res /= 0) then
@@ -19299,7 +18248,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):,LBOUND(mold,5):,LBOUND(mold,6):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -19312,11 +18260,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):,lbounds8(5):,lbounds8(6):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -19329,11 +18272,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):,lbounds8(5):,lbounds8(6):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):,lbounds(2):,lbounds(3):,lbounds(4):,lbounds(5):,lbounds(6):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipHostMalloc_i4_6_source
 
@@ -19359,8 +18304,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipHostMalloc: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipHostMalloc: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipHostMalloc: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipHostMalloc: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipHostMalloc: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipHostMalloc_(cptr, size(dsource, kind=c_size_t)*4_c_size_t, flags)
       if (res /= 0) then
@@ -19369,13 +18313,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*4_c_size_t, hipMemcpyDeviceToHost)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):,&
-        LBOUND(dsource,2):,&
-        LBOUND(dsource,3):,&
-        LBOUND(dsource,4):,&
-        LBOUND(dsource,5):,&
-        LBOUND(dsource,6):,&
-        LBOUND(dsource,7):) => tmp
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*4_c_size_t, flags)
       if (res /= 0) then
@@ -19384,13 +18321,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*4_c_size_t, hipMemcpyHostToHost)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):,&
-        LBOUND(source,2):,&
-        LBOUND(source,3):,&
-        LBOUND(source,4):,&
-        LBOUND(source,5):,&
-        LBOUND(source,6):,&
-        LBOUND(source,7):) => tmp
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*4_c_size_t, flags)
       if (res /= 0) then
@@ -19398,13 +18328,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):,&
-        LBOUND(mold,2):,&
-        LBOUND(mold,3):,&
-        LBOUND(mold,4):,&
-        LBOUND(mold,5):,&
-        LBOUND(mold,6):,&
-        LBOUND(mold,7):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -19417,11 +18340,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):,lbounds8(5):,lbounds8(6):,lbounds8(7):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -19434,11 +18352,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):,lbounds8(5):,lbounds8(6):,lbounds8(7):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):,lbounds(2):,lbounds(3):,lbounds(4):,lbounds(5):,lbounds(6):,lbounds(7):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipHostMalloc_i4_7_source
 
@@ -19505,8 +18425,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipHostMalloc: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipHostMalloc: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipHostMalloc: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipHostMalloc: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipHostMalloc: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipHostMalloc_(cptr, size(dsource, kind=c_size_t)*8_c_size_t, flags)
       if (res /= 0) then
@@ -19515,7 +18434,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToHost)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):) => tmp
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*8_c_size_t, flags)
       if (res /= 0) then
@@ -19524,7 +18442,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToHost)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):) => tmp
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*8_c_size_t, flags)
       if (res /= 0) then
@@ -19532,7 +18449,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -19545,11 +18461,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -19562,11 +18473,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipHostMalloc_i8_1_source
 
@@ -19592,8 +18505,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipHostMalloc: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipHostMalloc: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipHostMalloc: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipHostMalloc: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipHostMalloc: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipHostMalloc_(cptr, size(dsource, kind=c_size_t)*8_c_size_t, flags)
       if (res /= 0) then
@@ -19602,7 +18514,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToHost)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):,LBOUND(dsource,2):) => tmp
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*8_c_size_t, flags)
       if (res /= 0) then
@@ -19611,7 +18522,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToHost)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):,LBOUND(source,2):) => tmp
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*8_c_size_t, flags)
       if (res /= 0) then
@@ -19619,7 +18529,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):,LBOUND(mold,2):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -19632,11 +18541,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):,lbounds8(2):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -19649,11 +18553,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):,lbounds8(2):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):,lbounds(2):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipHostMalloc_i8_2_source
 
@@ -19679,8 +18585,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipHostMalloc: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipHostMalloc: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipHostMalloc: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipHostMalloc: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipHostMalloc: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipHostMalloc_(cptr, size(dsource, kind=c_size_t)*8_c_size_t, flags)
       if (res /= 0) then
@@ -19689,7 +18594,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToHost)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):,LBOUND(dsource,2):,LBOUND(dsource,3):) => tmp
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*8_c_size_t, flags)
       if (res /= 0) then
@@ -19698,7 +18602,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToHost)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):) => tmp
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*8_c_size_t, flags)
       if (res /= 0) then
@@ -19706,7 +18609,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -19719,11 +18621,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -19736,11 +18633,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):,lbounds(2):,lbounds(3):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipHostMalloc_i8_3_source
 
@@ -19766,8 +18665,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipHostMalloc: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipHostMalloc: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipHostMalloc: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipHostMalloc: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipHostMalloc: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipHostMalloc_(cptr, size(dsource, kind=c_size_t)*8_c_size_t, flags)
       if (res /= 0) then
@@ -19776,7 +18674,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToHost)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):,LBOUND(dsource,2):,LBOUND(dsource,3):,LBOUND(dsource,4):) => tmp
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*8_c_size_t, flags)
       if (res /= 0) then
@@ -19785,7 +18682,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToHost)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):,LBOUND(source,4):) => tmp
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*8_c_size_t, flags)
       if (res /= 0) then
@@ -19793,7 +18689,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -19806,11 +18701,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -19823,11 +18713,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):,lbounds(2):,lbounds(3):,lbounds(4):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipHostMalloc_i8_4_source
 
@@ -19853,8 +18745,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipHostMalloc: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipHostMalloc: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipHostMalloc: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipHostMalloc: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipHostMalloc: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipHostMalloc_(cptr, size(dsource, kind=c_size_t)*8_c_size_t, flags)
       if (res /= 0) then
@@ -19863,7 +18754,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToHost)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):,LBOUND(dsource,2):,LBOUND(dsource,3):,LBOUND(dsource,4):,LBOUND(dsource,5):) => tmp
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*8_c_size_t, flags)
       if (res /= 0) then
@@ -19872,7 +18762,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToHost)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):,LBOUND(source,4):,LBOUND(source,5):) => tmp
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*8_c_size_t, flags)
       if (res /= 0) then
@@ -19880,7 +18769,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):,LBOUND(mold,5):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -19893,11 +18781,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):,lbounds8(5):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -19910,11 +18793,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):,lbounds8(5):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):,lbounds(2):,lbounds(3):,lbounds(4):,lbounds(5):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipHostMalloc_i8_5_source
 
@@ -19940,8 +18825,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipHostMalloc: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipHostMalloc: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipHostMalloc: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipHostMalloc: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipHostMalloc: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipHostMalloc_(cptr, size(dsource, kind=c_size_t)*8_c_size_t, flags)
       if (res /= 0) then
@@ -19950,12 +18834,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToHost)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):,&
-        LBOUND(dsource,2):,&
-        LBOUND(dsource,3):,&
-        LBOUND(dsource,4):,&
-        LBOUND(dsource,5):,&
-        LBOUND(dsource,6):) => tmp
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*8_c_size_t, flags)
       if (res /= 0) then
@@ -19964,7 +18842,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToHost)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):,LBOUND(source,4):,LBOUND(source,5):,LBOUND(source,6):) => tmp
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*8_c_size_t, flags)
       if (res /= 0) then
@@ -19972,7 +18849,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):,LBOUND(mold,5):,LBOUND(mold,6):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -19985,11 +18861,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):,lbounds8(5):,lbounds8(6):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -20002,11 +18873,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):,lbounds8(5):,lbounds8(6):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):,lbounds(2):,lbounds(3):,lbounds(4):,lbounds(5):,lbounds(6):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipHostMalloc_i8_6_source
 
@@ -20032,8 +18905,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipHostMalloc: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipHostMalloc: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipHostMalloc: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipHostMalloc: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipHostMalloc: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipHostMalloc_(cptr, size(dsource, kind=c_size_t)*8_c_size_t, flags)
       if (res /= 0) then
@@ -20042,13 +18914,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToHost)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):,&
-        LBOUND(dsource,2):,&
-        LBOUND(dsource,3):,&
-        LBOUND(dsource,4):,&
-        LBOUND(dsource,5):,&
-        LBOUND(dsource,6):,&
-        LBOUND(dsource,7):) => tmp
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*8_c_size_t, flags)
       if (res /= 0) then
@@ -20057,13 +18922,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToHost)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):,&
-        LBOUND(source,2):,&
-        LBOUND(source,3):,&
-        LBOUND(source,4):,&
-        LBOUND(source,5):,&
-        LBOUND(source,6):,&
-        LBOUND(source,7):) => tmp
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*8_c_size_t, flags)
       if (res /= 0) then
@@ -20071,13 +18929,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):,&
-        LBOUND(mold,2):,&
-        LBOUND(mold,3):,&
-        LBOUND(mold,4):,&
-        LBOUND(mold,5):,&
-        LBOUND(mold,6):,&
-        LBOUND(mold,7):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -20090,11 +18941,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):,lbounds8(5):,lbounds8(6):,lbounds8(7):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -20107,11 +18953,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):,lbounds8(5):,lbounds8(6):,lbounds8(7):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):,lbounds(2):,lbounds(3):,lbounds(4):,lbounds(5):,lbounds(6):,lbounds(7):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipHostMalloc_i8_7_source
 
@@ -20178,8 +19026,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipHostMalloc: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipHostMalloc: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipHostMalloc: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipHostMalloc: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipHostMalloc: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipHostMalloc_(cptr, size(dsource, kind=c_size_t)*4_c_size_t, flags)
       if (res /= 0) then
@@ -20188,7 +19035,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*4_c_size_t, hipMemcpyDeviceToHost)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):) => tmp
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*4_c_size_t, flags)
       if (res /= 0) then
@@ -20197,7 +19043,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*4_c_size_t, hipMemcpyHostToHost)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):) => tmp
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*4_c_size_t, flags)
       if (res /= 0) then
@@ -20205,7 +19050,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -20218,11 +19062,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -20235,11 +19074,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipHostMalloc_r4_1_source
 
@@ -20265,8 +19106,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipHostMalloc: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipHostMalloc: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipHostMalloc: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipHostMalloc: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipHostMalloc: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipHostMalloc_(cptr, size(dsource, kind=c_size_t)*4_c_size_t, flags)
       if (res /= 0) then
@@ -20275,7 +19115,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*4_c_size_t, hipMemcpyDeviceToHost)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):,LBOUND(dsource,2):) => tmp
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*4_c_size_t, flags)
       if (res /= 0) then
@@ -20284,7 +19123,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*4_c_size_t, hipMemcpyHostToHost)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):,LBOUND(source,2):) => tmp
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*4_c_size_t, flags)
       if (res /= 0) then
@@ -20292,7 +19130,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):,LBOUND(mold,2):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -20305,11 +19142,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):,lbounds8(2):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -20322,11 +19154,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):,lbounds8(2):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):,lbounds(2):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipHostMalloc_r4_2_source
 
@@ -20352,8 +19186,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipHostMalloc: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipHostMalloc: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipHostMalloc: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipHostMalloc: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipHostMalloc: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipHostMalloc_(cptr, size(dsource, kind=c_size_t)*4_c_size_t, flags)
       if (res /= 0) then
@@ -20362,7 +19195,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*4_c_size_t, hipMemcpyDeviceToHost)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):,LBOUND(dsource,2):,LBOUND(dsource,3):) => tmp
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*4_c_size_t, flags)
       if (res /= 0) then
@@ -20371,7 +19203,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*4_c_size_t, hipMemcpyHostToHost)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):) => tmp
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*4_c_size_t, flags)
       if (res /= 0) then
@@ -20379,7 +19210,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -20392,11 +19222,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -20409,11 +19234,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):,lbounds(2):,lbounds(3):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipHostMalloc_r4_3_source
 
@@ -20439,8 +19266,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipHostMalloc: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipHostMalloc: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipHostMalloc: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipHostMalloc: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipHostMalloc: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipHostMalloc_(cptr, size(dsource, kind=c_size_t)*4_c_size_t, flags)
       if (res /= 0) then
@@ -20449,7 +19275,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*4_c_size_t, hipMemcpyDeviceToHost)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):,LBOUND(dsource,2):,LBOUND(dsource,3):,LBOUND(dsource,4):) => tmp
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*4_c_size_t, flags)
       if (res /= 0) then
@@ -20458,7 +19283,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*4_c_size_t, hipMemcpyHostToHost)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):,LBOUND(source,4):) => tmp
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*4_c_size_t, flags)
       if (res /= 0) then
@@ -20466,7 +19290,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -20479,11 +19302,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -20496,11 +19314,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):,lbounds(2):,lbounds(3):,lbounds(4):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipHostMalloc_r4_4_source
 
@@ -20526,8 +19346,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipHostMalloc: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipHostMalloc: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipHostMalloc: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipHostMalloc: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipHostMalloc: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipHostMalloc_(cptr, size(dsource, kind=c_size_t)*4_c_size_t, flags)
       if (res /= 0) then
@@ -20536,7 +19355,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*4_c_size_t, hipMemcpyDeviceToHost)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):,LBOUND(dsource,2):,LBOUND(dsource,3):,LBOUND(dsource,4):,LBOUND(dsource,5):) => tmp
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*4_c_size_t, flags)
       if (res /= 0) then
@@ -20545,7 +19363,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*4_c_size_t, hipMemcpyHostToHost)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):,LBOUND(source,4):,LBOUND(source,5):) => tmp
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*4_c_size_t, flags)
       if (res /= 0) then
@@ -20553,7 +19370,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):,LBOUND(mold,5):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -20566,11 +19382,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):,lbounds8(5):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -20583,11 +19394,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):,lbounds8(5):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):,lbounds(2):,lbounds(3):,lbounds(4):,lbounds(5):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipHostMalloc_r4_5_source
 
@@ -20613,8 +19426,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipHostMalloc: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipHostMalloc: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipHostMalloc: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipHostMalloc: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipHostMalloc: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipHostMalloc_(cptr, size(dsource, kind=c_size_t)*4_c_size_t, flags)
       if (res /= 0) then
@@ -20623,12 +19435,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*4_c_size_t, hipMemcpyDeviceToHost)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):,&
-        LBOUND(dsource,2):,&
-        LBOUND(dsource,3):,&
-        LBOUND(dsource,4):,&
-        LBOUND(dsource,5):,&
-        LBOUND(dsource,6):) => tmp
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*4_c_size_t, flags)
       if (res /= 0) then
@@ -20637,7 +19443,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*4_c_size_t, hipMemcpyHostToHost)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):,LBOUND(source,4):,LBOUND(source,5):,LBOUND(source,6):) => tmp
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*4_c_size_t, flags)
       if (res /= 0) then
@@ -20645,7 +19450,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):,LBOUND(mold,5):,LBOUND(mold,6):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -20658,11 +19462,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):,lbounds8(5):,lbounds8(6):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -20675,11 +19474,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):,lbounds8(5):,lbounds8(6):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):,lbounds(2):,lbounds(3):,lbounds(4):,lbounds(5):,lbounds(6):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipHostMalloc_r4_6_source
 
@@ -20705,8 +19506,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipHostMalloc: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipHostMalloc: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipHostMalloc: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipHostMalloc: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipHostMalloc: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipHostMalloc_(cptr, size(dsource, kind=c_size_t)*4_c_size_t, flags)
       if (res /= 0) then
@@ -20715,13 +19515,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*4_c_size_t, hipMemcpyDeviceToHost)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):,&
-        LBOUND(dsource,2):,&
-        LBOUND(dsource,3):,&
-        LBOUND(dsource,4):,&
-        LBOUND(dsource,5):,&
-        LBOUND(dsource,6):,&
-        LBOUND(dsource,7):) => tmp
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*4_c_size_t, flags)
       if (res /= 0) then
@@ -20730,13 +19523,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*4_c_size_t, hipMemcpyHostToHost)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):,&
-        LBOUND(source,2):,&
-        LBOUND(source,3):,&
-        LBOUND(source,4):,&
-        LBOUND(source,5):,&
-        LBOUND(source,6):,&
-        LBOUND(source,7):) => tmp
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*4_c_size_t, flags)
       if (res /= 0) then
@@ -20744,13 +19530,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):,&
-        LBOUND(mold,2):,&
-        LBOUND(mold,3):,&
-        LBOUND(mold,4):,&
-        LBOUND(mold,5):,&
-        LBOUND(mold,6):,&
-        LBOUND(mold,7):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -20763,11 +19542,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):,lbounds8(5):,lbounds8(6):,lbounds8(7):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -20780,11 +19554,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):,lbounds8(5):,lbounds8(6):,lbounds8(7):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):,lbounds(2):,lbounds(3):,lbounds(4):,lbounds(5):,lbounds(6):,lbounds(7):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipHostMalloc_r4_7_source
 
@@ -20851,8 +19627,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipHostMalloc: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipHostMalloc: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipHostMalloc: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipHostMalloc: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipHostMalloc: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipHostMalloc_(cptr, size(dsource, kind=c_size_t)*8_c_size_t, flags)
       if (res /= 0) then
@@ -20861,7 +19636,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToHost)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):) => tmp
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*8_c_size_t, flags)
       if (res /= 0) then
@@ -20870,7 +19644,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToHost)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):) => tmp
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*8_c_size_t, flags)
       if (res /= 0) then
@@ -20878,7 +19651,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -20891,11 +19663,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -20908,11 +19675,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipHostMalloc_r8_1_source
 
@@ -20938,8 +19707,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipHostMalloc: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipHostMalloc: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipHostMalloc: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipHostMalloc: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipHostMalloc: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipHostMalloc_(cptr, size(dsource, kind=c_size_t)*8_c_size_t, flags)
       if (res /= 0) then
@@ -20948,7 +19716,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToHost)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):,LBOUND(dsource,2):) => tmp
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*8_c_size_t, flags)
       if (res /= 0) then
@@ -20957,7 +19724,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToHost)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):,LBOUND(source,2):) => tmp
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*8_c_size_t, flags)
       if (res /= 0) then
@@ -20965,7 +19731,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):,LBOUND(mold,2):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -20978,11 +19743,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):,lbounds8(2):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -20995,11 +19755,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):,lbounds8(2):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):,lbounds(2):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipHostMalloc_r8_2_source
 
@@ -21025,8 +19787,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipHostMalloc: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipHostMalloc: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipHostMalloc: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipHostMalloc: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipHostMalloc: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipHostMalloc_(cptr, size(dsource, kind=c_size_t)*8_c_size_t, flags)
       if (res /= 0) then
@@ -21035,7 +19796,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToHost)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):,LBOUND(dsource,2):,LBOUND(dsource,3):) => tmp
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*8_c_size_t, flags)
       if (res /= 0) then
@@ -21044,7 +19804,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToHost)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):) => tmp
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*8_c_size_t, flags)
       if (res /= 0) then
@@ -21052,7 +19811,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -21065,11 +19823,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -21082,11 +19835,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):,lbounds(2):,lbounds(3):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipHostMalloc_r8_3_source
 
@@ -21112,8 +19867,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipHostMalloc: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipHostMalloc: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipHostMalloc: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipHostMalloc: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipHostMalloc: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipHostMalloc_(cptr, size(dsource, kind=c_size_t)*8_c_size_t, flags)
       if (res /= 0) then
@@ -21122,7 +19876,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToHost)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):,LBOUND(dsource,2):,LBOUND(dsource,3):,LBOUND(dsource,4):) => tmp
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*8_c_size_t, flags)
       if (res /= 0) then
@@ -21131,7 +19884,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToHost)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):,LBOUND(source,4):) => tmp
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*8_c_size_t, flags)
       if (res /= 0) then
@@ -21139,7 +19891,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -21152,11 +19903,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -21169,11 +19915,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):,lbounds(2):,lbounds(3):,lbounds(4):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipHostMalloc_r8_4_source
 
@@ -21199,8 +19947,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipHostMalloc: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipHostMalloc: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipHostMalloc: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipHostMalloc: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipHostMalloc: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipHostMalloc_(cptr, size(dsource, kind=c_size_t)*8_c_size_t, flags)
       if (res /= 0) then
@@ -21209,7 +19956,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToHost)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):,LBOUND(dsource,2):,LBOUND(dsource,3):,LBOUND(dsource,4):,LBOUND(dsource,5):) => tmp
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*8_c_size_t, flags)
       if (res /= 0) then
@@ -21218,7 +19964,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToHost)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):,LBOUND(source,4):,LBOUND(source,5):) => tmp
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*8_c_size_t, flags)
       if (res /= 0) then
@@ -21226,7 +19971,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):,LBOUND(mold,5):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -21239,11 +19983,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):,lbounds8(5):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -21256,11 +19995,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):,lbounds8(5):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):,lbounds(2):,lbounds(3):,lbounds(4):,lbounds(5):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipHostMalloc_r8_5_source
 
@@ -21286,8 +20027,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipHostMalloc: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipHostMalloc: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipHostMalloc: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipHostMalloc: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipHostMalloc: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipHostMalloc_(cptr, size(dsource, kind=c_size_t)*8_c_size_t, flags)
       if (res /= 0) then
@@ -21296,12 +20036,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToHost)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):,&
-        LBOUND(dsource,2):,&
-        LBOUND(dsource,3):,&
-        LBOUND(dsource,4):,&
-        LBOUND(dsource,5):,&
-        LBOUND(dsource,6):) => tmp
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*8_c_size_t, flags)
       if (res /= 0) then
@@ -21310,7 +20044,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToHost)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):,LBOUND(source,4):,LBOUND(source,5):,LBOUND(source,6):) => tmp
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*8_c_size_t, flags)
       if (res /= 0) then
@@ -21318,7 +20051,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):,LBOUND(mold,5):,LBOUND(mold,6):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -21331,11 +20063,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):,lbounds8(5):,lbounds8(6):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -21348,11 +20075,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):,lbounds8(5):,lbounds8(6):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):,lbounds(2):,lbounds(3):,lbounds(4):,lbounds(5):,lbounds(6):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipHostMalloc_r8_6_source
 
@@ -21378,8 +20107,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipHostMalloc: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipHostMalloc: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipHostMalloc: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipHostMalloc: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipHostMalloc: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipHostMalloc_(cptr, size(dsource, kind=c_size_t)*8_c_size_t, flags)
       if (res /= 0) then
@@ -21388,13 +20116,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToHost)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):,&
-        LBOUND(dsource,2):,&
-        LBOUND(dsource,3):,&
-        LBOUND(dsource,4):,&
-        LBOUND(dsource,5):,&
-        LBOUND(dsource,6):,&
-        LBOUND(dsource,7):) => tmp
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*8_c_size_t, flags)
       if (res /= 0) then
@@ -21403,13 +20124,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToHost)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):,&
-        LBOUND(source,2):,&
-        LBOUND(source,3):,&
-        LBOUND(source,4):,&
-        LBOUND(source,5):,&
-        LBOUND(source,6):,&
-        LBOUND(source,7):) => tmp
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*8_c_size_t, flags)
       if (res /= 0) then
@@ -21417,13 +20131,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):,&
-        LBOUND(mold,2):,&
-        LBOUND(mold,3):,&
-        LBOUND(mold,4):,&
-        LBOUND(mold,5):,&
-        LBOUND(mold,6):,&
-        LBOUND(mold,7):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -21436,11 +20143,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):,lbounds8(5):,lbounds8(6):,lbounds8(7):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -21453,11 +20155,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):,lbounds8(5):,lbounds8(6):,lbounds8(7):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):,lbounds(2):,lbounds(3):,lbounds(4):,lbounds(5):,lbounds(6):,lbounds(7):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipHostMalloc_r8_7_source
 
@@ -21524,8 +20228,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipHostMalloc: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipHostMalloc: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipHostMalloc: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipHostMalloc: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipHostMalloc: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipHostMalloc_(cptr, size(dsource, kind=c_size_t)*8_c_size_t, flags)
       if (res /= 0) then
@@ -21534,7 +20237,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToHost)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):) => tmp
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*8_c_size_t, flags)
       if (res /= 0) then
@@ -21543,7 +20245,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToHost)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):) => tmp
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*8_c_size_t, flags)
       if (res /= 0) then
@@ -21551,7 +20252,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -21564,11 +20264,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -21581,11 +20276,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipHostMalloc_c4_1_source
 
@@ -21611,8 +20308,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipHostMalloc: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipHostMalloc: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipHostMalloc: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipHostMalloc: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipHostMalloc: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipHostMalloc_(cptr, size(dsource, kind=c_size_t)*8_c_size_t, flags)
       if (res /= 0) then
@@ -21621,7 +20317,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToHost)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):,LBOUND(dsource,2):) => tmp
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*8_c_size_t, flags)
       if (res /= 0) then
@@ -21630,7 +20325,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToHost)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):,LBOUND(source,2):) => tmp
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*8_c_size_t, flags)
       if (res /= 0) then
@@ -21638,7 +20332,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):,LBOUND(mold,2):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -21651,11 +20344,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):,lbounds8(2):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -21668,11 +20356,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):,lbounds8(2):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):,lbounds(2):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipHostMalloc_c4_2_source
 
@@ -21698,8 +20388,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipHostMalloc: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipHostMalloc: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipHostMalloc: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipHostMalloc: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipHostMalloc: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipHostMalloc_(cptr, size(dsource, kind=c_size_t)*8_c_size_t, flags)
       if (res /= 0) then
@@ -21708,7 +20397,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToHost)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):,LBOUND(dsource,2):,LBOUND(dsource,3):) => tmp
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*8_c_size_t, flags)
       if (res /= 0) then
@@ -21717,7 +20405,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToHost)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):) => tmp
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*8_c_size_t, flags)
       if (res /= 0) then
@@ -21725,7 +20412,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -21738,11 +20424,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -21755,11 +20436,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):,lbounds(2):,lbounds(3):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipHostMalloc_c4_3_source
 
@@ -21785,8 +20468,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipHostMalloc: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipHostMalloc: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipHostMalloc: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipHostMalloc: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipHostMalloc: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipHostMalloc_(cptr, size(dsource, kind=c_size_t)*8_c_size_t, flags)
       if (res /= 0) then
@@ -21795,7 +20477,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToHost)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):,LBOUND(dsource,2):,LBOUND(dsource,3):,LBOUND(dsource,4):) => tmp
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*8_c_size_t, flags)
       if (res /= 0) then
@@ -21804,7 +20485,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToHost)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):,LBOUND(source,4):) => tmp
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*8_c_size_t, flags)
       if (res /= 0) then
@@ -21812,7 +20492,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -21825,11 +20504,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -21842,11 +20516,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):,lbounds(2):,lbounds(3):,lbounds(4):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipHostMalloc_c4_4_source
 
@@ -21872,8 +20548,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipHostMalloc: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipHostMalloc: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipHostMalloc: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipHostMalloc: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipHostMalloc: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipHostMalloc_(cptr, size(dsource, kind=c_size_t)*8_c_size_t, flags)
       if (res /= 0) then
@@ -21882,7 +20557,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToHost)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):,LBOUND(dsource,2):,LBOUND(dsource,3):,LBOUND(dsource,4):,LBOUND(dsource,5):) => tmp
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*8_c_size_t, flags)
       if (res /= 0) then
@@ -21891,7 +20565,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToHost)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):,LBOUND(source,4):,LBOUND(source,5):) => tmp
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*8_c_size_t, flags)
       if (res /= 0) then
@@ -21899,7 +20572,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):,LBOUND(mold,5):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -21912,11 +20584,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):,lbounds8(5):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -21929,11 +20596,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):,lbounds8(5):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):,lbounds(2):,lbounds(3):,lbounds(4):,lbounds(5):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipHostMalloc_c4_5_source
 
@@ -21959,8 +20628,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipHostMalloc: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipHostMalloc: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipHostMalloc: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipHostMalloc: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipHostMalloc: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipHostMalloc_(cptr, size(dsource, kind=c_size_t)*8_c_size_t, flags)
       if (res /= 0) then
@@ -21969,12 +20637,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToHost)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):,&
-        LBOUND(dsource,2):,&
-        LBOUND(dsource,3):,&
-        LBOUND(dsource,4):,&
-        LBOUND(dsource,5):,&
-        LBOUND(dsource,6):) => tmp
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*8_c_size_t, flags)
       if (res /= 0) then
@@ -21983,7 +20645,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToHost)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):,LBOUND(source,4):,LBOUND(source,5):,LBOUND(source,6):) => tmp
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*8_c_size_t, flags)
       if (res /= 0) then
@@ -21991,7 +20652,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):,LBOUND(mold,5):,LBOUND(mold,6):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -22004,11 +20664,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):,lbounds8(5):,lbounds8(6):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -22021,11 +20676,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):,lbounds8(5):,lbounds8(6):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):,lbounds(2):,lbounds(3):,lbounds(4):,lbounds(5):,lbounds(6):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipHostMalloc_c4_6_source
 
@@ -22051,8 +20708,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipHostMalloc: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipHostMalloc: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipHostMalloc: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipHostMalloc: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipHostMalloc: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipHostMalloc_(cptr, size(dsource, kind=c_size_t)*8_c_size_t, flags)
       if (res /= 0) then
@@ -22061,13 +20717,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToHost)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):,&
-        LBOUND(dsource,2):,&
-        LBOUND(dsource,3):,&
-        LBOUND(dsource,4):,&
-        LBOUND(dsource,5):,&
-        LBOUND(dsource,6):,&
-        LBOUND(dsource,7):) => tmp
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*8_c_size_t, flags)
       if (res /= 0) then
@@ -22076,13 +20725,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToHost)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):,&
-        LBOUND(source,2):,&
-        LBOUND(source,3):,&
-        LBOUND(source,4):,&
-        LBOUND(source,5):,&
-        LBOUND(source,6):,&
-        LBOUND(source,7):) => tmp
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*8_c_size_t, flags)
       if (res /= 0) then
@@ -22090,13 +20732,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):,&
-        LBOUND(mold,2):,&
-        LBOUND(mold,3):,&
-        LBOUND(mold,4):,&
-        LBOUND(mold,5):,&
-        LBOUND(mold,6):,&
-        LBOUND(mold,7):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -22109,11 +20744,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):,lbounds8(5):,lbounds8(6):,lbounds8(7):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -22126,11 +20756,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):,lbounds8(5):,lbounds8(6):,lbounds8(7):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):,lbounds(2):,lbounds(3):,lbounds(4):,lbounds(5):,lbounds(6):,lbounds(7):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipHostMalloc_c4_7_source
 
@@ -22197,8 +20829,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipHostMalloc: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipHostMalloc: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipHostMalloc: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipHostMalloc: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipHostMalloc: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipHostMalloc_(cptr, size(dsource, kind=c_size_t)*16_c_size_t, flags)
       if (res /= 0) then
@@ -22207,7 +20838,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*16_c_size_t, hipMemcpyDeviceToHost)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):) => tmp
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*16_c_size_t, flags)
       if (res /= 0) then
@@ -22216,7 +20846,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*16_c_size_t, hipMemcpyHostToHost)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):) => tmp
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*16_c_size_t, flags)
       if (res /= 0) then
@@ -22224,7 +20853,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -22237,11 +20865,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -22254,11 +20877,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipHostMalloc_c8_1_source
 
@@ -22284,8 +20909,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipHostMalloc: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipHostMalloc: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipHostMalloc: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipHostMalloc: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipHostMalloc: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipHostMalloc_(cptr, size(dsource, kind=c_size_t)*16_c_size_t, flags)
       if (res /= 0) then
@@ -22294,7 +20918,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*16_c_size_t, hipMemcpyDeviceToHost)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):,LBOUND(dsource,2):) => tmp
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*16_c_size_t, flags)
       if (res /= 0) then
@@ -22303,7 +20926,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*16_c_size_t, hipMemcpyHostToHost)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):,LBOUND(source,2):) => tmp
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*16_c_size_t, flags)
       if (res /= 0) then
@@ -22311,7 +20933,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):,LBOUND(mold,2):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -22324,11 +20945,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):,lbounds8(2):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -22341,11 +20957,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):,lbounds8(2):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):,lbounds(2):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipHostMalloc_c8_2_source
 
@@ -22371,8 +20989,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipHostMalloc: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipHostMalloc: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipHostMalloc: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipHostMalloc: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipHostMalloc: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipHostMalloc_(cptr, size(dsource, kind=c_size_t)*16_c_size_t, flags)
       if (res /= 0) then
@@ -22381,7 +20998,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*16_c_size_t, hipMemcpyDeviceToHost)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):,LBOUND(dsource,2):,LBOUND(dsource,3):) => tmp
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*16_c_size_t, flags)
       if (res /= 0) then
@@ -22390,7 +21006,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*16_c_size_t, hipMemcpyHostToHost)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):) => tmp
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*16_c_size_t, flags)
       if (res /= 0) then
@@ -22398,7 +21013,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -22411,11 +21025,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -22428,11 +21037,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):,lbounds(2):,lbounds(3):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipHostMalloc_c8_3_source
 
@@ -22458,8 +21069,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipHostMalloc: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipHostMalloc: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipHostMalloc: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipHostMalloc: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipHostMalloc: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipHostMalloc_(cptr, size(dsource, kind=c_size_t)*16_c_size_t, flags)
       if (res /= 0) then
@@ -22468,7 +21078,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*16_c_size_t, hipMemcpyDeviceToHost)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):,LBOUND(dsource,2):,LBOUND(dsource,3):,LBOUND(dsource,4):) => tmp
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*16_c_size_t, flags)
       if (res /= 0) then
@@ -22477,7 +21086,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*16_c_size_t, hipMemcpyHostToHost)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):,LBOUND(source,4):) => tmp
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*16_c_size_t, flags)
       if (res /= 0) then
@@ -22485,7 +21093,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -22498,11 +21105,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -22515,11 +21117,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):,lbounds(2):,lbounds(3):,lbounds(4):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipHostMalloc_c8_4_source
 
@@ -22545,8 +21149,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipHostMalloc: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipHostMalloc: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipHostMalloc: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipHostMalloc: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipHostMalloc: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipHostMalloc_(cptr, size(dsource, kind=c_size_t)*16_c_size_t, flags)
       if (res /= 0) then
@@ -22555,7 +21158,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*16_c_size_t, hipMemcpyDeviceToHost)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):,LBOUND(dsource,2):,LBOUND(dsource,3):,LBOUND(dsource,4):,LBOUND(dsource,5):) => tmp
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*16_c_size_t, flags)
       if (res /= 0) then
@@ -22564,7 +21166,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*16_c_size_t, hipMemcpyHostToHost)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):,LBOUND(source,4):,LBOUND(source,5):) => tmp
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*16_c_size_t, flags)
       if (res /= 0) then
@@ -22572,7 +21173,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):,LBOUND(mold,5):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -22585,11 +21185,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):,lbounds8(5):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -22602,11 +21197,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):,lbounds8(5):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):,lbounds(2):,lbounds(3):,lbounds(4):,lbounds(5):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipHostMalloc_c8_5_source
 
@@ -22632,8 +21229,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipHostMalloc: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipHostMalloc: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipHostMalloc: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipHostMalloc: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipHostMalloc: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipHostMalloc_(cptr, size(dsource, kind=c_size_t)*16_c_size_t, flags)
       if (res /= 0) then
@@ -22642,12 +21238,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*16_c_size_t, hipMemcpyDeviceToHost)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):,&
-        LBOUND(dsource,2):,&
-        LBOUND(dsource,3):,&
-        LBOUND(dsource,4):,&
-        LBOUND(dsource,5):,&
-        LBOUND(dsource,6):) => tmp
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*16_c_size_t, flags)
       if (res /= 0) then
@@ -22656,7 +21246,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*16_c_size_t, hipMemcpyHostToHost)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):,LBOUND(source,4):,LBOUND(source,5):,LBOUND(source,6):) => tmp
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*16_c_size_t, flags)
       if (res /= 0) then
@@ -22664,7 +21253,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):,LBOUND(mold,5):,LBOUND(mold,6):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -22677,11 +21265,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):,lbounds8(5):,lbounds8(6):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -22694,11 +21277,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):,lbounds8(5):,lbounds8(6):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):,lbounds(2):,lbounds(3):,lbounds(4):,lbounds(5):,lbounds(6):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipHostMalloc_c8_6_source
 
@@ -22724,8 +21309,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipHostMalloc: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipHostMalloc: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipHostMalloc: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipHostMalloc: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipHostMalloc: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipHostMalloc_(cptr, size(dsource, kind=c_size_t)*16_c_size_t, flags)
       if (res /= 0) then
@@ -22734,13 +21318,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*16_c_size_t, hipMemcpyDeviceToHost)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):,&
-        LBOUND(dsource,2):,&
-        LBOUND(dsource,3):,&
-        LBOUND(dsource,4):,&
-        LBOUND(dsource,5):,&
-        LBOUND(dsource,6):,&
-        LBOUND(dsource,7):) => tmp
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*16_c_size_t, flags)
       if (res /= 0) then
@@ -22749,13 +21326,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*16_c_size_t, hipMemcpyHostToHost)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):,&
-        LBOUND(source,2):,&
-        LBOUND(source,3):,&
-        LBOUND(source,4):,&
-        LBOUND(source,5):,&
-        LBOUND(source,6):,&
-        LBOUND(source,7):) => tmp
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*16_c_size_t, flags)
       if (res /= 0) then
@@ -22763,13 +21333,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):,&
-        LBOUND(mold,2):,&
-        LBOUND(mold,3):,&
-        LBOUND(mold,4):,&
-        LBOUND(mold,5):,&
-        LBOUND(mold,6):,&
-        LBOUND(mold,7):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -22782,11 +21345,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):,lbounds8(5):,lbounds8(6):,lbounds8(7):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -22799,11 +21357,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):,lbounds8(5):,lbounds8(6):,lbounds8(7):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):,lbounds(2):,lbounds(3):,lbounds(4):,lbounds(5):,lbounds(6):,lbounds(7):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipHostMalloc_c8_7_source
 
@@ -22870,8 +21430,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipHostMalloc: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipHostMalloc: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipHostMalloc: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipHostMalloc: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipHostMalloc: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipHostMalloc_(cptr, size(dsource, kind=c_size_t)*1_c_size_t, flags)
       if (res /= 0) then
@@ -22880,7 +21439,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*1_c_size_t, hipMemcpyDeviceToHost)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):) => tmp
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*1_c_size_t, flags)
       if (res /= 0) then
@@ -22889,7 +21447,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*1_c_size_t, hipMemcpyHostToHost)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):) => tmp
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*1_c_size_t, flags)
       if (res /= 0) then
@@ -22897,7 +21454,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -22910,11 +21466,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -22927,11 +21478,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipHostMalloc_l_1_source
 
@@ -22957,8 +21510,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipHostMalloc: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipHostMalloc: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipHostMalloc: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipHostMalloc: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipHostMalloc: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipHostMalloc_(cptr, size(dsource, kind=c_size_t)*1_c_size_t, flags)
       if (res /= 0) then
@@ -22967,7 +21519,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*1_c_size_t, hipMemcpyDeviceToHost)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):,LBOUND(dsource,2):) => tmp
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*1_c_size_t, flags)
       if (res /= 0) then
@@ -22976,7 +21527,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*1_c_size_t, hipMemcpyHostToHost)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):,LBOUND(source,2):) => tmp
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*1_c_size_t, flags)
       if (res /= 0) then
@@ -22984,7 +21534,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):,LBOUND(mold,2):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -22997,11 +21546,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):,lbounds8(2):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -23014,11 +21558,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):,lbounds8(2):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):,lbounds(2):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipHostMalloc_l_2_source
 
@@ -23044,8 +21590,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipHostMalloc: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipHostMalloc: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipHostMalloc: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipHostMalloc: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipHostMalloc: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipHostMalloc_(cptr, size(dsource, kind=c_size_t)*1_c_size_t, flags)
       if (res /= 0) then
@@ -23054,7 +21599,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*1_c_size_t, hipMemcpyDeviceToHost)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):,LBOUND(dsource,2):,LBOUND(dsource,3):) => tmp
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*1_c_size_t, flags)
       if (res /= 0) then
@@ -23063,7 +21607,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*1_c_size_t, hipMemcpyHostToHost)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):) => tmp
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*1_c_size_t, flags)
       if (res /= 0) then
@@ -23071,7 +21614,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -23084,11 +21626,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -23101,11 +21638,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):,lbounds(2):,lbounds(3):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipHostMalloc_l_3_source
 
@@ -23131,8 +21670,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipHostMalloc: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipHostMalloc: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipHostMalloc: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipHostMalloc: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipHostMalloc: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipHostMalloc_(cptr, size(dsource, kind=c_size_t)*1_c_size_t, flags)
       if (res /= 0) then
@@ -23141,7 +21679,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*1_c_size_t, hipMemcpyDeviceToHost)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):,LBOUND(dsource,2):,LBOUND(dsource,3):,LBOUND(dsource,4):) => tmp
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*1_c_size_t, flags)
       if (res /= 0) then
@@ -23150,7 +21687,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*1_c_size_t, hipMemcpyHostToHost)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):,LBOUND(source,4):) => tmp
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*1_c_size_t, flags)
       if (res /= 0) then
@@ -23158,7 +21694,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -23171,11 +21706,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -23188,11 +21718,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):,lbounds(2):,lbounds(3):,lbounds(4):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipHostMalloc_l_4_source
 
@@ -23218,8 +21750,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipHostMalloc: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipHostMalloc: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipHostMalloc: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipHostMalloc: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipHostMalloc: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipHostMalloc_(cptr, size(dsource, kind=c_size_t)*1_c_size_t, flags)
       if (res /= 0) then
@@ -23228,7 +21759,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*1_c_size_t, hipMemcpyDeviceToHost)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):,LBOUND(dsource,2):,LBOUND(dsource,3):,LBOUND(dsource,4):,LBOUND(dsource,5):) => tmp
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*1_c_size_t, flags)
       if (res /= 0) then
@@ -23237,7 +21767,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*1_c_size_t, hipMemcpyHostToHost)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):,LBOUND(source,4):,LBOUND(source,5):) => tmp
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*1_c_size_t, flags)
       if (res /= 0) then
@@ -23245,7 +21774,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):,LBOUND(mold,5):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -23258,11 +21786,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):,lbounds8(5):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -23275,11 +21798,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):,lbounds8(5):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):,lbounds(2):,lbounds(3):,lbounds(4):,lbounds(5):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipHostMalloc_l_5_source
 
@@ -23305,8 +21830,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipHostMalloc: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipHostMalloc: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipHostMalloc: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipHostMalloc: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipHostMalloc: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipHostMalloc_(cptr, size(dsource, kind=c_size_t)*1_c_size_t, flags)
       if (res /= 0) then
@@ -23315,12 +21839,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*1_c_size_t, hipMemcpyDeviceToHost)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):,&
-        LBOUND(dsource,2):,&
-        LBOUND(dsource,3):,&
-        LBOUND(dsource,4):,&
-        LBOUND(dsource,5):,&
-        LBOUND(dsource,6):) => tmp
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*1_c_size_t, flags)
       if (res /= 0) then
@@ -23329,7 +21847,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*1_c_size_t, hipMemcpyHostToHost)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):,LBOUND(source,4):,LBOUND(source,5):,LBOUND(source,6):) => tmp
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*1_c_size_t, flags)
       if (res /= 0) then
@@ -23337,7 +21854,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):,LBOUND(mold,5):,LBOUND(mold,6):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -23350,11 +21866,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):,lbounds8(5):,lbounds8(6):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -23367,11 +21878,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):,lbounds8(5):,lbounds8(6):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):,lbounds(2):,lbounds(3):,lbounds(4):,lbounds(5):,lbounds(6):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipHostMalloc_l_6_source
 
@@ -23397,8 +21910,7 @@ contains
     if (present(mold)) nOptArgs = nOptArgs + 1
     if (nOptArgs == 0) ERROR STOP "hipHostMalloc: specify one of dims/dims8/dsource/source/mold"
     if (nOptArgs > 1)  ERROR STOP "hipHostMalloc: specify only one of dims/dims8/dsource/source/mold"
-    if (present(lbounds8) .and. .not. present(dims8)) ERROR STOP "hipHostMalloc: lbounds8 requires dims8"
-    if (present(lbounds)  .and. .not. present(dims))  ERROR STOP "hipHostMalloc: lbounds requires dims"
+    if (present(lbounds) .and. present(lbounds8)) ERROR STOP "hipHostMalloc: specify only one of lbounds/lbounds8"
     if (present(dsource)) then
       res = hipHostMalloc_(cptr, size(dsource, kind=c_size_t)*1_c_size_t, flags)
       if (res /= 0) then
@@ -23407,13 +21919,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*1_c_size_t, hipMemcpyDeviceToHost)
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
-      ptr(LBOUND(dsource,1):,&
-        LBOUND(dsource,2):,&
-        LBOUND(dsource,3):,&
-        LBOUND(dsource,4):,&
-        LBOUND(dsource,5):,&
-        LBOUND(dsource,6):,&
-        LBOUND(dsource,7):) => tmp
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*1_c_size_t, flags)
       if (res /= 0) then
@@ -23422,13 +21927,6 @@ contains
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*1_c_size_t, hipMemcpyHostToHost)
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
-      ptr(LBOUND(source,1):,&
-        LBOUND(source,2):,&
-        LBOUND(source,3):,&
-        LBOUND(source,4):,&
-        LBOUND(source,5):,&
-        LBOUND(source,6):,&
-        LBOUND(source,7):) => tmp
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*1_c_size_t, flags)
       if (res /= 0) then
@@ -23436,13 +21934,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
-      ptr(LBOUND(mold,1):,&
-        LBOUND(mold,2):,&
-        LBOUND(mold,3):,&
-        LBOUND(mold,4):,&
-        LBOUND(mold,5):,&
-        LBOUND(mold,6):,&
-        LBOUND(mold,7):) => tmp
     else if (present(dims8)) then
       if (any(dims8 < 0)) then
         ptr => null()
@@ -23455,11 +21946,6 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims8)
-      if (present(lbounds8)) then
-      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):,lbounds8(5):,lbounds8(6):,lbounds8(7):) => tmp
-      else
-        ptr => tmp
-      end if
     else if (present(dims)) then
       if (any(dims < 0)) then
         ptr => null()
@@ -23472,11 +21958,13 @@ contains
         return
       end if
       call c_f_pointer(cptr, tmp, shape=dims)
-      if (present(lbounds)) then
+    end if
+    if (present(lbounds8)) then
+      ptr(lbounds8(1):,lbounds8(2):,lbounds8(3):,lbounds8(4):,lbounds8(5):,lbounds8(6):,lbounds8(7):) => tmp
+    else if (present(lbounds)) then
       ptr(lbounds(1):,lbounds(2):,lbounds(3):,lbounds(4):,lbounds(5):,lbounds(6):,lbounds(7):) => tmp
-      else
-        ptr => tmp
-      end if
+    else
+      ptr => tmp
     end if
   end function hipHostMalloc_l_7_source
 

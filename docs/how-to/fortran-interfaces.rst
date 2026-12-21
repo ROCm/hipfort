@@ -233,8 +233,8 @@ elements:
    ierr = hipMemcpy(a_d, a_h, size(a_h), hipMemcpyHostToDevice)
 
 ``hipMalloc`` also has ``mold``, ``source`` and ``dsource`` arguments, like the
-``ALLOCATE`` statement. ``mold`` takes the shape of another array, including its
-bounds, and copies nothing. ``source`` also does a blocking copy to the device:
+``ALLOCATE`` statement. ``mold`` takes the shape of another array and copies
+nothing. ``source`` also does a blocking copy to the device:
 
 .. code-block:: fortran
 
@@ -242,7 +242,8 @@ bounds, and copies nothing. ``source`` also does a blocking copy to the device:
    ierr = hipMalloc(a_d, source=a_h)   ! shape of a_h, plus a copy from the host
 
 Use ``dsource`` instead of ``source`` when the source array is already on the
-device.
+device. The pointer starts at 1 in every dimension, whatever the bounds of the
+array. Add ``lbounds=lbound(a_h)`` to give it the bounds of ``a_h``.
 
 A few more forms cover explicit lengths, lower bounds, managed and pinned
 memory, and freeing:
@@ -251,6 +252,8 @@ memory, and freeing:
   ``integer(c_int)`` or ``integer(c_size_t)``.
 * ``hipMalloc(a_d, dims=[n1, n2], lbounds=[0, 0])`` sets the lower bounds of the
   pointer. ``dims8`` and ``lbounds8`` are the ``integer(c_int64_t)`` versions.
+  ``lbounds`` and ``lbounds8`` also apply to ``mold``, ``source`` and
+  ``dsource``.
   Pass exactly one of ``dims``, ``dims8``, ``mold``, ``source`` or ``dsource``.
 * ``hipMallocManaged`` and ``hipHostMalloc`` take the same forms, followed by the
   HIP ``flags``. In the forms with lengths, ``flags`` is optional and defaults to

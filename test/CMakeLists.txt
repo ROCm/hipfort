@@ -2309,6 +2309,7 @@ if(BUILD_TESTING)
     hipfort_add_test(hip host_malloc f2003)
     hipfort_add_test(hip host_malloc f2008)
     hipfort_add_test(hip malloc_lbounds f2008)
+    hipfort_add_test(hip malloc_source_lbounds f2008)
     hipfort_add_test(hip malloc_failure f2008)
     hipfort_add_test(hip host_register f2003)
     # Allocates 4 GiB on the device, and exits 77 (skipped) when it cannot.
