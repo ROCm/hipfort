@@ -59,6 +59,10 @@
 * `hipMalloc`, `hipMallocManaged` and `hipHostMalloc` return
   `hipErrorInvalidValue` for a negative length. Two negative lengths used to
   allocate memory and give a pointer with negative extents.
+* The `source=`, `mold=` and `dsource=` forms of `hipMalloc`,
+  `hipMallocManaged` and `hipHostMalloc` take `lbounds=` or `lbounds8=`. They
+  cannot keep the lower bounds of the array, so without them the pointer starts
+  at 1, as it always did.
 
 ## hipfort 0.11.0 for ROCm 10.2.0
 
