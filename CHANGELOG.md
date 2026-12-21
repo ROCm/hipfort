@@ -49,6 +49,12 @@
 * The field comments that were too long for their line are written in full
   above the field.
 
+### Fixed
+
+* `find_package(hipfort COMPONENTS ...)` failed in a project that enabled only
+  Fortran, because the HIP CMake package finds Threads, and FindThreads needs C
+  or CXX. The hipfort package now enables C in that case.
+
 ## hipfort 0.11.0 for ROCm 10.2.0
 
 ### Added
