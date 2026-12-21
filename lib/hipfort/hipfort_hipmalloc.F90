@@ -2907,7 +2907,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*4_c_size_t, hipMemcpyDeviceToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):) => tmp
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*4_c_size_t)
@@ -2916,7 +2916,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*4_c_size_t, hipMemcpyHostToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):) => tmp
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*4_c_size_t)
@@ -2924,7 +2924,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):) => tmp
     else if (present(dims8)) then
       res = hipMalloc_(cptr, product(dims8)*4_c_size_t)
@@ -2983,7 +2983,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*4_c_size_t, hipMemcpyDeviceToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):,LBOUND(dsource,2):) => tmp
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*4_c_size_t)
@@ -2992,7 +2992,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*4_c_size_t, hipMemcpyHostToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):,LBOUND(source,2):) => tmp
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*4_c_size_t)
@@ -3000,7 +3000,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):) => tmp
     else if (present(dims8)) then
       res = hipMalloc_(cptr, product(dims8)*4_c_size_t)
@@ -3059,7 +3059,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*4_c_size_t, hipMemcpyDeviceToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):,LBOUND(dsource,2):,LBOUND(dsource,3):) => tmp
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*4_c_size_t)
@@ -3068,7 +3068,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*4_c_size_t, hipMemcpyHostToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):) => tmp
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*4_c_size_t)
@@ -3076,7 +3076,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):) => tmp
     else if (present(dims8)) then
       res = hipMalloc_(cptr, product(dims8)*4_c_size_t)
@@ -3135,7 +3135,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*4_c_size_t, hipMemcpyDeviceToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):,LBOUND(dsource,2):,LBOUND(dsource,3):,LBOUND(dsource,4):) => tmp
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*4_c_size_t)
@@ -3144,7 +3144,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*4_c_size_t, hipMemcpyHostToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):,LBOUND(source,4):) => tmp
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*4_c_size_t)
@@ -3152,7 +3152,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):) => tmp
     else if (present(dims8)) then
       res = hipMalloc_(cptr, product(dims8)*4_c_size_t)
@@ -3211,7 +3211,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*4_c_size_t, hipMemcpyDeviceToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):,LBOUND(dsource,2):,LBOUND(dsource,3):,LBOUND(dsource,4):,LBOUND(dsource,5):) => tmp
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*4_c_size_t)
@@ -3220,7 +3220,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*4_c_size_t, hipMemcpyHostToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):,LBOUND(source,4):,LBOUND(source,5):) => tmp
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*4_c_size_t)
@@ -3228,7 +3228,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):,LBOUND(mold,5):) => tmp
     else if (present(dims8)) then
       res = hipMalloc_(cptr, product(dims8)*4_c_size_t)
@@ -3287,7 +3287,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*4_c_size_t, hipMemcpyDeviceToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):,&
         LBOUND(dsource,2):,&
         LBOUND(dsource,3):,&
@@ -3301,7 +3301,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*4_c_size_t, hipMemcpyHostToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):,LBOUND(source,4):,LBOUND(source,5):,LBOUND(source,6):) => tmp
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*4_c_size_t)
@@ -3309,7 +3309,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):,LBOUND(mold,5):,LBOUND(mold,6):) => tmp
     else if (present(dims8)) then
       res = hipMalloc_(cptr, product(dims8)*4_c_size_t)
@@ -3368,7 +3368,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*4_c_size_t, hipMemcpyDeviceToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):,&
         LBOUND(dsource,2):,&
         LBOUND(dsource,3):,&
@@ -3383,7 +3383,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*4_c_size_t, hipMemcpyHostToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):,&
         LBOUND(source,2):,&
         LBOUND(source,3):,&
@@ -3397,7 +3397,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,&
         LBOUND(mold,2):,&
         LBOUND(mold,3):,&
@@ -3502,7 +3502,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):) => tmp
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*8_c_size_t)
@@ -3511,7 +3511,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):) => tmp
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*8_c_size_t)
@@ -3519,7 +3519,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):) => tmp
     else if (present(dims8)) then
       res = hipMalloc_(cptr, product(dims8)*8_c_size_t)
@@ -3578,7 +3578,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):,LBOUND(dsource,2):) => tmp
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*8_c_size_t)
@@ -3587,7 +3587,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):,LBOUND(source,2):) => tmp
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*8_c_size_t)
@@ -3595,7 +3595,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):) => tmp
     else if (present(dims8)) then
       res = hipMalloc_(cptr, product(dims8)*8_c_size_t)
@@ -3654,7 +3654,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):,LBOUND(dsource,2):,LBOUND(dsource,3):) => tmp
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*8_c_size_t)
@@ -3663,7 +3663,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):) => tmp
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*8_c_size_t)
@@ -3671,7 +3671,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):) => tmp
     else if (present(dims8)) then
       res = hipMalloc_(cptr, product(dims8)*8_c_size_t)
@@ -3730,7 +3730,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):,LBOUND(dsource,2):,LBOUND(dsource,3):,LBOUND(dsource,4):) => tmp
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*8_c_size_t)
@@ -3739,7 +3739,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):,LBOUND(source,4):) => tmp
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*8_c_size_t)
@@ -3747,7 +3747,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):) => tmp
     else if (present(dims8)) then
       res = hipMalloc_(cptr, product(dims8)*8_c_size_t)
@@ -3806,7 +3806,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):,LBOUND(dsource,2):,LBOUND(dsource,3):,LBOUND(dsource,4):,LBOUND(dsource,5):) => tmp
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*8_c_size_t)
@@ -3815,7 +3815,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):,LBOUND(source,4):,LBOUND(source,5):) => tmp
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*8_c_size_t)
@@ -3823,7 +3823,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):,LBOUND(mold,5):) => tmp
     else if (present(dims8)) then
       res = hipMalloc_(cptr, product(dims8)*8_c_size_t)
@@ -3882,7 +3882,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):,&
         LBOUND(dsource,2):,&
         LBOUND(dsource,3):,&
@@ -3896,7 +3896,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):,LBOUND(source,4):,LBOUND(source,5):,LBOUND(source,6):) => tmp
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*8_c_size_t)
@@ -3904,7 +3904,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):,LBOUND(mold,5):,LBOUND(mold,6):) => tmp
     else if (present(dims8)) then
       res = hipMalloc_(cptr, product(dims8)*8_c_size_t)
@@ -3963,7 +3963,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):,&
         LBOUND(dsource,2):,&
         LBOUND(dsource,3):,&
@@ -3978,7 +3978,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):,&
         LBOUND(source,2):,&
         LBOUND(source,3):,&
@@ -3992,7 +3992,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,&
         LBOUND(mold,2):,&
         LBOUND(mold,3):,&
@@ -4097,7 +4097,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*4_c_size_t, hipMemcpyDeviceToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):) => tmp
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*4_c_size_t)
@@ -4106,7 +4106,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*4_c_size_t, hipMemcpyHostToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):) => tmp
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*4_c_size_t)
@@ -4114,7 +4114,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):) => tmp
     else if (present(dims8)) then
       res = hipMalloc_(cptr, product(dims8)*4_c_size_t)
@@ -4173,7 +4173,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*4_c_size_t, hipMemcpyDeviceToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):,LBOUND(dsource,2):) => tmp
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*4_c_size_t)
@@ -4182,7 +4182,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*4_c_size_t, hipMemcpyHostToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):,LBOUND(source,2):) => tmp
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*4_c_size_t)
@@ -4190,7 +4190,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):) => tmp
     else if (present(dims8)) then
       res = hipMalloc_(cptr, product(dims8)*4_c_size_t)
@@ -4249,7 +4249,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*4_c_size_t, hipMemcpyDeviceToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):,LBOUND(dsource,2):,LBOUND(dsource,3):) => tmp
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*4_c_size_t)
@@ -4258,7 +4258,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*4_c_size_t, hipMemcpyHostToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):) => tmp
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*4_c_size_t)
@@ -4266,7 +4266,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):) => tmp
     else if (present(dims8)) then
       res = hipMalloc_(cptr, product(dims8)*4_c_size_t)
@@ -4325,7 +4325,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*4_c_size_t, hipMemcpyDeviceToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):,LBOUND(dsource,2):,LBOUND(dsource,3):,LBOUND(dsource,4):) => tmp
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*4_c_size_t)
@@ -4334,7 +4334,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*4_c_size_t, hipMemcpyHostToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):,LBOUND(source,4):) => tmp
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*4_c_size_t)
@@ -4342,7 +4342,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):) => tmp
     else if (present(dims8)) then
       res = hipMalloc_(cptr, product(dims8)*4_c_size_t)
@@ -4401,7 +4401,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*4_c_size_t, hipMemcpyDeviceToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):,LBOUND(dsource,2):,LBOUND(dsource,3):,LBOUND(dsource,4):,LBOUND(dsource,5):) => tmp
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*4_c_size_t)
@@ -4410,7 +4410,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*4_c_size_t, hipMemcpyHostToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):,LBOUND(source,4):,LBOUND(source,5):) => tmp
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*4_c_size_t)
@@ -4418,7 +4418,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):,LBOUND(mold,5):) => tmp
     else if (present(dims8)) then
       res = hipMalloc_(cptr, product(dims8)*4_c_size_t)
@@ -4477,7 +4477,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*4_c_size_t, hipMemcpyDeviceToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):,&
         LBOUND(dsource,2):,&
         LBOUND(dsource,3):,&
@@ -4491,7 +4491,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*4_c_size_t, hipMemcpyHostToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):,LBOUND(source,4):,LBOUND(source,5):,LBOUND(source,6):) => tmp
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*4_c_size_t)
@@ -4499,7 +4499,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):,LBOUND(mold,5):,LBOUND(mold,6):) => tmp
     else if (present(dims8)) then
       res = hipMalloc_(cptr, product(dims8)*4_c_size_t)
@@ -4558,7 +4558,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*4_c_size_t, hipMemcpyDeviceToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):,&
         LBOUND(dsource,2):,&
         LBOUND(dsource,3):,&
@@ -4573,7 +4573,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*4_c_size_t, hipMemcpyHostToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):,&
         LBOUND(source,2):,&
         LBOUND(source,3):,&
@@ -4587,7 +4587,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,&
         LBOUND(mold,2):,&
         LBOUND(mold,3):,&
@@ -4692,7 +4692,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):) => tmp
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*8_c_size_t)
@@ -4701,7 +4701,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):) => tmp
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*8_c_size_t)
@@ -4709,7 +4709,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):) => tmp
     else if (present(dims8)) then
       res = hipMalloc_(cptr, product(dims8)*8_c_size_t)
@@ -4768,7 +4768,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):,LBOUND(dsource,2):) => tmp
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*8_c_size_t)
@@ -4777,7 +4777,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):,LBOUND(source,2):) => tmp
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*8_c_size_t)
@@ -4785,7 +4785,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):) => tmp
     else if (present(dims8)) then
       res = hipMalloc_(cptr, product(dims8)*8_c_size_t)
@@ -4844,7 +4844,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):,LBOUND(dsource,2):,LBOUND(dsource,3):) => tmp
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*8_c_size_t)
@@ -4853,7 +4853,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):) => tmp
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*8_c_size_t)
@@ -4861,7 +4861,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):) => tmp
     else if (present(dims8)) then
       res = hipMalloc_(cptr, product(dims8)*8_c_size_t)
@@ -4920,7 +4920,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):,LBOUND(dsource,2):,LBOUND(dsource,3):,LBOUND(dsource,4):) => tmp
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*8_c_size_t)
@@ -4929,7 +4929,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):,LBOUND(source,4):) => tmp
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*8_c_size_t)
@@ -4937,7 +4937,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):) => tmp
     else if (present(dims8)) then
       res = hipMalloc_(cptr, product(dims8)*8_c_size_t)
@@ -4996,7 +4996,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):,LBOUND(dsource,2):,LBOUND(dsource,3):,LBOUND(dsource,4):,LBOUND(dsource,5):) => tmp
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*8_c_size_t)
@@ -5005,7 +5005,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):,LBOUND(source,4):,LBOUND(source,5):) => tmp
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*8_c_size_t)
@@ -5013,7 +5013,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):,LBOUND(mold,5):) => tmp
     else if (present(dims8)) then
       res = hipMalloc_(cptr, product(dims8)*8_c_size_t)
@@ -5072,7 +5072,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):,&
         LBOUND(dsource,2):,&
         LBOUND(dsource,3):,&
@@ -5086,7 +5086,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):,LBOUND(source,4):,LBOUND(source,5):,LBOUND(source,6):) => tmp
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*8_c_size_t)
@@ -5094,7 +5094,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):,LBOUND(mold,5):,LBOUND(mold,6):) => tmp
     else if (present(dims8)) then
       res = hipMalloc_(cptr, product(dims8)*8_c_size_t)
@@ -5153,7 +5153,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):,&
         LBOUND(dsource,2):,&
         LBOUND(dsource,3):,&
@@ -5168,7 +5168,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):,&
         LBOUND(source,2):,&
         LBOUND(source,3):,&
@@ -5182,7 +5182,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,&
         LBOUND(mold,2):,&
         LBOUND(mold,3):,&
@@ -5287,7 +5287,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):) => tmp
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*8_c_size_t)
@@ -5296,7 +5296,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):) => tmp
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*8_c_size_t)
@@ -5304,7 +5304,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):) => tmp
     else if (present(dims8)) then
       res = hipMalloc_(cptr, product(dims8)*8_c_size_t)
@@ -5363,7 +5363,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):,LBOUND(dsource,2):) => tmp
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*8_c_size_t)
@@ -5372,7 +5372,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):,LBOUND(source,2):) => tmp
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*8_c_size_t)
@@ -5380,7 +5380,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):) => tmp
     else if (present(dims8)) then
       res = hipMalloc_(cptr, product(dims8)*8_c_size_t)
@@ -5439,7 +5439,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):,LBOUND(dsource,2):,LBOUND(dsource,3):) => tmp
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*8_c_size_t)
@@ -5448,7 +5448,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):) => tmp
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*8_c_size_t)
@@ -5456,7 +5456,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):) => tmp
     else if (present(dims8)) then
       res = hipMalloc_(cptr, product(dims8)*8_c_size_t)
@@ -5515,7 +5515,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):,LBOUND(dsource,2):,LBOUND(dsource,3):,LBOUND(dsource,4):) => tmp
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*8_c_size_t)
@@ -5524,7 +5524,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):,LBOUND(source,4):) => tmp
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*8_c_size_t)
@@ -5532,7 +5532,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):) => tmp
     else if (present(dims8)) then
       res = hipMalloc_(cptr, product(dims8)*8_c_size_t)
@@ -5591,7 +5591,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):,LBOUND(dsource,2):,LBOUND(dsource,3):,LBOUND(dsource,4):,LBOUND(dsource,5):) => tmp
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*8_c_size_t)
@@ -5600,7 +5600,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):,LBOUND(source,4):,LBOUND(source,5):) => tmp
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*8_c_size_t)
@@ -5608,7 +5608,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):,LBOUND(mold,5):) => tmp
     else if (present(dims8)) then
       res = hipMalloc_(cptr, product(dims8)*8_c_size_t)
@@ -5667,7 +5667,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):,&
         LBOUND(dsource,2):,&
         LBOUND(dsource,3):,&
@@ -5681,7 +5681,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):,LBOUND(source,4):,LBOUND(source,5):,LBOUND(source,6):) => tmp
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*8_c_size_t)
@@ -5689,7 +5689,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):,LBOUND(mold,5):,LBOUND(mold,6):) => tmp
     else if (present(dims8)) then
       res = hipMalloc_(cptr, product(dims8)*8_c_size_t)
@@ -5748,7 +5748,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):,&
         LBOUND(dsource,2):,&
         LBOUND(dsource,3):,&
@@ -5763,7 +5763,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):,&
         LBOUND(source,2):,&
         LBOUND(source,3):,&
@@ -5777,7 +5777,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,&
         LBOUND(mold,2):,&
         LBOUND(mold,3):,&
@@ -5882,7 +5882,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*16_c_size_t, hipMemcpyDeviceToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):) => tmp
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*16_c_size_t)
@@ -5891,7 +5891,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*16_c_size_t, hipMemcpyHostToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):) => tmp
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*16_c_size_t)
@@ -5899,7 +5899,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):) => tmp
     else if (present(dims8)) then
       res = hipMalloc_(cptr, product(dims8)*16_c_size_t)
@@ -5958,7 +5958,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*16_c_size_t, hipMemcpyDeviceToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):,LBOUND(dsource,2):) => tmp
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*16_c_size_t)
@@ -5967,7 +5967,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*16_c_size_t, hipMemcpyHostToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):,LBOUND(source,2):) => tmp
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*16_c_size_t)
@@ -5975,7 +5975,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):) => tmp
     else if (present(dims8)) then
       res = hipMalloc_(cptr, product(dims8)*16_c_size_t)
@@ -6034,7 +6034,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*16_c_size_t, hipMemcpyDeviceToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):,LBOUND(dsource,2):,LBOUND(dsource,3):) => tmp
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*16_c_size_t)
@@ -6043,7 +6043,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*16_c_size_t, hipMemcpyHostToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):) => tmp
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*16_c_size_t)
@@ -6051,7 +6051,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):) => tmp
     else if (present(dims8)) then
       res = hipMalloc_(cptr, product(dims8)*16_c_size_t)
@@ -6110,7 +6110,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*16_c_size_t, hipMemcpyDeviceToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):,LBOUND(dsource,2):,LBOUND(dsource,3):,LBOUND(dsource,4):) => tmp
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*16_c_size_t)
@@ -6119,7 +6119,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*16_c_size_t, hipMemcpyHostToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):,LBOUND(source,4):) => tmp
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*16_c_size_t)
@@ -6127,7 +6127,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):) => tmp
     else if (present(dims8)) then
       res = hipMalloc_(cptr, product(dims8)*16_c_size_t)
@@ -6186,7 +6186,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*16_c_size_t, hipMemcpyDeviceToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):,LBOUND(dsource,2):,LBOUND(dsource,3):,LBOUND(dsource,4):,LBOUND(dsource,5):) => tmp
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*16_c_size_t)
@@ -6195,7 +6195,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*16_c_size_t, hipMemcpyHostToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):,LBOUND(source,4):,LBOUND(source,5):) => tmp
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*16_c_size_t)
@@ -6203,7 +6203,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):,LBOUND(mold,5):) => tmp
     else if (present(dims8)) then
       res = hipMalloc_(cptr, product(dims8)*16_c_size_t)
@@ -6262,7 +6262,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*16_c_size_t, hipMemcpyDeviceToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):,&
         LBOUND(dsource,2):,&
         LBOUND(dsource,3):,&
@@ -6276,7 +6276,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*16_c_size_t, hipMemcpyHostToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):,LBOUND(source,4):,LBOUND(source,5):,LBOUND(source,6):) => tmp
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*16_c_size_t)
@@ -6284,7 +6284,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):,LBOUND(mold,5):,LBOUND(mold,6):) => tmp
     else if (present(dims8)) then
       res = hipMalloc_(cptr, product(dims8)*16_c_size_t)
@@ -6343,7 +6343,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*16_c_size_t, hipMemcpyDeviceToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):,&
         LBOUND(dsource,2):,&
         LBOUND(dsource,3):,&
@@ -6358,7 +6358,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*16_c_size_t, hipMemcpyHostToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):,&
         LBOUND(source,2):,&
         LBOUND(source,3):,&
@@ -6372,7 +6372,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,&
         LBOUND(mold,2):,&
         LBOUND(mold,3):,&
@@ -6477,7 +6477,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*1_c_size_t, hipMemcpyDeviceToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):) => tmp
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*1_c_size_t)
@@ -6486,7 +6486,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*1_c_size_t, hipMemcpyHostToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):) => tmp
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*1_c_size_t)
@@ -6494,7 +6494,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):) => tmp
     else if (present(dims8)) then
       res = hipMalloc_(cptr, product(dims8)*1_c_size_t)
@@ -6553,7 +6553,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*1_c_size_t, hipMemcpyDeviceToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):,LBOUND(dsource,2):) => tmp
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*1_c_size_t)
@@ -6562,7 +6562,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*1_c_size_t, hipMemcpyHostToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):,LBOUND(source,2):) => tmp
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*1_c_size_t)
@@ -6570,7 +6570,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):) => tmp
     else if (present(dims8)) then
       res = hipMalloc_(cptr, product(dims8)*1_c_size_t)
@@ -6629,7 +6629,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*1_c_size_t, hipMemcpyDeviceToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):,LBOUND(dsource,2):,LBOUND(dsource,3):) => tmp
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*1_c_size_t)
@@ -6638,7 +6638,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*1_c_size_t, hipMemcpyHostToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):) => tmp
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*1_c_size_t)
@@ -6646,7 +6646,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):) => tmp
     else if (present(dims8)) then
       res = hipMalloc_(cptr, product(dims8)*1_c_size_t)
@@ -6705,7 +6705,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*1_c_size_t, hipMemcpyDeviceToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):,LBOUND(dsource,2):,LBOUND(dsource,3):,LBOUND(dsource,4):) => tmp
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*1_c_size_t)
@@ -6714,7 +6714,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*1_c_size_t, hipMemcpyHostToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):,LBOUND(source,4):) => tmp
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*1_c_size_t)
@@ -6722,7 +6722,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):) => tmp
     else if (present(dims8)) then
       res = hipMalloc_(cptr, product(dims8)*1_c_size_t)
@@ -6781,7 +6781,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*1_c_size_t, hipMemcpyDeviceToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):,LBOUND(dsource,2):,LBOUND(dsource,3):,LBOUND(dsource,4):,LBOUND(dsource,5):) => tmp
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*1_c_size_t)
@@ -6790,7 +6790,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*1_c_size_t, hipMemcpyHostToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):,LBOUND(source,4):,LBOUND(source,5):) => tmp
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*1_c_size_t)
@@ -6798,7 +6798,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):,LBOUND(mold,5):) => tmp
     else if (present(dims8)) then
       res = hipMalloc_(cptr, product(dims8)*1_c_size_t)
@@ -6857,7 +6857,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*1_c_size_t, hipMemcpyDeviceToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):,&
         LBOUND(dsource,2):,&
         LBOUND(dsource,3):,&
@@ -6871,7 +6871,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*1_c_size_t, hipMemcpyHostToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):,LBOUND(source,4):,LBOUND(source,5):,LBOUND(source,6):) => tmp
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*1_c_size_t)
@@ -6879,7 +6879,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):,LBOUND(mold,5):,LBOUND(mold,6):) => tmp
     else if (present(dims8)) then
       res = hipMalloc_(cptr, product(dims8)*1_c_size_t)
@@ -6938,7 +6938,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*1_c_size_t, hipMemcpyDeviceToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):,&
         LBOUND(dsource,2):,&
         LBOUND(dsource,3):,&
@@ -6953,7 +6953,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*1_c_size_t, hipMemcpyHostToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):,&
         LBOUND(source,2):,&
         LBOUND(source,3):,&
@@ -6967,7 +6967,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,&
         LBOUND(mold,2):,&
         LBOUND(mold,3):,&
@@ -9622,7 +9622,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*4_c_size_t, hipMemcpyDeviceToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):) => tmp
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*4_c_size_t, flags)
@@ -9631,7 +9631,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*4_c_size_t, hipMemcpyHostToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):) => tmp
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*4_c_size_t, flags)
@@ -9639,7 +9639,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):) => tmp
     else if (present(dims8)) then
       res = hipMallocManaged_(cptr, product(dims8)*4_c_size_t, flags)
@@ -9699,7 +9699,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*4_c_size_t, hipMemcpyDeviceToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):,LBOUND(dsource,2):) => tmp
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*4_c_size_t, flags)
@@ -9708,7 +9708,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*4_c_size_t, hipMemcpyHostToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):,LBOUND(source,2):) => tmp
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*4_c_size_t, flags)
@@ -9716,7 +9716,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):) => tmp
     else if (present(dims8)) then
       res = hipMallocManaged_(cptr, product(dims8)*4_c_size_t, flags)
@@ -9776,7 +9776,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*4_c_size_t, hipMemcpyDeviceToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):,LBOUND(dsource,2):,LBOUND(dsource,3):) => tmp
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*4_c_size_t, flags)
@@ -9785,7 +9785,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*4_c_size_t, hipMemcpyHostToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):) => tmp
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*4_c_size_t, flags)
@@ -9793,7 +9793,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):) => tmp
     else if (present(dims8)) then
       res = hipMallocManaged_(cptr, product(dims8)*4_c_size_t, flags)
@@ -9853,7 +9853,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*4_c_size_t, hipMemcpyDeviceToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):,LBOUND(dsource,2):,LBOUND(dsource,3):,LBOUND(dsource,4):) => tmp
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*4_c_size_t, flags)
@@ -9862,7 +9862,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*4_c_size_t, hipMemcpyHostToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):,LBOUND(source,4):) => tmp
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*4_c_size_t, flags)
@@ -9870,7 +9870,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):) => tmp
     else if (present(dims8)) then
       res = hipMallocManaged_(cptr, product(dims8)*4_c_size_t, flags)
@@ -9930,7 +9930,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*4_c_size_t, hipMemcpyDeviceToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):,LBOUND(dsource,2):,LBOUND(dsource,3):,LBOUND(dsource,4):,LBOUND(dsource,5):) => tmp
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*4_c_size_t, flags)
@@ -9939,7 +9939,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*4_c_size_t, hipMemcpyHostToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):,LBOUND(source,4):,LBOUND(source,5):) => tmp
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*4_c_size_t, flags)
@@ -9947,7 +9947,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):,LBOUND(mold,5):) => tmp
     else if (present(dims8)) then
       res = hipMallocManaged_(cptr, product(dims8)*4_c_size_t, flags)
@@ -10007,7 +10007,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*4_c_size_t, hipMemcpyDeviceToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):,&
         LBOUND(dsource,2):,&
         LBOUND(dsource,3):,&
@@ -10021,7 +10021,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*4_c_size_t, hipMemcpyHostToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):,LBOUND(source,4):,LBOUND(source,5):,LBOUND(source,6):) => tmp
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*4_c_size_t, flags)
@@ -10029,7 +10029,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):,LBOUND(mold,5):,LBOUND(mold,6):) => tmp
     else if (present(dims8)) then
       res = hipMallocManaged_(cptr, product(dims8)*4_c_size_t, flags)
@@ -10089,7 +10089,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*4_c_size_t, hipMemcpyDeviceToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):,&
         LBOUND(dsource,2):,&
         LBOUND(dsource,3):,&
@@ -10104,7 +10104,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*4_c_size_t, hipMemcpyHostToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):,&
         LBOUND(source,2):,&
         LBOUND(source,3):,&
@@ -10118,7 +10118,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,&
         LBOUND(mold,2):,&
         LBOUND(mold,3):,&
@@ -10225,7 +10225,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):) => tmp
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*8_c_size_t, flags)
@@ -10234,7 +10234,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):) => tmp
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*8_c_size_t, flags)
@@ -10242,7 +10242,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):) => tmp
     else if (present(dims8)) then
       res = hipMallocManaged_(cptr, product(dims8)*8_c_size_t, flags)
@@ -10302,7 +10302,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):,LBOUND(dsource,2):) => tmp
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*8_c_size_t, flags)
@@ -10311,7 +10311,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):,LBOUND(source,2):) => tmp
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*8_c_size_t, flags)
@@ -10319,7 +10319,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):) => tmp
     else if (present(dims8)) then
       res = hipMallocManaged_(cptr, product(dims8)*8_c_size_t, flags)
@@ -10379,7 +10379,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):,LBOUND(dsource,2):,LBOUND(dsource,3):) => tmp
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*8_c_size_t, flags)
@@ -10388,7 +10388,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):) => tmp
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*8_c_size_t, flags)
@@ -10396,7 +10396,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):) => tmp
     else if (present(dims8)) then
       res = hipMallocManaged_(cptr, product(dims8)*8_c_size_t, flags)
@@ -10456,7 +10456,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):,LBOUND(dsource,2):,LBOUND(dsource,3):,LBOUND(dsource,4):) => tmp
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*8_c_size_t, flags)
@@ -10465,7 +10465,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):,LBOUND(source,4):) => tmp
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*8_c_size_t, flags)
@@ -10473,7 +10473,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):) => tmp
     else if (present(dims8)) then
       res = hipMallocManaged_(cptr, product(dims8)*8_c_size_t, flags)
@@ -10533,7 +10533,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):,LBOUND(dsource,2):,LBOUND(dsource,3):,LBOUND(dsource,4):,LBOUND(dsource,5):) => tmp
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*8_c_size_t, flags)
@@ -10542,7 +10542,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):,LBOUND(source,4):,LBOUND(source,5):) => tmp
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*8_c_size_t, flags)
@@ -10550,7 +10550,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):,LBOUND(mold,5):) => tmp
     else if (present(dims8)) then
       res = hipMallocManaged_(cptr, product(dims8)*8_c_size_t, flags)
@@ -10610,7 +10610,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):,&
         LBOUND(dsource,2):,&
         LBOUND(dsource,3):,&
@@ -10624,7 +10624,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):,LBOUND(source,4):,LBOUND(source,5):,LBOUND(source,6):) => tmp
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*8_c_size_t, flags)
@@ -10632,7 +10632,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):,LBOUND(mold,5):,LBOUND(mold,6):) => tmp
     else if (present(dims8)) then
       res = hipMallocManaged_(cptr, product(dims8)*8_c_size_t, flags)
@@ -10692,7 +10692,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):,&
         LBOUND(dsource,2):,&
         LBOUND(dsource,3):,&
@@ -10707,7 +10707,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):,&
         LBOUND(source,2):,&
         LBOUND(source,3):,&
@@ -10721,7 +10721,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,&
         LBOUND(mold,2):,&
         LBOUND(mold,3):,&
@@ -10828,7 +10828,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*4_c_size_t, hipMemcpyDeviceToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):) => tmp
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*4_c_size_t, flags)
@@ -10837,7 +10837,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*4_c_size_t, hipMemcpyHostToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):) => tmp
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*4_c_size_t, flags)
@@ -10845,7 +10845,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):) => tmp
     else if (present(dims8)) then
       res = hipMallocManaged_(cptr, product(dims8)*4_c_size_t, flags)
@@ -10905,7 +10905,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*4_c_size_t, hipMemcpyDeviceToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):,LBOUND(dsource,2):) => tmp
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*4_c_size_t, flags)
@@ -10914,7 +10914,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*4_c_size_t, hipMemcpyHostToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):,LBOUND(source,2):) => tmp
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*4_c_size_t, flags)
@@ -10922,7 +10922,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):) => tmp
     else if (present(dims8)) then
       res = hipMallocManaged_(cptr, product(dims8)*4_c_size_t, flags)
@@ -10982,7 +10982,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*4_c_size_t, hipMemcpyDeviceToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):,LBOUND(dsource,2):,LBOUND(dsource,3):) => tmp
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*4_c_size_t, flags)
@@ -10991,7 +10991,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*4_c_size_t, hipMemcpyHostToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):) => tmp
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*4_c_size_t, flags)
@@ -10999,7 +10999,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):) => tmp
     else if (present(dims8)) then
       res = hipMallocManaged_(cptr, product(dims8)*4_c_size_t, flags)
@@ -11059,7 +11059,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*4_c_size_t, hipMemcpyDeviceToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):,LBOUND(dsource,2):,LBOUND(dsource,3):,LBOUND(dsource,4):) => tmp
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*4_c_size_t, flags)
@@ -11068,7 +11068,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*4_c_size_t, hipMemcpyHostToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):,LBOUND(source,4):) => tmp
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*4_c_size_t, flags)
@@ -11076,7 +11076,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):) => tmp
     else if (present(dims8)) then
       res = hipMallocManaged_(cptr, product(dims8)*4_c_size_t, flags)
@@ -11136,7 +11136,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*4_c_size_t, hipMemcpyDeviceToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):,LBOUND(dsource,2):,LBOUND(dsource,3):,LBOUND(dsource,4):,LBOUND(dsource,5):) => tmp
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*4_c_size_t, flags)
@@ -11145,7 +11145,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*4_c_size_t, hipMemcpyHostToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):,LBOUND(source,4):,LBOUND(source,5):) => tmp
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*4_c_size_t, flags)
@@ -11153,7 +11153,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):,LBOUND(mold,5):) => tmp
     else if (present(dims8)) then
       res = hipMallocManaged_(cptr, product(dims8)*4_c_size_t, flags)
@@ -11213,7 +11213,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*4_c_size_t, hipMemcpyDeviceToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):,&
         LBOUND(dsource,2):,&
         LBOUND(dsource,3):,&
@@ -11227,7 +11227,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*4_c_size_t, hipMemcpyHostToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):,LBOUND(source,4):,LBOUND(source,5):,LBOUND(source,6):) => tmp
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*4_c_size_t, flags)
@@ -11235,7 +11235,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):,LBOUND(mold,5):,LBOUND(mold,6):) => tmp
     else if (present(dims8)) then
       res = hipMallocManaged_(cptr, product(dims8)*4_c_size_t, flags)
@@ -11295,7 +11295,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*4_c_size_t, hipMemcpyDeviceToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):,&
         LBOUND(dsource,2):,&
         LBOUND(dsource,3):,&
@@ -11310,7 +11310,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*4_c_size_t, hipMemcpyHostToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):,&
         LBOUND(source,2):,&
         LBOUND(source,3):,&
@@ -11324,7 +11324,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,&
         LBOUND(mold,2):,&
         LBOUND(mold,3):,&
@@ -11431,7 +11431,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):) => tmp
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*8_c_size_t, flags)
@@ -11440,7 +11440,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):) => tmp
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*8_c_size_t, flags)
@@ -11448,7 +11448,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):) => tmp
     else if (present(dims8)) then
       res = hipMallocManaged_(cptr, product(dims8)*8_c_size_t, flags)
@@ -11508,7 +11508,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):,LBOUND(dsource,2):) => tmp
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*8_c_size_t, flags)
@@ -11517,7 +11517,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):,LBOUND(source,2):) => tmp
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*8_c_size_t, flags)
@@ -11525,7 +11525,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):) => tmp
     else if (present(dims8)) then
       res = hipMallocManaged_(cptr, product(dims8)*8_c_size_t, flags)
@@ -11585,7 +11585,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):,LBOUND(dsource,2):,LBOUND(dsource,3):) => tmp
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*8_c_size_t, flags)
@@ -11594,7 +11594,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):) => tmp
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*8_c_size_t, flags)
@@ -11602,7 +11602,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):) => tmp
     else if (present(dims8)) then
       res = hipMallocManaged_(cptr, product(dims8)*8_c_size_t, flags)
@@ -11662,7 +11662,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):,LBOUND(dsource,2):,LBOUND(dsource,3):,LBOUND(dsource,4):) => tmp
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*8_c_size_t, flags)
@@ -11671,7 +11671,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):,LBOUND(source,4):) => tmp
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*8_c_size_t, flags)
@@ -11679,7 +11679,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):) => tmp
     else if (present(dims8)) then
       res = hipMallocManaged_(cptr, product(dims8)*8_c_size_t, flags)
@@ -11739,7 +11739,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):,LBOUND(dsource,2):,LBOUND(dsource,3):,LBOUND(dsource,4):,LBOUND(dsource,5):) => tmp
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*8_c_size_t, flags)
@@ -11748,7 +11748,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):,LBOUND(source,4):,LBOUND(source,5):) => tmp
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*8_c_size_t, flags)
@@ -11756,7 +11756,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):,LBOUND(mold,5):) => tmp
     else if (present(dims8)) then
       res = hipMallocManaged_(cptr, product(dims8)*8_c_size_t, flags)
@@ -11816,7 +11816,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):,&
         LBOUND(dsource,2):,&
         LBOUND(dsource,3):,&
@@ -11830,7 +11830,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):,LBOUND(source,4):,LBOUND(source,5):,LBOUND(source,6):) => tmp
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*8_c_size_t, flags)
@@ -11838,7 +11838,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):,LBOUND(mold,5):,LBOUND(mold,6):) => tmp
     else if (present(dims8)) then
       res = hipMallocManaged_(cptr, product(dims8)*8_c_size_t, flags)
@@ -11898,7 +11898,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):,&
         LBOUND(dsource,2):,&
         LBOUND(dsource,3):,&
@@ -11913,7 +11913,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):,&
         LBOUND(source,2):,&
         LBOUND(source,3):,&
@@ -11927,7 +11927,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,&
         LBOUND(mold,2):,&
         LBOUND(mold,3):,&
@@ -12034,7 +12034,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):) => tmp
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*8_c_size_t, flags)
@@ -12043,7 +12043,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):) => tmp
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*8_c_size_t, flags)
@@ -12051,7 +12051,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):) => tmp
     else if (present(dims8)) then
       res = hipMallocManaged_(cptr, product(dims8)*8_c_size_t, flags)
@@ -12111,7 +12111,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):,LBOUND(dsource,2):) => tmp
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*8_c_size_t, flags)
@@ -12120,7 +12120,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):,LBOUND(source,2):) => tmp
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*8_c_size_t, flags)
@@ -12128,7 +12128,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):) => tmp
     else if (present(dims8)) then
       res = hipMallocManaged_(cptr, product(dims8)*8_c_size_t, flags)
@@ -12188,7 +12188,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):,LBOUND(dsource,2):,LBOUND(dsource,3):) => tmp
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*8_c_size_t, flags)
@@ -12197,7 +12197,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):) => tmp
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*8_c_size_t, flags)
@@ -12205,7 +12205,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):) => tmp
     else if (present(dims8)) then
       res = hipMallocManaged_(cptr, product(dims8)*8_c_size_t, flags)
@@ -12265,7 +12265,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):,LBOUND(dsource,2):,LBOUND(dsource,3):,LBOUND(dsource,4):) => tmp
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*8_c_size_t, flags)
@@ -12274,7 +12274,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):,LBOUND(source,4):) => tmp
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*8_c_size_t, flags)
@@ -12282,7 +12282,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):) => tmp
     else if (present(dims8)) then
       res = hipMallocManaged_(cptr, product(dims8)*8_c_size_t, flags)
@@ -12342,7 +12342,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):,LBOUND(dsource,2):,LBOUND(dsource,3):,LBOUND(dsource,4):,LBOUND(dsource,5):) => tmp
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*8_c_size_t, flags)
@@ -12351,7 +12351,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):,LBOUND(source,4):,LBOUND(source,5):) => tmp
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*8_c_size_t, flags)
@@ -12359,7 +12359,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):,LBOUND(mold,5):) => tmp
     else if (present(dims8)) then
       res = hipMallocManaged_(cptr, product(dims8)*8_c_size_t, flags)
@@ -12419,7 +12419,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):,&
         LBOUND(dsource,2):,&
         LBOUND(dsource,3):,&
@@ -12433,7 +12433,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):,LBOUND(source,4):,LBOUND(source,5):,LBOUND(source,6):) => tmp
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*8_c_size_t, flags)
@@ -12441,7 +12441,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):,LBOUND(mold,5):,LBOUND(mold,6):) => tmp
     else if (present(dims8)) then
       res = hipMallocManaged_(cptr, product(dims8)*8_c_size_t, flags)
@@ -12501,7 +12501,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):,&
         LBOUND(dsource,2):,&
         LBOUND(dsource,3):,&
@@ -12516,7 +12516,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):,&
         LBOUND(source,2):,&
         LBOUND(source,3):,&
@@ -12530,7 +12530,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,&
         LBOUND(mold,2):,&
         LBOUND(mold,3):,&
@@ -12637,7 +12637,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*16_c_size_t, hipMemcpyDeviceToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):) => tmp
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*16_c_size_t, flags)
@@ -12646,7 +12646,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*16_c_size_t, hipMemcpyHostToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):) => tmp
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*16_c_size_t, flags)
@@ -12654,7 +12654,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):) => tmp
     else if (present(dims8)) then
       res = hipMallocManaged_(cptr, product(dims8)*16_c_size_t, flags)
@@ -12714,7 +12714,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*16_c_size_t, hipMemcpyDeviceToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):,LBOUND(dsource,2):) => tmp
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*16_c_size_t, flags)
@@ -12723,7 +12723,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*16_c_size_t, hipMemcpyHostToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):,LBOUND(source,2):) => tmp
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*16_c_size_t, flags)
@@ -12731,7 +12731,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):) => tmp
     else if (present(dims8)) then
       res = hipMallocManaged_(cptr, product(dims8)*16_c_size_t, flags)
@@ -12791,7 +12791,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*16_c_size_t, hipMemcpyDeviceToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):,LBOUND(dsource,2):,LBOUND(dsource,3):) => tmp
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*16_c_size_t, flags)
@@ -12800,7 +12800,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*16_c_size_t, hipMemcpyHostToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):) => tmp
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*16_c_size_t, flags)
@@ -12808,7 +12808,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):) => tmp
     else if (present(dims8)) then
       res = hipMallocManaged_(cptr, product(dims8)*16_c_size_t, flags)
@@ -12868,7 +12868,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*16_c_size_t, hipMemcpyDeviceToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):,LBOUND(dsource,2):,LBOUND(dsource,3):,LBOUND(dsource,4):) => tmp
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*16_c_size_t, flags)
@@ -12877,7 +12877,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*16_c_size_t, hipMemcpyHostToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):,LBOUND(source,4):) => tmp
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*16_c_size_t, flags)
@@ -12885,7 +12885,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):) => tmp
     else if (present(dims8)) then
       res = hipMallocManaged_(cptr, product(dims8)*16_c_size_t, flags)
@@ -12945,7 +12945,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*16_c_size_t, hipMemcpyDeviceToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):,LBOUND(dsource,2):,LBOUND(dsource,3):,LBOUND(dsource,4):,LBOUND(dsource,5):) => tmp
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*16_c_size_t, flags)
@@ -12954,7 +12954,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*16_c_size_t, hipMemcpyHostToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):,LBOUND(source,4):,LBOUND(source,5):) => tmp
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*16_c_size_t, flags)
@@ -12962,7 +12962,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):,LBOUND(mold,5):) => tmp
     else if (present(dims8)) then
       res = hipMallocManaged_(cptr, product(dims8)*16_c_size_t, flags)
@@ -13022,7 +13022,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*16_c_size_t, hipMemcpyDeviceToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):,&
         LBOUND(dsource,2):,&
         LBOUND(dsource,3):,&
@@ -13036,7 +13036,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*16_c_size_t, hipMemcpyHostToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):,LBOUND(source,4):,LBOUND(source,5):,LBOUND(source,6):) => tmp
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*16_c_size_t, flags)
@@ -13044,7 +13044,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):,LBOUND(mold,5):,LBOUND(mold,6):) => tmp
     else if (present(dims8)) then
       res = hipMallocManaged_(cptr, product(dims8)*16_c_size_t, flags)
@@ -13104,7 +13104,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*16_c_size_t, hipMemcpyDeviceToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):,&
         LBOUND(dsource,2):,&
         LBOUND(dsource,3):,&
@@ -13119,7 +13119,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*16_c_size_t, hipMemcpyHostToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):,&
         LBOUND(source,2):,&
         LBOUND(source,3):,&
@@ -13133,7 +13133,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,&
         LBOUND(mold,2):,&
         LBOUND(mold,3):,&
@@ -13240,7 +13240,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*1_c_size_t, hipMemcpyDeviceToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):) => tmp
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*1_c_size_t, flags)
@@ -13249,7 +13249,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*1_c_size_t, hipMemcpyHostToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):) => tmp
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*1_c_size_t, flags)
@@ -13257,7 +13257,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):) => tmp
     else if (present(dims8)) then
       res = hipMallocManaged_(cptr, product(dims8)*1_c_size_t, flags)
@@ -13317,7 +13317,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*1_c_size_t, hipMemcpyDeviceToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):,LBOUND(dsource,2):) => tmp
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*1_c_size_t, flags)
@@ -13326,7 +13326,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*1_c_size_t, hipMemcpyHostToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):,LBOUND(source,2):) => tmp
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*1_c_size_t, flags)
@@ -13334,7 +13334,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):) => tmp
     else if (present(dims8)) then
       res = hipMallocManaged_(cptr, product(dims8)*1_c_size_t, flags)
@@ -13394,7 +13394,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*1_c_size_t, hipMemcpyDeviceToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):,LBOUND(dsource,2):,LBOUND(dsource,3):) => tmp
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*1_c_size_t, flags)
@@ -13403,7 +13403,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*1_c_size_t, hipMemcpyHostToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):) => tmp
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*1_c_size_t, flags)
@@ -13411,7 +13411,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):) => tmp
     else if (present(dims8)) then
       res = hipMallocManaged_(cptr, product(dims8)*1_c_size_t, flags)
@@ -13471,7 +13471,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*1_c_size_t, hipMemcpyDeviceToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):,LBOUND(dsource,2):,LBOUND(dsource,3):,LBOUND(dsource,4):) => tmp
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*1_c_size_t, flags)
@@ -13480,7 +13480,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*1_c_size_t, hipMemcpyHostToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):,LBOUND(source,4):) => tmp
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*1_c_size_t, flags)
@@ -13488,7 +13488,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):) => tmp
     else if (present(dims8)) then
       res = hipMallocManaged_(cptr, product(dims8)*1_c_size_t, flags)
@@ -13548,7 +13548,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*1_c_size_t, hipMemcpyDeviceToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):,LBOUND(dsource,2):,LBOUND(dsource,3):,LBOUND(dsource,4):,LBOUND(dsource,5):) => tmp
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*1_c_size_t, flags)
@@ -13557,7 +13557,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*1_c_size_t, hipMemcpyHostToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):,LBOUND(source,4):,LBOUND(source,5):) => tmp
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*1_c_size_t, flags)
@@ -13565,7 +13565,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):,LBOUND(mold,5):) => tmp
     else if (present(dims8)) then
       res = hipMallocManaged_(cptr, product(dims8)*1_c_size_t, flags)
@@ -13625,7 +13625,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*1_c_size_t, hipMemcpyDeviceToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):,&
         LBOUND(dsource,2):,&
         LBOUND(dsource,3):,&
@@ -13639,7 +13639,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*1_c_size_t, hipMemcpyHostToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):,LBOUND(source,4):,LBOUND(source,5):,LBOUND(source,6):) => tmp
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*1_c_size_t, flags)
@@ -13647,7 +13647,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):,LBOUND(mold,5):,LBOUND(mold,6):) => tmp
     else if (present(dims8)) then
       res = hipMallocManaged_(cptr, product(dims8)*1_c_size_t, flags)
@@ -13707,7 +13707,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*1_c_size_t, hipMemcpyDeviceToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):,&
         LBOUND(dsource,2):,&
         LBOUND(dsource,3):,&
@@ -13722,7 +13722,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*1_c_size_t, hipMemcpyHostToDevice)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):,&
         LBOUND(source,2):,&
         LBOUND(source,3):,&
@@ -13736,7 +13736,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,&
         LBOUND(mold,2):,&
         LBOUND(mold,3):,&
@@ -16391,7 +16391,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*4_c_size_t, hipMemcpyDeviceToHost)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):) => tmp
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*4_c_size_t, flags)
@@ -16400,7 +16400,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*4_c_size_t, hipMemcpyHostToHost)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):) => tmp
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*4_c_size_t, flags)
@@ -16408,7 +16408,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):) => tmp
     else if (present(dims8)) then
       res = hipHostMalloc_(cptr, product(dims8)*4_c_size_t, flags)
@@ -16468,7 +16468,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*4_c_size_t, hipMemcpyDeviceToHost)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):,LBOUND(dsource,2):) => tmp
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*4_c_size_t, flags)
@@ -16477,7 +16477,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*4_c_size_t, hipMemcpyHostToHost)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):,LBOUND(source,2):) => tmp
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*4_c_size_t, flags)
@@ -16485,7 +16485,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):) => tmp
     else if (present(dims8)) then
       res = hipHostMalloc_(cptr, product(dims8)*4_c_size_t, flags)
@@ -16545,7 +16545,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*4_c_size_t, hipMemcpyDeviceToHost)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):,LBOUND(dsource,2):,LBOUND(dsource,3):) => tmp
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*4_c_size_t, flags)
@@ -16554,7 +16554,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*4_c_size_t, hipMemcpyHostToHost)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):) => tmp
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*4_c_size_t, flags)
@@ -16562,7 +16562,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):) => tmp
     else if (present(dims8)) then
       res = hipHostMalloc_(cptr, product(dims8)*4_c_size_t, flags)
@@ -16622,7 +16622,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*4_c_size_t, hipMemcpyDeviceToHost)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):,LBOUND(dsource,2):,LBOUND(dsource,3):,LBOUND(dsource,4):) => tmp
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*4_c_size_t, flags)
@@ -16631,7 +16631,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*4_c_size_t, hipMemcpyHostToHost)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):,LBOUND(source,4):) => tmp
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*4_c_size_t, flags)
@@ -16639,7 +16639,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):) => tmp
     else if (present(dims8)) then
       res = hipHostMalloc_(cptr, product(dims8)*4_c_size_t, flags)
@@ -16699,7 +16699,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*4_c_size_t, hipMemcpyDeviceToHost)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):,LBOUND(dsource,2):,LBOUND(dsource,3):,LBOUND(dsource,4):,LBOUND(dsource,5):) => tmp
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*4_c_size_t, flags)
@@ -16708,7 +16708,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*4_c_size_t, hipMemcpyHostToHost)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):,LBOUND(source,4):,LBOUND(source,5):) => tmp
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*4_c_size_t, flags)
@@ -16716,7 +16716,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):,LBOUND(mold,5):) => tmp
     else if (present(dims8)) then
       res = hipHostMalloc_(cptr, product(dims8)*4_c_size_t, flags)
@@ -16776,7 +16776,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*4_c_size_t, hipMemcpyDeviceToHost)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):,&
         LBOUND(dsource,2):,&
         LBOUND(dsource,3):,&
@@ -16790,7 +16790,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*4_c_size_t, hipMemcpyHostToHost)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):,LBOUND(source,4):,LBOUND(source,5):,LBOUND(source,6):) => tmp
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*4_c_size_t, flags)
@@ -16798,7 +16798,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):,LBOUND(mold,5):,LBOUND(mold,6):) => tmp
     else if (present(dims8)) then
       res = hipHostMalloc_(cptr, product(dims8)*4_c_size_t, flags)
@@ -16858,7 +16858,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*4_c_size_t, hipMemcpyDeviceToHost)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):,&
         LBOUND(dsource,2):,&
         LBOUND(dsource,3):,&
@@ -16873,7 +16873,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*4_c_size_t, hipMemcpyHostToHost)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):,&
         LBOUND(source,2):,&
         LBOUND(source,3):,&
@@ -16887,7 +16887,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,&
         LBOUND(mold,2):,&
         LBOUND(mold,3):,&
@@ -16994,7 +16994,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToHost)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):) => tmp
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*8_c_size_t, flags)
@@ -17003,7 +17003,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToHost)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):) => tmp
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*8_c_size_t, flags)
@@ -17011,7 +17011,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):) => tmp
     else if (present(dims8)) then
       res = hipHostMalloc_(cptr, product(dims8)*8_c_size_t, flags)
@@ -17071,7 +17071,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToHost)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):,LBOUND(dsource,2):) => tmp
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*8_c_size_t, flags)
@@ -17080,7 +17080,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToHost)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):,LBOUND(source,2):) => tmp
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*8_c_size_t, flags)
@@ -17088,7 +17088,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):) => tmp
     else if (present(dims8)) then
       res = hipHostMalloc_(cptr, product(dims8)*8_c_size_t, flags)
@@ -17148,7 +17148,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToHost)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):,LBOUND(dsource,2):,LBOUND(dsource,3):) => tmp
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*8_c_size_t, flags)
@@ -17157,7 +17157,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToHost)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):) => tmp
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*8_c_size_t, flags)
@@ -17165,7 +17165,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):) => tmp
     else if (present(dims8)) then
       res = hipHostMalloc_(cptr, product(dims8)*8_c_size_t, flags)
@@ -17225,7 +17225,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToHost)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):,LBOUND(dsource,2):,LBOUND(dsource,3):,LBOUND(dsource,4):) => tmp
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*8_c_size_t, flags)
@@ -17234,7 +17234,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToHost)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):,LBOUND(source,4):) => tmp
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*8_c_size_t, flags)
@@ -17242,7 +17242,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):) => tmp
     else if (present(dims8)) then
       res = hipHostMalloc_(cptr, product(dims8)*8_c_size_t, flags)
@@ -17302,7 +17302,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToHost)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):,LBOUND(dsource,2):,LBOUND(dsource,3):,LBOUND(dsource,4):,LBOUND(dsource,5):) => tmp
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*8_c_size_t, flags)
@@ -17311,7 +17311,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToHost)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):,LBOUND(source,4):,LBOUND(source,5):) => tmp
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*8_c_size_t, flags)
@@ -17319,7 +17319,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):,LBOUND(mold,5):) => tmp
     else if (present(dims8)) then
       res = hipHostMalloc_(cptr, product(dims8)*8_c_size_t, flags)
@@ -17379,7 +17379,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToHost)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):,&
         LBOUND(dsource,2):,&
         LBOUND(dsource,3):,&
@@ -17393,7 +17393,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToHost)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):,LBOUND(source,4):,LBOUND(source,5):,LBOUND(source,6):) => tmp
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*8_c_size_t, flags)
@@ -17401,7 +17401,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):,LBOUND(mold,5):,LBOUND(mold,6):) => tmp
     else if (present(dims8)) then
       res = hipHostMalloc_(cptr, product(dims8)*8_c_size_t, flags)
@@ -17461,7 +17461,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToHost)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):,&
         LBOUND(dsource,2):,&
         LBOUND(dsource,3):,&
@@ -17476,7 +17476,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToHost)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):,&
         LBOUND(source,2):,&
         LBOUND(source,3):,&
@@ -17490,7 +17490,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,&
         LBOUND(mold,2):,&
         LBOUND(mold,3):,&
@@ -17597,7 +17597,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*4_c_size_t, hipMemcpyDeviceToHost)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):) => tmp
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*4_c_size_t, flags)
@@ -17606,7 +17606,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*4_c_size_t, hipMemcpyHostToHost)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):) => tmp
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*4_c_size_t, flags)
@@ -17614,7 +17614,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):) => tmp
     else if (present(dims8)) then
       res = hipHostMalloc_(cptr, product(dims8)*4_c_size_t, flags)
@@ -17674,7 +17674,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*4_c_size_t, hipMemcpyDeviceToHost)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):,LBOUND(dsource,2):) => tmp
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*4_c_size_t, flags)
@@ -17683,7 +17683,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*4_c_size_t, hipMemcpyHostToHost)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):,LBOUND(source,2):) => tmp
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*4_c_size_t, flags)
@@ -17691,7 +17691,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):) => tmp
     else if (present(dims8)) then
       res = hipHostMalloc_(cptr, product(dims8)*4_c_size_t, flags)
@@ -17751,7 +17751,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*4_c_size_t, hipMemcpyDeviceToHost)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):,LBOUND(dsource,2):,LBOUND(dsource,3):) => tmp
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*4_c_size_t, flags)
@@ -17760,7 +17760,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*4_c_size_t, hipMemcpyHostToHost)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):) => tmp
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*4_c_size_t, flags)
@@ -17768,7 +17768,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):) => tmp
     else if (present(dims8)) then
       res = hipHostMalloc_(cptr, product(dims8)*4_c_size_t, flags)
@@ -17828,7 +17828,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*4_c_size_t, hipMemcpyDeviceToHost)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):,LBOUND(dsource,2):,LBOUND(dsource,3):,LBOUND(dsource,4):) => tmp
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*4_c_size_t, flags)
@@ -17837,7 +17837,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*4_c_size_t, hipMemcpyHostToHost)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):,LBOUND(source,4):) => tmp
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*4_c_size_t, flags)
@@ -17845,7 +17845,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):) => tmp
     else if (present(dims8)) then
       res = hipHostMalloc_(cptr, product(dims8)*4_c_size_t, flags)
@@ -17905,7 +17905,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*4_c_size_t, hipMemcpyDeviceToHost)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):,LBOUND(dsource,2):,LBOUND(dsource,3):,LBOUND(dsource,4):,LBOUND(dsource,5):) => tmp
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*4_c_size_t, flags)
@@ -17914,7 +17914,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*4_c_size_t, hipMemcpyHostToHost)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):,LBOUND(source,4):,LBOUND(source,5):) => tmp
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*4_c_size_t, flags)
@@ -17922,7 +17922,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):,LBOUND(mold,5):) => tmp
     else if (present(dims8)) then
       res = hipHostMalloc_(cptr, product(dims8)*4_c_size_t, flags)
@@ -17982,7 +17982,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*4_c_size_t, hipMemcpyDeviceToHost)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):,&
         LBOUND(dsource,2):,&
         LBOUND(dsource,3):,&
@@ -17996,7 +17996,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*4_c_size_t, hipMemcpyHostToHost)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):,LBOUND(source,4):,LBOUND(source,5):,LBOUND(source,6):) => tmp
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*4_c_size_t, flags)
@@ -18004,7 +18004,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):,LBOUND(mold,5):,LBOUND(mold,6):) => tmp
     else if (present(dims8)) then
       res = hipHostMalloc_(cptr, product(dims8)*4_c_size_t, flags)
@@ -18064,7 +18064,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*4_c_size_t, hipMemcpyDeviceToHost)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):,&
         LBOUND(dsource,2):,&
         LBOUND(dsource,3):,&
@@ -18079,7 +18079,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*4_c_size_t, hipMemcpyHostToHost)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):,&
         LBOUND(source,2):,&
         LBOUND(source,3):,&
@@ -18093,7 +18093,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,&
         LBOUND(mold,2):,&
         LBOUND(mold,3):,&
@@ -18200,7 +18200,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToHost)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):) => tmp
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*8_c_size_t, flags)
@@ -18209,7 +18209,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToHost)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):) => tmp
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*8_c_size_t, flags)
@@ -18217,7 +18217,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):) => tmp
     else if (present(dims8)) then
       res = hipHostMalloc_(cptr, product(dims8)*8_c_size_t, flags)
@@ -18277,7 +18277,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToHost)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):,LBOUND(dsource,2):) => tmp
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*8_c_size_t, flags)
@@ -18286,7 +18286,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToHost)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):,LBOUND(source,2):) => tmp
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*8_c_size_t, flags)
@@ -18294,7 +18294,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):) => tmp
     else if (present(dims8)) then
       res = hipHostMalloc_(cptr, product(dims8)*8_c_size_t, flags)
@@ -18354,7 +18354,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToHost)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):,LBOUND(dsource,2):,LBOUND(dsource,3):) => tmp
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*8_c_size_t, flags)
@@ -18363,7 +18363,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToHost)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):) => tmp
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*8_c_size_t, flags)
@@ -18371,7 +18371,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):) => tmp
     else if (present(dims8)) then
       res = hipHostMalloc_(cptr, product(dims8)*8_c_size_t, flags)
@@ -18431,7 +18431,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToHost)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):,LBOUND(dsource,2):,LBOUND(dsource,3):,LBOUND(dsource,4):) => tmp
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*8_c_size_t, flags)
@@ -18440,7 +18440,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToHost)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):,LBOUND(source,4):) => tmp
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*8_c_size_t, flags)
@@ -18448,7 +18448,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):) => tmp
     else if (present(dims8)) then
       res = hipHostMalloc_(cptr, product(dims8)*8_c_size_t, flags)
@@ -18508,7 +18508,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToHost)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):,LBOUND(dsource,2):,LBOUND(dsource,3):,LBOUND(dsource,4):,LBOUND(dsource,5):) => tmp
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*8_c_size_t, flags)
@@ -18517,7 +18517,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToHost)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):,LBOUND(source,4):,LBOUND(source,5):) => tmp
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*8_c_size_t, flags)
@@ -18525,7 +18525,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):,LBOUND(mold,5):) => tmp
     else if (present(dims8)) then
       res = hipHostMalloc_(cptr, product(dims8)*8_c_size_t, flags)
@@ -18585,7 +18585,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToHost)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):,&
         LBOUND(dsource,2):,&
         LBOUND(dsource,3):,&
@@ -18599,7 +18599,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToHost)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):,LBOUND(source,4):,LBOUND(source,5):,LBOUND(source,6):) => tmp
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*8_c_size_t, flags)
@@ -18607,7 +18607,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):,LBOUND(mold,5):,LBOUND(mold,6):) => tmp
     else if (present(dims8)) then
       res = hipHostMalloc_(cptr, product(dims8)*8_c_size_t, flags)
@@ -18667,7 +18667,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToHost)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):,&
         LBOUND(dsource,2):,&
         LBOUND(dsource,3):,&
@@ -18682,7 +18682,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToHost)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):,&
         LBOUND(source,2):,&
         LBOUND(source,3):,&
@@ -18696,7 +18696,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,&
         LBOUND(mold,2):,&
         LBOUND(mold,3):,&
@@ -18803,7 +18803,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToHost)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):) => tmp
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*8_c_size_t, flags)
@@ -18812,7 +18812,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToHost)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):) => tmp
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*8_c_size_t, flags)
@@ -18820,7 +18820,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):) => tmp
     else if (present(dims8)) then
       res = hipHostMalloc_(cptr, product(dims8)*8_c_size_t, flags)
@@ -18880,7 +18880,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToHost)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):,LBOUND(dsource,2):) => tmp
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*8_c_size_t, flags)
@@ -18889,7 +18889,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToHost)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):,LBOUND(source,2):) => tmp
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*8_c_size_t, flags)
@@ -18897,7 +18897,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):) => tmp
     else if (present(dims8)) then
       res = hipHostMalloc_(cptr, product(dims8)*8_c_size_t, flags)
@@ -18957,7 +18957,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToHost)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):,LBOUND(dsource,2):,LBOUND(dsource,3):) => tmp
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*8_c_size_t, flags)
@@ -18966,7 +18966,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToHost)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):) => tmp
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*8_c_size_t, flags)
@@ -18974,7 +18974,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):) => tmp
     else if (present(dims8)) then
       res = hipHostMalloc_(cptr, product(dims8)*8_c_size_t, flags)
@@ -19034,7 +19034,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToHost)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):,LBOUND(dsource,2):,LBOUND(dsource,3):,LBOUND(dsource,4):) => tmp
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*8_c_size_t, flags)
@@ -19043,7 +19043,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToHost)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):,LBOUND(source,4):) => tmp
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*8_c_size_t, flags)
@@ -19051,7 +19051,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):) => tmp
     else if (present(dims8)) then
       res = hipHostMalloc_(cptr, product(dims8)*8_c_size_t, flags)
@@ -19111,7 +19111,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToHost)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):,LBOUND(dsource,2):,LBOUND(dsource,3):,LBOUND(dsource,4):,LBOUND(dsource,5):) => tmp
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*8_c_size_t, flags)
@@ -19120,7 +19120,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToHost)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):,LBOUND(source,4):,LBOUND(source,5):) => tmp
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*8_c_size_t, flags)
@@ -19128,7 +19128,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):,LBOUND(mold,5):) => tmp
     else if (present(dims8)) then
       res = hipHostMalloc_(cptr, product(dims8)*8_c_size_t, flags)
@@ -19188,7 +19188,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToHost)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):,&
         LBOUND(dsource,2):,&
         LBOUND(dsource,3):,&
@@ -19202,7 +19202,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToHost)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):,LBOUND(source,4):,LBOUND(source,5):,LBOUND(source,6):) => tmp
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*8_c_size_t, flags)
@@ -19210,7 +19210,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):,LBOUND(mold,5):,LBOUND(mold,6):) => tmp
     else if (present(dims8)) then
       res = hipHostMalloc_(cptr, product(dims8)*8_c_size_t, flags)
@@ -19270,7 +19270,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToHost)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):,&
         LBOUND(dsource,2):,&
         LBOUND(dsource,3):,&
@@ -19285,7 +19285,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToHost)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):,&
         LBOUND(source,2):,&
         LBOUND(source,3):,&
@@ -19299,7 +19299,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,&
         LBOUND(mold,2):,&
         LBOUND(mold,3):,&
@@ -19406,7 +19406,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*16_c_size_t, hipMemcpyDeviceToHost)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):) => tmp
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*16_c_size_t, flags)
@@ -19415,7 +19415,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*16_c_size_t, hipMemcpyHostToHost)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):) => tmp
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*16_c_size_t, flags)
@@ -19423,7 +19423,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):) => tmp
     else if (present(dims8)) then
       res = hipHostMalloc_(cptr, product(dims8)*16_c_size_t, flags)
@@ -19483,7 +19483,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*16_c_size_t, hipMemcpyDeviceToHost)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):,LBOUND(dsource,2):) => tmp
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*16_c_size_t, flags)
@@ -19492,7 +19492,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*16_c_size_t, hipMemcpyHostToHost)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):,LBOUND(source,2):) => tmp
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*16_c_size_t, flags)
@@ -19500,7 +19500,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):) => tmp
     else if (present(dims8)) then
       res = hipHostMalloc_(cptr, product(dims8)*16_c_size_t, flags)
@@ -19560,7 +19560,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*16_c_size_t, hipMemcpyDeviceToHost)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):,LBOUND(dsource,2):,LBOUND(dsource,3):) => tmp
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*16_c_size_t, flags)
@@ -19569,7 +19569,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*16_c_size_t, hipMemcpyHostToHost)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):) => tmp
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*16_c_size_t, flags)
@@ -19577,7 +19577,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):) => tmp
     else if (present(dims8)) then
       res = hipHostMalloc_(cptr, product(dims8)*16_c_size_t, flags)
@@ -19637,7 +19637,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*16_c_size_t, hipMemcpyDeviceToHost)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):,LBOUND(dsource,2):,LBOUND(dsource,3):,LBOUND(dsource,4):) => tmp
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*16_c_size_t, flags)
@@ -19646,7 +19646,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*16_c_size_t, hipMemcpyHostToHost)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):,LBOUND(source,4):) => tmp
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*16_c_size_t, flags)
@@ -19654,7 +19654,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):) => tmp
     else if (present(dims8)) then
       res = hipHostMalloc_(cptr, product(dims8)*16_c_size_t, flags)
@@ -19714,7 +19714,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*16_c_size_t, hipMemcpyDeviceToHost)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):,LBOUND(dsource,2):,LBOUND(dsource,3):,LBOUND(dsource,4):,LBOUND(dsource,5):) => tmp
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*16_c_size_t, flags)
@@ -19723,7 +19723,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*16_c_size_t, hipMemcpyHostToHost)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):,LBOUND(source,4):,LBOUND(source,5):) => tmp
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*16_c_size_t, flags)
@@ -19731,7 +19731,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):,LBOUND(mold,5):) => tmp
     else if (present(dims8)) then
       res = hipHostMalloc_(cptr, product(dims8)*16_c_size_t, flags)
@@ -19791,7 +19791,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*16_c_size_t, hipMemcpyDeviceToHost)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):,&
         LBOUND(dsource,2):,&
         LBOUND(dsource,3):,&
@@ -19805,7 +19805,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*16_c_size_t, hipMemcpyHostToHost)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):,LBOUND(source,4):,LBOUND(source,5):,LBOUND(source,6):) => tmp
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*16_c_size_t, flags)
@@ -19813,7 +19813,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):,LBOUND(mold,5):,LBOUND(mold,6):) => tmp
     else if (present(dims8)) then
       res = hipHostMalloc_(cptr, product(dims8)*16_c_size_t, flags)
@@ -19873,7 +19873,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*16_c_size_t, hipMemcpyDeviceToHost)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):,&
         LBOUND(dsource,2):,&
         LBOUND(dsource,3):,&
@@ -19888,7 +19888,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*16_c_size_t, hipMemcpyHostToHost)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):,&
         LBOUND(source,2):,&
         LBOUND(source,3):,&
@@ -19902,7 +19902,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,&
         LBOUND(mold,2):,&
         LBOUND(mold,3):,&
@@ -20009,7 +20009,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*1_c_size_t, hipMemcpyDeviceToHost)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):) => tmp
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*1_c_size_t, flags)
@@ -20018,7 +20018,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*1_c_size_t, hipMemcpyHostToHost)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):) => tmp
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*1_c_size_t, flags)
@@ -20026,7 +20026,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):) => tmp
     else if (present(dims8)) then
       res = hipHostMalloc_(cptr, product(dims8)*1_c_size_t, flags)
@@ -20086,7 +20086,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*1_c_size_t, hipMemcpyDeviceToHost)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):,LBOUND(dsource,2):) => tmp
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*1_c_size_t, flags)
@@ -20095,7 +20095,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*1_c_size_t, hipMemcpyHostToHost)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):,LBOUND(source,2):) => tmp
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*1_c_size_t, flags)
@@ -20103,7 +20103,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):) => tmp
     else if (present(dims8)) then
       res = hipHostMalloc_(cptr, product(dims8)*1_c_size_t, flags)
@@ -20163,7 +20163,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*1_c_size_t, hipMemcpyDeviceToHost)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):,LBOUND(dsource,2):,LBOUND(dsource,3):) => tmp
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*1_c_size_t, flags)
@@ -20172,7 +20172,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*1_c_size_t, hipMemcpyHostToHost)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):) => tmp
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*1_c_size_t, flags)
@@ -20180,7 +20180,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):) => tmp
     else if (present(dims8)) then
       res = hipHostMalloc_(cptr, product(dims8)*1_c_size_t, flags)
@@ -20240,7 +20240,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*1_c_size_t, hipMemcpyDeviceToHost)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):,LBOUND(dsource,2):,LBOUND(dsource,3):,LBOUND(dsource,4):) => tmp
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*1_c_size_t, flags)
@@ -20249,7 +20249,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*1_c_size_t, hipMemcpyHostToHost)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):,LBOUND(source,4):) => tmp
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*1_c_size_t, flags)
@@ -20257,7 +20257,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):) => tmp
     else if (present(dims8)) then
       res = hipHostMalloc_(cptr, product(dims8)*1_c_size_t, flags)
@@ -20317,7 +20317,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*1_c_size_t, hipMemcpyDeviceToHost)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):,LBOUND(dsource,2):,LBOUND(dsource,3):,LBOUND(dsource,4):,LBOUND(dsource,5):) => tmp
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*1_c_size_t, flags)
@@ -20326,7 +20326,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*1_c_size_t, hipMemcpyHostToHost)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):,LBOUND(source,4):,LBOUND(source,5):) => tmp
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*1_c_size_t, flags)
@@ -20334,7 +20334,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):,LBOUND(mold,5):) => tmp
     else if (present(dims8)) then
       res = hipHostMalloc_(cptr, product(dims8)*1_c_size_t, flags)
@@ -20394,7 +20394,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*1_c_size_t, hipMemcpyDeviceToHost)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):,&
         LBOUND(dsource,2):,&
         LBOUND(dsource,3):,&
@@ -20408,7 +20408,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*1_c_size_t, hipMemcpyHostToHost)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):,LBOUND(source,2):,LBOUND(source,3):,LBOUND(source,4):,LBOUND(source,5):,LBOUND(source,6):) => tmp
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*1_c_size_t, flags)
@@ -20416,7 +20416,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):,LBOUND(mold,5):,LBOUND(mold,6):) => tmp
     else if (present(dims8)) then
       res = hipHostMalloc_(cptr, product(dims8)*1_c_size_t, flags)
@@ -20476,7 +20476,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*1_c_size_t, hipMemcpyDeviceToHost)
-      call c_f_pointer(cptr, tmp, shape=shape(dsource))
+      call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
       ptr(LBOUND(dsource,1):,&
         LBOUND(dsource,2):,&
         LBOUND(dsource,3):,&
@@ -20491,7 +20491,7 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*1_c_size_t, hipMemcpyHostToHost)
-      call c_f_pointer(cptr, tmp, shape=shape(source))
+      call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
       ptr(LBOUND(source,1):,&
         LBOUND(source,2):,&
         LBOUND(source,3):,&
@@ -20505,7 +20505,7 @@ contains
         ptr => null()
         return
       end if
-      call c_f_pointer(cptr, tmp, shape=shape(mold))
+      call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,&
         LBOUND(mold,2):,&
         LBOUND(mold,3):,&
