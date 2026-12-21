@@ -27,8 +27,7 @@
 # (see run_find_package_test.cmake and SWDEV-427498). It only checks that
 # find_package(hipfort) is discoverable from the install prefix, so it requests
 # no components and needs no ROCm math libraries. With HIPFORT_COMPONENTS, it
-# requests those components, which find their ROCm packages, from this
-# Fortran-only project.
+# requests those components and builds a program that links them.
 cmake_minimum_required(VERSION 3.18)
 project(hipfort_find_package_consumer Fortran)
 
@@ -51,3 +50,14 @@ if(NOT _found STREQUAL _expected)
     "'${HIPFORT_EXPECTED_CONFIG}', reachable from the install prefix.")
 endif()
 message(STATUS "hipfort found from the install prefix: ${hipfort_CONFIG}")
+
+if(HIPFORT_COMPONENTS)
+  set(_sources consumer_hip.f90)
+  if("rocblas" IN_LIST HIPFORT_COMPONENTS)
+    list(APPEND _sources consumer_rocblas.f90)
+  endif()
+  add_executable(consumer ${_sources})
+  foreach(_comp ${HIPFORT_COMPONENTS})
+    target_link_libraries(consumer PRIVATE hipfort::${_comp})
+  endforeach()
+endif()
