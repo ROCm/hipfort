@@ -49,6 +49,11 @@
 * The field comments that were too long for their line are written in full
   above the field.
 
+### Fixed
+
+* `find_package(hipfort COMPONENTS ...)` now works in a project that enables
+  only Fortran.
+
 ## hipfort 0.11.0 for ROCm 10.2.0
 
 ### Added

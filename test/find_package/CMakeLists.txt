@@ -26,11 +26,17 @@
 # Minimal consumer for the hipfort find_package regression test
 # (see run_find_package_test.cmake and SWDEV-427498). It only checks that
 # find_package(hipfort) is discoverable from the install prefix, so it requests
-# no components and needs no ROCm math libraries.
+# no components and needs no ROCm math libraries. With HIPFORT_COMPONENTS, it
+# requests those components, which find their ROCm packages, from this
+# Fortran-only project.
 cmake_minimum_required(VERSION 3.18)
 project(hipfort_find_package_consumer Fortran)
 
-find_package(hipfort REQUIRED)
+if(HIPFORT_COMPONENTS)
+  find_package(hipfort REQUIRED COMPONENTS ${HIPFORT_COMPONENTS})
+else()
+  find_package(hipfort REQUIRED)
+endif()
 
 # The config must be found at <prefix>/<libdir>/cmake/hipfort, <libdir> being the
 # platform's (lib, or lib64 on SUSE, RHEL and Fedora) — either the real config
