@@ -53,6 +53,9 @@
 
 * `find_package(hipfort COMPONENTS ...)` now works in a project that enables
   only Fortran.
+* The pointer from `hipMalloc`, `hipMallocManaged` and `hipHostMalloc` with
+  `source=`, `mold=` or `dsource=` had a wrong extent past 2**31 - 1 elements,
+  so a later copy moved only part of the array.
 
 ## hipfort 0.11.0 for ROCm 10.2.0
 
