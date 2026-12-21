@@ -56,6 +56,9 @@
 * The pointer from `hipMalloc`, `hipMallocManaged` and `hipHostMalloc` with
   `source=`, `mold=` or `dsource=` had a wrong extent past 2**31 - 1 elements,
   so a later copy moved only part of the array.
+* `hipMalloc`, `hipMallocManaged` and `hipHostMalloc` return
+  `hipErrorInvalidValue` for a negative length. Two negative lengths used to
+  allocate memory and give a pointer with negative extents.
 
 ## hipfort 0.11.0 for ROCm 10.2.0
 

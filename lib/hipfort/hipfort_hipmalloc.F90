@@ -786,6 +786,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
+    if (length1 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 4_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     cptr = c_null_ptr
@@ -804,6 +809,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
+    if (length1 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 4_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     cptr = c_null_ptr
@@ -822,6 +832,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
+    if (length1 < 0 .or. length2 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 4_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -841,6 +856,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
+    if (length1 < 0 .or. length2 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 4_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -860,6 +880,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 4_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -880,6 +905,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 4_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -900,6 +930,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 4_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -921,6 +956,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 4_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -942,6 +982,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 4_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -964,6 +1009,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 4_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -986,6 +1036,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0 .or. length6 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 4_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -1009,6 +1064,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0 .or. length6 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 4_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -1032,6 +1092,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0 .or. length6 < 0 .or. length7 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 4_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -1056,6 +1121,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0 .or. length6 < 0 .or. length7 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 4_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -1080,6 +1150,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
+    if (length1 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     cptr = c_null_ptr
@@ -1098,6 +1173,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
+    if (length1 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     cptr = c_null_ptr
@@ -1116,6 +1196,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
+    if (length1 < 0 .or. length2 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -1135,6 +1220,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
+    if (length1 < 0 .or. length2 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -1154,6 +1244,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -1174,6 +1269,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -1194,6 +1294,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -1215,6 +1320,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -1236,6 +1346,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -1258,6 +1373,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -1280,6 +1400,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0 .or. length6 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -1303,6 +1428,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0 .or. length6 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -1326,6 +1456,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0 .or. length6 < 0 .or. length7 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -1350,6 +1485,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0 .or. length6 < 0 .or. length7 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -1374,6 +1514,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
+    if (length1 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 4_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     cptr = c_null_ptr
@@ -1392,6 +1537,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
+    if (length1 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 4_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     cptr = c_null_ptr
@@ -1410,6 +1560,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
+    if (length1 < 0 .or. length2 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 4_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -1429,6 +1584,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
+    if (length1 < 0 .or. length2 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 4_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -1448,6 +1608,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 4_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -1468,6 +1633,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 4_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -1488,6 +1658,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 4_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -1509,6 +1684,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 4_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -1530,6 +1710,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 4_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -1552,6 +1737,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 4_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -1574,6 +1764,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0 .or. length6 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 4_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -1597,6 +1792,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0 .or. length6 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 4_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -1620,6 +1820,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0 .or. length6 < 0 .or. length7 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 4_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -1644,6 +1849,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0 .or. length6 < 0 .or. length7 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 4_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -1668,6 +1878,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
+    if (length1 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     cptr = c_null_ptr
@@ -1686,6 +1901,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
+    if (length1 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     cptr = c_null_ptr
@@ -1704,6 +1924,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
+    if (length1 < 0 .or. length2 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -1723,6 +1948,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
+    if (length1 < 0 .or. length2 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -1742,6 +1972,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -1762,6 +1997,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -1782,6 +2022,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -1803,6 +2048,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -1824,6 +2074,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -1846,6 +2101,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -1868,6 +2128,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0 .or. length6 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -1891,6 +2156,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0 .or. length6 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -1914,6 +2184,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0 .or. length6 < 0 .or. length7 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -1938,6 +2213,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0 .or. length6 < 0 .or. length7 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -1962,6 +2242,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
+    if (length1 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     cptr = c_null_ptr
@@ -1980,6 +2265,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
+    if (length1 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     cptr = c_null_ptr
@@ -1998,6 +2288,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
+    if (length1 < 0 .or. length2 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -2017,6 +2312,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
+    if (length1 < 0 .or. length2 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -2036,6 +2336,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -2056,6 +2361,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -2076,6 +2386,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -2097,6 +2412,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -2118,6 +2438,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -2140,6 +2465,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -2162,6 +2492,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0 .or. length6 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -2185,6 +2520,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0 .or. length6 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -2208,6 +2548,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0 .or. length6 < 0 .or. length7 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -2232,6 +2577,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0 .or. length6 < 0 .or. length7 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -2256,6 +2606,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
+    if (length1 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 16_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     cptr = c_null_ptr
@@ -2274,6 +2629,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
+    if (length1 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 16_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     cptr = c_null_ptr
@@ -2292,6 +2652,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
+    if (length1 < 0 .or. length2 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 16_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -2311,6 +2676,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
+    if (length1 < 0 .or. length2 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 16_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -2330,6 +2700,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 16_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -2350,6 +2725,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 16_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -2370,6 +2750,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 16_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -2391,6 +2776,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 16_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -2412,6 +2802,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 16_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -2434,6 +2829,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 16_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -2456,6 +2856,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0 .or. length6 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 16_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -2479,6 +2884,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0 .or. length6 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 16_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -2502,6 +2912,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0 .or. length6 < 0 .or. length7 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 16_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -2526,6 +2941,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0 .or. length6 < 0 .or. length7 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 16_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -2550,6 +2970,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
+    if (length1 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 1_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     cptr = c_null_ptr
@@ -2568,6 +2993,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
+    if (length1 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 1_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     cptr = c_null_ptr
@@ -2586,6 +3016,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
+    if (length1 < 0 .or. length2 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 1_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -2605,6 +3040,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
+    if (length1 < 0 .or. length2 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 1_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -2624,6 +3064,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 1_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -2644,6 +3089,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 1_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -2664,6 +3114,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 1_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -2685,6 +3140,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 1_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -2706,6 +3166,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 1_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -2728,6 +3193,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 1_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -2750,6 +3220,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0 .or. length6 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 1_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -2773,6 +3248,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0 .or. length6 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 1_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -2796,6 +3276,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0 .or. length6 < 0 .or. length7 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 1_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -2820,6 +3305,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0 .or. length6 < 0 .or. length7 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 1_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -2927,6 +3417,11 @@ contains
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMalloc_(cptr, product(dims8)*4_c_size_t)
       if (res /= 0) then
         ptr => null()
@@ -2939,6 +3434,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMalloc_(cptr, product(int(dims, c_size_t))*4_c_size_t)
       if (res /= 0) then
         ptr => null()
@@ -3003,6 +3503,11 @@ contains
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMalloc_(cptr, product(dims8)*4_c_size_t)
       if (res /= 0) then
         ptr => null()
@@ -3015,6 +3520,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMalloc_(cptr, product(int(dims, c_size_t))*4_c_size_t)
       if (res /= 0) then
         ptr => null()
@@ -3079,6 +3589,11 @@ contains
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMalloc_(cptr, product(dims8)*4_c_size_t)
       if (res /= 0) then
         ptr => null()
@@ -3091,6 +3606,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMalloc_(cptr, product(int(dims, c_size_t))*4_c_size_t)
       if (res /= 0) then
         ptr => null()
@@ -3155,6 +3675,11 @@ contains
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMalloc_(cptr, product(dims8)*4_c_size_t)
       if (res /= 0) then
         ptr => null()
@@ -3167,6 +3692,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMalloc_(cptr, product(int(dims, c_size_t))*4_c_size_t)
       if (res /= 0) then
         ptr => null()
@@ -3231,6 +3761,11 @@ contains
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):,LBOUND(mold,5):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMalloc_(cptr, product(dims8)*4_c_size_t)
       if (res /= 0) then
         ptr => null()
@@ -3243,6 +3778,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMalloc_(cptr, product(int(dims, c_size_t))*4_c_size_t)
       if (res /= 0) then
         ptr => null()
@@ -3312,6 +3852,11 @@ contains
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):,LBOUND(mold,5):,LBOUND(mold,6):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMalloc_(cptr, product(dims8)*4_c_size_t)
       if (res /= 0) then
         ptr => null()
@@ -3324,6 +3869,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMalloc_(cptr, product(int(dims, c_size_t))*4_c_size_t)
       if (res /= 0) then
         ptr => null()
@@ -3406,6 +3956,11 @@ contains
         LBOUND(mold,6):,&
         LBOUND(mold,7):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMalloc_(cptr, product(dims8)*4_c_size_t)
       if (res /= 0) then
         ptr => null()
@@ -3418,6 +3973,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMalloc_(cptr, product(int(dims, c_size_t))*4_c_size_t)
       if (res /= 0) then
         ptr => null()
@@ -3522,6 +4082,11 @@ contains
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMalloc_(cptr, product(dims8)*8_c_size_t)
       if (res /= 0) then
         ptr => null()
@@ -3534,6 +4099,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMalloc_(cptr, product(int(dims, c_size_t))*8_c_size_t)
       if (res /= 0) then
         ptr => null()
@@ -3598,6 +4168,11 @@ contains
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMalloc_(cptr, product(dims8)*8_c_size_t)
       if (res /= 0) then
         ptr => null()
@@ -3610,6 +4185,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMalloc_(cptr, product(int(dims, c_size_t))*8_c_size_t)
       if (res /= 0) then
         ptr => null()
@@ -3674,6 +4254,11 @@ contains
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMalloc_(cptr, product(dims8)*8_c_size_t)
       if (res /= 0) then
         ptr => null()
@@ -3686,6 +4271,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMalloc_(cptr, product(int(dims, c_size_t))*8_c_size_t)
       if (res /= 0) then
         ptr => null()
@@ -3750,6 +4340,11 @@ contains
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMalloc_(cptr, product(dims8)*8_c_size_t)
       if (res /= 0) then
         ptr => null()
@@ -3762,6 +4357,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMalloc_(cptr, product(int(dims, c_size_t))*8_c_size_t)
       if (res /= 0) then
         ptr => null()
@@ -3826,6 +4426,11 @@ contains
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):,LBOUND(mold,5):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMalloc_(cptr, product(dims8)*8_c_size_t)
       if (res /= 0) then
         ptr => null()
@@ -3838,6 +4443,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMalloc_(cptr, product(int(dims, c_size_t))*8_c_size_t)
       if (res /= 0) then
         ptr => null()
@@ -3907,6 +4517,11 @@ contains
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):,LBOUND(mold,5):,LBOUND(mold,6):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMalloc_(cptr, product(dims8)*8_c_size_t)
       if (res /= 0) then
         ptr => null()
@@ -3919,6 +4534,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMalloc_(cptr, product(int(dims, c_size_t))*8_c_size_t)
       if (res /= 0) then
         ptr => null()
@@ -4001,6 +4621,11 @@ contains
         LBOUND(mold,6):,&
         LBOUND(mold,7):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMalloc_(cptr, product(dims8)*8_c_size_t)
       if (res /= 0) then
         ptr => null()
@@ -4013,6 +4638,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMalloc_(cptr, product(int(dims, c_size_t))*8_c_size_t)
       if (res /= 0) then
         ptr => null()
@@ -4117,6 +4747,11 @@ contains
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMalloc_(cptr, product(dims8)*4_c_size_t)
       if (res /= 0) then
         ptr => null()
@@ -4129,6 +4764,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMalloc_(cptr, product(int(dims, c_size_t))*4_c_size_t)
       if (res /= 0) then
         ptr => null()
@@ -4193,6 +4833,11 @@ contains
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMalloc_(cptr, product(dims8)*4_c_size_t)
       if (res /= 0) then
         ptr => null()
@@ -4205,6 +4850,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMalloc_(cptr, product(int(dims, c_size_t))*4_c_size_t)
       if (res /= 0) then
         ptr => null()
@@ -4269,6 +4919,11 @@ contains
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMalloc_(cptr, product(dims8)*4_c_size_t)
       if (res /= 0) then
         ptr => null()
@@ -4281,6 +4936,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMalloc_(cptr, product(int(dims, c_size_t))*4_c_size_t)
       if (res /= 0) then
         ptr => null()
@@ -4345,6 +5005,11 @@ contains
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMalloc_(cptr, product(dims8)*4_c_size_t)
       if (res /= 0) then
         ptr => null()
@@ -4357,6 +5022,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMalloc_(cptr, product(int(dims, c_size_t))*4_c_size_t)
       if (res /= 0) then
         ptr => null()
@@ -4421,6 +5091,11 @@ contains
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):,LBOUND(mold,5):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMalloc_(cptr, product(dims8)*4_c_size_t)
       if (res /= 0) then
         ptr => null()
@@ -4433,6 +5108,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMalloc_(cptr, product(int(dims, c_size_t))*4_c_size_t)
       if (res /= 0) then
         ptr => null()
@@ -4502,6 +5182,11 @@ contains
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):,LBOUND(mold,5):,LBOUND(mold,6):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMalloc_(cptr, product(dims8)*4_c_size_t)
       if (res /= 0) then
         ptr => null()
@@ -4514,6 +5199,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMalloc_(cptr, product(int(dims, c_size_t))*4_c_size_t)
       if (res /= 0) then
         ptr => null()
@@ -4596,6 +5286,11 @@ contains
         LBOUND(mold,6):,&
         LBOUND(mold,7):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMalloc_(cptr, product(dims8)*4_c_size_t)
       if (res /= 0) then
         ptr => null()
@@ -4608,6 +5303,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMalloc_(cptr, product(int(dims, c_size_t))*4_c_size_t)
       if (res /= 0) then
         ptr => null()
@@ -4712,6 +5412,11 @@ contains
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMalloc_(cptr, product(dims8)*8_c_size_t)
       if (res /= 0) then
         ptr => null()
@@ -4724,6 +5429,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMalloc_(cptr, product(int(dims, c_size_t))*8_c_size_t)
       if (res /= 0) then
         ptr => null()
@@ -4788,6 +5498,11 @@ contains
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMalloc_(cptr, product(dims8)*8_c_size_t)
       if (res /= 0) then
         ptr => null()
@@ -4800,6 +5515,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMalloc_(cptr, product(int(dims, c_size_t))*8_c_size_t)
       if (res /= 0) then
         ptr => null()
@@ -4864,6 +5584,11 @@ contains
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMalloc_(cptr, product(dims8)*8_c_size_t)
       if (res /= 0) then
         ptr => null()
@@ -4876,6 +5601,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMalloc_(cptr, product(int(dims, c_size_t))*8_c_size_t)
       if (res /= 0) then
         ptr => null()
@@ -4940,6 +5670,11 @@ contains
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMalloc_(cptr, product(dims8)*8_c_size_t)
       if (res /= 0) then
         ptr => null()
@@ -4952,6 +5687,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMalloc_(cptr, product(int(dims, c_size_t))*8_c_size_t)
       if (res /= 0) then
         ptr => null()
@@ -5016,6 +5756,11 @@ contains
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):,LBOUND(mold,5):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMalloc_(cptr, product(dims8)*8_c_size_t)
       if (res /= 0) then
         ptr => null()
@@ -5028,6 +5773,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMalloc_(cptr, product(int(dims, c_size_t))*8_c_size_t)
       if (res /= 0) then
         ptr => null()
@@ -5097,6 +5847,11 @@ contains
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):,LBOUND(mold,5):,LBOUND(mold,6):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMalloc_(cptr, product(dims8)*8_c_size_t)
       if (res /= 0) then
         ptr => null()
@@ -5109,6 +5864,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMalloc_(cptr, product(int(dims, c_size_t))*8_c_size_t)
       if (res /= 0) then
         ptr => null()
@@ -5191,6 +5951,11 @@ contains
         LBOUND(mold,6):,&
         LBOUND(mold,7):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMalloc_(cptr, product(dims8)*8_c_size_t)
       if (res /= 0) then
         ptr => null()
@@ -5203,6 +5968,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMalloc_(cptr, product(int(dims, c_size_t))*8_c_size_t)
       if (res /= 0) then
         ptr => null()
@@ -5307,6 +6077,11 @@ contains
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMalloc_(cptr, product(dims8)*8_c_size_t)
       if (res /= 0) then
         ptr => null()
@@ -5319,6 +6094,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMalloc_(cptr, product(int(dims, c_size_t))*8_c_size_t)
       if (res /= 0) then
         ptr => null()
@@ -5383,6 +6163,11 @@ contains
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMalloc_(cptr, product(dims8)*8_c_size_t)
       if (res /= 0) then
         ptr => null()
@@ -5395,6 +6180,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMalloc_(cptr, product(int(dims, c_size_t))*8_c_size_t)
       if (res /= 0) then
         ptr => null()
@@ -5459,6 +6249,11 @@ contains
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMalloc_(cptr, product(dims8)*8_c_size_t)
       if (res /= 0) then
         ptr => null()
@@ -5471,6 +6266,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMalloc_(cptr, product(int(dims, c_size_t))*8_c_size_t)
       if (res /= 0) then
         ptr => null()
@@ -5535,6 +6335,11 @@ contains
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMalloc_(cptr, product(dims8)*8_c_size_t)
       if (res /= 0) then
         ptr => null()
@@ -5547,6 +6352,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMalloc_(cptr, product(int(dims, c_size_t))*8_c_size_t)
       if (res /= 0) then
         ptr => null()
@@ -5611,6 +6421,11 @@ contains
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):,LBOUND(mold,5):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMalloc_(cptr, product(dims8)*8_c_size_t)
       if (res /= 0) then
         ptr => null()
@@ -5623,6 +6438,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMalloc_(cptr, product(int(dims, c_size_t))*8_c_size_t)
       if (res /= 0) then
         ptr => null()
@@ -5692,6 +6512,11 @@ contains
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):,LBOUND(mold,5):,LBOUND(mold,6):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMalloc_(cptr, product(dims8)*8_c_size_t)
       if (res /= 0) then
         ptr => null()
@@ -5704,6 +6529,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMalloc_(cptr, product(int(dims, c_size_t))*8_c_size_t)
       if (res /= 0) then
         ptr => null()
@@ -5786,6 +6616,11 @@ contains
         LBOUND(mold,6):,&
         LBOUND(mold,7):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMalloc_(cptr, product(dims8)*8_c_size_t)
       if (res /= 0) then
         ptr => null()
@@ -5798,6 +6633,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMalloc_(cptr, product(int(dims, c_size_t))*8_c_size_t)
       if (res /= 0) then
         ptr => null()
@@ -5902,6 +6742,11 @@ contains
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMalloc_(cptr, product(dims8)*16_c_size_t)
       if (res /= 0) then
         ptr => null()
@@ -5914,6 +6759,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMalloc_(cptr, product(int(dims, c_size_t))*16_c_size_t)
       if (res /= 0) then
         ptr => null()
@@ -5978,6 +6828,11 @@ contains
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMalloc_(cptr, product(dims8)*16_c_size_t)
       if (res /= 0) then
         ptr => null()
@@ -5990,6 +6845,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMalloc_(cptr, product(int(dims, c_size_t))*16_c_size_t)
       if (res /= 0) then
         ptr => null()
@@ -6054,6 +6914,11 @@ contains
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMalloc_(cptr, product(dims8)*16_c_size_t)
       if (res /= 0) then
         ptr => null()
@@ -6066,6 +6931,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMalloc_(cptr, product(int(dims, c_size_t))*16_c_size_t)
       if (res /= 0) then
         ptr => null()
@@ -6130,6 +7000,11 @@ contains
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMalloc_(cptr, product(dims8)*16_c_size_t)
       if (res /= 0) then
         ptr => null()
@@ -6142,6 +7017,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMalloc_(cptr, product(int(dims, c_size_t))*16_c_size_t)
       if (res /= 0) then
         ptr => null()
@@ -6206,6 +7086,11 @@ contains
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):,LBOUND(mold,5):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMalloc_(cptr, product(dims8)*16_c_size_t)
       if (res /= 0) then
         ptr => null()
@@ -6218,6 +7103,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMalloc_(cptr, product(int(dims, c_size_t))*16_c_size_t)
       if (res /= 0) then
         ptr => null()
@@ -6287,6 +7177,11 @@ contains
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):,LBOUND(mold,5):,LBOUND(mold,6):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMalloc_(cptr, product(dims8)*16_c_size_t)
       if (res /= 0) then
         ptr => null()
@@ -6299,6 +7194,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMalloc_(cptr, product(int(dims, c_size_t))*16_c_size_t)
       if (res /= 0) then
         ptr => null()
@@ -6381,6 +7281,11 @@ contains
         LBOUND(mold,6):,&
         LBOUND(mold,7):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMalloc_(cptr, product(dims8)*16_c_size_t)
       if (res /= 0) then
         ptr => null()
@@ -6393,6 +7298,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMalloc_(cptr, product(int(dims, c_size_t))*16_c_size_t)
       if (res /= 0) then
         ptr => null()
@@ -6497,6 +7407,11 @@ contains
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMalloc_(cptr, product(dims8)*1_c_size_t)
       if (res /= 0) then
         ptr => null()
@@ -6509,6 +7424,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMalloc_(cptr, product(int(dims, c_size_t))*1_c_size_t)
       if (res /= 0) then
         ptr => null()
@@ -6573,6 +7493,11 @@ contains
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMalloc_(cptr, product(dims8)*1_c_size_t)
       if (res /= 0) then
         ptr => null()
@@ -6585,6 +7510,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMalloc_(cptr, product(int(dims, c_size_t))*1_c_size_t)
       if (res /= 0) then
         ptr => null()
@@ -6649,6 +7579,11 @@ contains
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMalloc_(cptr, product(dims8)*1_c_size_t)
       if (res /= 0) then
         ptr => null()
@@ -6661,6 +7596,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMalloc_(cptr, product(int(dims, c_size_t))*1_c_size_t)
       if (res /= 0) then
         ptr => null()
@@ -6725,6 +7665,11 @@ contains
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMalloc_(cptr, product(dims8)*1_c_size_t)
       if (res /= 0) then
         ptr => null()
@@ -6737,6 +7682,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMalloc_(cptr, product(int(dims, c_size_t))*1_c_size_t)
       if (res /= 0) then
         ptr => null()
@@ -6801,6 +7751,11 @@ contains
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):,LBOUND(mold,5):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMalloc_(cptr, product(dims8)*1_c_size_t)
       if (res /= 0) then
         ptr => null()
@@ -6813,6 +7768,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMalloc_(cptr, product(int(dims, c_size_t))*1_c_size_t)
       if (res /= 0) then
         ptr => null()
@@ -6882,6 +7842,11 @@ contains
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):,LBOUND(mold,5):,LBOUND(mold,6):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMalloc_(cptr, product(dims8)*1_c_size_t)
       if (res /= 0) then
         ptr => null()
@@ -6894,6 +7859,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMalloc_(cptr, product(int(dims, c_size_t))*1_c_size_t)
       if (res /= 0) then
         ptr => null()
@@ -6976,6 +7946,11 @@ contains
         LBOUND(mold,6):,&
         LBOUND(mold,7):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMalloc_(cptr, product(dims8)*1_c_size_t)
       if (res /= 0) then
         ptr => null()
@@ -6988,6 +7963,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMalloc_(cptr, product(int(dims, c_size_t))*1_c_size_t)
       if (res /= 0) then
         ptr => null()
@@ -7014,6 +7994,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipMemAttachGlobal
     if (present(flags)) fl = flags
+    if (length1 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 4_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     cptr = c_null_ptr
@@ -7037,6 +8022,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipMemAttachGlobal
     if (present(flags)) fl = flags
+    if (length1 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 4_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     cptr = c_null_ptr
@@ -7060,6 +8050,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipMemAttachGlobal
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 4_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -7084,6 +8079,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipMemAttachGlobal
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 4_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -7108,6 +8108,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipMemAttachGlobal
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 4_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -7133,6 +8138,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipMemAttachGlobal
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 4_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -7158,6 +8168,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipMemAttachGlobal
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 4_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -7184,6 +8199,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipMemAttachGlobal
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 4_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -7210,6 +8230,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipMemAttachGlobal
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 4_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -7237,6 +8262,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipMemAttachGlobal
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 4_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -7264,6 +8294,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipMemAttachGlobal
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0 .or. length6 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 4_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -7292,6 +8327,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipMemAttachGlobal
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0 .or. length6 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 4_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -7320,6 +8360,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipMemAttachGlobal
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0 .or. length6 < 0 .or. length7 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 4_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -7349,6 +8394,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipMemAttachGlobal
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0 .or. length6 < 0 .or. length7 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 4_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -7378,6 +8428,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipMemAttachGlobal
     if (present(flags)) fl = flags
+    if (length1 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     cptr = c_null_ptr
@@ -7401,6 +8456,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipMemAttachGlobal
     if (present(flags)) fl = flags
+    if (length1 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     cptr = c_null_ptr
@@ -7424,6 +8484,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipMemAttachGlobal
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -7448,6 +8513,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipMemAttachGlobal
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -7472,6 +8542,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipMemAttachGlobal
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -7497,6 +8572,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipMemAttachGlobal
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -7522,6 +8602,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipMemAttachGlobal
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -7548,6 +8633,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipMemAttachGlobal
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -7574,6 +8664,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipMemAttachGlobal
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -7601,6 +8696,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipMemAttachGlobal
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -7628,6 +8728,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipMemAttachGlobal
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0 .or. length6 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -7656,6 +8761,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipMemAttachGlobal
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0 .or. length6 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -7684,6 +8794,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipMemAttachGlobal
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0 .or. length6 < 0 .or. length7 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -7713,6 +8828,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipMemAttachGlobal
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0 .or. length6 < 0 .or. length7 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -7742,6 +8862,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipMemAttachGlobal
     if (present(flags)) fl = flags
+    if (length1 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 4_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     cptr = c_null_ptr
@@ -7765,6 +8890,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipMemAttachGlobal
     if (present(flags)) fl = flags
+    if (length1 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 4_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     cptr = c_null_ptr
@@ -7788,6 +8918,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipMemAttachGlobal
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 4_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -7812,6 +8947,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipMemAttachGlobal
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 4_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -7836,6 +8976,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipMemAttachGlobal
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 4_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -7861,6 +9006,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipMemAttachGlobal
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 4_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -7886,6 +9036,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipMemAttachGlobal
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 4_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -7912,6 +9067,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipMemAttachGlobal
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 4_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -7938,6 +9098,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipMemAttachGlobal
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 4_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -7965,6 +9130,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipMemAttachGlobal
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 4_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -7992,6 +9162,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipMemAttachGlobal
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0 .or. length6 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 4_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -8020,6 +9195,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipMemAttachGlobal
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0 .or. length6 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 4_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -8048,6 +9228,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipMemAttachGlobal
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0 .or. length6 < 0 .or. length7 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 4_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -8077,6 +9262,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipMemAttachGlobal
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0 .or. length6 < 0 .or. length7 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 4_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -8106,6 +9296,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipMemAttachGlobal
     if (present(flags)) fl = flags
+    if (length1 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     cptr = c_null_ptr
@@ -8129,6 +9324,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipMemAttachGlobal
     if (present(flags)) fl = flags
+    if (length1 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     cptr = c_null_ptr
@@ -8152,6 +9352,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipMemAttachGlobal
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -8176,6 +9381,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipMemAttachGlobal
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -8200,6 +9410,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipMemAttachGlobal
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -8225,6 +9440,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipMemAttachGlobal
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -8250,6 +9470,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipMemAttachGlobal
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -8276,6 +9501,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipMemAttachGlobal
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -8302,6 +9532,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipMemAttachGlobal
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -8329,6 +9564,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipMemAttachGlobal
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -8356,6 +9596,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipMemAttachGlobal
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0 .or. length6 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -8384,6 +9629,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipMemAttachGlobal
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0 .or. length6 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -8412,6 +9662,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipMemAttachGlobal
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0 .or. length6 < 0 .or. length7 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -8441,6 +9696,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipMemAttachGlobal
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0 .or. length6 < 0 .or. length7 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -8470,6 +9730,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipMemAttachGlobal
     if (present(flags)) fl = flags
+    if (length1 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     cptr = c_null_ptr
@@ -8493,6 +9758,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipMemAttachGlobal
     if (present(flags)) fl = flags
+    if (length1 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     cptr = c_null_ptr
@@ -8516,6 +9786,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipMemAttachGlobal
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -8540,6 +9815,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipMemAttachGlobal
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -8564,6 +9844,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipMemAttachGlobal
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -8589,6 +9874,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipMemAttachGlobal
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -8614,6 +9904,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipMemAttachGlobal
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -8640,6 +9935,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipMemAttachGlobal
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -8666,6 +9966,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipMemAttachGlobal
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -8693,6 +9998,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipMemAttachGlobal
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -8720,6 +10030,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipMemAttachGlobal
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0 .or. length6 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -8748,6 +10063,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipMemAttachGlobal
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0 .or. length6 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -8776,6 +10096,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipMemAttachGlobal
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0 .or. length6 < 0 .or. length7 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -8805,6 +10130,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipMemAttachGlobal
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0 .or. length6 < 0 .or. length7 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -8834,6 +10164,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipMemAttachGlobal
     if (present(flags)) fl = flags
+    if (length1 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 16_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     cptr = c_null_ptr
@@ -8857,6 +10192,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipMemAttachGlobal
     if (present(flags)) fl = flags
+    if (length1 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 16_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     cptr = c_null_ptr
@@ -8880,6 +10220,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipMemAttachGlobal
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 16_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -8904,6 +10249,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipMemAttachGlobal
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 16_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -8928,6 +10278,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipMemAttachGlobal
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 16_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -8953,6 +10308,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipMemAttachGlobal
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 16_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -8978,6 +10338,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipMemAttachGlobal
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 16_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -9004,6 +10369,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipMemAttachGlobal
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 16_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -9030,6 +10400,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipMemAttachGlobal
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 16_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -9057,6 +10432,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipMemAttachGlobal
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 16_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -9084,6 +10464,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipMemAttachGlobal
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0 .or. length6 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 16_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -9112,6 +10497,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipMemAttachGlobal
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0 .or. length6 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 16_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -9140,6 +10530,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipMemAttachGlobal
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0 .or. length6 < 0 .or. length7 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 16_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -9169,6 +10564,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipMemAttachGlobal
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0 .or. length6 < 0 .or. length7 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 16_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -9198,6 +10598,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipMemAttachGlobal
     if (present(flags)) fl = flags
+    if (length1 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 1_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     cptr = c_null_ptr
@@ -9221,6 +10626,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipMemAttachGlobal
     if (present(flags)) fl = flags
+    if (length1 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 1_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     cptr = c_null_ptr
@@ -9244,6 +10654,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipMemAttachGlobal
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 1_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -9268,6 +10683,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipMemAttachGlobal
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 1_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -9292,6 +10712,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipMemAttachGlobal
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 1_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -9317,6 +10742,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipMemAttachGlobal
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 1_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -9342,6 +10772,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipMemAttachGlobal
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 1_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -9368,6 +10803,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipMemAttachGlobal
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 1_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -9394,6 +10834,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipMemAttachGlobal
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 1_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -9421,6 +10866,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipMemAttachGlobal
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 1_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -9448,6 +10898,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipMemAttachGlobal
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0 .or. length6 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 1_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -9476,6 +10931,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipMemAttachGlobal
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0 .or. length6 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 1_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -9504,6 +10964,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipMemAttachGlobal
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0 .or. length6 < 0 .or. length7 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 1_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -9533,6 +10998,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipMemAttachGlobal
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0 .or. length6 < 0 .or. length7 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 1_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -9642,6 +11112,11 @@ contains
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMallocManaged_(cptr, product(dims8)*4_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -9654,6 +11129,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMallocManaged_(cptr, product(int(dims, c_size_t))*4_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -9719,6 +11199,11 @@ contains
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMallocManaged_(cptr, product(dims8)*4_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -9731,6 +11216,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMallocManaged_(cptr, product(int(dims, c_size_t))*4_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -9796,6 +11286,11 @@ contains
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMallocManaged_(cptr, product(dims8)*4_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -9808,6 +11303,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMallocManaged_(cptr, product(int(dims, c_size_t))*4_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -9873,6 +11373,11 @@ contains
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMallocManaged_(cptr, product(dims8)*4_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -9885,6 +11390,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMallocManaged_(cptr, product(int(dims, c_size_t))*4_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -9950,6 +11460,11 @@ contains
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):,LBOUND(mold,5):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMallocManaged_(cptr, product(dims8)*4_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -9962,6 +11477,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMallocManaged_(cptr, product(int(dims, c_size_t))*4_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -10032,6 +11552,11 @@ contains
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):,LBOUND(mold,5):,LBOUND(mold,6):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMallocManaged_(cptr, product(dims8)*4_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -10044,6 +11569,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMallocManaged_(cptr, product(int(dims, c_size_t))*4_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -10127,6 +11657,11 @@ contains
         LBOUND(mold,6):,&
         LBOUND(mold,7):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMallocManaged_(cptr, product(dims8)*4_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -10139,6 +11674,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMallocManaged_(cptr, product(int(dims, c_size_t))*4_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -10245,6 +11785,11 @@ contains
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMallocManaged_(cptr, product(dims8)*8_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -10257,6 +11802,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMallocManaged_(cptr, product(int(dims, c_size_t))*8_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -10322,6 +11872,11 @@ contains
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMallocManaged_(cptr, product(dims8)*8_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -10334,6 +11889,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMallocManaged_(cptr, product(int(dims, c_size_t))*8_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -10399,6 +11959,11 @@ contains
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMallocManaged_(cptr, product(dims8)*8_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -10411,6 +11976,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMallocManaged_(cptr, product(int(dims, c_size_t))*8_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -10476,6 +12046,11 @@ contains
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMallocManaged_(cptr, product(dims8)*8_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -10488,6 +12063,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMallocManaged_(cptr, product(int(dims, c_size_t))*8_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -10553,6 +12133,11 @@ contains
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):,LBOUND(mold,5):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMallocManaged_(cptr, product(dims8)*8_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -10565,6 +12150,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMallocManaged_(cptr, product(int(dims, c_size_t))*8_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -10635,6 +12225,11 @@ contains
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):,LBOUND(mold,5):,LBOUND(mold,6):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMallocManaged_(cptr, product(dims8)*8_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -10647,6 +12242,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMallocManaged_(cptr, product(int(dims, c_size_t))*8_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -10730,6 +12330,11 @@ contains
         LBOUND(mold,6):,&
         LBOUND(mold,7):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMallocManaged_(cptr, product(dims8)*8_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -10742,6 +12347,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMallocManaged_(cptr, product(int(dims, c_size_t))*8_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -10848,6 +12458,11 @@ contains
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMallocManaged_(cptr, product(dims8)*4_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -10860,6 +12475,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMallocManaged_(cptr, product(int(dims, c_size_t))*4_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -10925,6 +12545,11 @@ contains
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMallocManaged_(cptr, product(dims8)*4_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -10937,6 +12562,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMallocManaged_(cptr, product(int(dims, c_size_t))*4_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -11002,6 +12632,11 @@ contains
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMallocManaged_(cptr, product(dims8)*4_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -11014,6 +12649,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMallocManaged_(cptr, product(int(dims, c_size_t))*4_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -11079,6 +12719,11 @@ contains
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMallocManaged_(cptr, product(dims8)*4_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -11091,6 +12736,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMallocManaged_(cptr, product(int(dims, c_size_t))*4_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -11156,6 +12806,11 @@ contains
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):,LBOUND(mold,5):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMallocManaged_(cptr, product(dims8)*4_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -11168,6 +12823,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMallocManaged_(cptr, product(int(dims, c_size_t))*4_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -11238,6 +12898,11 @@ contains
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):,LBOUND(mold,5):,LBOUND(mold,6):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMallocManaged_(cptr, product(dims8)*4_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -11250,6 +12915,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMallocManaged_(cptr, product(int(dims, c_size_t))*4_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -11333,6 +13003,11 @@ contains
         LBOUND(mold,6):,&
         LBOUND(mold,7):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMallocManaged_(cptr, product(dims8)*4_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -11345,6 +13020,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMallocManaged_(cptr, product(int(dims, c_size_t))*4_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -11451,6 +13131,11 @@ contains
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMallocManaged_(cptr, product(dims8)*8_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -11463,6 +13148,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMallocManaged_(cptr, product(int(dims, c_size_t))*8_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -11528,6 +13218,11 @@ contains
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMallocManaged_(cptr, product(dims8)*8_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -11540,6 +13235,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMallocManaged_(cptr, product(int(dims, c_size_t))*8_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -11605,6 +13305,11 @@ contains
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMallocManaged_(cptr, product(dims8)*8_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -11617,6 +13322,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMallocManaged_(cptr, product(int(dims, c_size_t))*8_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -11682,6 +13392,11 @@ contains
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMallocManaged_(cptr, product(dims8)*8_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -11694,6 +13409,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMallocManaged_(cptr, product(int(dims, c_size_t))*8_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -11759,6 +13479,11 @@ contains
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):,LBOUND(mold,5):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMallocManaged_(cptr, product(dims8)*8_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -11771,6 +13496,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMallocManaged_(cptr, product(int(dims, c_size_t))*8_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -11841,6 +13571,11 @@ contains
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):,LBOUND(mold,5):,LBOUND(mold,6):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMallocManaged_(cptr, product(dims8)*8_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -11853,6 +13588,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMallocManaged_(cptr, product(int(dims, c_size_t))*8_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -11936,6 +13676,11 @@ contains
         LBOUND(mold,6):,&
         LBOUND(mold,7):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMallocManaged_(cptr, product(dims8)*8_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -11948,6 +13693,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMallocManaged_(cptr, product(int(dims, c_size_t))*8_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -12054,6 +13804,11 @@ contains
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMallocManaged_(cptr, product(dims8)*8_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -12066,6 +13821,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMallocManaged_(cptr, product(int(dims, c_size_t))*8_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -12131,6 +13891,11 @@ contains
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMallocManaged_(cptr, product(dims8)*8_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -12143,6 +13908,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMallocManaged_(cptr, product(int(dims, c_size_t))*8_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -12208,6 +13978,11 @@ contains
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMallocManaged_(cptr, product(dims8)*8_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -12220,6 +13995,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMallocManaged_(cptr, product(int(dims, c_size_t))*8_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -12285,6 +14065,11 @@ contains
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMallocManaged_(cptr, product(dims8)*8_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -12297,6 +14082,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMallocManaged_(cptr, product(int(dims, c_size_t))*8_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -12362,6 +14152,11 @@ contains
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):,LBOUND(mold,5):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMallocManaged_(cptr, product(dims8)*8_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -12374,6 +14169,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMallocManaged_(cptr, product(int(dims, c_size_t))*8_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -12444,6 +14244,11 @@ contains
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):,LBOUND(mold,5):,LBOUND(mold,6):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMallocManaged_(cptr, product(dims8)*8_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -12456,6 +14261,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMallocManaged_(cptr, product(int(dims, c_size_t))*8_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -12539,6 +14349,11 @@ contains
         LBOUND(mold,6):,&
         LBOUND(mold,7):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMallocManaged_(cptr, product(dims8)*8_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -12551,6 +14366,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMallocManaged_(cptr, product(int(dims, c_size_t))*8_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -12657,6 +14477,11 @@ contains
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMallocManaged_(cptr, product(dims8)*16_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -12669,6 +14494,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMallocManaged_(cptr, product(int(dims, c_size_t))*16_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -12734,6 +14564,11 @@ contains
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMallocManaged_(cptr, product(dims8)*16_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -12746,6 +14581,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMallocManaged_(cptr, product(int(dims, c_size_t))*16_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -12811,6 +14651,11 @@ contains
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMallocManaged_(cptr, product(dims8)*16_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -12823,6 +14668,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMallocManaged_(cptr, product(int(dims, c_size_t))*16_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -12888,6 +14738,11 @@ contains
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMallocManaged_(cptr, product(dims8)*16_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -12900,6 +14755,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMallocManaged_(cptr, product(int(dims, c_size_t))*16_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -12965,6 +14825,11 @@ contains
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):,LBOUND(mold,5):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMallocManaged_(cptr, product(dims8)*16_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -12977,6 +14842,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMallocManaged_(cptr, product(int(dims, c_size_t))*16_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -13047,6 +14917,11 @@ contains
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):,LBOUND(mold,5):,LBOUND(mold,6):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMallocManaged_(cptr, product(dims8)*16_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -13059,6 +14934,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMallocManaged_(cptr, product(int(dims, c_size_t))*16_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -13142,6 +15022,11 @@ contains
         LBOUND(mold,6):,&
         LBOUND(mold,7):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMallocManaged_(cptr, product(dims8)*16_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -13154,6 +15039,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMallocManaged_(cptr, product(int(dims, c_size_t))*16_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -13260,6 +15150,11 @@ contains
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMallocManaged_(cptr, product(dims8)*1_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -13272,6 +15167,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMallocManaged_(cptr, product(int(dims, c_size_t))*1_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -13337,6 +15237,11 @@ contains
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMallocManaged_(cptr, product(dims8)*1_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -13349,6 +15254,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMallocManaged_(cptr, product(int(dims, c_size_t))*1_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -13414,6 +15324,11 @@ contains
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMallocManaged_(cptr, product(dims8)*1_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -13426,6 +15341,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMallocManaged_(cptr, product(int(dims, c_size_t))*1_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -13491,6 +15411,11 @@ contains
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMallocManaged_(cptr, product(dims8)*1_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -13503,6 +15428,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMallocManaged_(cptr, product(int(dims, c_size_t))*1_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -13568,6 +15498,11 @@ contains
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):,LBOUND(mold,5):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMallocManaged_(cptr, product(dims8)*1_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -13580,6 +15515,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMallocManaged_(cptr, product(int(dims, c_size_t))*1_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -13650,6 +15590,11 @@ contains
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):,LBOUND(mold,5):,LBOUND(mold,6):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMallocManaged_(cptr, product(dims8)*1_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -13662,6 +15607,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMallocManaged_(cptr, product(int(dims, c_size_t))*1_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -13745,6 +15695,11 @@ contains
         LBOUND(mold,6):,&
         LBOUND(mold,7):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMallocManaged_(cptr, product(dims8)*1_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -13757,6 +15712,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipMallocManaged_(cptr, product(int(dims, c_size_t))*1_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -13783,6 +15743,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipHostMallocDefault
     if (present(flags)) fl = flags
+    if (length1 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 4_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     cptr = c_null_ptr
@@ -13806,6 +15771,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipHostMallocDefault
     if (present(flags)) fl = flags
+    if (length1 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 4_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     cptr = c_null_ptr
@@ -13829,6 +15799,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipHostMallocDefault
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 4_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -13853,6 +15828,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipHostMallocDefault
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 4_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -13877,6 +15857,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipHostMallocDefault
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 4_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -13902,6 +15887,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipHostMallocDefault
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 4_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -13927,6 +15917,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipHostMallocDefault
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 4_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -13953,6 +15948,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipHostMallocDefault
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 4_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -13979,6 +15979,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipHostMallocDefault
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 4_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -14006,6 +16011,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipHostMallocDefault
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 4_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -14033,6 +16043,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipHostMallocDefault
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0 .or. length6 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 4_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -14061,6 +16076,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipHostMallocDefault
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0 .or. length6 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 4_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -14089,6 +16109,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipHostMallocDefault
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0 .or. length6 < 0 .or. length7 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 4_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -14118,6 +16143,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipHostMallocDefault
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0 .or. length6 < 0 .or. length7 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 4_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -14147,6 +16177,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipHostMallocDefault
     if (present(flags)) fl = flags
+    if (length1 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     cptr = c_null_ptr
@@ -14170,6 +16205,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipHostMallocDefault
     if (present(flags)) fl = flags
+    if (length1 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     cptr = c_null_ptr
@@ -14193,6 +16233,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipHostMallocDefault
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -14217,6 +16262,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipHostMallocDefault
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -14241,6 +16291,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipHostMallocDefault
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -14266,6 +16321,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipHostMallocDefault
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -14291,6 +16351,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipHostMallocDefault
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -14317,6 +16382,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipHostMallocDefault
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -14343,6 +16413,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipHostMallocDefault
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -14370,6 +16445,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipHostMallocDefault
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -14397,6 +16477,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipHostMallocDefault
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0 .or. length6 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -14425,6 +16510,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipHostMallocDefault
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0 .or. length6 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -14453,6 +16543,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipHostMallocDefault
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0 .or. length6 < 0 .or. length7 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -14482,6 +16577,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipHostMallocDefault
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0 .or. length6 < 0 .or. length7 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -14511,6 +16611,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipHostMallocDefault
     if (present(flags)) fl = flags
+    if (length1 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 4_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     cptr = c_null_ptr
@@ -14534,6 +16639,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipHostMallocDefault
     if (present(flags)) fl = flags
+    if (length1 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 4_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     cptr = c_null_ptr
@@ -14557,6 +16667,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipHostMallocDefault
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 4_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -14581,6 +16696,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipHostMallocDefault
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 4_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -14605,6 +16725,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipHostMallocDefault
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 4_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -14630,6 +16755,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipHostMallocDefault
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 4_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -14655,6 +16785,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipHostMallocDefault
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 4_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -14681,6 +16816,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipHostMallocDefault
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 4_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -14707,6 +16847,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipHostMallocDefault
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 4_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -14734,6 +16879,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipHostMallocDefault
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 4_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -14761,6 +16911,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipHostMallocDefault
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0 .or. length6 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 4_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -14789,6 +16944,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipHostMallocDefault
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0 .or. length6 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 4_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -14817,6 +16977,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipHostMallocDefault
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0 .or. length6 < 0 .or. length7 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 4_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -14846,6 +17011,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipHostMallocDefault
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0 .or. length6 < 0 .or. length7 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 4_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -14875,6 +17045,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipHostMallocDefault
     if (present(flags)) fl = flags
+    if (length1 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     cptr = c_null_ptr
@@ -14898,6 +17073,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipHostMallocDefault
     if (present(flags)) fl = flags
+    if (length1 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     cptr = c_null_ptr
@@ -14921,6 +17101,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipHostMallocDefault
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -14945,6 +17130,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipHostMallocDefault
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -14969,6 +17159,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipHostMallocDefault
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -14994,6 +17189,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipHostMallocDefault
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -15019,6 +17219,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipHostMallocDefault
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -15045,6 +17250,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipHostMallocDefault
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -15071,6 +17281,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipHostMallocDefault
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -15098,6 +17313,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipHostMallocDefault
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -15125,6 +17345,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipHostMallocDefault
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0 .or. length6 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -15153,6 +17378,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipHostMallocDefault
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0 .or. length6 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -15181,6 +17411,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipHostMallocDefault
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0 .or. length6 < 0 .or. length7 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -15210,6 +17445,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipHostMallocDefault
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0 .or. length6 < 0 .or. length7 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -15239,6 +17479,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipHostMallocDefault
     if (present(flags)) fl = flags
+    if (length1 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     cptr = c_null_ptr
@@ -15262,6 +17507,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipHostMallocDefault
     if (present(flags)) fl = flags
+    if (length1 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     cptr = c_null_ptr
@@ -15285,6 +17535,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipHostMallocDefault
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -15309,6 +17564,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipHostMallocDefault
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -15333,6 +17593,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipHostMallocDefault
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -15358,6 +17623,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipHostMallocDefault
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -15383,6 +17653,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipHostMallocDefault
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -15409,6 +17684,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipHostMallocDefault
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -15435,6 +17715,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipHostMallocDefault
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -15462,6 +17747,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipHostMallocDefault
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -15489,6 +17779,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipHostMallocDefault
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0 .or. length6 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -15517,6 +17812,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipHostMallocDefault
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0 .or. length6 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -15545,6 +17845,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipHostMallocDefault
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0 .or. length6 < 0 .or. length7 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -15574,6 +17879,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipHostMallocDefault
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0 .or. length6 < 0 .or. length7 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -15603,6 +17913,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipHostMallocDefault
     if (present(flags)) fl = flags
+    if (length1 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 16_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     cptr = c_null_ptr
@@ -15626,6 +17941,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipHostMallocDefault
     if (present(flags)) fl = flags
+    if (length1 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 16_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     cptr = c_null_ptr
@@ -15649,6 +17969,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipHostMallocDefault
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 16_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -15673,6 +17998,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipHostMallocDefault
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 16_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -15697,6 +18027,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipHostMallocDefault
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 16_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -15722,6 +18057,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipHostMallocDefault
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 16_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -15747,6 +18087,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipHostMallocDefault
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 16_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -15773,6 +18118,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipHostMallocDefault
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 16_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -15799,6 +18149,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipHostMallocDefault
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 16_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -15826,6 +18181,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipHostMallocDefault
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 16_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -15853,6 +18213,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipHostMallocDefault
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0 .or. length6 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 16_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -15881,6 +18246,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipHostMallocDefault
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0 .or. length6 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 16_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -15909,6 +18279,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipHostMallocDefault
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0 .or. length6 < 0 .or. length7 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 16_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -15938,6 +18313,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipHostMallocDefault
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0 .or. length6 < 0 .or. length7 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 16_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -15967,6 +18347,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipHostMallocDefault
     if (present(flags)) fl = flags
+    if (length1 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 1_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     cptr = c_null_ptr
@@ -15990,6 +18375,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipHostMallocDefault
     if (present(flags)) fl = flags
+    if (length1 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 1_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     cptr = c_null_ptr
@@ -16013,6 +18403,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipHostMallocDefault
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 1_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -16037,6 +18432,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipHostMallocDefault
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 1_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -16061,6 +18461,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipHostMallocDefault
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 1_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -16086,6 +18491,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipHostMallocDefault
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 1_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -16111,6 +18521,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipHostMallocDefault
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 1_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -16137,6 +18552,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipHostMallocDefault
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 1_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -16163,6 +18583,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipHostMallocDefault
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 1_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -16190,6 +18615,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipHostMallocDefault
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 1_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -16217,6 +18647,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipHostMallocDefault
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0 .or. length6 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 1_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -16245,6 +18680,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipHostMallocDefault
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0 .or. length6 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 1_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -16273,6 +18713,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipHostMallocDefault
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0 .or. length6 < 0 .or. length7 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 1_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -16302,6 +18747,11 @@ contains
     type(c_ptr) :: cptr
     fl = hipHostMallocDefault
     if (present(flags)) fl = flags
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0 .or. length6 < 0 .or. length7 < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 1_c_size_t
     nbytes = nbytes * int(length1, c_size_t)
     nbytes = nbytes * int(length2, c_size_t)
@@ -16411,6 +18861,11 @@ contains
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipHostMalloc_(cptr, product(dims8)*4_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -16423,6 +18878,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipHostMalloc_(cptr, product(int(dims, c_size_t))*4_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -16488,6 +18948,11 @@ contains
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipHostMalloc_(cptr, product(dims8)*4_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -16500,6 +18965,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipHostMalloc_(cptr, product(int(dims, c_size_t))*4_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -16565,6 +19035,11 @@ contains
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipHostMalloc_(cptr, product(dims8)*4_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -16577,6 +19052,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipHostMalloc_(cptr, product(int(dims, c_size_t))*4_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -16642,6 +19122,11 @@ contains
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipHostMalloc_(cptr, product(dims8)*4_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -16654,6 +19139,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipHostMalloc_(cptr, product(int(dims, c_size_t))*4_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -16719,6 +19209,11 @@ contains
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):,LBOUND(mold,5):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipHostMalloc_(cptr, product(dims8)*4_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -16731,6 +19226,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipHostMalloc_(cptr, product(int(dims, c_size_t))*4_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -16801,6 +19301,11 @@ contains
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):,LBOUND(mold,5):,LBOUND(mold,6):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipHostMalloc_(cptr, product(dims8)*4_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -16813,6 +19318,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipHostMalloc_(cptr, product(int(dims, c_size_t))*4_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -16896,6 +19406,11 @@ contains
         LBOUND(mold,6):,&
         LBOUND(mold,7):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipHostMalloc_(cptr, product(dims8)*4_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -16908,6 +19423,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipHostMalloc_(cptr, product(int(dims, c_size_t))*4_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -17014,6 +19534,11 @@ contains
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipHostMalloc_(cptr, product(dims8)*8_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -17026,6 +19551,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipHostMalloc_(cptr, product(int(dims, c_size_t))*8_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -17091,6 +19621,11 @@ contains
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipHostMalloc_(cptr, product(dims8)*8_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -17103,6 +19638,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipHostMalloc_(cptr, product(int(dims, c_size_t))*8_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -17168,6 +19708,11 @@ contains
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipHostMalloc_(cptr, product(dims8)*8_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -17180,6 +19725,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipHostMalloc_(cptr, product(int(dims, c_size_t))*8_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -17245,6 +19795,11 @@ contains
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipHostMalloc_(cptr, product(dims8)*8_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -17257,6 +19812,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipHostMalloc_(cptr, product(int(dims, c_size_t))*8_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -17322,6 +19882,11 @@ contains
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):,LBOUND(mold,5):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipHostMalloc_(cptr, product(dims8)*8_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -17334,6 +19899,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipHostMalloc_(cptr, product(int(dims, c_size_t))*8_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -17404,6 +19974,11 @@ contains
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):,LBOUND(mold,5):,LBOUND(mold,6):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipHostMalloc_(cptr, product(dims8)*8_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -17416,6 +19991,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipHostMalloc_(cptr, product(int(dims, c_size_t))*8_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -17499,6 +20079,11 @@ contains
         LBOUND(mold,6):,&
         LBOUND(mold,7):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipHostMalloc_(cptr, product(dims8)*8_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -17511,6 +20096,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipHostMalloc_(cptr, product(int(dims, c_size_t))*8_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -17617,6 +20207,11 @@ contains
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipHostMalloc_(cptr, product(dims8)*4_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -17629,6 +20224,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipHostMalloc_(cptr, product(int(dims, c_size_t))*4_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -17694,6 +20294,11 @@ contains
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipHostMalloc_(cptr, product(dims8)*4_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -17706,6 +20311,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipHostMalloc_(cptr, product(int(dims, c_size_t))*4_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -17771,6 +20381,11 @@ contains
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipHostMalloc_(cptr, product(dims8)*4_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -17783,6 +20398,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipHostMalloc_(cptr, product(int(dims, c_size_t))*4_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -17848,6 +20468,11 @@ contains
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipHostMalloc_(cptr, product(dims8)*4_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -17860,6 +20485,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipHostMalloc_(cptr, product(int(dims, c_size_t))*4_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -17925,6 +20555,11 @@ contains
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):,LBOUND(mold,5):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipHostMalloc_(cptr, product(dims8)*4_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -17937,6 +20572,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipHostMalloc_(cptr, product(int(dims, c_size_t))*4_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -18007,6 +20647,11 @@ contains
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):,LBOUND(mold,5):,LBOUND(mold,6):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipHostMalloc_(cptr, product(dims8)*4_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -18019,6 +20664,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipHostMalloc_(cptr, product(int(dims, c_size_t))*4_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -18102,6 +20752,11 @@ contains
         LBOUND(mold,6):,&
         LBOUND(mold,7):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipHostMalloc_(cptr, product(dims8)*4_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -18114,6 +20769,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipHostMalloc_(cptr, product(int(dims, c_size_t))*4_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -18220,6 +20880,11 @@ contains
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipHostMalloc_(cptr, product(dims8)*8_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -18232,6 +20897,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipHostMalloc_(cptr, product(int(dims, c_size_t))*8_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -18297,6 +20967,11 @@ contains
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipHostMalloc_(cptr, product(dims8)*8_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -18309,6 +20984,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipHostMalloc_(cptr, product(int(dims, c_size_t))*8_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -18374,6 +21054,11 @@ contains
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipHostMalloc_(cptr, product(dims8)*8_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -18386,6 +21071,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipHostMalloc_(cptr, product(int(dims, c_size_t))*8_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -18451,6 +21141,11 @@ contains
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipHostMalloc_(cptr, product(dims8)*8_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -18463,6 +21158,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipHostMalloc_(cptr, product(int(dims, c_size_t))*8_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -18528,6 +21228,11 @@ contains
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):,LBOUND(mold,5):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipHostMalloc_(cptr, product(dims8)*8_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -18540,6 +21245,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipHostMalloc_(cptr, product(int(dims, c_size_t))*8_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -18610,6 +21320,11 @@ contains
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):,LBOUND(mold,5):,LBOUND(mold,6):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipHostMalloc_(cptr, product(dims8)*8_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -18622,6 +21337,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipHostMalloc_(cptr, product(int(dims, c_size_t))*8_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -18705,6 +21425,11 @@ contains
         LBOUND(mold,6):,&
         LBOUND(mold,7):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipHostMalloc_(cptr, product(dims8)*8_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -18717,6 +21442,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipHostMalloc_(cptr, product(int(dims, c_size_t))*8_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -18823,6 +21553,11 @@ contains
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipHostMalloc_(cptr, product(dims8)*8_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -18835,6 +21570,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipHostMalloc_(cptr, product(int(dims, c_size_t))*8_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -18900,6 +21640,11 @@ contains
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipHostMalloc_(cptr, product(dims8)*8_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -18912,6 +21657,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipHostMalloc_(cptr, product(int(dims, c_size_t))*8_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -18977,6 +21727,11 @@ contains
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipHostMalloc_(cptr, product(dims8)*8_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -18989,6 +21744,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipHostMalloc_(cptr, product(int(dims, c_size_t))*8_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -19054,6 +21814,11 @@ contains
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipHostMalloc_(cptr, product(dims8)*8_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -19066,6 +21831,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipHostMalloc_(cptr, product(int(dims, c_size_t))*8_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -19131,6 +21901,11 @@ contains
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):,LBOUND(mold,5):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipHostMalloc_(cptr, product(dims8)*8_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -19143,6 +21918,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipHostMalloc_(cptr, product(int(dims, c_size_t))*8_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -19213,6 +21993,11 @@ contains
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):,LBOUND(mold,5):,LBOUND(mold,6):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipHostMalloc_(cptr, product(dims8)*8_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -19225,6 +22010,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipHostMalloc_(cptr, product(int(dims, c_size_t))*8_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -19308,6 +22098,11 @@ contains
         LBOUND(mold,6):,&
         LBOUND(mold,7):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipHostMalloc_(cptr, product(dims8)*8_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -19320,6 +22115,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipHostMalloc_(cptr, product(int(dims, c_size_t))*8_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -19426,6 +22226,11 @@ contains
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipHostMalloc_(cptr, product(dims8)*16_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -19438,6 +22243,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipHostMalloc_(cptr, product(int(dims, c_size_t))*16_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -19503,6 +22313,11 @@ contains
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipHostMalloc_(cptr, product(dims8)*16_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -19515,6 +22330,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipHostMalloc_(cptr, product(int(dims, c_size_t))*16_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -19580,6 +22400,11 @@ contains
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipHostMalloc_(cptr, product(dims8)*16_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -19592,6 +22417,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipHostMalloc_(cptr, product(int(dims, c_size_t))*16_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -19657,6 +22487,11 @@ contains
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipHostMalloc_(cptr, product(dims8)*16_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -19669,6 +22504,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipHostMalloc_(cptr, product(int(dims, c_size_t))*16_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -19734,6 +22574,11 @@ contains
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):,LBOUND(mold,5):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipHostMalloc_(cptr, product(dims8)*16_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -19746,6 +22591,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipHostMalloc_(cptr, product(int(dims, c_size_t))*16_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -19816,6 +22666,11 @@ contains
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):,LBOUND(mold,5):,LBOUND(mold,6):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipHostMalloc_(cptr, product(dims8)*16_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -19828,6 +22683,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipHostMalloc_(cptr, product(int(dims, c_size_t))*16_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -19911,6 +22771,11 @@ contains
         LBOUND(mold,6):,&
         LBOUND(mold,7):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipHostMalloc_(cptr, product(dims8)*16_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -19923,6 +22788,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipHostMalloc_(cptr, product(int(dims, c_size_t))*16_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -20029,6 +22899,11 @@ contains
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipHostMalloc_(cptr, product(dims8)*1_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -20041,6 +22916,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipHostMalloc_(cptr, product(int(dims, c_size_t))*1_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -20106,6 +22986,11 @@ contains
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipHostMalloc_(cptr, product(dims8)*1_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -20118,6 +23003,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipHostMalloc_(cptr, product(int(dims, c_size_t))*1_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -20183,6 +23073,11 @@ contains
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipHostMalloc_(cptr, product(dims8)*1_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -20195,6 +23090,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipHostMalloc_(cptr, product(int(dims, c_size_t))*1_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -20260,6 +23160,11 @@ contains
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipHostMalloc_(cptr, product(dims8)*1_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -20272,6 +23177,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipHostMalloc_(cptr, product(int(dims, c_size_t))*1_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -20337,6 +23247,11 @@ contains
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):,LBOUND(mold,5):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipHostMalloc_(cptr, product(dims8)*1_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -20349,6 +23264,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipHostMalloc_(cptr, product(int(dims, c_size_t))*1_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -20419,6 +23339,11 @@ contains
       call c_f_pointer(cptr, tmp, shape=shape(mold, kind=c_size_t))
       ptr(LBOUND(mold,1):,LBOUND(mold,2):,LBOUND(mold,3):,LBOUND(mold,4):,LBOUND(mold,5):,LBOUND(mold,6):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipHostMalloc_(cptr, product(dims8)*1_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -20431,6 +23356,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipHostMalloc_(cptr, product(int(dims, c_size_t))*1_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -20514,6 +23444,11 @@ contains
         LBOUND(mold,6):,&
         LBOUND(mold,7):) => tmp
     else if (present(dims8)) then
+      if (any(dims8 < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipHostMalloc_(cptr, product(dims8)*1_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
@@ -20526,6 +23461,11 @@ contains
         ptr => tmp
       end if
     else if (present(dims)) then
+      if (any(dims < 0)) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
       res = hipHostMalloc_(cptr, product(int(dims, c_size_t))*1_c_size_t, flags)
       if (res /= 0) then
         ptr => null()
