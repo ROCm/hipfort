@@ -724,6 +724,11 @@ if(BUILD_TESTING)
     hipfort_add_test(hipblas srot_strided_batched_cs f2008)
     hipfort_add_test(hipblas sgeqrf_info_host f2008)
     hipfort_add_test(hipblas sgetrf_strided_batched_info f2008)
+    # the rank-2 Set/Get Matrix overloads on submatrices. The assumed-rank tier has
+    # no such overload because its Set/Get Matrix forms take lda and ldb.
+    if(NOT HIPFORT_ASSUMED_RANK)
+      hipfort_add_test(hipblas set_get_matrix_section f2008)
+    endif()
     # every transa/transb (gemm) and trans (gemv) value, on rectangular padded data
     foreach(std IN ITEMS f2003 f2008)
       foreach(prec IN ITEMS s d c z)
@@ -1519,6 +1524,9 @@ if(BUILD_TESTING)
     hipfort_add_test(rocblas rocblas_axpy_ex_test f2003)
     hipfort_add_test(rocblas rocblas_scal_ex_test f2003)
     hipfort_add_test(rocblas rocblas_set_vector_matrix_test f2003)
+    if(NOT HIPFORT_ASSUMED_RANK)
+      hipfort_add_test(rocblas set_get_matrix_section f2008)
+    endif()
     hipfort_add_test(rocblas rocblas_workspace_test f2003)
     # Untested rocBLAS families (second half): every precision, _64, batched and strided
     # batched form on one small exact problem, plus the _ex, utility and query routines
