@@ -36,12 +36,12 @@
 #   -DFORTRAN_COMPILER=<Fortran compiler>
 #   -DPLATFORM_LIBDIR=<the platform's libdir: lib, lib64, lib/<triplet>>
 #   -DROCM_PREFIX=<ROCm installation root> (optional)
+#   -DWITH_ROCBLAS=<1 if hipfort::rocblas was exported> (optional)
 #
 # It installs hipfort from the build tree into WORK_DIR/install, then configures
 # the consumer against that prefix. With ROCM_PREFIX, it configures the consumer
-# again with the hip component, which finds HIP's CMake package: the consumer is
-# a Fortran-only project, and HIP's package finds Threads, which needs C or CXX.
-# Any nonzero exit fails the test.
+# again with the hip component, plus rocblas with WITH_ROCBLAS, and builds a
+# program that links them. Any nonzero exit fails the test.
 
 file(REMOVE_RECURSE "${WORK_DIR}")
 set(_prefix "${WORK_DIR}/install")
@@ -78,17 +78,30 @@ endif()
 message(STATUS "find_package(hipfort) from the install prefix: OK")
 
 if(ROCM_PREFIX)
+  set(_components hip)
+  if(WITH_ROCBLAS)
+    list(APPEND _components rocblas)
+  endif()
   execute_process(
     COMMAND "${CMAKE_COMMAND}"
             -S "${CONSUMER_SRC}" -B "${WORK_DIR}/consumer-hip"
             -DCMAKE_Fortran_COMPILER=${FORTRAN_COMPILER}
             "-DCMAKE_PREFIX_PATH=${_prefix};${ROCM_PREFIX}"
             -DHIPFORT_EXPECTED_CONFIG=${_prefix}/${PLATFORM_LIBDIR}/cmake/hipfort/hipfort-config.cmake
-            -DHIPFORT_COMPONENTS=hip
+            "-DHIPFORT_COMPONENTS=${_components}"
     RESULT_VARIABLE _rc OUTPUT_VARIABLE _log ERROR_VARIABLE _log)
   message(STATUS "${_log}")
   if(NOT _rc EQUAL 0)
-    message(FATAL_ERROR "find_package(hipfort COMPONENTS hip) from a Fortran-only project failed (${_rc}):\n${_log}")
+    message(FATAL_ERROR "find_package(hipfort COMPONENTS ${_components}) from a Fortran-only project failed (${_rc}):\n${_log}")
   endif()
-  message(STATUS "find_package(hipfort COMPONENTS hip) from a Fortran-only project: OK")
+  message(STATUS "find_package(hipfort COMPONENTS ${_components}) from a Fortran-only project: OK")
+
+  execute_process(
+    COMMAND "${CMAKE_COMMAND}" --build "${WORK_DIR}/consumer-hip"
+    RESULT_VARIABLE _rc OUTPUT_VARIABLE _log ERROR_VARIABLE _log)
+  message(STATUS "${_log}")
+  if(NOT _rc EQUAL 0)
+    message(FATAL_ERROR "building a Fortran-only program against hipfort::{${_components}} failed (${_rc}):\n${_log}")
+  endif()
+  message(STATUS "building a Fortran-only program against hipfort::{${_components}}: OK")
 endif()
