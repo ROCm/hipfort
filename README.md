@@ -15,14 +15,14 @@ arrays.
 ## Documentation
 
 > [!NOTE]
-> The documentation is published at [hipfort](https://rocm.docs.amd.com/projects/hipfort/en/develop/index.html), and its sources are in the `docs` folder. To contribute, see [Contribute to ROCm documentation](https://rocm.docs.amd.com/en/latest/contribute/contributing.html).
+> The documentation is published at [hipfort](https://rocm.docs.amd.com/projects/hipfort/en/latest/index.html), and its sources are in the `docs` folder. To contribute, see [Contribute to ROCm documentation](https://rocm.docs.amd.com/en/latest/contribute/contributing.html).
 
 The main pages:
 
-* [Installing hipfort](https://rocm.docs.amd.com/projects/hipfort/en/develop/install/install.html), including the CMake options, the toolchain files and the tests
-* [Using hipfort](https://rocm.docs.amd.com/projects/hipfort/en/develop/how-to/using-hipfort.html): linking with and without CMake, and the supported API of each library
-* [The Fortran interfaces](https://rocm.docs.amd.com/projects/hipfort/en/develop/how-to/fortran-interfaces.html): Fortran 2003, Fortran 2008 and the experimental assumed-rank interfaces
-* [Using hipfort with OpenMP offload](https://rocm.docs.amd.com/projects/hipfort/en/develop/how-to/openmp-offload.html)
+* [Installing hipfort](https://rocm.docs.amd.com/projects/hipfort/en/latest/install/install.html), including the CMake options, the toolchain files and the tests
+* [Using hipfort](https://rocm.docs.amd.com/projects/hipfort/en/latest/how-to/using-hipfort.html): linking with and without CMake, and the supported API of each library
+* [The Fortran interfaces](https://rocm.docs.amd.com/projects/hipfort/en/latest/how-to/fortran-interfaces.html): Fortran 2003, Fortran 2008 and the experimental assumed-rank interfaces
+* [Using hipfort with OpenMP offload](https://rocm.docs.amd.com/projects/hipfort/en/latest/how-to/openmp-offload.html)
 
 ## Build and test hipfort from source
 
@@ -58,7 +58,7 @@ target_link_libraries(my_app PRIVATE hipfort::hipblas hipfort::hip)
 
 List each library you use as a `COMPONENTS` entry. On Linux, also link with
 `-Wl,--gc-sections` to keep only the wrappers you call. See
-[Using hipfort](https://rocm.docs.amd.com/projects/hipfort/en/develop/how-to/using-hipfort.html) for the details and for building without CMake.
+[Using hipfort](https://rocm.docs.amd.com/projects/hipfort/en/latest/how-to/using-hipfort.html) for the details and for building without CMake.
 
 If you run into problems, [open an issue](https://github.com/ROCm/hipfort/issues).
 
