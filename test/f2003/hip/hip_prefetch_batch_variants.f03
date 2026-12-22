@@ -35,7 +35,7 @@
 ! hipDrv forms then discard both (the contents become undefined); after each,
 ! the buffers are written again and read back, so they must still be usable.
 !
-! Also exits 77 on gfx90a, where hipMemPrefetchBatchAsync sometimes corrupts
+! Also exits 77 on gfx950, where hipMemPrefetchBatchAsync sometimes corrupts
 ! the first buffer (https://github.com/ROCm/hipfort/issues/685).
 !!!!!!!!!!!!!!
 !
@@ -72,8 +72,8 @@ program hip_prefetch_batch_variants
   do i = 1, len(arch)
      arch(i:i) = prop%gcnArchName(i)
   end do
-  if (arch == "gfx90a") then
-     write(*,*) "SKIPPED (gfx90a, see hipfort issue 685)"
+  if (arch == "gfx950") then
+     write(*,*) "SKIPPED (gfx950, see hipfort issue 685)"
      stop 77
   end if
 
