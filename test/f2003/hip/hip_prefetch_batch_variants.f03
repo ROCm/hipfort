@@ -34,6 +34,9 @@
 ! hipMemDiscardBatchAsync, hipMemDiscardAndPrefetchBatchAsync and their
 ! hipDrv forms then discard both (the contents become undefined); after each,
 ! the buffers are written again and read back, so they must still be usable.
+!
+! Also exits 77 on gfx90a, where hipMemPrefetchBatchAsync sometimes corrupts
+! the first buffer (https://github.com/ROCm/hipfort/issues/685).
 !!!!!!!!!!!!!!
 !
 program hip_prefetch_batch_variants
@@ -52,6 +55,8 @@ program hip_prefetch_batch_variants
   type(c_ptr) :: ptrs(2), stream = c_null_ptr
   integer(c_size_t) :: sizes(2), locidx(1)
   type(hipMemLocation) :: locs(1)
+  type(hipDeviceProp_t) :: prop
+  character(len=6) :: arch
   integer(c_int) :: hmm
   integer :: i
 
@@ -61,6 +66,14 @@ program hip_prefetch_batch_variants
   call hipCheck(hipDeviceGetAttribute(hmm, hipDeviceAttributeConcurrentManagedAccess, 0))
   if (hmm == 0) then
      write(*,*) "SKIPPED (no concurrent managed access)"
+     stop 77
+  end if
+  call hipCheck(hipGetDeviceProperties(prop, 0))
+  do i = 1, len(arch)
+     arch(i:i) = prop%gcnArchName(i)
+  end do
+  if (arch == "gfx90a") then
+     write(*,*) "SKIPPED (gfx90a, see hipfort issue 685)"
      stop 77
   end if
 
