@@ -56,6 +56,17 @@
 * The pointer from `hipMalloc`, `hipMallocManaged` and `hipHostMalloc` with
   `source=`, `mold=` or `dsource=` had a wrong extent past 2**31 - 1 elements,
   so a later copy moved only part of the array.
+* `hipMalloc`, `hipMallocManaged` and `hipHostMalloc` return
+  `hipErrorInvalidValue` for a negative length. Two negative lengths used to
+  allocate memory and give a pointer with negative extents.
+* The `source=`, `mold=` and `dsource=` forms of `hipMalloc`,
+  `hipMallocManaged` and `hipHostMalloc` take `lbounds=` or `lbounds8=`. They
+  cannot keep the lower bounds of the array, so without them the pointer starts
+  at 1, as it always did.
+* The rank-2 overloads of `hipblasSetMatrix`, `hipblasGetMatrix`,
+  `rocblas_set_matrix`, `rocblas_get_matrix` and their async versions take the
+  leading dimension from the column stride. A submatrix such as `h(1:4,1:3)` was
+  read with the wrong leading dimension, and Get wrote outside the section.
 
 ## hipfort 0.11.0 for ROCm 10.2.0
 
