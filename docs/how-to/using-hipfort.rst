@@ -315,7 +315,7 @@ their targets, as in :ref:`hipfort-cmake`.
 Supported HIP and ROCm APIs
 ---------------------------
 
-The hipFORT interfaces follow ROCm 10.2.0. An older ROCm lacks some of these
+The hipFORT interfaces follow ROCm 10.3.0. An older ROCm lacks some of these
 routines. Link with ``-Wl,--gc-sections`` (see :ref:`hipfort-gc-sections`), and
 your program still links as long as it does not call them. The supported APIs
 are listed in these tables:

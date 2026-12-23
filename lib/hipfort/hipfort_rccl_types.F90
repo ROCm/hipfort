@@ -34,7 +34,7 @@ module hipfort_rccl_types
   type, bind(c) :: ncclConfig_t
     integer(c_size_t) :: size = 120_c_size_t !< Should not be touched
     integer(c_int) :: magic = -889274641 !< Should not be touched
-    integer(c_int) :: version = 23203 !< Should not be touched
+    integer(c_int) :: version = 23207 !< Should not be touched
     integer(c_int) :: blocking = -2147483647 - 1 !< Whether or not calls should block or not
     integer(c_int) :: cgaClusterSize = -2147483647 - 1 !< Cooperative group array cluster size
     integer(c_int) :: minCTAs = -2147483647 - 1 !< Minimum number of cooperative thread arrays (blocks)
@@ -49,7 +49,8 @@ module hipfort_rccl_types
     integer(c_int) :: nvlsCTAs = -2147483647 - 1 !< Number of NVLS cooperative thread arrays (blocks)
     integer(c_int) :: nChannelsPerNetPeer = -2147483647 - 1 !< Number of channels per NET peer
     integer(c_int) :: nvlinkCentricSched = -2147483647 - 1 !< nvlinkCentricSched
-    integer(c_int) :: graphUsageMode = -2147483647 - 1 !< CUDA Graph usage mode hint
+    !> Graph usage mode: 0 no graphs (default), 1 one graph at a time, 2 graph mixing; see NCCL_GRAPH_MIXING_SUPPORT
+    integer(c_int) :: graphUsageMode = -2147483647 - 1
     integer(c_int) :: numRmaCtx = -2147483647 - 1 !< Number of RMA contexts
     integer(c_int) :: maxP2pPeers = -2147483647 - 1 !< Maximum number of P2P peers
     integer(c_int) :: graphStreamOrdering = -2147483647 - 1 !< CUDA Graph stream ordering mode
@@ -69,7 +70,7 @@ module hipfort_rccl_types
   type, bind(c) :: ncclCollConfig_t
     integer(c_size_t) :: size = 72_c_size_t
     integer(c_int) :: magic = -889274641
-    integer(c_int) :: version = 23203
+    integer(c_int) :: version = 23207
     type(c_ptr) :: ext = c_null_ptr
     integer(c_int) :: minCTAs = -2147483647 - 1
     integer(c_int) :: maxCTAs = -2147483647 - 1
@@ -85,7 +86,7 @@ module hipfort_rccl_types
   type, bind(c) :: ncclSimInfo_t
     integer(c_size_t) :: size = 24_c_size_t
     integer(c_int) :: magic = 1952993923
-    integer(c_int) :: version = 23203
+    integer(c_int) :: version = 23207
     real(c_float) :: estimatedTime = -1.0_c_float
   end type ncclSimInfo_t
 
@@ -99,7 +100,7 @@ module hipfort_rccl_types
   type, bind(c) :: ncclEncryptionConfig_t
     integer(c_size_t) :: size = 32_c_size_t
     integer(c_int) :: magic = -889274641
-    integer(c_int) :: version = 23203
+    integer(c_int) :: version = 23207
     integer(c_int) :: mode = 0
     type(c_ptr) :: psk = c_null_ptr
   end type ncclEncryptionConfig_t

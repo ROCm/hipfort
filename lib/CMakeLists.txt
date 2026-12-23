@@ -525,6 +525,23 @@ if(HIPFORT_EXTENDED_TESTS)
         list(APPEND _amd_missing ${_l})
       endif()
     endforeach()
+    # The archive calls every HIP routine the bindings were generated from, so a
+    # HIP older than that (major.minor) lacks some of them and cannot pass.
+    set(_hip_version_h "${_amd_dir}/../include/hip/hip_version.h")
+    if(_amd_ok AND EXISTS "${_hip_version_h}")
+      file(STRINGS "${CMAKE_CURRENT_SOURCE_DIR}/hipfort/hipfort_enums.F90" _gen
+           REGEX "HIP_VERSION_(MAJOR|MINOR) = [0-9]+")
+      string(REGEX REPLACE ".*HIP_VERSION_MAJOR = ([0-9]+).*HIP_VERSION_MINOR = ([0-9]+).*" "\\1.\\2"
+             _hip_generated "${_gen}")
+      file(STRINGS "${_hip_version_h}" _inst REGEX "#define HIP_VERSION_(MAJOR|MINOR) [0-9]+")
+      string(REGEX REPLACE ".*HIP_VERSION_MAJOR ([0-9]+).*HIP_VERSION_MINOR ([0-9]+).*" "\\1.\\2"
+             _hip_installed "${_inst}")
+      if(_hip_installed VERSION_LESS _hip_generated)
+        set(_amd_ok FALSE)
+        message(STATUS "HIPFORT_EXTENDED_TESTS: skipping amdgcn shared-link test; HIP ${_hip_installed} "
+                       "in ${_amd_dir} is older than the HIP ${_hip_generated} the bindings were generated from")
+      endif()
+    endif()
     if(_amd_ok)
       # Link the files find_library resolved rather than re-deriving -l names: the
       # list entry and the library name differ for rocTX, and "-lroctx" matches
@@ -539,7 +556,7 @@ if(HIPFORT_EXTENDED_TESTS)
                 -Wl,--no-undefined -L${_amd_dir} ${_amd_lflags}
                 -o ${CMAKE_CURRENT_BINARY_DIR}/libhipfort-amdgcn.so)
       message(STATUS "HIPFORT_EXTENDED_TESTS: added amdgcn shared-link test (libs in ${_amd_dir})")
-    else()
+    elseif(_amd_missing)
       message(STATUS "HIPFORT_EXTENDED_TESTS: skipping amdgcn shared-link test; missing in ${_amd_dir}: ${_amd_missing}")
     endif()
   endif()
