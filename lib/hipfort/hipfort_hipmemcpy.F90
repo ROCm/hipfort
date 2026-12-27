@@ -279,9 +279,11 @@ module hipfort_hipmemcpy
   !>  copy
   !>  will still work, but will perform the copy using a staging buffer on the host.
   !>
-  !>   @note If host or dst are not pinned, the memory copy will be performed synchronously. For
-  !>  best performance, use hipHostMalloc to allocate host memory that is transferred
-  !>  asynchronously.
+  !>   @note For transfers between device memory and pageable (not pinned) host memory, the function
+  !>  might be synchronous with respect to the host. If pageable memory must first be staged to
+  !>  pinned
+  !>  memory, the runtime may synchronize with the stream and stage the copy into pinned memory. For
+  !>  asynchronous transfers, use hipHostMalloc to allocate the host memory.
   !>
   !>   @param[out] dest Data being copy to
   !>   @param[in]  src Data being copy from

@@ -118,8 +118,8 @@ module hipfort_rccl_enums
 
   integer(c_int), parameter :: NCCL_MAJOR = 2
   integer(c_int), parameter :: NCCL_MINOR = 32
-  integer(c_int), parameter :: NCCL_PATCH = 3
-  integer(c_int), parameter :: NCCL_VERSION_CODE = 23203
+  integer(c_int), parameter :: NCCL_PATCH = 7
+  integer(c_int), parameter :: NCCL_VERSION_CODE = 23207
   integer(c_int), parameter :: RCCL_BFLOAT16 = 1
   integer(c_int), parameter :: RCCL_FLOAT8 = 1
   integer(c_int), parameter :: RCCL_GATHER_SCATTER = 1

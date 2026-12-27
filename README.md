@@ -8,7 +8,7 @@ hipfort provides Fortran interfaces to the HIP runtime and the ROCm libraries.
 * ROCm math libraries (`roc*`): rocBLAS, rocFFT, rocRAND, rocSOLVER, rocSPARSE
 * Communication: RCCL
 
-The interfaces are derived from ROCm 10.2.0. They take `type(c_ptr)` arguments.
+The interfaces are derived from ROCm 10.3.0. They take `type(c_ptr)` arguments.
 With a Fortran 2008 compiler, hipfort also provides interfaces that take Fortran
 arrays.
 

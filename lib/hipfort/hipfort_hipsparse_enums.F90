@@ -243,7 +243,7 @@ module hipfort_hipsparse_enums
   end enum
 
   integer(c_int), parameter :: hipsparseVersionMajor = 4
-  integer(c_int), parameter :: hipsparseVersionMinor = 8
+  integer(c_int), parameter :: hipsparseVersionMinor = 9
   integer(c_int), parameter :: hipsparseVersionPatch = 0
 
 end module hipfort_hipsparse_enums
