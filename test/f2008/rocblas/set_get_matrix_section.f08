@@ -33,7 +33,9 @@
 ! b(10,10) and must leave the rest of b alone, and Set into the section
 ! dbig(2:5,3:5) of a device matrix must leave the rest of dbig alone. One
 ! column of h(1:4,3:1:-1) and an empty matrix must work too, and Get of more
-! rows than the section has must fail without writing to b.
+! rows than the section has must fail without writing to b. A section whose
+! rows are not next to each other, such as h(1:8:2,1:3), has no leading
+! dimension: Set from it and Get into one must fail, and Get must not write.
 !!!!!!!!!!!!!!
 !
 program rocblas_set_get_matrix_section
@@ -131,6 +133,19 @@ program rocblas_set_get_matrix_section
      call exit(1)
   end if
   call hipCheck(hipFree(d8))
+
+  ! A section with a row stride cannot be described by a leading dimension.
+  status = rocblas_set_matrix(m, n, h(1:2*m:2,1:n), d)
+  if (status == rocblas_status_success) then
+     write(*,*) "FAILED! Set from h(1:8:2,1:3) returned ", status
+     call exit(1)
+  end if
+  b = -1.0d0
+  status = rocblas_get_matrix(m, n, d, b(1:2*m:2,2:4))
+  if (status == rocblas_status_success .or. any(b /= -1.0d0)) then
+     write(*,*) "FAILED! Get into b(1:8:2,2:4) returned ", status, " and changed ", count(b /= -1.0d0), " elements"
+     call exit(1)
+  end if
 
   call hipCheck(hipFree(d))
   call hipCheck(hipFree(dbig))

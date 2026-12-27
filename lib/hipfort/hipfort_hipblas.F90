@@ -177032,6 +177032,9 @@ module hipfort_hipblas
         pitch = (transfer(c_loc(A(1,2)),0_c_intptr_t) - transfer(c_loc(A(1,1)),0_c_intptr_t)) / (1)
       lda = -1
       if (pitch >= 0 .and. pitch <= huge(lda) .and. rows <= size(A, 1, kind=c_intptr_t)) lda = int(pitch, c_int)
+      if (rows > 1 .and. size(A, 1, kind=c_intptr_t) > 1 .and. size(A, 2, kind=c_intptr_t) > 0) then
+        if (transfer(c_loc(A(2,1)),0_c_intptr_t) - transfer(c_loc(A(1,1)),0_c_intptr_t) /= 1) lda = -1
+      end if
       pb = c_null_ptr
       if (size(B, kind=c_intptr_t) > 0) pb = c_loc(B(1,1))
       pitch = min(size(B, 1, kind=c_intptr_t), int(huge(ldb), c_intptr_t))
@@ -177039,6 +177042,9 @@ module hipfort_hipblas
         pitch = (transfer(c_loc(B(1,2)),0_c_intptr_t) - transfer(c_loc(B(1,1)),0_c_intptr_t)) / (1)
       ldb = -1
       if (pitch >= 0 .and. pitch <= huge(ldb) .and. rows <= size(B, 1, kind=c_intptr_t)) ldb = int(pitch, c_int)
+      if (rows > 1 .and. size(B, 1, kind=c_intptr_t) > 1 .and. size(B, 2, kind=c_intptr_t) > 0) then
+        if (transfer(c_loc(B(2,1)),0_c_intptr_t) - transfer(c_loc(B(1,1)),0_c_intptr_t) /= 1) ldb = -1
+      end if
       ret = hipblasSetMatrix_(rows,cols,1,pa,lda,pb,ldb)
     end function
 
@@ -177087,6 +177093,9 @@ module hipfort_hipblas
         pitch = (transfer(c_loc(A(1,2)),0_c_intptr_t) - transfer(c_loc(A(1,1)),0_c_intptr_t)) / (4)
       lda = -1
       if (pitch >= 0 .and. pitch <= huge(lda) .and. rows <= size(A, 1, kind=c_intptr_t)) lda = int(pitch, c_int)
+      if (rows > 1 .and. size(A, 1, kind=c_intptr_t) > 1 .and. size(A, 2, kind=c_intptr_t) > 0) then
+        if (transfer(c_loc(A(2,1)),0_c_intptr_t) - transfer(c_loc(A(1,1)),0_c_intptr_t) /= 4) lda = -1
+      end if
       pb = c_null_ptr
       if (size(B, kind=c_intptr_t) > 0) pb = c_loc(B(1,1))
       pitch = min(size(B, 1, kind=c_intptr_t), int(huge(ldb), c_intptr_t))
@@ -177094,6 +177103,9 @@ module hipfort_hipblas
         pitch = (transfer(c_loc(B(1,2)),0_c_intptr_t) - transfer(c_loc(B(1,1)),0_c_intptr_t)) / (4)
       ldb = -1
       if (pitch >= 0 .and. pitch <= huge(ldb) .and. rows <= size(B, 1, kind=c_intptr_t)) ldb = int(pitch, c_int)
+      if (rows > 1 .and. size(B, 1, kind=c_intptr_t) > 1 .and. size(B, 2, kind=c_intptr_t) > 0) then
+        if (transfer(c_loc(B(2,1)),0_c_intptr_t) - transfer(c_loc(B(1,1)),0_c_intptr_t) /= 4) ldb = -1
+      end if
       ret = hipblasSetMatrix_(rows,cols,4,pa,lda,pb,ldb)
     end function
 
@@ -177142,6 +177154,9 @@ module hipfort_hipblas
         pitch = (transfer(c_loc(A(1,2)),0_c_intptr_t) - transfer(c_loc(A(1,1)),0_c_intptr_t)) / (8)
       lda = -1
       if (pitch >= 0 .and. pitch <= huge(lda) .and. rows <= size(A, 1, kind=c_intptr_t)) lda = int(pitch, c_int)
+      if (rows > 1 .and. size(A, 1, kind=c_intptr_t) > 1 .and. size(A, 2, kind=c_intptr_t) > 0) then
+        if (transfer(c_loc(A(2,1)),0_c_intptr_t) - transfer(c_loc(A(1,1)),0_c_intptr_t) /= 8) lda = -1
+      end if
       pb = c_null_ptr
       if (size(B, kind=c_intptr_t) > 0) pb = c_loc(B(1,1))
       pitch = min(size(B, 1, kind=c_intptr_t), int(huge(ldb), c_intptr_t))
@@ -177149,6 +177164,9 @@ module hipfort_hipblas
         pitch = (transfer(c_loc(B(1,2)),0_c_intptr_t) - transfer(c_loc(B(1,1)),0_c_intptr_t)) / (8)
       ldb = -1
       if (pitch >= 0 .and. pitch <= huge(ldb) .and. rows <= size(B, 1, kind=c_intptr_t)) ldb = int(pitch, c_int)
+      if (rows > 1 .and. size(B, 1, kind=c_intptr_t) > 1 .and. size(B, 2, kind=c_intptr_t) > 0) then
+        if (transfer(c_loc(B(2,1)),0_c_intptr_t) - transfer(c_loc(B(1,1)),0_c_intptr_t) /= 8) ldb = -1
+      end if
       ret = hipblasSetMatrix_(rows,cols,8,pa,lda,pb,ldb)
     end function
 
@@ -177197,6 +177215,9 @@ module hipfort_hipblas
         pitch = (transfer(c_loc(A(1,2)),0_c_intptr_t) - transfer(c_loc(A(1,1)),0_c_intptr_t)) / (4)
       lda = -1
       if (pitch >= 0 .and. pitch <= huge(lda) .and. rows <= size(A, 1, kind=c_intptr_t)) lda = int(pitch, c_int)
+      if (rows > 1 .and. size(A, 1, kind=c_intptr_t) > 1 .and. size(A, 2, kind=c_intptr_t) > 0) then
+        if (transfer(c_loc(A(2,1)),0_c_intptr_t) - transfer(c_loc(A(1,1)),0_c_intptr_t) /= 4) lda = -1
+      end if
       pb = c_null_ptr
       if (size(B, kind=c_intptr_t) > 0) pb = c_loc(B(1,1))
       pitch = min(size(B, 1, kind=c_intptr_t), int(huge(ldb), c_intptr_t))
@@ -177204,6 +177225,9 @@ module hipfort_hipblas
         pitch = (transfer(c_loc(B(1,2)),0_c_intptr_t) - transfer(c_loc(B(1,1)),0_c_intptr_t)) / (4)
       ldb = -1
       if (pitch >= 0 .and. pitch <= huge(ldb) .and. rows <= size(B, 1, kind=c_intptr_t)) ldb = int(pitch, c_int)
+      if (rows > 1 .and. size(B, 1, kind=c_intptr_t) > 1 .and. size(B, 2, kind=c_intptr_t) > 0) then
+        if (transfer(c_loc(B(2,1)),0_c_intptr_t) - transfer(c_loc(B(1,1)),0_c_intptr_t) /= 4) ldb = -1
+      end if
       ret = hipblasSetMatrix_(rows,cols,4,pa,lda,pb,ldb)
     end function
 
@@ -177252,6 +177276,9 @@ module hipfort_hipblas
         pitch = (transfer(c_loc(A(1,2)),0_c_intptr_t) - transfer(c_loc(A(1,1)),0_c_intptr_t)) / (8)
       lda = -1
       if (pitch >= 0 .and. pitch <= huge(lda) .and. rows <= size(A, 1, kind=c_intptr_t)) lda = int(pitch, c_int)
+      if (rows > 1 .and. size(A, 1, kind=c_intptr_t) > 1 .and. size(A, 2, kind=c_intptr_t) > 0) then
+        if (transfer(c_loc(A(2,1)),0_c_intptr_t) - transfer(c_loc(A(1,1)),0_c_intptr_t) /= 8) lda = -1
+      end if
       pb = c_null_ptr
       if (size(B, kind=c_intptr_t) > 0) pb = c_loc(B(1,1))
       pitch = min(size(B, 1, kind=c_intptr_t), int(huge(ldb), c_intptr_t))
@@ -177259,6 +177286,9 @@ module hipfort_hipblas
         pitch = (transfer(c_loc(B(1,2)),0_c_intptr_t) - transfer(c_loc(B(1,1)),0_c_intptr_t)) / (8)
       ldb = -1
       if (pitch >= 0 .and. pitch <= huge(ldb) .and. rows <= size(B, 1, kind=c_intptr_t)) ldb = int(pitch, c_int)
+      if (rows > 1 .and. size(B, 1, kind=c_intptr_t) > 1 .and. size(B, 2, kind=c_intptr_t) > 0) then
+        if (transfer(c_loc(B(2,1)),0_c_intptr_t) - transfer(c_loc(B(1,1)),0_c_intptr_t) /= 8) ldb = -1
+      end if
       ret = hipblasSetMatrix_(rows,cols,8,pa,lda,pb,ldb)
     end function
 
@@ -177307,6 +177337,9 @@ module hipfort_hipblas
         pitch = (transfer(c_loc(A(1,2)),0_c_intptr_t) - transfer(c_loc(A(1,1)),0_c_intptr_t)) / (2*4)
       lda = -1
       if (pitch >= 0 .and. pitch <= huge(lda) .and. rows <= size(A, 1, kind=c_intptr_t)) lda = int(pitch, c_int)
+      if (rows > 1 .and. size(A, 1, kind=c_intptr_t) > 1 .and. size(A, 2, kind=c_intptr_t) > 0) then
+        if (transfer(c_loc(A(2,1)),0_c_intptr_t) - transfer(c_loc(A(1,1)),0_c_intptr_t) /= 2*4) lda = -1
+      end if
       pb = c_null_ptr
       if (size(B, kind=c_intptr_t) > 0) pb = c_loc(B(1,1))
       pitch = min(size(B, 1, kind=c_intptr_t), int(huge(ldb), c_intptr_t))
@@ -177314,6 +177347,9 @@ module hipfort_hipblas
         pitch = (transfer(c_loc(B(1,2)),0_c_intptr_t) - transfer(c_loc(B(1,1)),0_c_intptr_t)) / (2*4)
       ldb = -1
       if (pitch >= 0 .and. pitch <= huge(ldb) .and. rows <= size(B, 1, kind=c_intptr_t)) ldb = int(pitch, c_int)
+      if (rows > 1 .and. size(B, 1, kind=c_intptr_t) > 1 .and. size(B, 2, kind=c_intptr_t) > 0) then
+        if (transfer(c_loc(B(2,1)),0_c_intptr_t) - transfer(c_loc(B(1,1)),0_c_intptr_t) /= 2*4) ldb = -1
+      end if
       ret = hipblasSetMatrix_(rows,cols,2*4,pa,lda,pb,ldb)
     end function
 
@@ -177362,6 +177398,9 @@ module hipfort_hipblas
         pitch = (transfer(c_loc(A(1,2)),0_c_intptr_t) - transfer(c_loc(A(1,1)),0_c_intptr_t)) / (2*8)
       lda = -1
       if (pitch >= 0 .and. pitch <= huge(lda) .and. rows <= size(A, 1, kind=c_intptr_t)) lda = int(pitch, c_int)
+      if (rows > 1 .and. size(A, 1, kind=c_intptr_t) > 1 .and. size(A, 2, kind=c_intptr_t) > 0) then
+        if (transfer(c_loc(A(2,1)),0_c_intptr_t) - transfer(c_loc(A(1,1)),0_c_intptr_t) /= 2*8) lda = -1
+      end if
       pb = c_null_ptr
       if (size(B, kind=c_intptr_t) > 0) pb = c_loc(B(1,1))
       pitch = min(size(B, 1, kind=c_intptr_t), int(huge(ldb), c_intptr_t))
@@ -177369,6 +177408,9 @@ module hipfort_hipblas
         pitch = (transfer(c_loc(B(1,2)),0_c_intptr_t) - transfer(c_loc(B(1,1)),0_c_intptr_t)) / (2*8)
       ldb = -1
       if (pitch >= 0 .and. pitch <= huge(ldb) .and. rows <= size(B, 1, kind=c_intptr_t)) ldb = int(pitch, c_int)
+      if (rows > 1 .and. size(B, 1, kind=c_intptr_t) > 1 .and. size(B, 2, kind=c_intptr_t) > 0) then
+        if (transfer(c_loc(B(2,1)),0_c_intptr_t) - transfer(c_loc(B(1,1)),0_c_intptr_t) /= 2*8) ldb = -1
+      end if
       ret = hipblasSetMatrix_(rows,cols,2*8,pa,lda,pb,ldb)
     end function
 
@@ -177417,6 +177459,9 @@ module hipfort_hipblas
         pitch = (transfer(c_loc(A(1,2)),0_c_intptr_t) - transfer(c_loc(A(1,1)),0_c_intptr_t)) / (1)
       lda = -1
       if (pitch >= 0 .and. pitch <= huge(lda) .and. rows <= size(A, 1, kind=c_intptr_t)) lda = int(pitch, c_int)
+      if (rows > 1 .and. size(A, 1, kind=c_intptr_t) > 1 .and. size(A, 2, kind=c_intptr_t) > 0) then
+        if (transfer(c_loc(A(2,1)),0_c_intptr_t) - transfer(c_loc(A(1,1)),0_c_intptr_t) /= 1) lda = -1
+      end if
       pb = c_null_ptr
       if (size(B, kind=c_intptr_t) > 0) pb = c_loc(B(1,1))
       pitch = min(size(B, 1, kind=c_intptr_t), int(huge(ldb), c_intptr_t))
@@ -177424,6 +177469,9 @@ module hipfort_hipblas
         pitch = (transfer(c_loc(B(1,2)),0_c_intptr_t) - transfer(c_loc(B(1,1)),0_c_intptr_t)) / (1)
       ldb = -1
       if (pitch >= 0 .and. pitch <= huge(ldb) .and. rows <= size(B, 1, kind=c_intptr_t)) ldb = int(pitch, c_int)
+      if (rows > 1 .and. size(B, 1, kind=c_intptr_t) > 1 .and. size(B, 2, kind=c_intptr_t) > 0) then
+        if (transfer(c_loc(B(2,1)),0_c_intptr_t) - transfer(c_loc(B(1,1)),0_c_intptr_t) /= 1) ldb = -1
+      end if
       ret = hipblasGetMatrix_(rows,cols,1,pa,lda,pb,ldb)
     end function
 
@@ -177472,6 +177520,9 @@ module hipfort_hipblas
         pitch = (transfer(c_loc(A(1,2)),0_c_intptr_t) - transfer(c_loc(A(1,1)),0_c_intptr_t)) / (4)
       lda = -1
       if (pitch >= 0 .and. pitch <= huge(lda) .and. rows <= size(A, 1, kind=c_intptr_t)) lda = int(pitch, c_int)
+      if (rows > 1 .and. size(A, 1, kind=c_intptr_t) > 1 .and. size(A, 2, kind=c_intptr_t) > 0) then
+        if (transfer(c_loc(A(2,1)),0_c_intptr_t) - transfer(c_loc(A(1,1)),0_c_intptr_t) /= 4) lda = -1
+      end if
       pb = c_null_ptr
       if (size(B, kind=c_intptr_t) > 0) pb = c_loc(B(1,1))
       pitch = min(size(B, 1, kind=c_intptr_t), int(huge(ldb), c_intptr_t))
@@ -177479,6 +177530,9 @@ module hipfort_hipblas
         pitch = (transfer(c_loc(B(1,2)),0_c_intptr_t) - transfer(c_loc(B(1,1)),0_c_intptr_t)) / (4)
       ldb = -1
       if (pitch >= 0 .and. pitch <= huge(ldb) .and. rows <= size(B, 1, kind=c_intptr_t)) ldb = int(pitch, c_int)
+      if (rows > 1 .and. size(B, 1, kind=c_intptr_t) > 1 .and. size(B, 2, kind=c_intptr_t) > 0) then
+        if (transfer(c_loc(B(2,1)),0_c_intptr_t) - transfer(c_loc(B(1,1)),0_c_intptr_t) /= 4) ldb = -1
+      end if
       ret = hipblasGetMatrix_(rows,cols,4,pa,lda,pb,ldb)
     end function
 
@@ -177527,6 +177581,9 @@ module hipfort_hipblas
         pitch = (transfer(c_loc(A(1,2)),0_c_intptr_t) - transfer(c_loc(A(1,1)),0_c_intptr_t)) / (8)
       lda = -1
       if (pitch >= 0 .and. pitch <= huge(lda) .and. rows <= size(A, 1, kind=c_intptr_t)) lda = int(pitch, c_int)
+      if (rows > 1 .and. size(A, 1, kind=c_intptr_t) > 1 .and. size(A, 2, kind=c_intptr_t) > 0) then
+        if (transfer(c_loc(A(2,1)),0_c_intptr_t) - transfer(c_loc(A(1,1)),0_c_intptr_t) /= 8) lda = -1
+      end if
       pb = c_null_ptr
       if (size(B, kind=c_intptr_t) > 0) pb = c_loc(B(1,1))
       pitch = min(size(B, 1, kind=c_intptr_t), int(huge(ldb), c_intptr_t))
@@ -177534,6 +177591,9 @@ module hipfort_hipblas
         pitch = (transfer(c_loc(B(1,2)),0_c_intptr_t) - transfer(c_loc(B(1,1)),0_c_intptr_t)) / (8)
       ldb = -1
       if (pitch >= 0 .and. pitch <= huge(ldb) .and. rows <= size(B, 1, kind=c_intptr_t)) ldb = int(pitch, c_int)
+      if (rows > 1 .and. size(B, 1, kind=c_intptr_t) > 1 .and. size(B, 2, kind=c_intptr_t) > 0) then
+        if (transfer(c_loc(B(2,1)),0_c_intptr_t) - transfer(c_loc(B(1,1)),0_c_intptr_t) /= 8) ldb = -1
+      end if
       ret = hipblasGetMatrix_(rows,cols,8,pa,lda,pb,ldb)
     end function
 
@@ -177582,6 +177642,9 @@ module hipfort_hipblas
         pitch = (transfer(c_loc(A(1,2)),0_c_intptr_t) - transfer(c_loc(A(1,1)),0_c_intptr_t)) / (4)
       lda = -1
       if (pitch >= 0 .and. pitch <= huge(lda) .and. rows <= size(A, 1, kind=c_intptr_t)) lda = int(pitch, c_int)
+      if (rows > 1 .and. size(A, 1, kind=c_intptr_t) > 1 .and. size(A, 2, kind=c_intptr_t) > 0) then
+        if (transfer(c_loc(A(2,1)),0_c_intptr_t) - transfer(c_loc(A(1,1)),0_c_intptr_t) /= 4) lda = -1
+      end if
       pb = c_null_ptr
       if (size(B, kind=c_intptr_t) > 0) pb = c_loc(B(1,1))
       pitch = min(size(B, 1, kind=c_intptr_t), int(huge(ldb), c_intptr_t))
@@ -177589,6 +177652,9 @@ module hipfort_hipblas
         pitch = (transfer(c_loc(B(1,2)),0_c_intptr_t) - transfer(c_loc(B(1,1)),0_c_intptr_t)) / (4)
       ldb = -1
       if (pitch >= 0 .and. pitch <= huge(ldb) .and. rows <= size(B, 1, kind=c_intptr_t)) ldb = int(pitch, c_int)
+      if (rows > 1 .and. size(B, 1, kind=c_intptr_t) > 1 .and. size(B, 2, kind=c_intptr_t) > 0) then
+        if (transfer(c_loc(B(2,1)),0_c_intptr_t) - transfer(c_loc(B(1,1)),0_c_intptr_t) /= 4) ldb = -1
+      end if
       ret = hipblasGetMatrix_(rows,cols,4,pa,lda,pb,ldb)
     end function
 
@@ -177637,6 +177703,9 @@ module hipfort_hipblas
         pitch = (transfer(c_loc(A(1,2)),0_c_intptr_t) - transfer(c_loc(A(1,1)),0_c_intptr_t)) / (8)
       lda = -1
       if (pitch >= 0 .and. pitch <= huge(lda) .and. rows <= size(A, 1, kind=c_intptr_t)) lda = int(pitch, c_int)
+      if (rows > 1 .and. size(A, 1, kind=c_intptr_t) > 1 .and. size(A, 2, kind=c_intptr_t) > 0) then
+        if (transfer(c_loc(A(2,1)),0_c_intptr_t) - transfer(c_loc(A(1,1)),0_c_intptr_t) /= 8) lda = -1
+      end if
       pb = c_null_ptr
       if (size(B, kind=c_intptr_t) > 0) pb = c_loc(B(1,1))
       pitch = min(size(B, 1, kind=c_intptr_t), int(huge(ldb), c_intptr_t))
@@ -177644,6 +177713,9 @@ module hipfort_hipblas
         pitch = (transfer(c_loc(B(1,2)),0_c_intptr_t) - transfer(c_loc(B(1,1)),0_c_intptr_t)) / (8)
       ldb = -1
       if (pitch >= 0 .and. pitch <= huge(ldb) .and. rows <= size(B, 1, kind=c_intptr_t)) ldb = int(pitch, c_int)
+      if (rows > 1 .and. size(B, 1, kind=c_intptr_t) > 1 .and. size(B, 2, kind=c_intptr_t) > 0) then
+        if (transfer(c_loc(B(2,1)),0_c_intptr_t) - transfer(c_loc(B(1,1)),0_c_intptr_t) /= 8) ldb = -1
+      end if
       ret = hipblasGetMatrix_(rows,cols,8,pa,lda,pb,ldb)
     end function
 
@@ -177692,6 +177764,9 @@ module hipfort_hipblas
         pitch = (transfer(c_loc(A(1,2)),0_c_intptr_t) - transfer(c_loc(A(1,1)),0_c_intptr_t)) / (2*4)
       lda = -1
       if (pitch >= 0 .and. pitch <= huge(lda) .and. rows <= size(A, 1, kind=c_intptr_t)) lda = int(pitch, c_int)
+      if (rows > 1 .and. size(A, 1, kind=c_intptr_t) > 1 .and. size(A, 2, kind=c_intptr_t) > 0) then
+        if (transfer(c_loc(A(2,1)),0_c_intptr_t) - transfer(c_loc(A(1,1)),0_c_intptr_t) /= 2*4) lda = -1
+      end if
       pb = c_null_ptr
       if (size(B, kind=c_intptr_t) > 0) pb = c_loc(B(1,1))
       pitch = min(size(B, 1, kind=c_intptr_t), int(huge(ldb), c_intptr_t))
@@ -177699,6 +177774,9 @@ module hipfort_hipblas
         pitch = (transfer(c_loc(B(1,2)),0_c_intptr_t) - transfer(c_loc(B(1,1)),0_c_intptr_t)) / (2*4)
       ldb = -1
       if (pitch >= 0 .and. pitch <= huge(ldb) .and. rows <= size(B, 1, kind=c_intptr_t)) ldb = int(pitch, c_int)
+      if (rows > 1 .and. size(B, 1, kind=c_intptr_t) > 1 .and. size(B, 2, kind=c_intptr_t) > 0) then
+        if (transfer(c_loc(B(2,1)),0_c_intptr_t) - transfer(c_loc(B(1,1)),0_c_intptr_t) /= 2*4) ldb = -1
+      end if
       ret = hipblasGetMatrix_(rows,cols,2*4,pa,lda,pb,ldb)
     end function
 
@@ -177747,6 +177825,9 @@ module hipfort_hipblas
         pitch = (transfer(c_loc(A(1,2)),0_c_intptr_t) - transfer(c_loc(A(1,1)),0_c_intptr_t)) / (2*8)
       lda = -1
       if (pitch >= 0 .and. pitch <= huge(lda) .and. rows <= size(A, 1, kind=c_intptr_t)) lda = int(pitch, c_int)
+      if (rows > 1 .and. size(A, 1, kind=c_intptr_t) > 1 .and. size(A, 2, kind=c_intptr_t) > 0) then
+        if (transfer(c_loc(A(2,1)),0_c_intptr_t) - transfer(c_loc(A(1,1)),0_c_intptr_t) /= 2*8) lda = -1
+      end if
       pb = c_null_ptr
       if (size(B, kind=c_intptr_t) > 0) pb = c_loc(B(1,1))
       pitch = min(size(B, 1, kind=c_intptr_t), int(huge(ldb), c_intptr_t))
@@ -177754,6 +177835,9 @@ module hipfort_hipblas
         pitch = (transfer(c_loc(B(1,2)),0_c_intptr_t) - transfer(c_loc(B(1,1)),0_c_intptr_t)) / (2*8)
       ldb = -1
       if (pitch >= 0 .and. pitch <= huge(ldb) .and. rows <= size(B, 1, kind=c_intptr_t)) ldb = int(pitch, c_int)
+      if (rows > 1 .and. size(B, 1, kind=c_intptr_t) > 1 .and. size(B, 2, kind=c_intptr_t) > 0) then
+        if (transfer(c_loc(B(2,1)),0_c_intptr_t) - transfer(c_loc(B(1,1)),0_c_intptr_t) /= 2*8) ldb = -1
+      end if
       ret = hipblasGetMatrix_(rows,cols,2*8,pa,lda,pb,ldb)
     end function
 
@@ -178167,6 +178251,9 @@ module hipfort_hipblas
         pitch = (transfer(c_loc(A(1,2)),0_c_intptr_t) - transfer(c_loc(A(1,1)),0_c_intptr_t)) / (1)
       lda = -1
       if (pitch >= 0 .and. pitch <= huge(lda) .and. rows <= size(A, 1, kind=c_intptr_t)) lda = int(pitch, c_int)
+      if (rows > 1 .and. size(A, 1, kind=c_intptr_t) > 1 .and. size(A, 2, kind=c_intptr_t) > 0) then
+        if (transfer(c_loc(A(2,1)),0_c_intptr_t) - transfer(c_loc(A(1,1)),0_c_intptr_t) /= 1) lda = -1
+      end if
       pb = c_null_ptr
       if (size(B, kind=c_intptr_t) > 0) pb = c_loc(B(1,1))
       pitch = min(size(B, 1, kind=c_intptr_t), int(huge(ldb), c_intptr_t))
@@ -178174,6 +178261,9 @@ module hipfort_hipblas
         pitch = (transfer(c_loc(B(1,2)),0_c_intptr_t) - transfer(c_loc(B(1,1)),0_c_intptr_t)) / (1)
       ldb = -1
       if (pitch >= 0 .and. pitch <= huge(ldb) .and. rows <= size(B, 1, kind=c_intptr_t)) ldb = int(pitch, c_int)
+      if (rows > 1 .and. size(B, 1, kind=c_intptr_t) > 1 .and. size(B, 2, kind=c_intptr_t) > 0) then
+        if (transfer(c_loc(B(2,1)),0_c_intptr_t) - transfer(c_loc(B(1,1)),0_c_intptr_t) /= 1) ldb = -1
+      end if
       ret = hipblasSetMatrixAsync_(rows,cols,1,pa,lda,pb,ldb,stream)
     end function
 
@@ -178225,6 +178315,9 @@ module hipfort_hipblas
         pitch = (transfer(c_loc(A(1,2)),0_c_intptr_t) - transfer(c_loc(A(1,1)),0_c_intptr_t)) / (4)
       lda = -1
       if (pitch >= 0 .and. pitch <= huge(lda) .and. rows <= size(A, 1, kind=c_intptr_t)) lda = int(pitch, c_int)
+      if (rows > 1 .and. size(A, 1, kind=c_intptr_t) > 1 .and. size(A, 2, kind=c_intptr_t) > 0) then
+        if (transfer(c_loc(A(2,1)),0_c_intptr_t) - transfer(c_loc(A(1,1)),0_c_intptr_t) /= 4) lda = -1
+      end if
       pb = c_null_ptr
       if (size(B, kind=c_intptr_t) > 0) pb = c_loc(B(1,1))
       pitch = min(size(B, 1, kind=c_intptr_t), int(huge(ldb), c_intptr_t))
@@ -178232,6 +178325,9 @@ module hipfort_hipblas
         pitch = (transfer(c_loc(B(1,2)),0_c_intptr_t) - transfer(c_loc(B(1,1)),0_c_intptr_t)) / (4)
       ldb = -1
       if (pitch >= 0 .and. pitch <= huge(ldb) .and. rows <= size(B, 1, kind=c_intptr_t)) ldb = int(pitch, c_int)
+      if (rows > 1 .and. size(B, 1, kind=c_intptr_t) > 1 .and. size(B, 2, kind=c_intptr_t) > 0) then
+        if (transfer(c_loc(B(2,1)),0_c_intptr_t) - transfer(c_loc(B(1,1)),0_c_intptr_t) /= 4) ldb = -1
+      end if
       ret = hipblasSetMatrixAsync_(rows,cols,4,pa,lda,pb,ldb,stream)
     end function
 
@@ -178283,6 +178379,9 @@ module hipfort_hipblas
         pitch = (transfer(c_loc(A(1,2)),0_c_intptr_t) - transfer(c_loc(A(1,1)),0_c_intptr_t)) / (8)
       lda = -1
       if (pitch >= 0 .and. pitch <= huge(lda) .and. rows <= size(A, 1, kind=c_intptr_t)) lda = int(pitch, c_int)
+      if (rows > 1 .and. size(A, 1, kind=c_intptr_t) > 1 .and. size(A, 2, kind=c_intptr_t) > 0) then
+        if (transfer(c_loc(A(2,1)),0_c_intptr_t) - transfer(c_loc(A(1,1)),0_c_intptr_t) /= 8) lda = -1
+      end if
       pb = c_null_ptr
       if (size(B, kind=c_intptr_t) > 0) pb = c_loc(B(1,1))
       pitch = min(size(B, 1, kind=c_intptr_t), int(huge(ldb), c_intptr_t))
@@ -178290,6 +178389,9 @@ module hipfort_hipblas
         pitch = (transfer(c_loc(B(1,2)),0_c_intptr_t) - transfer(c_loc(B(1,1)),0_c_intptr_t)) / (8)
       ldb = -1
       if (pitch >= 0 .and. pitch <= huge(ldb) .and. rows <= size(B, 1, kind=c_intptr_t)) ldb = int(pitch, c_int)
+      if (rows > 1 .and. size(B, 1, kind=c_intptr_t) > 1 .and. size(B, 2, kind=c_intptr_t) > 0) then
+        if (transfer(c_loc(B(2,1)),0_c_intptr_t) - transfer(c_loc(B(1,1)),0_c_intptr_t) /= 8) ldb = -1
+      end if
       ret = hipblasSetMatrixAsync_(rows,cols,8,pa,lda,pb,ldb,stream)
     end function
 
@@ -178341,6 +178443,9 @@ module hipfort_hipblas
         pitch = (transfer(c_loc(A(1,2)),0_c_intptr_t) - transfer(c_loc(A(1,1)),0_c_intptr_t)) / (4)
       lda = -1
       if (pitch >= 0 .and. pitch <= huge(lda) .and. rows <= size(A, 1, kind=c_intptr_t)) lda = int(pitch, c_int)
+      if (rows > 1 .and. size(A, 1, kind=c_intptr_t) > 1 .and. size(A, 2, kind=c_intptr_t) > 0) then
+        if (transfer(c_loc(A(2,1)),0_c_intptr_t) - transfer(c_loc(A(1,1)),0_c_intptr_t) /= 4) lda = -1
+      end if
       pb = c_null_ptr
       if (size(B, kind=c_intptr_t) > 0) pb = c_loc(B(1,1))
       pitch = min(size(B, 1, kind=c_intptr_t), int(huge(ldb), c_intptr_t))
@@ -178348,6 +178453,9 @@ module hipfort_hipblas
         pitch = (transfer(c_loc(B(1,2)),0_c_intptr_t) - transfer(c_loc(B(1,1)),0_c_intptr_t)) / (4)
       ldb = -1
       if (pitch >= 0 .and. pitch <= huge(ldb) .and. rows <= size(B, 1, kind=c_intptr_t)) ldb = int(pitch, c_int)
+      if (rows > 1 .and. size(B, 1, kind=c_intptr_t) > 1 .and. size(B, 2, kind=c_intptr_t) > 0) then
+        if (transfer(c_loc(B(2,1)),0_c_intptr_t) - transfer(c_loc(B(1,1)),0_c_intptr_t) /= 4) ldb = -1
+      end if
       ret = hipblasSetMatrixAsync_(rows,cols,4,pa,lda,pb,ldb,stream)
     end function
 
@@ -178399,6 +178507,9 @@ module hipfort_hipblas
         pitch = (transfer(c_loc(A(1,2)),0_c_intptr_t) - transfer(c_loc(A(1,1)),0_c_intptr_t)) / (8)
       lda = -1
       if (pitch >= 0 .and. pitch <= huge(lda) .and. rows <= size(A, 1, kind=c_intptr_t)) lda = int(pitch, c_int)
+      if (rows > 1 .and. size(A, 1, kind=c_intptr_t) > 1 .and. size(A, 2, kind=c_intptr_t) > 0) then
+        if (transfer(c_loc(A(2,1)),0_c_intptr_t) - transfer(c_loc(A(1,1)),0_c_intptr_t) /= 8) lda = -1
+      end if
       pb = c_null_ptr
       if (size(B, kind=c_intptr_t) > 0) pb = c_loc(B(1,1))
       pitch = min(size(B, 1, kind=c_intptr_t), int(huge(ldb), c_intptr_t))
@@ -178406,6 +178517,9 @@ module hipfort_hipblas
         pitch = (transfer(c_loc(B(1,2)),0_c_intptr_t) - transfer(c_loc(B(1,1)),0_c_intptr_t)) / (8)
       ldb = -1
       if (pitch >= 0 .and. pitch <= huge(ldb) .and. rows <= size(B, 1, kind=c_intptr_t)) ldb = int(pitch, c_int)
+      if (rows > 1 .and. size(B, 1, kind=c_intptr_t) > 1 .and. size(B, 2, kind=c_intptr_t) > 0) then
+        if (transfer(c_loc(B(2,1)),0_c_intptr_t) - transfer(c_loc(B(1,1)),0_c_intptr_t) /= 8) ldb = -1
+      end if
       ret = hipblasSetMatrixAsync_(rows,cols,8,pa,lda,pb,ldb,stream)
     end function
 
@@ -178457,6 +178571,9 @@ module hipfort_hipblas
         pitch = (transfer(c_loc(A(1,2)),0_c_intptr_t) - transfer(c_loc(A(1,1)),0_c_intptr_t)) / (2*4)
       lda = -1
       if (pitch >= 0 .and. pitch <= huge(lda) .and. rows <= size(A, 1, kind=c_intptr_t)) lda = int(pitch, c_int)
+      if (rows > 1 .and. size(A, 1, kind=c_intptr_t) > 1 .and. size(A, 2, kind=c_intptr_t) > 0) then
+        if (transfer(c_loc(A(2,1)),0_c_intptr_t) - transfer(c_loc(A(1,1)),0_c_intptr_t) /= 2*4) lda = -1
+      end if
       pb = c_null_ptr
       if (size(B, kind=c_intptr_t) > 0) pb = c_loc(B(1,1))
       pitch = min(size(B, 1, kind=c_intptr_t), int(huge(ldb), c_intptr_t))
@@ -178464,6 +178581,9 @@ module hipfort_hipblas
         pitch = (transfer(c_loc(B(1,2)),0_c_intptr_t) - transfer(c_loc(B(1,1)),0_c_intptr_t)) / (2*4)
       ldb = -1
       if (pitch >= 0 .and. pitch <= huge(ldb) .and. rows <= size(B, 1, kind=c_intptr_t)) ldb = int(pitch, c_int)
+      if (rows > 1 .and. size(B, 1, kind=c_intptr_t) > 1 .and. size(B, 2, kind=c_intptr_t) > 0) then
+        if (transfer(c_loc(B(2,1)),0_c_intptr_t) - transfer(c_loc(B(1,1)),0_c_intptr_t) /= 2*4) ldb = -1
+      end if
       ret = hipblasSetMatrixAsync_(rows,cols,2*4,pa,lda,pb,ldb,stream)
     end function
 
@@ -178515,6 +178635,9 @@ module hipfort_hipblas
         pitch = (transfer(c_loc(A(1,2)),0_c_intptr_t) - transfer(c_loc(A(1,1)),0_c_intptr_t)) / (2*8)
       lda = -1
       if (pitch >= 0 .and. pitch <= huge(lda) .and. rows <= size(A, 1, kind=c_intptr_t)) lda = int(pitch, c_int)
+      if (rows > 1 .and. size(A, 1, kind=c_intptr_t) > 1 .and. size(A, 2, kind=c_intptr_t) > 0) then
+        if (transfer(c_loc(A(2,1)),0_c_intptr_t) - transfer(c_loc(A(1,1)),0_c_intptr_t) /= 2*8) lda = -1
+      end if
       pb = c_null_ptr
       if (size(B, kind=c_intptr_t) > 0) pb = c_loc(B(1,1))
       pitch = min(size(B, 1, kind=c_intptr_t), int(huge(ldb), c_intptr_t))
@@ -178522,6 +178645,9 @@ module hipfort_hipblas
         pitch = (transfer(c_loc(B(1,2)),0_c_intptr_t) - transfer(c_loc(B(1,1)),0_c_intptr_t)) / (2*8)
       ldb = -1
       if (pitch >= 0 .and. pitch <= huge(ldb) .and. rows <= size(B, 1, kind=c_intptr_t)) ldb = int(pitch, c_int)
+      if (rows > 1 .and. size(B, 1, kind=c_intptr_t) > 1 .and. size(B, 2, kind=c_intptr_t) > 0) then
+        if (transfer(c_loc(B(2,1)),0_c_intptr_t) - transfer(c_loc(B(1,1)),0_c_intptr_t) /= 2*8) ldb = -1
+      end if
       ret = hipblasSetMatrixAsync_(rows,cols,2*8,pa,lda,pb,ldb,stream)
     end function
 
@@ -178573,6 +178699,9 @@ module hipfort_hipblas
         pitch = (transfer(c_loc(A(1,2)),0_c_intptr_t) - transfer(c_loc(A(1,1)),0_c_intptr_t)) / (1)
       lda = -1
       if (pitch >= 0 .and. pitch <= huge(lda) .and. rows <= size(A, 1, kind=c_intptr_t)) lda = int(pitch, c_int)
+      if (rows > 1 .and. size(A, 1, kind=c_intptr_t) > 1 .and. size(A, 2, kind=c_intptr_t) > 0) then
+        if (transfer(c_loc(A(2,1)),0_c_intptr_t) - transfer(c_loc(A(1,1)),0_c_intptr_t) /= 1) lda = -1
+      end if
       pb = c_null_ptr
       if (size(B, kind=c_intptr_t) > 0) pb = c_loc(B(1,1))
       pitch = min(size(B, 1, kind=c_intptr_t), int(huge(ldb), c_intptr_t))
@@ -178580,6 +178709,9 @@ module hipfort_hipblas
         pitch = (transfer(c_loc(B(1,2)),0_c_intptr_t) - transfer(c_loc(B(1,1)),0_c_intptr_t)) / (1)
       ldb = -1
       if (pitch >= 0 .and. pitch <= huge(ldb) .and. rows <= size(B, 1, kind=c_intptr_t)) ldb = int(pitch, c_int)
+      if (rows > 1 .and. size(B, 1, kind=c_intptr_t) > 1 .and. size(B, 2, kind=c_intptr_t) > 0) then
+        if (transfer(c_loc(B(2,1)),0_c_intptr_t) - transfer(c_loc(B(1,1)),0_c_intptr_t) /= 1) ldb = -1
+      end if
       ret = hipblasGetMatrixAsync_(rows,cols,1,pa,lda,pb,ldb,stream)
     end function
 
@@ -178631,6 +178763,9 @@ module hipfort_hipblas
         pitch = (transfer(c_loc(A(1,2)),0_c_intptr_t) - transfer(c_loc(A(1,1)),0_c_intptr_t)) / (4)
       lda = -1
       if (pitch >= 0 .and. pitch <= huge(lda) .and. rows <= size(A, 1, kind=c_intptr_t)) lda = int(pitch, c_int)
+      if (rows > 1 .and. size(A, 1, kind=c_intptr_t) > 1 .and. size(A, 2, kind=c_intptr_t) > 0) then
+        if (transfer(c_loc(A(2,1)),0_c_intptr_t) - transfer(c_loc(A(1,1)),0_c_intptr_t) /= 4) lda = -1
+      end if
       pb = c_null_ptr
       if (size(B, kind=c_intptr_t) > 0) pb = c_loc(B(1,1))
       pitch = min(size(B, 1, kind=c_intptr_t), int(huge(ldb), c_intptr_t))
@@ -178638,6 +178773,9 @@ module hipfort_hipblas
         pitch = (transfer(c_loc(B(1,2)),0_c_intptr_t) - transfer(c_loc(B(1,1)),0_c_intptr_t)) / (4)
       ldb = -1
       if (pitch >= 0 .and. pitch <= huge(ldb) .and. rows <= size(B, 1, kind=c_intptr_t)) ldb = int(pitch, c_int)
+      if (rows > 1 .and. size(B, 1, kind=c_intptr_t) > 1 .and. size(B, 2, kind=c_intptr_t) > 0) then
+        if (transfer(c_loc(B(2,1)),0_c_intptr_t) - transfer(c_loc(B(1,1)),0_c_intptr_t) /= 4) ldb = -1
+      end if
       ret = hipblasGetMatrixAsync_(rows,cols,4,pa,lda,pb,ldb,stream)
     end function
 
@@ -178689,6 +178827,9 @@ module hipfort_hipblas
         pitch = (transfer(c_loc(A(1,2)),0_c_intptr_t) - transfer(c_loc(A(1,1)),0_c_intptr_t)) / (8)
       lda = -1
       if (pitch >= 0 .and. pitch <= huge(lda) .and. rows <= size(A, 1, kind=c_intptr_t)) lda = int(pitch, c_int)
+      if (rows > 1 .and. size(A, 1, kind=c_intptr_t) > 1 .and. size(A, 2, kind=c_intptr_t) > 0) then
+        if (transfer(c_loc(A(2,1)),0_c_intptr_t) - transfer(c_loc(A(1,1)),0_c_intptr_t) /= 8) lda = -1
+      end if
       pb = c_null_ptr
       if (size(B, kind=c_intptr_t) > 0) pb = c_loc(B(1,1))
       pitch = min(size(B, 1, kind=c_intptr_t), int(huge(ldb), c_intptr_t))
@@ -178696,6 +178837,9 @@ module hipfort_hipblas
         pitch = (transfer(c_loc(B(1,2)),0_c_intptr_t) - transfer(c_loc(B(1,1)),0_c_intptr_t)) / (8)
       ldb = -1
       if (pitch >= 0 .and. pitch <= huge(ldb) .and. rows <= size(B, 1, kind=c_intptr_t)) ldb = int(pitch, c_int)
+      if (rows > 1 .and. size(B, 1, kind=c_intptr_t) > 1 .and. size(B, 2, kind=c_intptr_t) > 0) then
+        if (transfer(c_loc(B(2,1)),0_c_intptr_t) - transfer(c_loc(B(1,1)),0_c_intptr_t) /= 8) ldb = -1
+      end if
       ret = hipblasGetMatrixAsync_(rows,cols,8,pa,lda,pb,ldb,stream)
     end function
 
@@ -178747,6 +178891,9 @@ module hipfort_hipblas
         pitch = (transfer(c_loc(A(1,2)),0_c_intptr_t) - transfer(c_loc(A(1,1)),0_c_intptr_t)) / (4)
       lda = -1
       if (pitch >= 0 .and. pitch <= huge(lda) .and. rows <= size(A, 1, kind=c_intptr_t)) lda = int(pitch, c_int)
+      if (rows > 1 .and. size(A, 1, kind=c_intptr_t) > 1 .and. size(A, 2, kind=c_intptr_t) > 0) then
+        if (transfer(c_loc(A(2,1)),0_c_intptr_t) - transfer(c_loc(A(1,1)),0_c_intptr_t) /= 4) lda = -1
+      end if
       pb = c_null_ptr
       if (size(B, kind=c_intptr_t) > 0) pb = c_loc(B(1,1))
       pitch = min(size(B, 1, kind=c_intptr_t), int(huge(ldb), c_intptr_t))
@@ -178754,6 +178901,9 @@ module hipfort_hipblas
         pitch = (transfer(c_loc(B(1,2)),0_c_intptr_t) - transfer(c_loc(B(1,1)),0_c_intptr_t)) / (4)
       ldb = -1
       if (pitch >= 0 .and. pitch <= huge(ldb) .and. rows <= size(B, 1, kind=c_intptr_t)) ldb = int(pitch, c_int)
+      if (rows > 1 .and. size(B, 1, kind=c_intptr_t) > 1 .and. size(B, 2, kind=c_intptr_t) > 0) then
+        if (transfer(c_loc(B(2,1)),0_c_intptr_t) - transfer(c_loc(B(1,1)),0_c_intptr_t) /= 4) ldb = -1
+      end if
       ret = hipblasGetMatrixAsync_(rows,cols,4,pa,lda,pb,ldb,stream)
     end function
 
@@ -178805,6 +178955,9 @@ module hipfort_hipblas
         pitch = (transfer(c_loc(A(1,2)),0_c_intptr_t) - transfer(c_loc(A(1,1)),0_c_intptr_t)) / (8)
       lda = -1
       if (pitch >= 0 .and. pitch <= huge(lda) .and. rows <= size(A, 1, kind=c_intptr_t)) lda = int(pitch, c_int)
+      if (rows > 1 .and. size(A, 1, kind=c_intptr_t) > 1 .and. size(A, 2, kind=c_intptr_t) > 0) then
+        if (transfer(c_loc(A(2,1)),0_c_intptr_t) - transfer(c_loc(A(1,1)),0_c_intptr_t) /= 8) lda = -1
+      end if
       pb = c_null_ptr
       if (size(B, kind=c_intptr_t) > 0) pb = c_loc(B(1,1))
       pitch = min(size(B, 1, kind=c_intptr_t), int(huge(ldb), c_intptr_t))
@@ -178812,6 +178965,9 @@ module hipfort_hipblas
         pitch = (transfer(c_loc(B(1,2)),0_c_intptr_t) - transfer(c_loc(B(1,1)),0_c_intptr_t)) / (8)
       ldb = -1
       if (pitch >= 0 .and. pitch <= huge(ldb) .and. rows <= size(B, 1, kind=c_intptr_t)) ldb = int(pitch, c_int)
+      if (rows > 1 .and. size(B, 1, kind=c_intptr_t) > 1 .and. size(B, 2, kind=c_intptr_t) > 0) then
+        if (transfer(c_loc(B(2,1)),0_c_intptr_t) - transfer(c_loc(B(1,1)),0_c_intptr_t) /= 8) ldb = -1
+      end if
       ret = hipblasGetMatrixAsync_(rows,cols,8,pa,lda,pb,ldb,stream)
     end function
 
@@ -178863,6 +179019,9 @@ module hipfort_hipblas
         pitch = (transfer(c_loc(A(1,2)),0_c_intptr_t) - transfer(c_loc(A(1,1)),0_c_intptr_t)) / (2*4)
       lda = -1
       if (pitch >= 0 .and. pitch <= huge(lda) .and. rows <= size(A, 1, kind=c_intptr_t)) lda = int(pitch, c_int)
+      if (rows > 1 .and. size(A, 1, kind=c_intptr_t) > 1 .and. size(A, 2, kind=c_intptr_t) > 0) then
+        if (transfer(c_loc(A(2,1)),0_c_intptr_t) - transfer(c_loc(A(1,1)),0_c_intptr_t) /= 2*4) lda = -1
+      end if
       pb = c_null_ptr
       if (size(B, kind=c_intptr_t) > 0) pb = c_loc(B(1,1))
       pitch = min(size(B, 1, kind=c_intptr_t), int(huge(ldb), c_intptr_t))
@@ -178870,6 +179029,9 @@ module hipfort_hipblas
         pitch = (transfer(c_loc(B(1,2)),0_c_intptr_t) - transfer(c_loc(B(1,1)),0_c_intptr_t)) / (2*4)
       ldb = -1
       if (pitch >= 0 .and. pitch <= huge(ldb) .and. rows <= size(B, 1, kind=c_intptr_t)) ldb = int(pitch, c_int)
+      if (rows > 1 .and. size(B, 1, kind=c_intptr_t) > 1 .and. size(B, 2, kind=c_intptr_t) > 0) then
+        if (transfer(c_loc(B(2,1)),0_c_intptr_t) - transfer(c_loc(B(1,1)),0_c_intptr_t) /= 2*4) ldb = -1
+      end if
       ret = hipblasGetMatrixAsync_(rows,cols,2*4,pa,lda,pb,ldb,stream)
     end function
 
@@ -178921,6 +179083,9 @@ module hipfort_hipblas
         pitch = (transfer(c_loc(A(1,2)),0_c_intptr_t) - transfer(c_loc(A(1,1)),0_c_intptr_t)) / (2*8)
       lda = -1
       if (pitch >= 0 .and. pitch <= huge(lda) .and. rows <= size(A, 1, kind=c_intptr_t)) lda = int(pitch, c_int)
+      if (rows > 1 .and. size(A, 1, kind=c_intptr_t) > 1 .and. size(A, 2, kind=c_intptr_t) > 0) then
+        if (transfer(c_loc(A(2,1)),0_c_intptr_t) - transfer(c_loc(A(1,1)),0_c_intptr_t) /= 2*8) lda = -1
+      end if
       pb = c_null_ptr
       if (size(B, kind=c_intptr_t) > 0) pb = c_loc(B(1,1))
       pitch = min(size(B, 1, kind=c_intptr_t), int(huge(ldb), c_intptr_t))
@@ -178928,6 +179093,9 @@ module hipfort_hipblas
         pitch = (transfer(c_loc(B(1,2)),0_c_intptr_t) - transfer(c_loc(B(1,1)),0_c_intptr_t)) / (2*8)
       ldb = -1
       if (pitch >= 0 .and. pitch <= huge(ldb) .and. rows <= size(B, 1, kind=c_intptr_t)) ldb = int(pitch, c_int)
+      if (rows > 1 .and. size(B, 1, kind=c_intptr_t) > 1 .and. size(B, 2, kind=c_intptr_t) > 0) then
+        if (transfer(c_loc(B(2,1)),0_c_intptr_t) - transfer(c_loc(B(1,1)),0_c_intptr_t) /= 2*8) ldb = -1
+      end if
       ret = hipblasGetMatrixAsync_(rows,cols,2*8,pa,lda,pb,ldb,stream)
     end function
 
