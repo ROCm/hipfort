@@ -80,23 +80,23 @@ module rocrand
     enumerator :: ROCRAND_SCRAMBLED_DIRECTION_VECTORS_64_JOEKUO6 = 104
   end enum
 
-  integer(c_int), parameter :: ROCRAND_VERSION = 500200
+  integer(c_int), parameter :: ROCRAND_VERSION = 500300
   integer(c_int), parameter :: ROCRAND_DEFAULT_MAX_BLOCK_SIZE = 256
 
 
   type, bind(c) :: uint4
-    integer(c_int) :: x
-    integer(c_int) :: y
-    integer(c_int) :: z
-    integer(c_int) :: w
+    integer(c_int) :: x = 0
+    integer(c_int) :: y = 0
+    integer(c_int) :: z = 0
+    integer(c_int) :: w = 0
   end type uint4
 
   type, bind(c) :: rocrand_discrete_distribution_st
-    integer(c_int) :: size
-    integer(c_int) :: offset
-    type(c_ptr) :: alias
-    type(c_ptr) :: probability
-    type(c_ptr) :: cdf
+    integer(c_int) :: size = 0
+    integer(c_int) :: offset = 0
+    type(c_ptr) :: alias = c_null_ptr
+    type(c_ptr) :: probability = c_null_ptr
+    type(c_ptr) :: cdf = c_null_ptr
   end type rocrand_discrete_distribution_st
 
 

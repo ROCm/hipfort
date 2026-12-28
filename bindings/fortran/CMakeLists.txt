@@ -40,10 +40,11 @@ if(EXISTS "${_rocm}/lib/llvm/bin/clang++")
   list(APPEND _args "-DCMAKE_HIP_COMPILER=${_rocm}/lib/llvm/bin/clang++")
 endif()
 
-# <lib>:<dependencies>. HIP first, every test uses it; rocBLAS before rocSOLVER.
+# <lib>:<dependencies>, each after its dependencies. HIP first, every test uses
+# it; rocBLAS before rocSOLVER, hipSPARSE before hipSOLVER (its sparse tests).
 set(_bindings
-  "hip:" "roctx:" "rccl:hip" "rocblas:hip" "hipblas:hip" "rocsolver:hip,rocblas"
-  "hipsolver:hip" "rocsparse:hip" "hipsparse:hip" "rocfft:hip" "hipfft:hip"
+  "hip:" "roctx:hip" "rccl:hip" "rocblas:hip" "hipblas:hip" "rocsolver:hip,rocblas"
+  "rocsparse:hip" "hipsparse:hip" "hipsolver:hip,hipsparse" "rocfft:hip" "hipfft:hip"
   "rocrand:hip" "hiprand:hip")
 
 # An installed hipSOLVER built with EXPORT_FORTRAN_BINDINGS=ON exports the
@@ -55,7 +56,7 @@ foreach(_f IN LISTS _hipsolver_targets)
   if(_text MATCHES "hipsolver_fortran")
     message(STATUS "Fortran bindings: ${_rocm} has a hipSOLVER that exports its own "
                    "roc::hipsolver_fortran, skipping the hipSOLVER binding")
-    list(REMOVE_ITEM _bindings "hipsolver:hip")
+    list(REMOVE_ITEM _bindings "hipsolver:hip,hipsparse")
     break()
   endif()
 endforeach()

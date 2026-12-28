@@ -41,15 +41,15 @@ module hipfftw
 
 
   type, bind(c) :: fftw_iodim
-    integer(c_int) :: n
-    integer(c_int) :: is
-    integer(c_int) :: os
+    integer(c_int) :: n = 0
+    integer(c_int) :: is = 0
+    integer(c_int) :: os = 0
   end type fftw_iodim
 
   type, bind(c) :: fftw_iodim64
-    integer(c_intptr_t) :: n
-    integer(c_intptr_t) :: is
-    integer(c_intptr_t) :: os
+    integer(c_intptr_t) :: n = 0
+    integer(c_intptr_t) :: is = 0
+    integer(c_intptr_t) :: os = 0
   end type fftw_iodim64
 
 

@@ -121,6 +121,7 @@ module rocblas
     enumerator :: rocblas_layer_mode_log_bench = 2
     enumerator :: rocblas_layer_mode_log_profile = 4
     enumerator :: rocblas_layer_mode_log_internal = 8
+    enumerator :: rocblas_layer_mode_log_kernel_select = 16
   end enum
 
   ! rocblas_gemm_algo_
@@ -161,7 +162,7 @@ module rocblas
   end enum
 
   integer(c_int), parameter :: ROCBLAS_VERSION_MAJOR = 5
-  integer(c_int), parameter :: ROCBLAS_VERSION_MINOR = 8
+  integer(c_int), parameter :: ROCBLAS_VERSION_MINOR = 9
   integer(c_int), parameter :: ROCBLAS_VERSION_PATCH = 0
 
 
@@ -166795,9 +166796,33 @@ module rocblas
       integer(c_int),value :: rows
       integer(c_int),value :: cols
       logical(c_bool),target,dimension(:,:) :: A
+      integer(c_int) :: lda
       logical(c_bool),target,dimension(:,:) :: B
+      integer(c_int) :: ldb
+      type(c_ptr) :: pa, pb
+      integer(c_intptr_t) :: pitch
       !
-      ret = rocblas_set_matrix_(rows,cols,1,c_loc(A),size(A,1),c_loc(B),size(B,1))
+      pa = c_null_ptr
+      if (size(A, kind=c_intptr_t) > 0) pa = c_loc(A(1,1))
+      pitch = min(size(A, 1, kind=c_intptr_t), int(huge(lda), c_intptr_t))
+      if (cols > 1 .and. size(A, 1, kind=c_intptr_t) > 0 .and. size(A, 2, kind=c_intptr_t) > 1) &
+        pitch = (transfer(c_loc(A(1,2)),0_c_intptr_t) - transfer(c_loc(A(1,1)),0_c_intptr_t)) / (1)
+      lda = -1
+      if (pitch >= 0 .and. pitch <= huge(lda) .and. rows <= size(A, 1, kind=c_intptr_t)) lda = int(pitch, c_int)
+      if (rows > 1 .and. size(A, 1, kind=c_intptr_t) > 1 .and. size(A, 2, kind=c_intptr_t) > 0) then
+        if (transfer(c_loc(A(2,1)),0_c_intptr_t) - transfer(c_loc(A(1,1)),0_c_intptr_t) /= 1) lda = -1
+      end if
+      pb = c_null_ptr
+      if (size(B, kind=c_intptr_t) > 0) pb = c_loc(B(1,1))
+      pitch = min(size(B, 1, kind=c_intptr_t), int(huge(ldb), c_intptr_t))
+      if (cols > 1 .and. size(B, 1, kind=c_intptr_t) > 0 .and. size(B, 2, kind=c_intptr_t) > 1) &
+        pitch = (transfer(c_loc(B(1,2)),0_c_intptr_t) - transfer(c_loc(B(1,1)),0_c_intptr_t)) / (1)
+      ldb = -1
+      if (pitch >= 0 .and. pitch <= huge(ldb) .and. rows <= size(B, 1, kind=c_intptr_t)) ldb = int(pitch, c_int)
+      if (rows > 1 .and. size(B, 1, kind=c_intptr_t) > 1 .and. size(B, 2, kind=c_intptr_t) > 0) then
+        if (transfer(c_loc(B(2,1)),0_c_intptr_t) - transfer(c_loc(B(1,1)),0_c_intptr_t) /= 1) ldb = -1
+      end if
+      ret = rocblas_set_matrix_(rows,cols,1,pa,lda,pb,ldb)
     end function
 
     function rocblas_set_matrix_l_rank_0(rows,cols,A,lda,B,ldb) result(ret)
@@ -166832,9 +166857,33 @@ module rocblas
       integer(c_int),value :: rows
       integer(c_int),value :: cols
       integer(c_int),target,dimension(:,:) :: A
+      integer(c_int) :: lda
       integer(c_int),target,dimension(:,:) :: B
+      integer(c_int) :: ldb
+      type(c_ptr) :: pa, pb
+      integer(c_intptr_t) :: pitch
       !
-      ret = rocblas_set_matrix_(rows,cols,4,c_loc(A),size(A,1),c_loc(B),size(B,1))
+      pa = c_null_ptr
+      if (size(A, kind=c_intptr_t) > 0) pa = c_loc(A(1,1))
+      pitch = min(size(A, 1, kind=c_intptr_t), int(huge(lda), c_intptr_t))
+      if (cols > 1 .and. size(A, 1, kind=c_intptr_t) > 0 .and. size(A, 2, kind=c_intptr_t) > 1) &
+        pitch = (transfer(c_loc(A(1,2)),0_c_intptr_t) - transfer(c_loc(A(1,1)),0_c_intptr_t)) / (4)
+      lda = -1
+      if (pitch >= 0 .and. pitch <= huge(lda) .and. rows <= size(A, 1, kind=c_intptr_t)) lda = int(pitch, c_int)
+      if (rows > 1 .and. size(A, 1, kind=c_intptr_t) > 1 .and. size(A, 2, kind=c_intptr_t) > 0) then
+        if (transfer(c_loc(A(2,1)),0_c_intptr_t) - transfer(c_loc(A(1,1)),0_c_intptr_t) /= 4) lda = -1
+      end if
+      pb = c_null_ptr
+      if (size(B, kind=c_intptr_t) > 0) pb = c_loc(B(1,1))
+      pitch = min(size(B, 1, kind=c_intptr_t), int(huge(ldb), c_intptr_t))
+      if (cols > 1 .and. size(B, 1, kind=c_intptr_t) > 0 .and. size(B, 2, kind=c_intptr_t) > 1) &
+        pitch = (transfer(c_loc(B(1,2)),0_c_intptr_t) - transfer(c_loc(B(1,1)),0_c_intptr_t)) / (4)
+      ldb = -1
+      if (pitch >= 0 .and. pitch <= huge(ldb) .and. rows <= size(B, 1, kind=c_intptr_t)) ldb = int(pitch, c_int)
+      if (rows > 1 .and. size(B, 1, kind=c_intptr_t) > 1 .and. size(B, 2, kind=c_intptr_t) > 0) then
+        if (transfer(c_loc(B(2,1)),0_c_intptr_t) - transfer(c_loc(B(1,1)),0_c_intptr_t) /= 4) ldb = -1
+      end if
+      ret = rocblas_set_matrix_(rows,cols,4,pa,lda,pb,ldb)
     end function
 
     function rocblas_set_matrix_i4_rank_0(rows,cols,A,lda,B,ldb) result(ret)
@@ -166869,9 +166918,33 @@ module rocblas
       integer(c_int),value :: rows
       integer(c_int),value :: cols
       integer(c_int64_t),target,dimension(:,:) :: A
+      integer(c_int) :: lda
       integer(c_int64_t),target,dimension(:,:) :: B
+      integer(c_int) :: ldb
+      type(c_ptr) :: pa, pb
+      integer(c_intptr_t) :: pitch
       !
-      ret = rocblas_set_matrix_(rows,cols,8,c_loc(A),size(A,1),c_loc(B),size(B,1))
+      pa = c_null_ptr
+      if (size(A, kind=c_intptr_t) > 0) pa = c_loc(A(1,1))
+      pitch = min(size(A, 1, kind=c_intptr_t), int(huge(lda), c_intptr_t))
+      if (cols > 1 .and. size(A, 1, kind=c_intptr_t) > 0 .and. size(A, 2, kind=c_intptr_t) > 1) &
+        pitch = (transfer(c_loc(A(1,2)),0_c_intptr_t) - transfer(c_loc(A(1,1)),0_c_intptr_t)) / (8)
+      lda = -1
+      if (pitch >= 0 .and. pitch <= huge(lda) .and. rows <= size(A, 1, kind=c_intptr_t)) lda = int(pitch, c_int)
+      if (rows > 1 .and. size(A, 1, kind=c_intptr_t) > 1 .and. size(A, 2, kind=c_intptr_t) > 0) then
+        if (transfer(c_loc(A(2,1)),0_c_intptr_t) - transfer(c_loc(A(1,1)),0_c_intptr_t) /= 8) lda = -1
+      end if
+      pb = c_null_ptr
+      if (size(B, kind=c_intptr_t) > 0) pb = c_loc(B(1,1))
+      pitch = min(size(B, 1, kind=c_intptr_t), int(huge(ldb), c_intptr_t))
+      if (cols > 1 .and. size(B, 1, kind=c_intptr_t) > 0 .and. size(B, 2, kind=c_intptr_t) > 1) &
+        pitch = (transfer(c_loc(B(1,2)),0_c_intptr_t) - transfer(c_loc(B(1,1)),0_c_intptr_t)) / (8)
+      ldb = -1
+      if (pitch >= 0 .and. pitch <= huge(ldb) .and. rows <= size(B, 1, kind=c_intptr_t)) ldb = int(pitch, c_int)
+      if (rows > 1 .and. size(B, 1, kind=c_intptr_t) > 1 .and. size(B, 2, kind=c_intptr_t) > 0) then
+        if (transfer(c_loc(B(2,1)),0_c_intptr_t) - transfer(c_loc(B(1,1)),0_c_intptr_t) /= 8) ldb = -1
+      end if
+      ret = rocblas_set_matrix_(rows,cols,8,pa,lda,pb,ldb)
     end function
 
     function rocblas_set_matrix_i8_rank_0(rows,cols,A,lda,B,ldb) result(ret)
@@ -166906,9 +166979,33 @@ module rocblas
       integer(c_int),value :: rows
       integer(c_int),value :: cols
       real(c_float),target,dimension(:,:) :: A
+      integer(c_int) :: lda
       real(c_float),target,dimension(:,:) :: B
+      integer(c_int) :: ldb
+      type(c_ptr) :: pa, pb
+      integer(c_intptr_t) :: pitch
       !
-      ret = rocblas_set_matrix_(rows,cols,4,c_loc(A),size(A,1),c_loc(B),size(B,1))
+      pa = c_null_ptr
+      if (size(A, kind=c_intptr_t) > 0) pa = c_loc(A(1,1))
+      pitch = min(size(A, 1, kind=c_intptr_t), int(huge(lda), c_intptr_t))
+      if (cols > 1 .and. size(A, 1, kind=c_intptr_t) > 0 .and. size(A, 2, kind=c_intptr_t) > 1) &
+        pitch = (transfer(c_loc(A(1,2)),0_c_intptr_t) - transfer(c_loc(A(1,1)),0_c_intptr_t)) / (4)
+      lda = -1
+      if (pitch >= 0 .and. pitch <= huge(lda) .and. rows <= size(A, 1, kind=c_intptr_t)) lda = int(pitch, c_int)
+      if (rows > 1 .and. size(A, 1, kind=c_intptr_t) > 1 .and. size(A, 2, kind=c_intptr_t) > 0) then
+        if (transfer(c_loc(A(2,1)),0_c_intptr_t) - transfer(c_loc(A(1,1)),0_c_intptr_t) /= 4) lda = -1
+      end if
+      pb = c_null_ptr
+      if (size(B, kind=c_intptr_t) > 0) pb = c_loc(B(1,1))
+      pitch = min(size(B, 1, kind=c_intptr_t), int(huge(ldb), c_intptr_t))
+      if (cols > 1 .and. size(B, 1, kind=c_intptr_t) > 0 .and. size(B, 2, kind=c_intptr_t) > 1) &
+        pitch = (transfer(c_loc(B(1,2)),0_c_intptr_t) - transfer(c_loc(B(1,1)),0_c_intptr_t)) / (4)
+      ldb = -1
+      if (pitch >= 0 .and. pitch <= huge(ldb) .and. rows <= size(B, 1, kind=c_intptr_t)) ldb = int(pitch, c_int)
+      if (rows > 1 .and. size(B, 1, kind=c_intptr_t) > 1 .and. size(B, 2, kind=c_intptr_t) > 0) then
+        if (transfer(c_loc(B(2,1)),0_c_intptr_t) - transfer(c_loc(B(1,1)),0_c_intptr_t) /= 4) ldb = -1
+      end if
+      ret = rocblas_set_matrix_(rows,cols,4,pa,lda,pb,ldb)
     end function
 
     function rocblas_set_matrix_r4_rank_0(rows,cols,A,lda,B,ldb) result(ret)
@@ -166943,9 +167040,33 @@ module rocblas
       integer(c_int),value :: rows
       integer(c_int),value :: cols
       real(c_double),target,dimension(:,:) :: A
+      integer(c_int) :: lda
       real(c_double),target,dimension(:,:) :: B
+      integer(c_int) :: ldb
+      type(c_ptr) :: pa, pb
+      integer(c_intptr_t) :: pitch
       !
-      ret = rocblas_set_matrix_(rows,cols,8,c_loc(A),size(A,1),c_loc(B),size(B,1))
+      pa = c_null_ptr
+      if (size(A, kind=c_intptr_t) > 0) pa = c_loc(A(1,1))
+      pitch = min(size(A, 1, kind=c_intptr_t), int(huge(lda), c_intptr_t))
+      if (cols > 1 .and. size(A, 1, kind=c_intptr_t) > 0 .and. size(A, 2, kind=c_intptr_t) > 1) &
+        pitch = (transfer(c_loc(A(1,2)),0_c_intptr_t) - transfer(c_loc(A(1,1)),0_c_intptr_t)) / (8)
+      lda = -1
+      if (pitch >= 0 .and. pitch <= huge(lda) .and. rows <= size(A, 1, kind=c_intptr_t)) lda = int(pitch, c_int)
+      if (rows > 1 .and. size(A, 1, kind=c_intptr_t) > 1 .and. size(A, 2, kind=c_intptr_t) > 0) then
+        if (transfer(c_loc(A(2,1)),0_c_intptr_t) - transfer(c_loc(A(1,1)),0_c_intptr_t) /= 8) lda = -1
+      end if
+      pb = c_null_ptr
+      if (size(B, kind=c_intptr_t) > 0) pb = c_loc(B(1,1))
+      pitch = min(size(B, 1, kind=c_intptr_t), int(huge(ldb), c_intptr_t))
+      if (cols > 1 .and. size(B, 1, kind=c_intptr_t) > 0 .and. size(B, 2, kind=c_intptr_t) > 1) &
+        pitch = (transfer(c_loc(B(1,2)),0_c_intptr_t) - transfer(c_loc(B(1,1)),0_c_intptr_t)) / (8)
+      ldb = -1
+      if (pitch >= 0 .and. pitch <= huge(ldb) .and. rows <= size(B, 1, kind=c_intptr_t)) ldb = int(pitch, c_int)
+      if (rows > 1 .and. size(B, 1, kind=c_intptr_t) > 1 .and. size(B, 2, kind=c_intptr_t) > 0) then
+        if (transfer(c_loc(B(2,1)),0_c_intptr_t) - transfer(c_loc(B(1,1)),0_c_intptr_t) /= 8) ldb = -1
+      end if
+      ret = rocblas_set_matrix_(rows,cols,8,pa,lda,pb,ldb)
     end function
 
     function rocblas_set_matrix_r8_rank_0(rows,cols,A,lda,B,ldb) result(ret)
@@ -166980,9 +167101,33 @@ module rocblas
       integer(c_int),value :: rows
       integer(c_int),value :: cols
       complex(c_float_complex),target,dimension(:,:) :: A
+      integer(c_int) :: lda
       complex(c_float_complex),target,dimension(:,:) :: B
+      integer(c_int) :: ldb
+      type(c_ptr) :: pa, pb
+      integer(c_intptr_t) :: pitch
       !
-      ret = rocblas_set_matrix_(rows,cols,2*4,c_loc(A),size(A,1),c_loc(B),size(B,1))
+      pa = c_null_ptr
+      if (size(A, kind=c_intptr_t) > 0) pa = c_loc(A(1,1))
+      pitch = min(size(A, 1, kind=c_intptr_t), int(huge(lda), c_intptr_t))
+      if (cols > 1 .and. size(A, 1, kind=c_intptr_t) > 0 .and. size(A, 2, kind=c_intptr_t) > 1) &
+        pitch = (transfer(c_loc(A(1,2)),0_c_intptr_t) - transfer(c_loc(A(1,1)),0_c_intptr_t)) / (2*4)
+      lda = -1
+      if (pitch >= 0 .and. pitch <= huge(lda) .and. rows <= size(A, 1, kind=c_intptr_t)) lda = int(pitch, c_int)
+      if (rows > 1 .and. size(A, 1, kind=c_intptr_t) > 1 .and. size(A, 2, kind=c_intptr_t) > 0) then
+        if (transfer(c_loc(A(2,1)),0_c_intptr_t) - transfer(c_loc(A(1,1)),0_c_intptr_t) /= 2*4) lda = -1
+      end if
+      pb = c_null_ptr
+      if (size(B, kind=c_intptr_t) > 0) pb = c_loc(B(1,1))
+      pitch = min(size(B, 1, kind=c_intptr_t), int(huge(ldb), c_intptr_t))
+      if (cols > 1 .and. size(B, 1, kind=c_intptr_t) > 0 .and. size(B, 2, kind=c_intptr_t) > 1) &
+        pitch = (transfer(c_loc(B(1,2)),0_c_intptr_t) - transfer(c_loc(B(1,1)),0_c_intptr_t)) / (2*4)
+      ldb = -1
+      if (pitch >= 0 .and. pitch <= huge(ldb) .and. rows <= size(B, 1, kind=c_intptr_t)) ldb = int(pitch, c_int)
+      if (rows > 1 .and. size(B, 1, kind=c_intptr_t) > 1 .and. size(B, 2, kind=c_intptr_t) > 0) then
+        if (transfer(c_loc(B(2,1)),0_c_intptr_t) - transfer(c_loc(B(1,1)),0_c_intptr_t) /= 2*4) ldb = -1
+      end if
+      ret = rocblas_set_matrix_(rows,cols,2*4,pa,lda,pb,ldb)
     end function
 
     function rocblas_set_matrix_c4_rank_0(rows,cols,A,lda,B,ldb) result(ret)
@@ -167017,9 +167162,33 @@ module rocblas
       integer(c_int),value :: rows
       integer(c_int),value :: cols
       complex(c_double_complex),target,dimension(:,:) :: A
+      integer(c_int) :: lda
       complex(c_double_complex),target,dimension(:,:) :: B
+      integer(c_int) :: ldb
+      type(c_ptr) :: pa, pb
+      integer(c_intptr_t) :: pitch
       !
-      ret = rocblas_set_matrix_(rows,cols,2*8,c_loc(A),size(A,1),c_loc(B),size(B,1))
+      pa = c_null_ptr
+      if (size(A, kind=c_intptr_t) > 0) pa = c_loc(A(1,1))
+      pitch = min(size(A, 1, kind=c_intptr_t), int(huge(lda), c_intptr_t))
+      if (cols > 1 .and. size(A, 1, kind=c_intptr_t) > 0 .and. size(A, 2, kind=c_intptr_t) > 1) &
+        pitch = (transfer(c_loc(A(1,2)),0_c_intptr_t) - transfer(c_loc(A(1,1)),0_c_intptr_t)) / (2*8)
+      lda = -1
+      if (pitch >= 0 .and. pitch <= huge(lda) .and. rows <= size(A, 1, kind=c_intptr_t)) lda = int(pitch, c_int)
+      if (rows > 1 .and. size(A, 1, kind=c_intptr_t) > 1 .and. size(A, 2, kind=c_intptr_t) > 0) then
+        if (transfer(c_loc(A(2,1)),0_c_intptr_t) - transfer(c_loc(A(1,1)),0_c_intptr_t) /= 2*8) lda = -1
+      end if
+      pb = c_null_ptr
+      if (size(B, kind=c_intptr_t) > 0) pb = c_loc(B(1,1))
+      pitch = min(size(B, 1, kind=c_intptr_t), int(huge(ldb), c_intptr_t))
+      if (cols > 1 .and. size(B, 1, kind=c_intptr_t) > 0 .and. size(B, 2, kind=c_intptr_t) > 1) &
+        pitch = (transfer(c_loc(B(1,2)),0_c_intptr_t) - transfer(c_loc(B(1,1)),0_c_intptr_t)) / (2*8)
+      ldb = -1
+      if (pitch >= 0 .and. pitch <= huge(ldb) .and. rows <= size(B, 1, kind=c_intptr_t)) ldb = int(pitch, c_int)
+      if (rows > 1 .and. size(B, 1, kind=c_intptr_t) > 1 .and. size(B, 2, kind=c_intptr_t) > 0) then
+        if (transfer(c_loc(B(2,1)),0_c_intptr_t) - transfer(c_loc(B(1,1)),0_c_intptr_t) /= 2*8) ldb = -1
+      end if
+      ret = rocblas_set_matrix_(rows,cols,2*8,pa,lda,pb,ldb)
     end function
 
     function rocblas_set_matrix_c8_rank_0(rows,cols,A,lda,B,ldb) result(ret)
@@ -167054,9 +167223,33 @@ module rocblas
       integer(c_int),value :: rows
       integer(c_int),value :: cols
       logical(c_bool),target,dimension(:,:) :: A
+      integer(c_int) :: lda
       logical(c_bool),target,dimension(:,:) :: B
+      integer(c_int) :: ldb
+      type(c_ptr) :: pa, pb
+      integer(c_intptr_t) :: pitch
       !
-      ret = rocblas_get_matrix_(rows,cols,1,c_loc(A),size(A,1),c_loc(B),size(B,1))
+      pa = c_null_ptr
+      if (size(A, kind=c_intptr_t) > 0) pa = c_loc(A(1,1))
+      pitch = min(size(A, 1, kind=c_intptr_t), int(huge(lda), c_intptr_t))
+      if (cols > 1 .and. size(A, 1, kind=c_intptr_t) > 0 .and. size(A, 2, kind=c_intptr_t) > 1) &
+        pitch = (transfer(c_loc(A(1,2)),0_c_intptr_t) - transfer(c_loc(A(1,1)),0_c_intptr_t)) / (1)
+      lda = -1
+      if (pitch >= 0 .and. pitch <= huge(lda) .and. rows <= size(A, 1, kind=c_intptr_t)) lda = int(pitch, c_int)
+      if (rows > 1 .and. size(A, 1, kind=c_intptr_t) > 1 .and. size(A, 2, kind=c_intptr_t) > 0) then
+        if (transfer(c_loc(A(2,1)),0_c_intptr_t) - transfer(c_loc(A(1,1)),0_c_intptr_t) /= 1) lda = -1
+      end if
+      pb = c_null_ptr
+      if (size(B, kind=c_intptr_t) > 0) pb = c_loc(B(1,1))
+      pitch = min(size(B, 1, kind=c_intptr_t), int(huge(ldb), c_intptr_t))
+      if (cols > 1 .and. size(B, 1, kind=c_intptr_t) > 0 .and. size(B, 2, kind=c_intptr_t) > 1) &
+        pitch = (transfer(c_loc(B(1,2)),0_c_intptr_t) - transfer(c_loc(B(1,1)),0_c_intptr_t)) / (1)
+      ldb = -1
+      if (pitch >= 0 .and. pitch <= huge(ldb) .and. rows <= size(B, 1, kind=c_intptr_t)) ldb = int(pitch, c_int)
+      if (rows > 1 .and. size(B, 1, kind=c_intptr_t) > 1 .and. size(B, 2, kind=c_intptr_t) > 0) then
+        if (transfer(c_loc(B(2,1)),0_c_intptr_t) - transfer(c_loc(B(1,1)),0_c_intptr_t) /= 1) ldb = -1
+      end if
+      ret = rocblas_get_matrix_(rows,cols,1,pa,lda,pb,ldb)
     end function
 
     function rocblas_get_matrix_l_rank_0(rows,cols,A,lda,B,ldb) result(ret)
@@ -167091,9 +167284,33 @@ module rocblas
       integer(c_int),value :: rows
       integer(c_int),value :: cols
       integer(c_int),target,dimension(:,:) :: A
+      integer(c_int) :: lda
       integer(c_int),target,dimension(:,:) :: B
+      integer(c_int) :: ldb
+      type(c_ptr) :: pa, pb
+      integer(c_intptr_t) :: pitch
       !
-      ret = rocblas_get_matrix_(rows,cols,4,c_loc(A),size(A,1),c_loc(B),size(B,1))
+      pa = c_null_ptr
+      if (size(A, kind=c_intptr_t) > 0) pa = c_loc(A(1,1))
+      pitch = min(size(A, 1, kind=c_intptr_t), int(huge(lda), c_intptr_t))
+      if (cols > 1 .and. size(A, 1, kind=c_intptr_t) > 0 .and. size(A, 2, kind=c_intptr_t) > 1) &
+        pitch = (transfer(c_loc(A(1,2)),0_c_intptr_t) - transfer(c_loc(A(1,1)),0_c_intptr_t)) / (4)
+      lda = -1
+      if (pitch >= 0 .and. pitch <= huge(lda) .and. rows <= size(A, 1, kind=c_intptr_t)) lda = int(pitch, c_int)
+      if (rows > 1 .and. size(A, 1, kind=c_intptr_t) > 1 .and. size(A, 2, kind=c_intptr_t) > 0) then
+        if (transfer(c_loc(A(2,1)),0_c_intptr_t) - transfer(c_loc(A(1,1)),0_c_intptr_t) /= 4) lda = -1
+      end if
+      pb = c_null_ptr
+      if (size(B, kind=c_intptr_t) > 0) pb = c_loc(B(1,1))
+      pitch = min(size(B, 1, kind=c_intptr_t), int(huge(ldb), c_intptr_t))
+      if (cols > 1 .and. size(B, 1, kind=c_intptr_t) > 0 .and. size(B, 2, kind=c_intptr_t) > 1) &
+        pitch = (transfer(c_loc(B(1,2)),0_c_intptr_t) - transfer(c_loc(B(1,1)),0_c_intptr_t)) / (4)
+      ldb = -1
+      if (pitch >= 0 .and. pitch <= huge(ldb) .and. rows <= size(B, 1, kind=c_intptr_t)) ldb = int(pitch, c_int)
+      if (rows > 1 .and. size(B, 1, kind=c_intptr_t) > 1 .and. size(B, 2, kind=c_intptr_t) > 0) then
+        if (transfer(c_loc(B(2,1)),0_c_intptr_t) - transfer(c_loc(B(1,1)),0_c_intptr_t) /= 4) ldb = -1
+      end if
+      ret = rocblas_get_matrix_(rows,cols,4,pa,lda,pb,ldb)
     end function
 
     function rocblas_get_matrix_i4_rank_0(rows,cols,A,lda,B,ldb) result(ret)
@@ -167128,9 +167345,33 @@ module rocblas
       integer(c_int),value :: rows
       integer(c_int),value :: cols
       integer(c_int64_t),target,dimension(:,:) :: A
+      integer(c_int) :: lda
       integer(c_int64_t),target,dimension(:,:) :: B
+      integer(c_int) :: ldb
+      type(c_ptr) :: pa, pb
+      integer(c_intptr_t) :: pitch
       !
-      ret = rocblas_get_matrix_(rows,cols,8,c_loc(A),size(A,1),c_loc(B),size(B,1))
+      pa = c_null_ptr
+      if (size(A, kind=c_intptr_t) > 0) pa = c_loc(A(1,1))
+      pitch = min(size(A, 1, kind=c_intptr_t), int(huge(lda), c_intptr_t))
+      if (cols > 1 .and. size(A, 1, kind=c_intptr_t) > 0 .and. size(A, 2, kind=c_intptr_t) > 1) &
+        pitch = (transfer(c_loc(A(1,2)),0_c_intptr_t) - transfer(c_loc(A(1,1)),0_c_intptr_t)) / (8)
+      lda = -1
+      if (pitch >= 0 .and. pitch <= huge(lda) .and. rows <= size(A, 1, kind=c_intptr_t)) lda = int(pitch, c_int)
+      if (rows > 1 .and. size(A, 1, kind=c_intptr_t) > 1 .and. size(A, 2, kind=c_intptr_t) > 0) then
+        if (transfer(c_loc(A(2,1)),0_c_intptr_t) - transfer(c_loc(A(1,1)),0_c_intptr_t) /= 8) lda = -1
+      end if
+      pb = c_null_ptr
+      if (size(B, kind=c_intptr_t) > 0) pb = c_loc(B(1,1))
+      pitch = min(size(B, 1, kind=c_intptr_t), int(huge(ldb), c_intptr_t))
+      if (cols > 1 .and. size(B, 1, kind=c_intptr_t) > 0 .and. size(B, 2, kind=c_intptr_t) > 1) &
+        pitch = (transfer(c_loc(B(1,2)),0_c_intptr_t) - transfer(c_loc(B(1,1)),0_c_intptr_t)) / (8)
+      ldb = -1
+      if (pitch >= 0 .and. pitch <= huge(ldb) .and. rows <= size(B, 1, kind=c_intptr_t)) ldb = int(pitch, c_int)
+      if (rows > 1 .and. size(B, 1, kind=c_intptr_t) > 1 .and. size(B, 2, kind=c_intptr_t) > 0) then
+        if (transfer(c_loc(B(2,1)),0_c_intptr_t) - transfer(c_loc(B(1,1)),0_c_intptr_t) /= 8) ldb = -1
+      end if
+      ret = rocblas_get_matrix_(rows,cols,8,pa,lda,pb,ldb)
     end function
 
     function rocblas_get_matrix_i8_rank_0(rows,cols,A,lda,B,ldb) result(ret)
@@ -167165,9 +167406,33 @@ module rocblas
       integer(c_int),value :: rows
       integer(c_int),value :: cols
       real(c_float),target,dimension(:,:) :: A
+      integer(c_int) :: lda
       real(c_float),target,dimension(:,:) :: B
+      integer(c_int) :: ldb
+      type(c_ptr) :: pa, pb
+      integer(c_intptr_t) :: pitch
       !
-      ret = rocblas_get_matrix_(rows,cols,4,c_loc(A),size(A,1),c_loc(B),size(B,1))
+      pa = c_null_ptr
+      if (size(A, kind=c_intptr_t) > 0) pa = c_loc(A(1,1))
+      pitch = min(size(A, 1, kind=c_intptr_t), int(huge(lda), c_intptr_t))
+      if (cols > 1 .and. size(A, 1, kind=c_intptr_t) > 0 .and. size(A, 2, kind=c_intptr_t) > 1) &
+        pitch = (transfer(c_loc(A(1,2)),0_c_intptr_t) - transfer(c_loc(A(1,1)),0_c_intptr_t)) / (4)
+      lda = -1
+      if (pitch >= 0 .and. pitch <= huge(lda) .and. rows <= size(A, 1, kind=c_intptr_t)) lda = int(pitch, c_int)
+      if (rows > 1 .and. size(A, 1, kind=c_intptr_t) > 1 .and. size(A, 2, kind=c_intptr_t) > 0) then
+        if (transfer(c_loc(A(2,1)),0_c_intptr_t) - transfer(c_loc(A(1,1)),0_c_intptr_t) /= 4) lda = -1
+      end if
+      pb = c_null_ptr
+      if (size(B, kind=c_intptr_t) > 0) pb = c_loc(B(1,1))
+      pitch = min(size(B, 1, kind=c_intptr_t), int(huge(ldb), c_intptr_t))
+      if (cols > 1 .and. size(B, 1, kind=c_intptr_t) > 0 .and. size(B, 2, kind=c_intptr_t) > 1) &
+        pitch = (transfer(c_loc(B(1,2)),0_c_intptr_t) - transfer(c_loc(B(1,1)),0_c_intptr_t)) / (4)
+      ldb = -1
+      if (pitch >= 0 .and. pitch <= huge(ldb) .and. rows <= size(B, 1, kind=c_intptr_t)) ldb = int(pitch, c_int)
+      if (rows > 1 .and. size(B, 1, kind=c_intptr_t) > 1 .and. size(B, 2, kind=c_intptr_t) > 0) then
+        if (transfer(c_loc(B(2,1)),0_c_intptr_t) - transfer(c_loc(B(1,1)),0_c_intptr_t) /= 4) ldb = -1
+      end if
+      ret = rocblas_get_matrix_(rows,cols,4,pa,lda,pb,ldb)
     end function
 
     function rocblas_get_matrix_r4_rank_0(rows,cols,A,lda,B,ldb) result(ret)
@@ -167202,9 +167467,33 @@ module rocblas
       integer(c_int),value :: rows
       integer(c_int),value :: cols
       real(c_double),target,dimension(:,:) :: A
+      integer(c_int) :: lda
       real(c_double),target,dimension(:,:) :: B
+      integer(c_int) :: ldb
+      type(c_ptr) :: pa, pb
+      integer(c_intptr_t) :: pitch
       !
-      ret = rocblas_get_matrix_(rows,cols,8,c_loc(A),size(A,1),c_loc(B),size(B,1))
+      pa = c_null_ptr
+      if (size(A, kind=c_intptr_t) > 0) pa = c_loc(A(1,1))
+      pitch = min(size(A, 1, kind=c_intptr_t), int(huge(lda), c_intptr_t))
+      if (cols > 1 .and. size(A, 1, kind=c_intptr_t) > 0 .and. size(A, 2, kind=c_intptr_t) > 1) &
+        pitch = (transfer(c_loc(A(1,2)),0_c_intptr_t) - transfer(c_loc(A(1,1)),0_c_intptr_t)) / (8)
+      lda = -1
+      if (pitch >= 0 .and. pitch <= huge(lda) .and. rows <= size(A, 1, kind=c_intptr_t)) lda = int(pitch, c_int)
+      if (rows > 1 .and. size(A, 1, kind=c_intptr_t) > 1 .and. size(A, 2, kind=c_intptr_t) > 0) then
+        if (transfer(c_loc(A(2,1)),0_c_intptr_t) - transfer(c_loc(A(1,1)),0_c_intptr_t) /= 8) lda = -1
+      end if
+      pb = c_null_ptr
+      if (size(B, kind=c_intptr_t) > 0) pb = c_loc(B(1,1))
+      pitch = min(size(B, 1, kind=c_intptr_t), int(huge(ldb), c_intptr_t))
+      if (cols > 1 .and. size(B, 1, kind=c_intptr_t) > 0 .and. size(B, 2, kind=c_intptr_t) > 1) &
+        pitch = (transfer(c_loc(B(1,2)),0_c_intptr_t) - transfer(c_loc(B(1,1)),0_c_intptr_t)) / (8)
+      ldb = -1
+      if (pitch >= 0 .and. pitch <= huge(ldb) .and. rows <= size(B, 1, kind=c_intptr_t)) ldb = int(pitch, c_int)
+      if (rows > 1 .and. size(B, 1, kind=c_intptr_t) > 1 .and. size(B, 2, kind=c_intptr_t) > 0) then
+        if (transfer(c_loc(B(2,1)),0_c_intptr_t) - transfer(c_loc(B(1,1)),0_c_intptr_t) /= 8) ldb = -1
+      end if
+      ret = rocblas_get_matrix_(rows,cols,8,pa,lda,pb,ldb)
     end function
 
     function rocblas_get_matrix_r8_rank_0(rows,cols,A,lda,B,ldb) result(ret)
@@ -167239,9 +167528,33 @@ module rocblas
       integer(c_int),value :: rows
       integer(c_int),value :: cols
       complex(c_float_complex),target,dimension(:,:) :: A
+      integer(c_int) :: lda
       complex(c_float_complex),target,dimension(:,:) :: B
+      integer(c_int) :: ldb
+      type(c_ptr) :: pa, pb
+      integer(c_intptr_t) :: pitch
       !
-      ret = rocblas_get_matrix_(rows,cols,2*4,c_loc(A),size(A,1),c_loc(B),size(B,1))
+      pa = c_null_ptr
+      if (size(A, kind=c_intptr_t) > 0) pa = c_loc(A(1,1))
+      pitch = min(size(A, 1, kind=c_intptr_t), int(huge(lda), c_intptr_t))
+      if (cols > 1 .and. size(A, 1, kind=c_intptr_t) > 0 .and. size(A, 2, kind=c_intptr_t) > 1) &
+        pitch = (transfer(c_loc(A(1,2)),0_c_intptr_t) - transfer(c_loc(A(1,1)),0_c_intptr_t)) / (2*4)
+      lda = -1
+      if (pitch >= 0 .and. pitch <= huge(lda) .and. rows <= size(A, 1, kind=c_intptr_t)) lda = int(pitch, c_int)
+      if (rows > 1 .and. size(A, 1, kind=c_intptr_t) > 1 .and. size(A, 2, kind=c_intptr_t) > 0) then
+        if (transfer(c_loc(A(2,1)),0_c_intptr_t) - transfer(c_loc(A(1,1)),0_c_intptr_t) /= 2*4) lda = -1
+      end if
+      pb = c_null_ptr
+      if (size(B, kind=c_intptr_t) > 0) pb = c_loc(B(1,1))
+      pitch = min(size(B, 1, kind=c_intptr_t), int(huge(ldb), c_intptr_t))
+      if (cols > 1 .and. size(B, 1, kind=c_intptr_t) > 0 .and. size(B, 2, kind=c_intptr_t) > 1) &
+        pitch = (transfer(c_loc(B(1,2)),0_c_intptr_t) - transfer(c_loc(B(1,1)),0_c_intptr_t)) / (2*4)
+      ldb = -1
+      if (pitch >= 0 .and. pitch <= huge(ldb) .and. rows <= size(B, 1, kind=c_intptr_t)) ldb = int(pitch, c_int)
+      if (rows > 1 .and. size(B, 1, kind=c_intptr_t) > 1 .and. size(B, 2, kind=c_intptr_t) > 0) then
+        if (transfer(c_loc(B(2,1)),0_c_intptr_t) - transfer(c_loc(B(1,1)),0_c_intptr_t) /= 2*4) ldb = -1
+      end if
+      ret = rocblas_get_matrix_(rows,cols,2*4,pa,lda,pb,ldb)
     end function
 
     function rocblas_get_matrix_c4_rank_0(rows,cols,A,lda,B,ldb) result(ret)
@@ -167276,9 +167589,33 @@ module rocblas
       integer(c_int),value :: rows
       integer(c_int),value :: cols
       complex(c_double_complex),target,dimension(:,:) :: A
+      integer(c_int) :: lda
       complex(c_double_complex),target,dimension(:,:) :: B
+      integer(c_int) :: ldb
+      type(c_ptr) :: pa, pb
+      integer(c_intptr_t) :: pitch
       !
-      ret = rocblas_get_matrix_(rows,cols,2*8,c_loc(A),size(A,1),c_loc(B),size(B,1))
+      pa = c_null_ptr
+      if (size(A, kind=c_intptr_t) > 0) pa = c_loc(A(1,1))
+      pitch = min(size(A, 1, kind=c_intptr_t), int(huge(lda), c_intptr_t))
+      if (cols > 1 .and. size(A, 1, kind=c_intptr_t) > 0 .and. size(A, 2, kind=c_intptr_t) > 1) &
+        pitch = (transfer(c_loc(A(1,2)),0_c_intptr_t) - transfer(c_loc(A(1,1)),0_c_intptr_t)) / (2*8)
+      lda = -1
+      if (pitch >= 0 .and. pitch <= huge(lda) .and. rows <= size(A, 1, kind=c_intptr_t)) lda = int(pitch, c_int)
+      if (rows > 1 .and. size(A, 1, kind=c_intptr_t) > 1 .and. size(A, 2, kind=c_intptr_t) > 0) then
+        if (transfer(c_loc(A(2,1)),0_c_intptr_t) - transfer(c_loc(A(1,1)),0_c_intptr_t) /= 2*8) lda = -1
+      end if
+      pb = c_null_ptr
+      if (size(B, kind=c_intptr_t) > 0) pb = c_loc(B(1,1))
+      pitch = min(size(B, 1, kind=c_intptr_t), int(huge(ldb), c_intptr_t))
+      if (cols > 1 .and. size(B, 1, kind=c_intptr_t) > 0 .and. size(B, 2, kind=c_intptr_t) > 1) &
+        pitch = (transfer(c_loc(B(1,2)),0_c_intptr_t) - transfer(c_loc(B(1,1)),0_c_intptr_t)) / (2*8)
+      ldb = -1
+      if (pitch >= 0 .and. pitch <= huge(ldb) .and. rows <= size(B, 1, kind=c_intptr_t)) ldb = int(pitch, c_int)
+      if (rows > 1 .and. size(B, 1, kind=c_intptr_t) > 1 .and. size(B, 2, kind=c_intptr_t) > 0) then
+        if (transfer(c_loc(B(2,1)),0_c_intptr_t) - transfer(c_loc(B(1,1)),0_c_intptr_t) /= 2*8) ldb = -1
+      end if
+      ret = rocblas_get_matrix_(rows,cols,2*8,pa,lda,pb,ldb)
     end function
 
     function rocblas_get_matrix_c8_rank_0(rows,cols,A,lda,B,ldb) result(ret)
@@ -167677,10 +168014,34 @@ module rocblas
       integer(c_int),value :: rows
       integer(c_int),value :: cols
       logical(c_bool),target,dimension(:,:) :: A
+      integer(c_int) :: lda
       logical(c_bool),target,dimension(:,:) :: B
+      integer(c_int) :: ldb
       type(c_ptr),value :: stream
+      type(c_ptr) :: pa, pb
+      integer(c_intptr_t) :: pitch
       !
-      ret = rocblas_set_matrix_async_(rows,cols,1,c_loc(A),size(A,1),c_loc(B),size(B,1),stream)
+      pa = c_null_ptr
+      if (size(A, kind=c_intptr_t) > 0) pa = c_loc(A(1,1))
+      pitch = min(size(A, 1, kind=c_intptr_t), int(huge(lda), c_intptr_t))
+      if (cols > 1 .and. size(A, 1, kind=c_intptr_t) > 0 .and. size(A, 2, kind=c_intptr_t) > 1) &
+        pitch = (transfer(c_loc(A(1,2)),0_c_intptr_t) - transfer(c_loc(A(1,1)),0_c_intptr_t)) / (1)
+      lda = -1
+      if (pitch >= 0 .and. pitch <= huge(lda) .and. rows <= size(A, 1, kind=c_intptr_t)) lda = int(pitch, c_int)
+      if (rows > 1 .and. size(A, 1, kind=c_intptr_t) > 1 .and. size(A, 2, kind=c_intptr_t) > 0) then
+        if (transfer(c_loc(A(2,1)),0_c_intptr_t) - transfer(c_loc(A(1,1)),0_c_intptr_t) /= 1) lda = -1
+      end if
+      pb = c_null_ptr
+      if (size(B, kind=c_intptr_t) > 0) pb = c_loc(B(1,1))
+      pitch = min(size(B, 1, kind=c_intptr_t), int(huge(ldb), c_intptr_t))
+      if (cols > 1 .and. size(B, 1, kind=c_intptr_t) > 0 .and. size(B, 2, kind=c_intptr_t) > 1) &
+        pitch = (transfer(c_loc(B(1,2)),0_c_intptr_t) - transfer(c_loc(B(1,1)),0_c_intptr_t)) / (1)
+      ldb = -1
+      if (pitch >= 0 .and. pitch <= huge(ldb) .and. rows <= size(B, 1, kind=c_intptr_t)) ldb = int(pitch, c_int)
+      if (rows > 1 .and. size(B, 1, kind=c_intptr_t) > 1 .and. size(B, 2, kind=c_intptr_t) > 0) then
+        if (transfer(c_loc(B(2,1)),0_c_intptr_t) - transfer(c_loc(B(1,1)),0_c_intptr_t) /= 1) ldb = -1
+      end if
+      ret = rocblas_set_matrix_async_(rows,cols,1,pa,lda,pb,ldb,stream)
     end function
 
     function rocblas_set_matrix_async_l_rank_0(rows,cols,A,lda,B,ldb,stream) result(ret)
@@ -167717,10 +168078,34 @@ module rocblas
       integer(c_int),value :: rows
       integer(c_int),value :: cols
       integer(c_int),target,dimension(:,:) :: A
+      integer(c_int) :: lda
       integer(c_int),target,dimension(:,:) :: B
+      integer(c_int) :: ldb
       type(c_ptr),value :: stream
+      type(c_ptr) :: pa, pb
+      integer(c_intptr_t) :: pitch
       !
-      ret = rocblas_set_matrix_async_(rows,cols,4,c_loc(A),size(A,1),c_loc(B),size(B,1),stream)
+      pa = c_null_ptr
+      if (size(A, kind=c_intptr_t) > 0) pa = c_loc(A(1,1))
+      pitch = min(size(A, 1, kind=c_intptr_t), int(huge(lda), c_intptr_t))
+      if (cols > 1 .and. size(A, 1, kind=c_intptr_t) > 0 .and. size(A, 2, kind=c_intptr_t) > 1) &
+        pitch = (transfer(c_loc(A(1,2)),0_c_intptr_t) - transfer(c_loc(A(1,1)),0_c_intptr_t)) / (4)
+      lda = -1
+      if (pitch >= 0 .and. pitch <= huge(lda) .and. rows <= size(A, 1, kind=c_intptr_t)) lda = int(pitch, c_int)
+      if (rows > 1 .and. size(A, 1, kind=c_intptr_t) > 1 .and. size(A, 2, kind=c_intptr_t) > 0) then
+        if (transfer(c_loc(A(2,1)),0_c_intptr_t) - transfer(c_loc(A(1,1)),0_c_intptr_t) /= 4) lda = -1
+      end if
+      pb = c_null_ptr
+      if (size(B, kind=c_intptr_t) > 0) pb = c_loc(B(1,1))
+      pitch = min(size(B, 1, kind=c_intptr_t), int(huge(ldb), c_intptr_t))
+      if (cols > 1 .and. size(B, 1, kind=c_intptr_t) > 0 .and. size(B, 2, kind=c_intptr_t) > 1) &
+        pitch = (transfer(c_loc(B(1,2)),0_c_intptr_t) - transfer(c_loc(B(1,1)),0_c_intptr_t)) / (4)
+      ldb = -1
+      if (pitch >= 0 .and. pitch <= huge(ldb) .and. rows <= size(B, 1, kind=c_intptr_t)) ldb = int(pitch, c_int)
+      if (rows > 1 .and. size(B, 1, kind=c_intptr_t) > 1 .and. size(B, 2, kind=c_intptr_t) > 0) then
+        if (transfer(c_loc(B(2,1)),0_c_intptr_t) - transfer(c_loc(B(1,1)),0_c_intptr_t) /= 4) ldb = -1
+      end if
+      ret = rocblas_set_matrix_async_(rows,cols,4,pa,lda,pb,ldb,stream)
     end function
 
     function rocblas_set_matrix_async_i4_rank_0(rows,cols,A,lda,B,ldb,stream) result(ret)
@@ -167757,10 +168142,34 @@ module rocblas
       integer(c_int),value :: rows
       integer(c_int),value :: cols
       integer(c_int64_t),target,dimension(:,:) :: A
+      integer(c_int) :: lda
       integer(c_int64_t),target,dimension(:,:) :: B
+      integer(c_int) :: ldb
       type(c_ptr),value :: stream
+      type(c_ptr) :: pa, pb
+      integer(c_intptr_t) :: pitch
       !
-      ret = rocblas_set_matrix_async_(rows,cols,8,c_loc(A),size(A,1),c_loc(B),size(B,1),stream)
+      pa = c_null_ptr
+      if (size(A, kind=c_intptr_t) > 0) pa = c_loc(A(1,1))
+      pitch = min(size(A, 1, kind=c_intptr_t), int(huge(lda), c_intptr_t))
+      if (cols > 1 .and. size(A, 1, kind=c_intptr_t) > 0 .and. size(A, 2, kind=c_intptr_t) > 1) &
+        pitch = (transfer(c_loc(A(1,2)),0_c_intptr_t) - transfer(c_loc(A(1,1)),0_c_intptr_t)) / (8)
+      lda = -1
+      if (pitch >= 0 .and. pitch <= huge(lda) .and. rows <= size(A, 1, kind=c_intptr_t)) lda = int(pitch, c_int)
+      if (rows > 1 .and. size(A, 1, kind=c_intptr_t) > 1 .and. size(A, 2, kind=c_intptr_t) > 0) then
+        if (transfer(c_loc(A(2,1)),0_c_intptr_t) - transfer(c_loc(A(1,1)),0_c_intptr_t) /= 8) lda = -1
+      end if
+      pb = c_null_ptr
+      if (size(B, kind=c_intptr_t) > 0) pb = c_loc(B(1,1))
+      pitch = min(size(B, 1, kind=c_intptr_t), int(huge(ldb), c_intptr_t))
+      if (cols > 1 .and. size(B, 1, kind=c_intptr_t) > 0 .and. size(B, 2, kind=c_intptr_t) > 1) &
+        pitch = (transfer(c_loc(B(1,2)),0_c_intptr_t) - transfer(c_loc(B(1,1)),0_c_intptr_t)) / (8)
+      ldb = -1
+      if (pitch >= 0 .and. pitch <= huge(ldb) .and. rows <= size(B, 1, kind=c_intptr_t)) ldb = int(pitch, c_int)
+      if (rows > 1 .and. size(B, 1, kind=c_intptr_t) > 1 .and. size(B, 2, kind=c_intptr_t) > 0) then
+        if (transfer(c_loc(B(2,1)),0_c_intptr_t) - transfer(c_loc(B(1,1)),0_c_intptr_t) /= 8) ldb = -1
+      end if
+      ret = rocblas_set_matrix_async_(rows,cols,8,pa,lda,pb,ldb,stream)
     end function
 
     function rocblas_set_matrix_async_i8_rank_0(rows,cols,A,lda,B,ldb,stream) result(ret)
@@ -167797,10 +168206,34 @@ module rocblas
       integer(c_int),value :: rows
       integer(c_int),value :: cols
       real(c_float),target,dimension(:,:) :: A
+      integer(c_int) :: lda
       real(c_float),target,dimension(:,:) :: B
+      integer(c_int) :: ldb
       type(c_ptr),value :: stream
+      type(c_ptr) :: pa, pb
+      integer(c_intptr_t) :: pitch
       !
-      ret = rocblas_set_matrix_async_(rows,cols,4,c_loc(A),size(A,1),c_loc(B),size(B,1),stream)
+      pa = c_null_ptr
+      if (size(A, kind=c_intptr_t) > 0) pa = c_loc(A(1,1))
+      pitch = min(size(A, 1, kind=c_intptr_t), int(huge(lda), c_intptr_t))
+      if (cols > 1 .and. size(A, 1, kind=c_intptr_t) > 0 .and. size(A, 2, kind=c_intptr_t) > 1) &
+        pitch = (transfer(c_loc(A(1,2)),0_c_intptr_t) - transfer(c_loc(A(1,1)),0_c_intptr_t)) / (4)
+      lda = -1
+      if (pitch >= 0 .and. pitch <= huge(lda) .and. rows <= size(A, 1, kind=c_intptr_t)) lda = int(pitch, c_int)
+      if (rows > 1 .and. size(A, 1, kind=c_intptr_t) > 1 .and. size(A, 2, kind=c_intptr_t) > 0) then
+        if (transfer(c_loc(A(2,1)),0_c_intptr_t) - transfer(c_loc(A(1,1)),0_c_intptr_t) /= 4) lda = -1
+      end if
+      pb = c_null_ptr
+      if (size(B, kind=c_intptr_t) > 0) pb = c_loc(B(1,1))
+      pitch = min(size(B, 1, kind=c_intptr_t), int(huge(ldb), c_intptr_t))
+      if (cols > 1 .and. size(B, 1, kind=c_intptr_t) > 0 .and. size(B, 2, kind=c_intptr_t) > 1) &
+        pitch = (transfer(c_loc(B(1,2)),0_c_intptr_t) - transfer(c_loc(B(1,1)),0_c_intptr_t)) / (4)
+      ldb = -1
+      if (pitch >= 0 .and. pitch <= huge(ldb) .and. rows <= size(B, 1, kind=c_intptr_t)) ldb = int(pitch, c_int)
+      if (rows > 1 .and. size(B, 1, kind=c_intptr_t) > 1 .and. size(B, 2, kind=c_intptr_t) > 0) then
+        if (transfer(c_loc(B(2,1)),0_c_intptr_t) - transfer(c_loc(B(1,1)),0_c_intptr_t) /= 4) ldb = -1
+      end if
+      ret = rocblas_set_matrix_async_(rows,cols,4,pa,lda,pb,ldb,stream)
     end function
 
     function rocblas_set_matrix_async_r4_rank_0(rows,cols,A,lda,B,ldb,stream) result(ret)
@@ -167837,10 +168270,34 @@ module rocblas
       integer(c_int),value :: rows
       integer(c_int),value :: cols
       real(c_double),target,dimension(:,:) :: A
+      integer(c_int) :: lda
       real(c_double),target,dimension(:,:) :: B
+      integer(c_int) :: ldb
       type(c_ptr),value :: stream
+      type(c_ptr) :: pa, pb
+      integer(c_intptr_t) :: pitch
       !
-      ret = rocblas_set_matrix_async_(rows,cols,8,c_loc(A),size(A,1),c_loc(B),size(B,1),stream)
+      pa = c_null_ptr
+      if (size(A, kind=c_intptr_t) > 0) pa = c_loc(A(1,1))
+      pitch = min(size(A, 1, kind=c_intptr_t), int(huge(lda), c_intptr_t))
+      if (cols > 1 .and. size(A, 1, kind=c_intptr_t) > 0 .and. size(A, 2, kind=c_intptr_t) > 1) &
+        pitch = (transfer(c_loc(A(1,2)),0_c_intptr_t) - transfer(c_loc(A(1,1)),0_c_intptr_t)) / (8)
+      lda = -1
+      if (pitch >= 0 .and. pitch <= huge(lda) .and. rows <= size(A, 1, kind=c_intptr_t)) lda = int(pitch, c_int)
+      if (rows > 1 .and. size(A, 1, kind=c_intptr_t) > 1 .and. size(A, 2, kind=c_intptr_t) > 0) then
+        if (transfer(c_loc(A(2,1)),0_c_intptr_t) - transfer(c_loc(A(1,1)),0_c_intptr_t) /= 8) lda = -1
+      end if
+      pb = c_null_ptr
+      if (size(B, kind=c_intptr_t) > 0) pb = c_loc(B(1,1))
+      pitch = min(size(B, 1, kind=c_intptr_t), int(huge(ldb), c_intptr_t))
+      if (cols > 1 .and. size(B, 1, kind=c_intptr_t) > 0 .and. size(B, 2, kind=c_intptr_t) > 1) &
+        pitch = (transfer(c_loc(B(1,2)),0_c_intptr_t) - transfer(c_loc(B(1,1)),0_c_intptr_t)) / (8)
+      ldb = -1
+      if (pitch >= 0 .and. pitch <= huge(ldb) .and. rows <= size(B, 1, kind=c_intptr_t)) ldb = int(pitch, c_int)
+      if (rows > 1 .and. size(B, 1, kind=c_intptr_t) > 1 .and. size(B, 2, kind=c_intptr_t) > 0) then
+        if (transfer(c_loc(B(2,1)),0_c_intptr_t) - transfer(c_loc(B(1,1)),0_c_intptr_t) /= 8) ldb = -1
+      end if
+      ret = rocblas_set_matrix_async_(rows,cols,8,pa,lda,pb,ldb,stream)
     end function
 
     function rocblas_set_matrix_async_r8_rank_0(rows,cols,A,lda,B,ldb,stream) result(ret)
@@ -167877,10 +168334,34 @@ module rocblas
       integer(c_int),value :: rows
       integer(c_int),value :: cols
       complex(c_float_complex),target,dimension(:,:) :: A
+      integer(c_int) :: lda
       complex(c_float_complex),target,dimension(:,:) :: B
+      integer(c_int) :: ldb
       type(c_ptr),value :: stream
+      type(c_ptr) :: pa, pb
+      integer(c_intptr_t) :: pitch
       !
-      ret = rocblas_set_matrix_async_(rows,cols,2*4,c_loc(A),size(A,1),c_loc(B),size(B,1),stream)
+      pa = c_null_ptr
+      if (size(A, kind=c_intptr_t) > 0) pa = c_loc(A(1,1))
+      pitch = min(size(A, 1, kind=c_intptr_t), int(huge(lda), c_intptr_t))
+      if (cols > 1 .and. size(A, 1, kind=c_intptr_t) > 0 .and. size(A, 2, kind=c_intptr_t) > 1) &
+        pitch = (transfer(c_loc(A(1,2)),0_c_intptr_t) - transfer(c_loc(A(1,1)),0_c_intptr_t)) / (2*4)
+      lda = -1
+      if (pitch >= 0 .and. pitch <= huge(lda) .and. rows <= size(A, 1, kind=c_intptr_t)) lda = int(pitch, c_int)
+      if (rows > 1 .and. size(A, 1, kind=c_intptr_t) > 1 .and. size(A, 2, kind=c_intptr_t) > 0) then
+        if (transfer(c_loc(A(2,1)),0_c_intptr_t) - transfer(c_loc(A(1,1)),0_c_intptr_t) /= 2*4) lda = -1
+      end if
+      pb = c_null_ptr
+      if (size(B, kind=c_intptr_t) > 0) pb = c_loc(B(1,1))
+      pitch = min(size(B, 1, kind=c_intptr_t), int(huge(ldb), c_intptr_t))
+      if (cols > 1 .and. size(B, 1, kind=c_intptr_t) > 0 .and. size(B, 2, kind=c_intptr_t) > 1) &
+        pitch = (transfer(c_loc(B(1,2)),0_c_intptr_t) - transfer(c_loc(B(1,1)),0_c_intptr_t)) / (2*4)
+      ldb = -1
+      if (pitch >= 0 .and. pitch <= huge(ldb) .and. rows <= size(B, 1, kind=c_intptr_t)) ldb = int(pitch, c_int)
+      if (rows > 1 .and. size(B, 1, kind=c_intptr_t) > 1 .and. size(B, 2, kind=c_intptr_t) > 0) then
+        if (transfer(c_loc(B(2,1)),0_c_intptr_t) - transfer(c_loc(B(1,1)),0_c_intptr_t) /= 2*4) ldb = -1
+      end if
+      ret = rocblas_set_matrix_async_(rows,cols,2*4,pa,lda,pb,ldb,stream)
     end function
 
     function rocblas_set_matrix_async_c4_rank_0(rows,cols,A,lda,B,ldb,stream) result(ret)
@@ -167917,10 +168398,34 @@ module rocblas
       integer(c_int),value :: rows
       integer(c_int),value :: cols
       complex(c_double_complex),target,dimension(:,:) :: A
+      integer(c_int) :: lda
       complex(c_double_complex),target,dimension(:,:) :: B
+      integer(c_int) :: ldb
       type(c_ptr),value :: stream
+      type(c_ptr) :: pa, pb
+      integer(c_intptr_t) :: pitch
       !
-      ret = rocblas_set_matrix_async_(rows,cols,2*8,c_loc(A),size(A,1),c_loc(B),size(B,1),stream)
+      pa = c_null_ptr
+      if (size(A, kind=c_intptr_t) > 0) pa = c_loc(A(1,1))
+      pitch = min(size(A, 1, kind=c_intptr_t), int(huge(lda), c_intptr_t))
+      if (cols > 1 .and. size(A, 1, kind=c_intptr_t) > 0 .and. size(A, 2, kind=c_intptr_t) > 1) &
+        pitch = (transfer(c_loc(A(1,2)),0_c_intptr_t) - transfer(c_loc(A(1,1)),0_c_intptr_t)) / (2*8)
+      lda = -1
+      if (pitch >= 0 .and. pitch <= huge(lda) .and. rows <= size(A, 1, kind=c_intptr_t)) lda = int(pitch, c_int)
+      if (rows > 1 .and. size(A, 1, kind=c_intptr_t) > 1 .and. size(A, 2, kind=c_intptr_t) > 0) then
+        if (transfer(c_loc(A(2,1)),0_c_intptr_t) - transfer(c_loc(A(1,1)),0_c_intptr_t) /= 2*8) lda = -1
+      end if
+      pb = c_null_ptr
+      if (size(B, kind=c_intptr_t) > 0) pb = c_loc(B(1,1))
+      pitch = min(size(B, 1, kind=c_intptr_t), int(huge(ldb), c_intptr_t))
+      if (cols > 1 .and. size(B, 1, kind=c_intptr_t) > 0 .and. size(B, 2, kind=c_intptr_t) > 1) &
+        pitch = (transfer(c_loc(B(1,2)),0_c_intptr_t) - transfer(c_loc(B(1,1)),0_c_intptr_t)) / (2*8)
+      ldb = -1
+      if (pitch >= 0 .and. pitch <= huge(ldb) .and. rows <= size(B, 1, kind=c_intptr_t)) ldb = int(pitch, c_int)
+      if (rows > 1 .and. size(B, 1, kind=c_intptr_t) > 1 .and. size(B, 2, kind=c_intptr_t) > 0) then
+        if (transfer(c_loc(B(2,1)),0_c_intptr_t) - transfer(c_loc(B(1,1)),0_c_intptr_t) /= 2*8) ldb = -1
+      end if
+      ret = rocblas_set_matrix_async_(rows,cols,2*8,pa,lda,pb,ldb,stream)
     end function
 
     function rocblas_set_matrix_async_c8_rank_0(rows,cols,A,lda,B,ldb,stream) result(ret)
@@ -167957,10 +168462,34 @@ module rocblas
       integer(c_int),value :: rows
       integer(c_int),value :: cols
       logical(c_bool),target,dimension(:,:) :: A
+      integer(c_int) :: lda
       logical(c_bool),target,dimension(:,:) :: B
+      integer(c_int) :: ldb
       type(c_ptr),value :: stream
+      type(c_ptr) :: pa, pb
+      integer(c_intptr_t) :: pitch
       !
-      ret = rocblas_get_matrix_async_(rows,cols,1,c_loc(A),size(A,1),c_loc(B),size(B,1),stream)
+      pa = c_null_ptr
+      if (size(A, kind=c_intptr_t) > 0) pa = c_loc(A(1,1))
+      pitch = min(size(A, 1, kind=c_intptr_t), int(huge(lda), c_intptr_t))
+      if (cols > 1 .and. size(A, 1, kind=c_intptr_t) > 0 .and. size(A, 2, kind=c_intptr_t) > 1) &
+        pitch = (transfer(c_loc(A(1,2)),0_c_intptr_t) - transfer(c_loc(A(1,1)),0_c_intptr_t)) / (1)
+      lda = -1
+      if (pitch >= 0 .and. pitch <= huge(lda) .and. rows <= size(A, 1, kind=c_intptr_t)) lda = int(pitch, c_int)
+      if (rows > 1 .and. size(A, 1, kind=c_intptr_t) > 1 .and. size(A, 2, kind=c_intptr_t) > 0) then
+        if (transfer(c_loc(A(2,1)),0_c_intptr_t) - transfer(c_loc(A(1,1)),0_c_intptr_t) /= 1) lda = -1
+      end if
+      pb = c_null_ptr
+      if (size(B, kind=c_intptr_t) > 0) pb = c_loc(B(1,1))
+      pitch = min(size(B, 1, kind=c_intptr_t), int(huge(ldb), c_intptr_t))
+      if (cols > 1 .and. size(B, 1, kind=c_intptr_t) > 0 .and. size(B, 2, kind=c_intptr_t) > 1) &
+        pitch = (transfer(c_loc(B(1,2)),0_c_intptr_t) - transfer(c_loc(B(1,1)),0_c_intptr_t)) / (1)
+      ldb = -1
+      if (pitch >= 0 .and. pitch <= huge(ldb) .and. rows <= size(B, 1, kind=c_intptr_t)) ldb = int(pitch, c_int)
+      if (rows > 1 .and. size(B, 1, kind=c_intptr_t) > 1 .and. size(B, 2, kind=c_intptr_t) > 0) then
+        if (transfer(c_loc(B(2,1)),0_c_intptr_t) - transfer(c_loc(B(1,1)),0_c_intptr_t) /= 1) ldb = -1
+      end if
+      ret = rocblas_get_matrix_async_(rows,cols,1,pa,lda,pb,ldb,stream)
     end function
 
     function rocblas_get_matrix_async_l_rank_0(rows,cols,A,lda,B,ldb,stream) result(ret)
@@ -167997,10 +168526,34 @@ module rocblas
       integer(c_int),value :: rows
       integer(c_int),value :: cols
       integer(c_int),target,dimension(:,:) :: A
+      integer(c_int) :: lda
       integer(c_int),target,dimension(:,:) :: B
+      integer(c_int) :: ldb
       type(c_ptr),value :: stream
+      type(c_ptr) :: pa, pb
+      integer(c_intptr_t) :: pitch
       !
-      ret = rocblas_get_matrix_async_(rows,cols,4,c_loc(A),size(A,1),c_loc(B),size(B,1),stream)
+      pa = c_null_ptr
+      if (size(A, kind=c_intptr_t) > 0) pa = c_loc(A(1,1))
+      pitch = min(size(A, 1, kind=c_intptr_t), int(huge(lda), c_intptr_t))
+      if (cols > 1 .and. size(A, 1, kind=c_intptr_t) > 0 .and. size(A, 2, kind=c_intptr_t) > 1) &
+        pitch = (transfer(c_loc(A(1,2)),0_c_intptr_t) - transfer(c_loc(A(1,1)),0_c_intptr_t)) / (4)
+      lda = -1
+      if (pitch >= 0 .and. pitch <= huge(lda) .and. rows <= size(A, 1, kind=c_intptr_t)) lda = int(pitch, c_int)
+      if (rows > 1 .and. size(A, 1, kind=c_intptr_t) > 1 .and. size(A, 2, kind=c_intptr_t) > 0) then
+        if (transfer(c_loc(A(2,1)),0_c_intptr_t) - transfer(c_loc(A(1,1)),0_c_intptr_t) /= 4) lda = -1
+      end if
+      pb = c_null_ptr
+      if (size(B, kind=c_intptr_t) > 0) pb = c_loc(B(1,1))
+      pitch = min(size(B, 1, kind=c_intptr_t), int(huge(ldb), c_intptr_t))
+      if (cols > 1 .and. size(B, 1, kind=c_intptr_t) > 0 .and. size(B, 2, kind=c_intptr_t) > 1) &
+        pitch = (transfer(c_loc(B(1,2)),0_c_intptr_t) - transfer(c_loc(B(1,1)),0_c_intptr_t)) / (4)
+      ldb = -1
+      if (pitch >= 0 .and. pitch <= huge(ldb) .and. rows <= size(B, 1, kind=c_intptr_t)) ldb = int(pitch, c_int)
+      if (rows > 1 .and. size(B, 1, kind=c_intptr_t) > 1 .and. size(B, 2, kind=c_intptr_t) > 0) then
+        if (transfer(c_loc(B(2,1)),0_c_intptr_t) - transfer(c_loc(B(1,1)),0_c_intptr_t) /= 4) ldb = -1
+      end if
+      ret = rocblas_get_matrix_async_(rows,cols,4,pa,lda,pb,ldb,stream)
     end function
 
     function rocblas_get_matrix_async_i4_rank_0(rows,cols,A,lda,B,ldb,stream) result(ret)
@@ -168037,10 +168590,34 @@ module rocblas
       integer(c_int),value :: rows
       integer(c_int),value :: cols
       integer(c_int64_t),target,dimension(:,:) :: A
+      integer(c_int) :: lda
       integer(c_int64_t),target,dimension(:,:) :: B
+      integer(c_int) :: ldb
       type(c_ptr),value :: stream
+      type(c_ptr) :: pa, pb
+      integer(c_intptr_t) :: pitch
       !
-      ret = rocblas_get_matrix_async_(rows,cols,8,c_loc(A),size(A,1),c_loc(B),size(B,1),stream)
+      pa = c_null_ptr
+      if (size(A, kind=c_intptr_t) > 0) pa = c_loc(A(1,1))
+      pitch = min(size(A, 1, kind=c_intptr_t), int(huge(lda), c_intptr_t))
+      if (cols > 1 .and. size(A, 1, kind=c_intptr_t) > 0 .and. size(A, 2, kind=c_intptr_t) > 1) &
+        pitch = (transfer(c_loc(A(1,2)),0_c_intptr_t) - transfer(c_loc(A(1,1)),0_c_intptr_t)) / (8)
+      lda = -1
+      if (pitch >= 0 .and. pitch <= huge(lda) .and. rows <= size(A, 1, kind=c_intptr_t)) lda = int(pitch, c_int)
+      if (rows > 1 .and. size(A, 1, kind=c_intptr_t) > 1 .and. size(A, 2, kind=c_intptr_t) > 0) then
+        if (transfer(c_loc(A(2,1)),0_c_intptr_t) - transfer(c_loc(A(1,1)),0_c_intptr_t) /= 8) lda = -1
+      end if
+      pb = c_null_ptr
+      if (size(B, kind=c_intptr_t) > 0) pb = c_loc(B(1,1))
+      pitch = min(size(B, 1, kind=c_intptr_t), int(huge(ldb), c_intptr_t))
+      if (cols > 1 .and. size(B, 1, kind=c_intptr_t) > 0 .and. size(B, 2, kind=c_intptr_t) > 1) &
+        pitch = (transfer(c_loc(B(1,2)),0_c_intptr_t) - transfer(c_loc(B(1,1)),0_c_intptr_t)) / (8)
+      ldb = -1
+      if (pitch >= 0 .and. pitch <= huge(ldb) .and. rows <= size(B, 1, kind=c_intptr_t)) ldb = int(pitch, c_int)
+      if (rows > 1 .and. size(B, 1, kind=c_intptr_t) > 1 .and. size(B, 2, kind=c_intptr_t) > 0) then
+        if (transfer(c_loc(B(2,1)),0_c_intptr_t) - transfer(c_loc(B(1,1)),0_c_intptr_t) /= 8) ldb = -1
+      end if
+      ret = rocblas_get_matrix_async_(rows,cols,8,pa,lda,pb,ldb,stream)
     end function
 
     function rocblas_get_matrix_async_i8_rank_0(rows,cols,A,lda,B,ldb,stream) result(ret)
@@ -168077,10 +168654,34 @@ module rocblas
       integer(c_int),value :: rows
       integer(c_int),value :: cols
       real(c_float),target,dimension(:,:) :: A
+      integer(c_int) :: lda
       real(c_float),target,dimension(:,:) :: B
+      integer(c_int) :: ldb
       type(c_ptr),value :: stream
+      type(c_ptr) :: pa, pb
+      integer(c_intptr_t) :: pitch
       !
-      ret = rocblas_get_matrix_async_(rows,cols,4,c_loc(A),size(A,1),c_loc(B),size(B,1),stream)
+      pa = c_null_ptr
+      if (size(A, kind=c_intptr_t) > 0) pa = c_loc(A(1,1))
+      pitch = min(size(A, 1, kind=c_intptr_t), int(huge(lda), c_intptr_t))
+      if (cols > 1 .and. size(A, 1, kind=c_intptr_t) > 0 .and. size(A, 2, kind=c_intptr_t) > 1) &
+        pitch = (transfer(c_loc(A(1,2)),0_c_intptr_t) - transfer(c_loc(A(1,1)),0_c_intptr_t)) / (4)
+      lda = -1
+      if (pitch >= 0 .and. pitch <= huge(lda) .and. rows <= size(A, 1, kind=c_intptr_t)) lda = int(pitch, c_int)
+      if (rows > 1 .and. size(A, 1, kind=c_intptr_t) > 1 .and. size(A, 2, kind=c_intptr_t) > 0) then
+        if (transfer(c_loc(A(2,1)),0_c_intptr_t) - transfer(c_loc(A(1,1)),0_c_intptr_t) /= 4) lda = -1
+      end if
+      pb = c_null_ptr
+      if (size(B, kind=c_intptr_t) > 0) pb = c_loc(B(1,1))
+      pitch = min(size(B, 1, kind=c_intptr_t), int(huge(ldb), c_intptr_t))
+      if (cols > 1 .and. size(B, 1, kind=c_intptr_t) > 0 .and. size(B, 2, kind=c_intptr_t) > 1) &
+        pitch = (transfer(c_loc(B(1,2)),0_c_intptr_t) - transfer(c_loc(B(1,1)),0_c_intptr_t)) / (4)
+      ldb = -1
+      if (pitch >= 0 .and. pitch <= huge(ldb) .and. rows <= size(B, 1, kind=c_intptr_t)) ldb = int(pitch, c_int)
+      if (rows > 1 .and. size(B, 1, kind=c_intptr_t) > 1 .and. size(B, 2, kind=c_intptr_t) > 0) then
+        if (transfer(c_loc(B(2,1)),0_c_intptr_t) - transfer(c_loc(B(1,1)),0_c_intptr_t) /= 4) ldb = -1
+      end if
+      ret = rocblas_get_matrix_async_(rows,cols,4,pa,lda,pb,ldb,stream)
     end function
 
     function rocblas_get_matrix_async_r4_rank_0(rows,cols,A,lda,B,ldb,stream) result(ret)
@@ -168117,10 +168718,34 @@ module rocblas
       integer(c_int),value :: rows
       integer(c_int),value :: cols
       real(c_double),target,dimension(:,:) :: A
+      integer(c_int) :: lda
       real(c_double),target,dimension(:,:) :: B
+      integer(c_int) :: ldb
       type(c_ptr),value :: stream
+      type(c_ptr) :: pa, pb
+      integer(c_intptr_t) :: pitch
       !
-      ret = rocblas_get_matrix_async_(rows,cols,8,c_loc(A),size(A,1),c_loc(B),size(B,1),stream)
+      pa = c_null_ptr
+      if (size(A, kind=c_intptr_t) > 0) pa = c_loc(A(1,1))
+      pitch = min(size(A, 1, kind=c_intptr_t), int(huge(lda), c_intptr_t))
+      if (cols > 1 .and. size(A, 1, kind=c_intptr_t) > 0 .and. size(A, 2, kind=c_intptr_t) > 1) &
+        pitch = (transfer(c_loc(A(1,2)),0_c_intptr_t) - transfer(c_loc(A(1,1)),0_c_intptr_t)) / (8)
+      lda = -1
+      if (pitch >= 0 .and. pitch <= huge(lda) .and. rows <= size(A, 1, kind=c_intptr_t)) lda = int(pitch, c_int)
+      if (rows > 1 .and. size(A, 1, kind=c_intptr_t) > 1 .and. size(A, 2, kind=c_intptr_t) > 0) then
+        if (transfer(c_loc(A(2,1)),0_c_intptr_t) - transfer(c_loc(A(1,1)),0_c_intptr_t) /= 8) lda = -1
+      end if
+      pb = c_null_ptr
+      if (size(B, kind=c_intptr_t) > 0) pb = c_loc(B(1,1))
+      pitch = min(size(B, 1, kind=c_intptr_t), int(huge(ldb), c_intptr_t))
+      if (cols > 1 .and. size(B, 1, kind=c_intptr_t) > 0 .and. size(B, 2, kind=c_intptr_t) > 1) &
+        pitch = (transfer(c_loc(B(1,2)),0_c_intptr_t) - transfer(c_loc(B(1,1)),0_c_intptr_t)) / (8)
+      ldb = -1
+      if (pitch >= 0 .and. pitch <= huge(ldb) .and. rows <= size(B, 1, kind=c_intptr_t)) ldb = int(pitch, c_int)
+      if (rows > 1 .and. size(B, 1, kind=c_intptr_t) > 1 .and. size(B, 2, kind=c_intptr_t) > 0) then
+        if (transfer(c_loc(B(2,1)),0_c_intptr_t) - transfer(c_loc(B(1,1)),0_c_intptr_t) /= 8) ldb = -1
+      end if
+      ret = rocblas_get_matrix_async_(rows,cols,8,pa,lda,pb,ldb,stream)
     end function
 
     function rocblas_get_matrix_async_r8_rank_0(rows,cols,A,lda,B,ldb,stream) result(ret)
@@ -168157,10 +168782,34 @@ module rocblas
       integer(c_int),value :: rows
       integer(c_int),value :: cols
       complex(c_float_complex),target,dimension(:,:) :: A
+      integer(c_int) :: lda
       complex(c_float_complex),target,dimension(:,:) :: B
+      integer(c_int) :: ldb
       type(c_ptr),value :: stream
+      type(c_ptr) :: pa, pb
+      integer(c_intptr_t) :: pitch
       !
-      ret = rocblas_get_matrix_async_(rows,cols,2*4,c_loc(A),size(A,1),c_loc(B),size(B,1),stream)
+      pa = c_null_ptr
+      if (size(A, kind=c_intptr_t) > 0) pa = c_loc(A(1,1))
+      pitch = min(size(A, 1, kind=c_intptr_t), int(huge(lda), c_intptr_t))
+      if (cols > 1 .and. size(A, 1, kind=c_intptr_t) > 0 .and. size(A, 2, kind=c_intptr_t) > 1) &
+        pitch = (transfer(c_loc(A(1,2)),0_c_intptr_t) - transfer(c_loc(A(1,1)),0_c_intptr_t)) / (2*4)
+      lda = -1
+      if (pitch >= 0 .and. pitch <= huge(lda) .and. rows <= size(A, 1, kind=c_intptr_t)) lda = int(pitch, c_int)
+      if (rows > 1 .and. size(A, 1, kind=c_intptr_t) > 1 .and. size(A, 2, kind=c_intptr_t) > 0) then
+        if (transfer(c_loc(A(2,1)),0_c_intptr_t) - transfer(c_loc(A(1,1)),0_c_intptr_t) /= 2*4) lda = -1
+      end if
+      pb = c_null_ptr
+      if (size(B, kind=c_intptr_t) > 0) pb = c_loc(B(1,1))
+      pitch = min(size(B, 1, kind=c_intptr_t), int(huge(ldb), c_intptr_t))
+      if (cols > 1 .and. size(B, 1, kind=c_intptr_t) > 0 .and. size(B, 2, kind=c_intptr_t) > 1) &
+        pitch = (transfer(c_loc(B(1,2)),0_c_intptr_t) - transfer(c_loc(B(1,1)),0_c_intptr_t)) / (2*4)
+      ldb = -1
+      if (pitch >= 0 .and. pitch <= huge(ldb) .and. rows <= size(B, 1, kind=c_intptr_t)) ldb = int(pitch, c_int)
+      if (rows > 1 .and. size(B, 1, kind=c_intptr_t) > 1 .and. size(B, 2, kind=c_intptr_t) > 0) then
+        if (transfer(c_loc(B(2,1)),0_c_intptr_t) - transfer(c_loc(B(1,1)),0_c_intptr_t) /= 2*4) ldb = -1
+      end if
+      ret = rocblas_get_matrix_async_(rows,cols,2*4,pa,lda,pb,ldb,stream)
     end function
 
     function rocblas_get_matrix_async_c4_rank_0(rows,cols,A,lda,B,ldb,stream) result(ret)
@@ -168197,10 +168846,34 @@ module rocblas
       integer(c_int),value :: rows
       integer(c_int),value :: cols
       complex(c_double_complex),target,dimension(:,:) :: A
+      integer(c_int) :: lda
       complex(c_double_complex),target,dimension(:,:) :: B
+      integer(c_int) :: ldb
       type(c_ptr),value :: stream
+      type(c_ptr) :: pa, pb
+      integer(c_intptr_t) :: pitch
       !
-      ret = rocblas_get_matrix_async_(rows,cols,2*8,c_loc(A),size(A,1),c_loc(B),size(B,1),stream)
+      pa = c_null_ptr
+      if (size(A, kind=c_intptr_t) > 0) pa = c_loc(A(1,1))
+      pitch = min(size(A, 1, kind=c_intptr_t), int(huge(lda), c_intptr_t))
+      if (cols > 1 .and. size(A, 1, kind=c_intptr_t) > 0 .and. size(A, 2, kind=c_intptr_t) > 1) &
+        pitch = (transfer(c_loc(A(1,2)),0_c_intptr_t) - transfer(c_loc(A(1,1)),0_c_intptr_t)) / (2*8)
+      lda = -1
+      if (pitch >= 0 .and. pitch <= huge(lda) .and. rows <= size(A, 1, kind=c_intptr_t)) lda = int(pitch, c_int)
+      if (rows > 1 .and. size(A, 1, kind=c_intptr_t) > 1 .and. size(A, 2, kind=c_intptr_t) > 0) then
+        if (transfer(c_loc(A(2,1)),0_c_intptr_t) - transfer(c_loc(A(1,1)),0_c_intptr_t) /= 2*8) lda = -1
+      end if
+      pb = c_null_ptr
+      if (size(B, kind=c_intptr_t) > 0) pb = c_loc(B(1,1))
+      pitch = min(size(B, 1, kind=c_intptr_t), int(huge(ldb), c_intptr_t))
+      if (cols > 1 .and. size(B, 1, kind=c_intptr_t) > 0 .and. size(B, 2, kind=c_intptr_t) > 1) &
+        pitch = (transfer(c_loc(B(1,2)),0_c_intptr_t) - transfer(c_loc(B(1,1)),0_c_intptr_t)) / (2*8)
+      ldb = -1
+      if (pitch >= 0 .and. pitch <= huge(ldb) .and. rows <= size(B, 1, kind=c_intptr_t)) ldb = int(pitch, c_int)
+      if (rows > 1 .and. size(B, 1, kind=c_intptr_t) > 1 .and. size(B, 2, kind=c_intptr_t) > 0) then
+        if (transfer(c_loc(B(2,1)),0_c_intptr_t) - transfer(c_loc(B(1,1)),0_c_intptr_t) /= 2*8) ldb = -1
+      end if
+      ret = rocblas_get_matrix_async_(rows,cols,2*8,pa,lda,pb,ldb,stream)
     end function
 
     function rocblas_get_matrix_async_c8_rank_0(rows,cols,A,lda,B,ldb,stream) result(ret)

@@ -31,3 +31,35 @@ op = "scalar-host"
 
 [ncclParamGet]
 len = "scalar-host"
+
+# Arrays of structs, with their count in another argument: nId unique ids, nDesc
+# signal descriptors. A caller passes the whole array.
+# ncclCommInitRankScalable has no parent communicator: a NULL config gives the
+# library defaults, NCCL_CONFIG_INITIALIZER, whatever its header comment says.
+[ncclCommInitRankScalable]
+commIds = "struct-array"
+config = "nullable"
+
+[ncclWaitSignal]
+signalDescs = "struct-array"
+
+# A NULL config gives the new communicator the configuration of comm: omit it.
+[ncclCommSplit]
+config = "nullable"
+
+[ncclCommShrink]
+config = "nullable"
+
+# Existing non-root ranks pass a NULL uniqueId.
+[ncclCommGrow]
+uniqueId = "nullable"
+config = "nullable"
+
+# A NULL config gives the defaults, NCCL_CONFIG_INITIALIZER or
+# NCCL_COLLCONFIG_INITIALIZER, as for ncclCommInitRankScalable: like every
+# argument RCCL accepts as NULL, it can be omitted.
+[ncclCommInitRankConfig]
+config = "nullable"
+
+["nccl{AllReduce,Broadcast,Reduce,AllGather,ReduceScatter,AlltoAll,Gather,Scatter}Config"]
+config = "nullable"
