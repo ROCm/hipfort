@@ -31,8 +31,10 @@
 ! rank plus one. An in-place ncclAllReduce sum, issued for every GPU between
 ! ncclGroupStart and ncclGroupEnd, leaves ndev*(ndev+1)/2 everywhere. An
 ! in-place ncclBcast from rank 0 then overwrites the poisoned buffers of the
-! other ranks. Needs two GPUs: with fewer it stops with 77, which CTest reports
-! as skipped.
+! other ranks. ncclCommShrink without config then excludes the last rank: the
+! other ranks call it together, and each gets a communicator of ndev - 1 ranks
+! that takes the configuration of its parent. Needs two GPUs: with fewer it
+! stops with 77, which CTest reports as skipped.
 !!!!!!!!!!!!!!
 !
 program rccl_allreduce_multi
@@ -49,8 +51,9 @@ program rccl_allreduce_multi
 
   real(c_float), target :: hx(N)
   integer(c_int), allocatable, target :: devlist(:)
-  type(c_ptr), allocatable :: comms(:), streams(:), dbuf(:)
-  integer(c_int) :: ndev, r
+  type(c_ptr), allocatable :: comms(:), streams(:), dbuf(:), shrunk(:)
+  integer(c_int), target :: exclude(1)
+  integer(c_int) :: ndev, r, nranks, rank
   real(c_float) :: expected
   integer :: i
 
@@ -125,6 +128,26 @@ program rccl_allreduce_multi
            call exit(1)
         end if
      end do
+  end do
+
+  ! Shrink without config, excluding the last rank. The excluded rank does not call.
+  allocate(shrunk(ndev - 1))
+  shrunk = c_null_ptr
+  exclude(1) = ndev - 1
+  call ncclCheck(ncclGroupStart())
+  do r = 1, ndev - 1
+     call ncclCheck(ncclCommShrink(comms(r), c_loc(exclude), 1, shrunk(r), shrinkFlags=NCCL_SHRINK_DEFAULT))
+  end do
+  call ncclCheck(ncclGroupEnd())
+  do r = 1, ndev - 1
+     call ncclCheck(ncclCommCount(shrunk(r), nranks))
+     call ncclCheck(ncclCommUserRank(shrunk(r), rank))
+     if (nranks /= ndev - 1 .or. rank /= r - 1) then
+        write(*,*) "FAILED! ncclCommShrink on GPU ", devlist(r), ": ", nranks, " ranks, rank ", rank, &
+                   " (expected ", ndev - 1, ", ", r - 1, ")"
+        call exit(1)
+     end if
+     call ncclCheck(ncclCommDestroy(shrunk(r)))
   end do
 
   do r = 1, ndev

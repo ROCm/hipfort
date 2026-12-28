@@ -257,7 +257,7 @@ module hipfort_rccl
   !>     @param[in] key - Key used to order ranks within the same new communicator
   !>     @param[out] newcomm - Pointer to new communicator
   !>     @param[in] config - Config file for new communicator. May be NULL to inherit from comm
-  interface ncclCommSplit
+  interface
     function ncclCommSplit_(comm,color,key,newcomm,config) bind(c, name="ncclCommSplit")
       import
       implicit none
@@ -266,8 +266,13 @@ module hipfort_rccl
       integer(c_int),value :: color
       integer(c_int),value :: key
       type(c_ptr) :: newcomm
-      type(ncclConfig_t) :: config
+      type(c_ptr),value :: config
     end function
+  end interface
+
+  interface ncclCommSplit
+
+    module procedure ncclCommSplit_opt
   end interface
 
   !>  @brief      Shrink existing communicator.
@@ -287,7 +292,7 @@ module hipfort_rccl
   !>     @param[in] config - Config file for new communicator. May be NULL to inherit from comm
   !>     @param[in] shrinkFlags - Flag to adapt to various states of the parent communicator (see
   !>     NCCL_SHRINK flags)
-  interface ncclCommShrink
+  interface
     function ncclCommShrink_(comm,excludeRanksList,excludeRanksCount,newcomm,config,shrinkFlags) &
         bind(c, name="ncclCommShrink")
       import
@@ -297,9 +302,14 @@ module hipfort_rccl
       type(c_ptr),value :: excludeRanksList
       integer(c_int),value :: excludeRanksCount
       type(c_ptr) :: newcomm
-      type(ncclConfig_t) :: config
+      type(c_ptr),value :: config
       integer(c_int),value :: shrinkFlags
     end function
+  end interface
+
+  interface ncclCommShrink
+
+    module procedure ncclCommShrink_opt
 
 #ifdef USE_ASSUMED_RANK
     module procedure ncclCommShrink_assumed_rank
@@ -351,18 +361,23 @@ module hipfort_rccl
   !>     @param[in] rank - Rank in the new communicator for joining ranks; -1 for existing ranks
   !>     @param[out] newcomm - Pointer to the new communicator
   !>     @param[in] config - Config for the new communicator. May be NULL to inherit from comm
-  interface ncclCommGrow
+  interface
     function ncclCommGrow_(comm,nRanks,uniqueId,rank,newcomm,config) bind(c, name="ncclCommGrow")
       import
       implicit none
       integer(c_int) :: ncclCommGrow_
       type(c_ptr),value :: comm
       integer(c_int),value :: nRanks
-      type(ncclUniqueId) :: uniqueId
+      type(c_ptr),value :: uniqueId
       integer(c_int),value :: rank
       type(c_ptr) :: newcomm
-      type(ncclConfig_t) :: config
+      type(c_ptr),value :: config
     end function
+  end interface
+
+  interface ncclCommGrow
+
+    module procedure ncclCommGrow_opt
   end interface
 
   !>  @brief Creates a new communicator (multi thread/process version), similar to
@@ -378,7 +393,7 @@ module hipfort_rccl
   !>      @param[in] nId - Number of unique IDs
   !>      @param[in] commIds - List of unique IDs
   !>      @param[in] config - Config file for new communicator. May be NULL to inherit from comm
-  interface ncclCommInitRankScalable
+  interface
     function ncclCommInitRankScalable_(newcomm,nranks,myrank,nId,commIds,config) &
         bind(c, name="ncclCommInitRankScalable")
       import
@@ -388,9 +403,14 @@ module hipfort_rccl
       integer(c_int),value :: nranks
       integer(c_int),value :: myrank
       integer(c_int),value :: nId
-      type(ncclUniqueId) :: commIds
-      type(ncclConfig_t) :: config
+      type(ncclUniqueId) :: commIds(*)
+      type(c_ptr),value :: config
     end function
+  end interface
+
+  interface ncclCommInitRankScalable
+
+    module procedure ncclCommInitRankScalable_opt
   end interface
 
   !>  @brief      Returns a string for each result code.
@@ -1248,7 +1268,7 @@ module hipfort_rccl
       implicit none
       integer(c_int) :: ncclWaitSignal_
       integer(c_int),value :: nDesc
-      type(ncclWaitSignalDesc_t) :: signalDescs
+      type(ncclWaitSignalDesc_t) :: signalDescs(*)
       type(c_ptr),value :: comm
       type(c_ptr),value :: stream
     end function
@@ -1472,6 +1492,74 @@ module hipfort_rccl
       ncclGetVersion_typed = ncclGetVersion_(c_loc(version))
     end function
 
+    function ncclCommSplit_opt(comm,color,key,newcomm,config)
+      implicit none
+      integer(kind(ncclSuccess)) :: ncclCommSplit_opt
+      type(c_ptr), value :: comm
+      integer(c_int) :: color
+      integer(c_int) :: key
+      type(c_ptr) :: newcomm
+      type(ncclConfig_t),optional,target :: config
+      type(c_ptr) :: config__p
+      !
+      config__p = c_null_ptr
+      if (present(config)) config__p = c_loc(config)
+      ncclCommSplit_opt = ncclCommSplit_(comm,color,key,newcomm,config__p)
+    end function
+
+    function ncclCommShrink_opt(comm,excludeRanksList,excludeRanksCount,newcomm,config,shrinkFlags)
+      implicit none
+      integer(kind(ncclSuccess)) :: ncclCommShrink_opt
+      type(c_ptr), value :: comm
+      type(c_ptr) :: excludeRanksList
+      integer(c_int) :: excludeRanksCount
+      type(c_ptr) :: newcomm
+      type(ncclConfig_t),optional,target :: config
+      integer(c_int) :: shrinkFlags
+      type(c_ptr) :: config__p
+      !
+      config__p = c_null_ptr
+      if (present(config)) config__p = c_loc(config)
+      ncclCommShrink_opt = ncclCommShrink_(comm,excludeRanksList,excludeRanksCount,newcomm, &
+        config__p,shrinkFlags)
+    end function
+
+    function ncclCommGrow_opt(comm,nRanks,uniqueId,rank,newcomm,config)
+      implicit none
+      integer(kind(ncclSuccess)) :: ncclCommGrow_opt
+      type(c_ptr), value :: comm
+      integer(c_int) :: nRanks
+      type(ncclUniqueId),optional,target :: uniqueId
+      integer(c_int) :: rank
+      type(c_ptr) :: newcomm
+      type(ncclConfig_t),optional,target :: config
+      type(c_ptr) :: uniqueId__p
+      type(c_ptr) :: config__p
+      !
+      uniqueId__p = c_null_ptr
+      if (present(uniqueId)) uniqueId__p = c_loc(uniqueId)
+      config__p = c_null_ptr
+      if (present(config)) config__p = c_loc(config)
+      ncclCommGrow_opt = ncclCommGrow_(comm,nRanks,uniqueId__p,rank,newcomm,config__p)
+    end function
+
+    function ncclCommInitRankScalable_opt(newcomm,nranks,myrank,nId,commIds,config)
+      implicit none
+      integer(kind(ncclSuccess)) :: ncclCommInitRankScalable_opt
+      type(c_ptr) :: newcomm
+      integer(c_int) :: nranks
+      integer(c_int) :: myrank
+      integer(c_int) :: nId
+      type(ncclUniqueId) :: commIds(*)
+      type(ncclConfig_t),optional,target :: config
+      type(c_ptr) :: config__p
+      !
+      config__p = c_null_ptr
+      if (present(config)) config__p = c_loc(config)
+      ncclCommInitRankScalable_opt = ncclCommInitRankScalable_(newcomm,nranks,myrank,nId,commIds, &
+        config__p)
+    end function
+
     function ncclCommGetAsyncError_typed(comm,asyncError)
       implicit none
       integer(kind(ncclSuccess)) :: ncclCommGetAsyncError_typed
@@ -1678,11 +1766,14 @@ module hipfort_rccl
       integer(c_int),target,dimension(..) :: excludeRanksList
       integer(c_int) :: excludeRanksCount
       type(c_ptr) :: newcomm
-      type(ncclConfig_t) :: config
+      type(ncclConfig_t),optional,target :: config
       integer(c_int) :: shrinkFlags
+      type(c_ptr) :: config__p
       !
+      config__p = c_null_ptr
+      if (present(config)) config__p = c_loc(config)
       ncclCommShrink_assumed_rank = ncclCommShrink_(comm,c_loc(excludeRanksList), &
-        excludeRanksCount,newcomm,config,shrinkFlags)
+        excludeRanksCount,newcomm,config__p,shrinkFlags)
     end function
 
 #else
@@ -1694,11 +1785,14 @@ module hipfort_rccl
       integer(c_int),target :: excludeRanksList
       integer(c_int) :: excludeRanksCount
       type(c_ptr) :: newcomm
-      type(ncclConfig_t) :: config
+      type(ncclConfig_t),optional,target :: config
       integer(c_int) :: shrinkFlags
+      type(c_ptr) :: config__p
       !
+      config__p = c_null_ptr
+      if (present(config)) config__p = c_loc(config)
       ncclCommShrink_rank_0 = ncclCommShrink_(comm,c_loc(excludeRanksList),excludeRanksCount, &
-        newcomm,config,shrinkFlags)
+        newcomm,config__p,shrinkFlags)
     end function
 
     function ncclCommShrink_rank_1(comm,excludeRanksList,excludeRanksCount,newcomm,config, &
@@ -1709,11 +1803,14 @@ module hipfort_rccl
       integer(c_int),target,dimension(:) :: excludeRanksList
       integer(c_int) :: excludeRanksCount
       type(c_ptr) :: newcomm
-      type(ncclConfig_t) :: config
+      type(ncclConfig_t),optional,target :: config
       integer(c_int) :: shrinkFlags
+      type(c_ptr) :: config__p
       !
+      config__p = c_null_ptr
+      if (present(config)) config__p = c_loc(config)
       ncclCommShrink_rank_1 = ncclCommShrink_(comm,c_loc(excludeRanksList),excludeRanksCount, &
-        newcomm,config,shrinkFlags)
+        newcomm,config__p,shrinkFlags)
     end function
 
 #endif
