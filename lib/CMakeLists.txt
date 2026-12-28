@@ -33,8 +33,8 @@ set(HIPFORT_SRC_HIP ${HIPFORT_SRC_HIP_F90} ${HIPFORT_SRC_HIP_F90_UPPER})
 #     AMD-only libraries with no CUDA equivalent -> amdgcn only. Compiling them for
 #     nvptx just adds unresolvable roc* symbols to the archive. Their *_enums
 #     modules are kept in both backends: they carry only `enum, bind(c)` constants
-#     (no external symbols) and hipfort_check uses the roc*_status enums for its
-#     error-check helpers regardless of backend.
+#     (no external symbols). The roc* error-check helpers of hipfort_check are
+#     AMD-only, under #ifndef USE_CUDA_NAMES.
 #   * hipfort_cuda_errors (the cudaError_t enum) is only used under USE_CUDA_NAMES
 #     -> nvptx only. On amdgcn every `use hipfort_cuda_errors` is #ifdef'd out.
 # Everything else is common to both backends.
@@ -83,11 +83,11 @@ option(HIPFORT_ASSUMED_RANK "Use the F2018 assumed-rank array interfaces" OFF)
 
 # Both backend archives are built by default, whatever stack the host has: the
 # archives are pure Fortran interface bindings, so each one can be produced
-# without its runtime being installed, and the ROCm package ships both. Turn off
-# the one you do not use. They are independent switches rather than a single
-# selector because "build nvptx" has never implied "skip amdgcn" -- NVPTX
-# defaults to ON, so reading it as a selector would drop amdgcn from every
-# default build.
+# without its runtime being installed, and a package built with CPack ships
+# both. Turn off the one you do not use. They are independent switches rather
+# than a single selector because "build nvptx" has never implied "skip
+# amdgcn" -- NVPTX defaults to ON, so reading it as a selector would drop
+# amdgcn from every default build.
 option(HIPFORT_BUILD_AMDGCN "Build the ROCm (amdgcn) backend archive" ON)
 option(HIPFORT_BUILD_NVPTX "Build the CUDA (nvptx) backend archive" ON)
 

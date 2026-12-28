@@ -269,7 +269,7 @@ option(BUILD_TESTING "Build tests" OFF)
 # Opt-in (default OFF): it needs a recent, complete ROCm or CUDA install (all math
 # libraries present) to be certain it passes, so it is not part of the default
 # test suite.
-option(HIPFORT_EXTENDED_TESTS "Link each backend static archive into a shared library and fail on undefined symbols (needs a recent, complete ROCm/CUDA install)" OFF)
+option(HIPFORT_EXTENDED_TESTS "Build the per-library symbol tests, and link each backend static archive into a shared library and fail on undefined symbols (needs a recent, complete ROCm/CUDA install)" OFF)
 set(HIPFORT_ROCM_LIB_DIR "" CACHE PATH "Directory of the ROCm runtime libraries for the amdgcn extended shared-link test (default: <ROCM_PATH>/lib)")
 set(HIPFORT_CUDA_LIB_DIR "" CACHE PATH "Directory of the CUDA runtime libraries for the nvptx extended shared-link test (default: from find_package(CUDAToolkit))")
 
