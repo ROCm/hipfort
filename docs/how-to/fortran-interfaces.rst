@@ -108,10 +108,11 @@ them through the generic name ``X``.
    * - ``X_full_rank``
      - Fortran 2008
      - A buffer followed by its leading dimension (``A``, ``lda``) as a 2-D
-       array, ``dimension(:,:)``. You still pass the leading dimension, except
-       to the rocBLAS and hipBLAS matrix transfer helpers, which use
-       ``size(A, 1)``. In a strided-batched routine the batch stays packed in
-       the last dimension.
+       array, ``dimension(:,:)``. You still pass the leading dimension. In a
+       strided-batched routine the batch stays packed in the last dimension.
+       The rocBLAS and hipBLAS transfer helpers differ: their matrix form takes
+       no leading dimension and uses the distance between the first two
+       columns, and their vector form is rank 1.
    * - ``X_strided_rank``
      - Fortran 2008
      - For a strided-batched routine, each operand with the batch as one more
@@ -145,7 +146,26 @@ Other kinds of arguments
   constants, such as ``rocblas_operation_none``. Their kind is that of a C
   ``int``.
 * Structures of the C API (``hipDeviceProp_t``, ...) are ``bind(c)`` derived
-  types in ``hipfort_types`` and the ``hipfort_<lib>_types`` modules.
+  types in ``hipfort_types`` and the ``hipfort_<lib>_types`` modules. On the
+  AMD backend, every component has a default value, the one ``= {}`` gives it
+  in C++: zero, ``c_null_ptr``, ``c_null_funptr`` or ``c_null_char``, and 1
+  for the components of ``dim3``. A declared variable has its reserved fields
+  at zero, and a structure constructor can omit components, as in
+  ``dim3(256)``. Such a variable cannot be in a ``common`` block or an
+  ``equivalence``. On the CUDA backend, the types that follow a CUDA layout
+  (``hipDeviceProp_t``, ``hipKernelNodeParams``, ...) have no default values. The RCCL configuration types (``ncclConfig_t``,
+  ``ncclCollConfig_t``, ``ncclSimInfo_t``, ``ncclEncryptionConfig_t``) default
+  to their ``NCCL_*_INITIALIZER``, so a declared ``ncclConfig_t`` can be passed
+  to ``ncclCommInitRankConfig`` as is. Set ``NCCL_CONFIG_UNDEF_INT`` to give a
+  field back to the library default.
+* A HIP or RCCL argument that is an array, with its count in another argument
+  (the dependencies of a graph node, the kernel arguments of a launch, the unique
+  ids of ``ncclCommInitRankScalable``, ...), is an array in the generic
+  interface. Pass the whole array, not its first element. Where the library
+  accepts ``NULL``, it is ``optional``: omit it, for example to only query a
+  count with ``hipGraphGetNodes(graph, numNodes=n)``, to add a node without
+  dependencies, or to give ``ncclCommSplit`` the configuration of its parent.
+  Do not pass ``c_null_ptr`` in its place.
 * A ``const char*`` input is a ``type(c_ptr)`` in ``X_``.
   Where the library takes a name or a message (ROCTx), ``X_typed`` takes a
   ``character(kind=c_char, len=*)``. End the string with ``c_null_char``, as C
@@ -166,8 +186,9 @@ Other kinds of arguments
 Most routines return their library's status. ROCTx and hipFFTW follow their C
 APIs. The ``hipfort_check`` module has a helper for each library that returns a
 status (``hipCheck``, ``rocblasCheck``, ``hipsolverCheck``, ``ncclCheck`` for
-RCCL, ...). It prints the status by name and stops the program when a call
-fails.
+RCCL, ...). It prints the status and stops the program when a call fails. On
+the AMD backend it prints the status by name, on the CUDA backend its code.
+``ncclCheck`` and the ``roc*Check`` helpers exist only on the AMD backend.
 
 Passing arrays to the array overloads
 -------------------------------------
@@ -183,7 +204,8 @@ arguments describe. Pass a whole array, a contiguous section such as
 
 A leading dimension cannot describe a section with a stride in its first
 dimension, such as ``a(::2, :)``. Such a section is not rejected, but the library
-reads the wrong elements. Passing a section relies on the compiler giving the
+reads the wrong elements. The rocBLAS and hipBLAS matrix transfer helpers are
+the exception, see below. Passing a section relies on the compiler giving the
 address of its first element, which ``amdflang`` and ``gfortran`` do.
 
 No overload, Fortran 2008 or Fortran 2018, declares its arrays ``contiguous``.
@@ -287,8 +309,13 @@ The vector and matrix transfer helpers of rocBLAS and hipBLAS
 (``rocblas_set_vector``, ``hipblasGetMatrix``, their asynchronous forms, ...)
 have the same element types. A vector is a scalar or a rank-1 array. A matrix
 is a scalar or a rank-1 array, each with an explicit leading dimension, or a
-rank-2 array, whose leading dimension is then ``size(A, 1)``. The element size
-that the C routine takes comes from the array type.
+rank-2 array, whose leading dimension is then the distance between its first
+two columns. A submatrix such as ``h(1:4, 1:3)`` of ``h(10, 10)`` therefore
+has leading dimension 10, and a Get writes only into the section. A section
+whose rows are not next to each other, such as ``h(1:8:2, :)``, has no leading
+dimension: with more than one row, the helper returns an invalid-size error
+instead of copying the wrong elements. The element size that the C routine
+takes comes from the array type.
 
 Like the array interfaces of the math libraries, these ``hipMalloc`` and
 ``hipMemcpy`` overloads only exist when the Fortran 2008 interfaces are enabled.

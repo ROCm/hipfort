@@ -53,9 +53,8 @@ Inside ``use_device_addr``, ``c_loc(x)`` is the device address, passed as a
 
 The offload is done in a subroutine whose dummy arguments ``x(n)`` and ``y(n)``
 are explicit-shape, to work around an ``amdflang`` limitation. An allocatable or
-assumed-shape array carries a descriptor. With the ``amdflang`` versions tested
-(ROCm 10.1 and 10.2), ``use_device_addr`` on such an array maps the descriptor
-too. The host then reads the descriptor from device memory, which crashes on a
+assumed-shape array carries a descriptor. With ``amdflang``,
+``use_device_addr`` on such an array maps the descriptor too. The host then reads the descriptor from device memory, which crashes on a
 discrete GPU. Explicit-shape dummies have no descriptor and avoid the problem.
 The third call shows another way, which works on the allocatables themselves.
 It sets ``type(c_ptr)`` variables to ``c_loc(x)`` and ``c_loc(y)`` before the
