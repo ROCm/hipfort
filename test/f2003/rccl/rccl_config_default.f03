@@ -32,7 +32,8 @@
 ! NCCL_CONFIG_UNDEF_INT or a null pointer for the other fields. A communicator
 ! of one rank is then created with ncclCommInitRankConfig and the default
 ! ncclConfig_t, and an ncclAllReduceConfig with the default ncclCollConfig_t
-! copies the send buffer. Needs one GPU.
+! copies the send buffer. Both are then done again without config, which passes
+! NULL for the same defaults. Needs one GPU.
 !!!!!!!!!!!!!!
 !
 program rccl_config_default
@@ -91,6 +92,20 @@ program rccl_config_default
   if (any(hy /= hx)) call fail("ncclAllReduceConfig on one rank did not copy the send buffer")
 
   call ncclCheck(ncclCommDestroy(comm))
+
+  ! Without config, which passes NULL for the same defaults.
+  call ncclCheck(ncclGetUniqueId(id))
+  comm = c_null_ptr
+  call ncclCheck(ncclCommInitRankConfig(comm, 1, id, 0))
+  if (.not. c_associated(comm)) call fail("ncclCommInitRankConfig without config returned a NULL communicator")
+  hy = 0
+  call hipCheck(hipMemcpy(drecv, c_loc(hy), Nbytes, hipMemcpyHostToDevice))
+  call ncclCheck(ncclAllReduceConfig(dsend, drecv, cnt, ncclFloat32, ncclSum, comm, stream))
+  call hipCheck(hipStreamSynchronize(stream))
+  call hipCheck(hipMemcpy(c_loc(hy), drecv, Nbytes, hipMemcpyDeviceToHost))
+  if (any(hy /= hx)) call fail("ncclAllReduceConfig without config did not copy the send buffer")
+  call ncclCheck(ncclCommDestroy(comm))
+
   call hipCheck(hipFree(dsend))
   call hipCheck(hipFree(drecv))
   call hipCheck(hipStreamDestroy(stream))

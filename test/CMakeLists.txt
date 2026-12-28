@@ -2581,11 +2581,14 @@ if(BUILD_TESTING)
     hipfort_add_test(rccl rccl_window_single f2003)
     hipfort_add_test(rccl rccl_param f2003)
     hipfort_add_test(rccl rccl_config_default f2003)
+    # Exits 77 (skipped) when RCCL has no RMA support.
+    hipfort_add_test(rccl rccl_signal_single f2003)
     # Needs two GPUs, else exits 77 (skipped).
     hipfort_add_test(rccl rccl_allreduce_multi f2003)
     hipfort_add_test(rccl rccl_allreduce_multi f2008)
     foreach(_t f2003_rccl_rccl_allreduce_multi f2003_rccl_rccl_allreduce_multi_xnack
-               f2008_rccl_rccl_allreduce_multi f2008_rccl_rccl_allreduce_multi_xnack)
+               f2008_rccl_rccl_allreduce_multi f2008_rccl_rccl_allreduce_multi_xnack
+               f2003_rccl_rccl_signal_single f2003_rccl_rccl_signal_single_xnack)
       if(TEST hipfort_test_${_t})
         set_tests_properties(hipfort_test_${_t} PROPERTIES SKIP_RETURN_CODE 77)
       endif()

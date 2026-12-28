@@ -92,7 +92,7 @@ module hipfort_rccl
   !>     @param[in] commId - UniqueId required for initialization
   !>     @param[in] rank - Current rank to create communicator for. [0 to nranks-1]
   !>     @param[in] config - Pointer to communicator configuration
-  interface ncclCommInitRankConfig
+  interface
     function ncclCommInitRankConfig_(comm,nranks,commId,rank,config) &
         bind(c, name="ncclCommInitRankConfig")
       import
@@ -102,8 +102,13 @@ module hipfort_rccl
       integer(c_int),value :: nranks
       type(ncclUniqueId),value :: commId
       integer(c_int),value :: rank
-      type(ncclConfig_t) :: config
+      type(c_ptr),value :: config
     end function
+  end interface
+
+  interface ncclCommInitRankConfig
+
+    module procedure ncclCommInitRankConfig_opt
   end interface
 
   !>  @brief      Creates a new communicator (multi thread/process version).
@@ -257,7 +262,7 @@ module hipfort_rccl
   !>     @param[in] key - Key used to order ranks within the same new communicator
   !>     @param[out] newcomm - Pointer to new communicator
   !>     @param[in] config - Config file for new communicator. May be NULL to inherit from comm
-  interface ncclCommSplit
+  interface
     function ncclCommSplit_(comm,color,key,newcomm,config) bind(c, name="ncclCommSplit")
       import
       implicit none
@@ -266,8 +271,13 @@ module hipfort_rccl
       integer(c_int),value :: color
       integer(c_int),value :: key
       type(c_ptr) :: newcomm
-      type(ncclConfig_t) :: config
+      type(c_ptr),value :: config
     end function
+  end interface
+
+  interface ncclCommSplit
+
+    module procedure ncclCommSplit_opt
   end interface
 
   !>  @brief      Shrink existing communicator.
@@ -287,7 +297,7 @@ module hipfort_rccl
   !>     @param[in] config - Config file for new communicator. May be NULL to inherit from comm
   !>     @param[in] shrinkFlags - Flag to adapt to various states of the parent communicator (see
   !>     NCCL_SHRINK flags)
-  interface ncclCommShrink
+  interface
     function ncclCommShrink_(comm,excludeRanksList,excludeRanksCount,newcomm,config,shrinkFlags) &
         bind(c, name="ncclCommShrink")
       import
@@ -297,9 +307,14 @@ module hipfort_rccl
       type(c_ptr),value :: excludeRanksList
       integer(c_int),value :: excludeRanksCount
       type(c_ptr) :: newcomm
-      type(ncclConfig_t) :: config
+      type(c_ptr),value :: config
       integer(c_int),value :: shrinkFlags
     end function
+  end interface
+
+  interface ncclCommShrink
+
+    module procedure ncclCommShrink_opt
 
 #ifdef USE_ASSUMED_RANK
     module procedure ncclCommShrink_assumed_rank
@@ -351,18 +366,23 @@ module hipfort_rccl
   !>     @param[in] rank - Rank in the new communicator for joining ranks; -1 for existing ranks
   !>     @param[out] newcomm - Pointer to the new communicator
   !>     @param[in] config - Config for the new communicator. May be NULL to inherit from comm
-  interface ncclCommGrow
+  interface
     function ncclCommGrow_(comm,nRanks,uniqueId,rank,newcomm,config) bind(c, name="ncclCommGrow")
       import
       implicit none
       integer(c_int) :: ncclCommGrow_
       type(c_ptr),value :: comm
       integer(c_int),value :: nRanks
-      type(ncclUniqueId) :: uniqueId
+      type(c_ptr),value :: uniqueId
       integer(c_int),value :: rank
       type(c_ptr) :: newcomm
-      type(ncclConfig_t) :: config
+      type(c_ptr),value :: config
     end function
+  end interface
+
+  interface ncclCommGrow
+
+    module procedure ncclCommGrow_opt
   end interface
 
   !>  @brief Creates a new communicator (multi thread/process version), similar to
@@ -378,7 +398,7 @@ module hipfort_rccl
   !>      @param[in] nId - Number of unique IDs
   !>      @param[in] commIds - List of unique IDs
   !>      @param[in] config - Config file for new communicator. May be NULL to inherit from comm
-  interface ncclCommInitRankScalable
+  interface
     function ncclCommInitRankScalable_(newcomm,nranks,myrank,nId,commIds,config) &
         bind(c, name="ncclCommInitRankScalable")
       import
@@ -388,9 +408,14 @@ module hipfort_rccl
       integer(c_int),value :: nranks
       integer(c_int),value :: myrank
       integer(c_int),value :: nId
-      type(ncclUniqueId) :: commIds
-      type(ncclConfig_t) :: config
+      type(ncclUniqueId) :: commIds(*)
+      type(c_ptr),value :: config
     end function
+  end interface
+
+  interface ncclCommInitRankScalable
+
+    module procedure ncclCommInitRankScalable_opt
   end interface
 
   !>  @brief      Returns a string for each result code.
@@ -1009,7 +1034,7 @@ module hipfort_rccl
     end function
   end interface
 
-  interface ncclAllReduceConfig
+  interface
     function ncclAllReduceConfig_(sendbuff,recvbuff,count,datatype,op,comm,stream,config) &
         bind(c, name="ncclAllReduceConfig")
       import
@@ -1022,11 +1047,16 @@ module hipfort_rccl
       integer(c_int),value :: op
       type(c_ptr),value :: comm
       type(c_ptr),value :: stream
-      type(ncclCollConfig_t) :: config
+      type(c_ptr),value :: config
     end function
   end interface
 
-  interface ncclBroadcastConfig
+  interface ncclAllReduceConfig
+
+    module procedure ncclAllReduceConfig_opt
+  end interface
+
+  interface
     function ncclBroadcastConfig_(sendbuff,recvbuff,count,datatype,root,comm,stream,config) &
         bind(c, name="ncclBroadcastConfig")
       import
@@ -1039,11 +1069,16 @@ module hipfort_rccl
       integer(c_int),value :: root
       type(c_ptr),value :: comm
       type(c_ptr),value :: stream
-      type(ncclCollConfig_t) :: config
+      type(c_ptr),value :: config
     end function
   end interface
 
-  interface ncclReduceConfig
+  interface ncclBroadcastConfig
+
+    module procedure ncclBroadcastConfig_opt
+  end interface
+
+  interface
     function ncclReduceConfig_(sendbuff,recvbuff,count,datatype,op,root,comm,stream,config) &
         bind(c, name="ncclReduceConfig")
       import
@@ -1057,11 +1092,16 @@ module hipfort_rccl
       integer(c_int),value :: root
       type(c_ptr),value :: comm
       type(c_ptr),value :: stream
-      type(ncclCollConfig_t) :: config
+      type(c_ptr),value :: config
     end function
   end interface
 
-  interface ncclAllGatherConfig
+  interface ncclReduceConfig
+
+    module procedure ncclReduceConfig_opt
+  end interface
+
+  interface
     function ncclAllGatherConfig_(sendbuff,recvbuff,sendcount,datatype,comm,stream,config) &
         bind(c, name="ncclAllGatherConfig")
       import
@@ -1073,11 +1113,16 @@ module hipfort_rccl
       integer(c_int),value :: datatype
       type(c_ptr),value :: comm
       type(c_ptr),value :: stream
-      type(ncclCollConfig_t) :: config
+      type(c_ptr),value :: config
     end function
   end interface
 
-  interface ncclReduceScatterConfig
+  interface ncclAllGatherConfig
+
+    module procedure ncclAllGatherConfig_opt
+  end interface
+
+  interface
     function ncclReduceScatterConfig_(sendbuff,recvbuff,recvcount,datatype,op,comm,stream,config) &
         bind(c, name="ncclReduceScatterConfig")
       import
@@ -1090,11 +1135,16 @@ module hipfort_rccl
       integer(c_int),value :: op
       type(c_ptr),value :: comm
       type(c_ptr),value :: stream
-      type(ncclCollConfig_t) :: config
+      type(c_ptr),value :: config
     end function
   end interface
 
-  interface ncclAlltoAllConfig
+  interface ncclReduceScatterConfig
+
+    module procedure ncclReduceScatterConfig_opt
+  end interface
+
+  interface
     function ncclAlltoAllConfig_(sendbuff,recvbuff,count,datatype,comm,stream,config) &
         bind(c, name="ncclAlltoAllConfig")
       import
@@ -1106,11 +1156,16 @@ module hipfort_rccl
       integer(c_int),value :: datatype
       type(c_ptr),value :: comm
       type(c_ptr),value :: stream
-      type(ncclCollConfig_t) :: config
+      type(c_ptr),value :: config
     end function
   end interface
 
-  interface ncclGatherConfig
+  interface ncclAlltoAllConfig
+
+    module procedure ncclAlltoAllConfig_opt
+  end interface
+
+  interface
     function ncclGatherConfig_(sendbuff,recvbuff,count,datatype,root,comm,stream,config) &
         bind(c, name="ncclGatherConfig")
       import
@@ -1123,11 +1178,16 @@ module hipfort_rccl
       integer(c_int),value :: root
       type(c_ptr),value :: comm
       type(c_ptr),value :: stream
-      type(ncclCollConfig_t) :: config
+      type(c_ptr),value :: config
     end function
   end interface
 
-  interface ncclScatterConfig
+  interface ncclGatherConfig
+
+    module procedure ncclGatherConfig_opt
+  end interface
+
+  interface
     function ncclScatterConfig_(sendbuff,recvbuff,count,datatype,root,comm,stream,config) &
         bind(c, name="ncclScatterConfig")
       import
@@ -1140,8 +1200,13 @@ module hipfort_rccl
       integer(c_int),value :: root
       type(c_ptr),value :: comm
       type(c_ptr),value :: stream
-      type(ncclCollConfig_t) :: config
+      type(c_ptr),value :: config
     end function
+  end interface
+
+  interface ncclScatterConfig
+
+    module procedure ncclScatterConfig_opt
   end interface
 
   !>  @brief      Send
@@ -1248,7 +1313,7 @@ module hipfort_rccl
       implicit none
       integer(c_int) :: ncclWaitSignal_
       integer(c_int),value :: nDesc
-      type(ncclWaitSignalDesc_t) :: signalDescs
+      type(ncclWaitSignalDesc_t) :: signalDescs(*)
       type(c_ptr),value :: comm
       type(c_ptr),value :: stream
     end function
@@ -1472,6 +1537,89 @@ module hipfort_rccl
       ncclGetVersion_typed = ncclGetVersion_(c_loc(version))
     end function
 
+    function ncclCommInitRankConfig_opt(comm,nranks,commId,rank,config)
+      implicit none
+      integer(kind(ncclSuccess)) :: ncclCommInitRankConfig_opt
+      type(c_ptr) :: comm
+      integer(c_int) :: nranks
+      type(ncclUniqueId) :: commId
+      integer(c_int) :: rank
+      type(ncclConfig_t),optional,target :: config
+      type(c_ptr) :: config__p
+      !
+      config__p = c_null_ptr
+      if (present(config)) config__p = c_loc(config)
+      ncclCommInitRankConfig_opt = ncclCommInitRankConfig_(comm,nranks,commId,rank,config__p)
+    end function
+
+    function ncclCommSplit_opt(comm,color,key,newcomm,config)
+      implicit none
+      integer(kind(ncclSuccess)) :: ncclCommSplit_opt
+      type(c_ptr), value :: comm
+      integer(c_int) :: color
+      integer(c_int) :: key
+      type(c_ptr) :: newcomm
+      type(ncclConfig_t),optional,target :: config
+      type(c_ptr) :: config__p
+      !
+      config__p = c_null_ptr
+      if (present(config)) config__p = c_loc(config)
+      ncclCommSplit_opt = ncclCommSplit_(comm,color,key,newcomm,config__p)
+    end function
+
+    function ncclCommShrink_opt(comm,excludeRanksList,excludeRanksCount,newcomm,config,shrinkFlags)
+      implicit none
+      integer(kind(ncclSuccess)) :: ncclCommShrink_opt
+      type(c_ptr), value :: comm
+      type(c_ptr) :: excludeRanksList
+      integer(c_int) :: excludeRanksCount
+      type(c_ptr) :: newcomm
+      type(ncclConfig_t),optional,target :: config
+      integer(c_int) :: shrinkFlags
+      type(c_ptr) :: config__p
+      !
+      config__p = c_null_ptr
+      if (present(config)) config__p = c_loc(config)
+      ncclCommShrink_opt = ncclCommShrink_(comm,excludeRanksList,excludeRanksCount,newcomm, &
+        config__p,shrinkFlags)
+    end function
+
+    function ncclCommGrow_opt(comm,nRanks,uniqueId,rank,newcomm,config)
+      implicit none
+      integer(kind(ncclSuccess)) :: ncclCommGrow_opt
+      type(c_ptr), value :: comm
+      integer(c_int) :: nRanks
+      type(ncclUniqueId),optional,target :: uniqueId
+      integer(c_int) :: rank
+      type(c_ptr) :: newcomm
+      type(ncclConfig_t),optional,target :: config
+      type(c_ptr) :: uniqueId__p
+      type(c_ptr) :: config__p
+      !
+      uniqueId__p = c_null_ptr
+      if (present(uniqueId)) uniqueId__p = c_loc(uniqueId)
+      config__p = c_null_ptr
+      if (present(config)) config__p = c_loc(config)
+      ncclCommGrow_opt = ncclCommGrow_(comm,nRanks,uniqueId__p,rank,newcomm,config__p)
+    end function
+
+    function ncclCommInitRankScalable_opt(newcomm,nranks,myrank,nId,commIds,config)
+      implicit none
+      integer(kind(ncclSuccess)) :: ncclCommInitRankScalable_opt
+      type(c_ptr) :: newcomm
+      integer(c_int) :: nranks
+      integer(c_int) :: myrank
+      integer(c_int) :: nId
+      type(ncclUniqueId) :: commIds(*)
+      type(ncclConfig_t),optional,target :: config
+      type(c_ptr) :: config__p
+      !
+      config__p = c_null_ptr
+      if (present(config)) config__p = c_loc(config)
+      ncclCommInitRankScalable_opt = ncclCommInitRankScalable_(newcomm,nranks,myrank,nId,commIds, &
+        config__p)
+    end function
+
     function ncclCommGetAsyncError_typed(comm,asyncError)
       implicit none
       integer(kind(ncclSuccess)) :: ncclCommGetAsyncError_typed
@@ -1529,6 +1677,157 @@ module hipfort_rccl
       !
       ncclRedOpCreatePreMulSum_typed = ncclRedOpCreatePreMulSum_(c_loc(op),scalar,datatype, &
         residence,comm)
+    end function
+
+    function ncclAllReduceConfig_opt(sendbuff,recvbuff,count,datatype,op,comm,stream,config)
+      implicit none
+      integer(kind(ncclSuccess)) :: ncclAllReduceConfig_opt
+      type(c_ptr), value :: sendbuff
+      type(c_ptr), value :: recvbuff
+      integer(c_size_t) :: count
+      integer(kind(ncclInt8)) :: datatype
+      integer(kind(ncclSum)) :: op
+      type(c_ptr), value :: comm
+      type(c_ptr), value :: stream
+      type(ncclCollConfig_t),optional,target :: config
+      type(c_ptr) :: config__p
+      !
+      config__p = c_null_ptr
+      if (present(config)) config__p = c_loc(config)
+      ncclAllReduceConfig_opt = ncclAllReduceConfig_(sendbuff,recvbuff,count,datatype,op,comm, &
+        stream,config__p)
+    end function
+
+    function ncclBroadcastConfig_opt(sendbuff,recvbuff,count,datatype,root,comm,stream,config)
+      implicit none
+      integer(kind(ncclSuccess)) :: ncclBroadcastConfig_opt
+      type(c_ptr), value :: sendbuff
+      type(c_ptr), value :: recvbuff
+      integer(c_size_t) :: count
+      integer(kind(ncclInt8)) :: datatype
+      integer(c_int) :: root
+      type(c_ptr), value :: comm
+      type(c_ptr), value :: stream
+      type(ncclCollConfig_t),optional,target :: config
+      type(c_ptr) :: config__p
+      !
+      config__p = c_null_ptr
+      if (present(config)) config__p = c_loc(config)
+      ncclBroadcastConfig_opt = ncclBroadcastConfig_(sendbuff,recvbuff,count,datatype,root,comm, &
+        stream,config__p)
+    end function
+
+    function ncclReduceConfig_opt(sendbuff,recvbuff,count,datatype,op,root,comm,stream,config)
+      implicit none
+      integer(kind(ncclSuccess)) :: ncclReduceConfig_opt
+      type(c_ptr), value :: sendbuff
+      type(c_ptr), value :: recvbuff
+      integer(c_size_t) :: count
+      integer(kind(ncclInt8)) :: datatype
+      integer(kind(ncclSum)) :: op
+      integer(c_int) :: root
+      type(c_ptr), value :: comm
+      type(c_ptr), value :: stream
+      type(ncclCollConfig_t),optional,target :: config
+      type(c_ptr) :: config__p
+      !
+      config__p = c_null_ptr
+      if (present(config)) config__p = c_loc(config)
+      ncclReduceConfig_opt = ncclReduceConfig_(sendbuff,recvbuff,count,datatype,op,root,comm, &
+        stream,config__p)
+    end function
+
+    function ncclAllGatherConfig_opt(sendbuff,recvbuff,sendcount,datatype,comm,stream,config)
+      implicit none
+      integer(kind(ncclSuccess)) :: ncclAllGatherConfig_opt
+      type(c_ptr), value :: sendbuff
+      type(c_ptr), value :: recvbuff
+      integer(c_size_t) :: sendcount
+      integer(kind(ncclInt8)) :: datatype
+      type(c_ptr), value :: comm
+      type(c_ptr), value :: stream
+      type(ncclCollConfig_t),optional,target :: config
+      type(c_ptr) :: config__p
+      !
+      config__p = c_null_ptr
+      if (present(config)) config__p = c_loc(config)
+      ncclAllGatherConfig_opt = ncclAllGatherConfig_(sendbuff,recvbuff,sendcount,datatype,comm, &
+        stream,config__p)
+    end function
+
+    function ncclReduceScatterConfig_opt(sendbuff,recvbuff,recvcount,datatype,op,comm,stream,config)
+      implicit none
+      integer(kind(ncclSuccess)) :: ncclReduceScatterConfig_opt
+      type(c_ptr), value :: sendbuff
+      type(c_ptr), value :: recvbuff
+      integer(c_size_t) :: recvcount
+      integer(kind(ncclInt8)) :: datatype
+      integer(kind(ncclSum)) :: op
+      type(c_ptr), value :: comm
+      type(c_ptr), value :: stream
+      type(ncclCollConfig_t),optional,target :: config
+      type(c_ptr) :: config__p
+      !
+      config__p = c_null_ptr
+      if (present(config)) config__p = c_loc(config)
+      ncclReduceScatterConfig_opt = ncclReduceScatterConfig_(sendbuff,recvbuff,recvcount,datatype, &
+        op,comm,stream,config__p)
+    end function
+
+    function ncclAlltoAllConfig_opt(sendbuff,recvbuff,count,datatype,comm,stream,config)
+      implicit none
+      integer(kind(ncclSuccess)) :: ncclAlltoAllConfig_opt
+      type(c_ptr), value :: sendbuff
+      type(c_ptr), value :: recvbuff
+      integer(c_size_t) :: count
+      integer(kind(ncclInt8)) :: datatype
+      type(c_ptr), value :: comm
+      type(c_ptr), value :: stream
+      type(ncclCollConfig_t),optional,target :: config
+      type(c_ptr) :: config__p
+      !
+      config__p = c_null_ptr
+      if (present(config)) config__p = c_loc(config)
+      ncclAlltoAllConfig_opt = ncclAlltoAllConfig_(sendbuff,recvbuff,count,datatype,comm,stream, &
+        config__p)
+    end function
+
+    function ncclGatherConfig_opt(sendbuff,recvbuff,count,datatype,root,comm,stream,config)
+      implicit none
+      integer(kind(ncclSuccess)) :: ncclGatherConfig_opt
+      type(c_ptr), value :: sendbuff
+      type(c_ptr), value :: recvbuff
+      integer(c_size_t) :: count
+      integer(kind(ncclInt8)) :: datatype
+      integer(c_int) :: root
+      type(c_ptr), value :: comm
+      type(c_ptr), value :: stream
+      type(ncclCollConfig_t),optional,target :: config
+      type(c_ptr) :: config__p
+      !
+      config__p = c_null_ptr
+      if (present(config)) config__p = c_loc(config)
+      ncclGatherConfig_opt = ncclGatherConfig_(sendbuff,recvbuff,count,datatype,root,comm,stream, &
+        config__p)
+    end function
+
+    function ncclScatterConfig_opt(sendbuff,recvbuff,count,datatype,root,comm,stream,config)
+      implicit none
+      integer(kind(ncclSuccess)) :: ncclScatterConfig_opt
+      type(c_ptr), value :: sendbuff
+      type(c_ptr), value :: recvbuff
+      integer(c_size_t) :: count
+      integer(kind(ncclInt8)) :: datatype
+      integer(c_int) :: root
+      type(c_ptr), value :: comm
+      type(c_ptr), value :: stream
+      type(ncclCollConfig_t),optional,target :: config
+      type(c_ptr) :: config__p
+      !
+      config__p = c_null_ptr
+      if (present(config)) config__p = c_loc(config)
+      ncclScatterConfig_opt = ncclScatterConfig_(sendbuff,recvbuff,count,datatype,root,comm, &
+        stream,config__p)
     end function
 
     function ncclParamGetI8_typed(h,out)
@@ -1678,11 +1977,14 @@ module hipfort_rccl
       integer(c_int),target,dimension(..) :: excludeRanksList
       integer(c_int) :: excludeRanksCount
       type(c_ptr) :: newcomm
-      type(ncclConfig_t) :: config
+      type(ncclConfig_t),optional,target :: config
       integer(c_int) :: shrinkFlags
+      type(c_ptr) :: config__p
       !
+      config__p = c_null_ptr
+      if (present(config)) config__p = c_loc(config)
       ncclCommShrink_assumed_rank = ncclCommShrink_(comm,c_loc(excludeRanksList), &
-        excludeRanksCount,newcomm,config,shrinkFlags)
+        excludeRanksCount,newcomm,config__p,shrinkFlags)
     end function
 
 #else
@@ -1694,11 +1996,14 @@ module hipfort_rccl
       integer(c_int),target :: excludeRanksList
       integer(c_int) :: excludeRanksCount
       type(c_ptr) :: newcomm
-      type(ncclConfig_t) :: config
+      type(ncclConfig_t),optional,target :: config
       integer(c_int) :: shrinkFlags
+      type(c_ptr) :: config__p
       !
+      config__p = c_null_ptr
+      if (present(config)) config__p = c_loc(config)
       ncclCommShrink_rank_0 = ncclCommShrink_(comm,c_loc(excludeRanksList),excludeRanksCount, &
-        newcomm,config,shrinkFlags)
+        newcomm,config__p,shrinkFlags)
     end function
 
     function ncclCommShrink_rank_1(comm,excludeRanksList,excludeRanksCount,newcomm,config, &
@@ -1709,11 +2014,14 @@ module hipfort_rccl
       integer(c_int),target,dimension(:) :: excludeRanksList
       integer(c_int) :: excludeRanksCount
       type(c_ptr) :: newcomm
-      type(ncclConfig_t) :: config
+      type(ncclConfig_t),optional,target :: config
       integer(c_int) :: shrinkFlags
+      type(c_ptr) :: config__p
       !
+      config__p = c_null_ptr
+      if (present(config)) config__p = c_loc(config)
       ncclCommShrink_rank_1 = ncclCommShrink_(comm,c_loc(excludeRanksList),excludeRanksCount, &
-        newcomm,config,shrinkFlags)
+        newcomm,config__p,shrinkFlags)
     end function
 
 #endif

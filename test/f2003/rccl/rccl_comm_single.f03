@@ -27,7 +27,7 @@
 ! see: https://rocm.docs.amd.com/projects/rccl/en/latest/
 !
 ! Creates a communicator of one rank on GPU 0 with ncclGetUniqueId and
-! ncclCommInitRankScalable (one unique id, a ncclConfig_t set as
+! ncclCommInitRankScalable (an array of one unique id, a ncclConfig_t set as
 ! NCCL_CONFIG_INITIALIZER does), then:
 ! - ncclCommMemStats reads 0 for ncclStatGpuMemSuspended, 1 after
 !   ncclCommSuspend(NCCL_SUSPEND_MEM) and 0 again after ncclCommResume, and
@@ -38,6 +38,11 @@
 ! - ncclCommSplit (color 0) gives a communicator of one rank, which is revoked
 !   with ncclCommRevoke and destroyed; a second split is closed with
 !   ncclCommAbort;
+! - a split without config, which passes NULL so that the new communicator
+!   takes the configuration of comm, gives a communicator of one rank that
+!   reduces;
+! - ncclCommInitRankScalable without config, which passes NULL for the library
+!   defaults, gives a communicator that reduces;
 ! - ncclCommGetUniqueId makes the id a later ncclCommGrow would use.
 ! Needs one GPU.
 !!!!!!!!!!!!!!
@@ -60,7 +65,7 @@ program rccl_comm_single
   real(c_float), target :: hx(N), hy(N)
   integer(c_int64_t) :: suspended, total, persist, suspendable
   integer(c_int) :: nranks, rank
-  type(ncclUniqueId) :: id, grow_id
+  type(ncclUniqueId) :: id, grow_id, ids(1)
   type(ncclConfig_t) :: config
   type(c_ptr) :: comm = c_null_ptr, sub = c_null_ptr, stream = c_null_ptr
   type(c_ptr) :: dsend = c_null_ptr, drecv = c_null_ptr, reg_handle = c_null_ptr
@@ -71,7 +76,7 @@ program rccl_comm_single
   call hipCheck(hipSetDevice(0))
   call ncclCheck(ncclGetUniqueId(id))
   call init_config(config)
-  call ncclCheck(ncclCommInitRankScalable(comm, 1, 0, 1, id, config))
+  call ncclCheck(ncclCommInitRankScalable(comm, 1, 0, 1, [id], config))
   call check_comm(comm, "ncclCommInitRankScalable")
 
   do i = 1, N
@@ -119,9 +124,25 @@ program rccl_comm_single
   call check_comm(sub, "second ncclCommSplit")
   call ncclCheck(ncclCommAbort(sub))
 
+  ! Without config, the split takes the configuration of comm.
+  sub = c_null_ptr
+  call ncclCheck(ncclCommSplit(comm, 0, 0, sub))
+  call check_comm(sub, "ncclCommSplit without config")
+  call allreduce_check(sub, "ncclAllReduce on the split communicator without config")
+  call ncclCheck(ncclCommDestroy(sub))
+
   call ncclCheck(ncclCommGetUniqueId(comm, grow_id))
 
   call ncclCheck(ncclCommDestroy(comm))
+
+  ! Without config, ncclCommInitRankScalable uses the library defaults.
+  call ncclCheck(ncclGetUniqueId(ids(1)))
+  comm = c_null_ptr
+  call ncclCheck(ncclCommInitRankScalable(comm, 1, 0, 1, ids))
+  call check_comm(comm, "ncclCommInitRankScalable without config")
+  call allreduce_check(comm, "ncclAllReduce on a communicator without config")
+  call ncclCheck(ncclCommDestroy(comm))
+
   call hipCheck(hipStreamDestroy(stream))
   call hipCheck(hipFree(dsend))
   call hipCheck(hipFree(drecv))
