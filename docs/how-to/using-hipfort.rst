@@ -164,8 +164,8 @@ path, the hipFORT library and the ROCm library it wraps.
 .. code-block:: cmake
 
    cmake_minimum_required(VERSION 3.18)
-   # C is required by the CMake package of HIP, which finds Threads.
-   project(my_app LANGUAGES Fortran C)
+   # find_package(hipfort) enables C, which the CMake package of HIP needs.
+   project(my_app LANGUAGES Fortran)
 
    find_package(hipfort REQUIRED COMPONENTS hip rocblas hipblas)
 

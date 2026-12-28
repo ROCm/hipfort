@@ -48,8 +48,8 @@ hipfort exports one CMake target per library, such as `hipfort::hip`, `hipfort::
 and `hipfort::hipblas`:
 
 ```cmake
-# C is required by the CMake package of HIP, which finds Threads.
-project(my_app LANGUAGES Fortran C)
+# find_package(hipfort) enables C, which the CMake package of HIP needs.
+project(my_app LANGUAGES Fortran)
 
 find_package(hipfort REQUIRED COMPONENTS hip hipblas)
 add_executable(my_app main.f08)

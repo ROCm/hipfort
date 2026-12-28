@@ -148,8 +148,8 @@ hipFORT and the ROCm libraries it calls. hipFORT exports CMake targets such as
 
 .. code-block:: cmake
 
-   # C is required by the CMake package of HIP, which finds Threads.
-   project(my_app LANGUAGES Fortran C)
+   # find_package(hipfort) enables C, which the CMake package of HIP needs.
+   project(my_app LANGUAGES Fortran)
 
    find_package(hipfort REQUIRED COMPONENTS hip hipblas)
    add_executable(my_app main.f08)
@@ -202,8 +202,8 @@ The tests run with CTest. Configure the build with ``-DBUILD_TESTING=ON``, build
 hipFORT, and run ``ctest`` (see :ref:`build-test-hipfort-from-source`).
 
 The tests need the ROCm math libraries. CMake finds the ROCm root from
-``ROCM_PATH`` or from ``hipcc`` on your ``PATH``. Set ``-DROCM_PATH=`` to
-override it.
+``ROCM_PATH``, from ``hipcc`` on your ``PATH``, or else uses ``/opt/rocm``.
+Set ``-DROCM_PATH=`` to override it.
 
 .. code-block:: shell
 
