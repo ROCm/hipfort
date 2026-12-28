@@ -74,6 +74,16 @@
 * `hipMalloc`, `hipMallocManaged` and `hipHostMalloc` return
   `hipErrorInvalidValue` for a negative length. Two negative lengths allocated
   memory and gave a pointer with negative extents.
+* `hipMalloc`, `hipMallocManaged` and `hipHostMalloc` return
+  `hipErrorInvalidValue` when the byte count does not fit a `c_size_t`, instead
+  of allocating a few bytes for a pointer with huge extents. A zero length gives
+  an empty allocation, whatever the other lengths.
+* `hipMemcpy`, `hipMemcpyAsync`, `hipMemcpy2D`, `hipMemcpy2DAsync` and
+  `hipHostRegister` return `hipErrorInvalidValue` for a negative size or a byte
+  count past a `c_size_t`. HIP got them as a wrong unsigned `size_t`.
+* When the copy of `hipMalloc`, `hipMallocManaged` or `hipHostMalloc` with
+  `source=` or `dsource=` fails, the allocation is freed and the pointer left
+  unassociated. It used to stay associated to memory nobody freed.
 * `find_package(hipfort COMPONENTS ...)` works in a project that enables only
   Fortran. It enables C, which HIP's CMake package needs, and reports when no C
   compiler is found.
