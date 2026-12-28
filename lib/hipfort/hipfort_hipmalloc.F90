@@ -777,7 +777,25 @@ module hipfort_hipmalloc
   end interface hipHostFree
 
 #if defined(USE_ASSUMED_SHAPE) || defined(USE_ASSUMED_RANK)
+  private :: alloc_byte_count
+#endif
+#if defined(USE_ASSUMED_SHAPE) || defined(USE_ASSUMED_RANK)
 contains
+
+  pure function alloc_byte_count(nbytes, length) result(res)
+    implicit none
+    integer(c_size_t), intent(in) :: nbytes, length
+    integer(c_size_t) :: res
+    if (nbytes == 0 .or. length == 0) then
+      res = 0
+    else if (nbytes < 0) then
+      res = -1
+    else if (length > huge(res) / nbytes) then
+      res = -1
+    else
+      res = nbytes * length
+    end if
+  end function alloc_byte_count
 
   function hipMalloc_i4_1(ptr, length1) result(res)
     implicit none
@@ -792,7 +810,12 @@ contains
       return
     end if
     nbytes = 4_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMalloc_(cptr, nbytes)
     if (res /= 0) then
@@ -815,7 +838,12 @@ contains
       return
     end if
     nbytes = 4_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMalloc_(cptr, nbytes)
     if (res /= 0) then
@@ -838,8 +866,13 @@ contains
       return
     end if
     nbytes = 4_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMalloc_(cptr, nbytes)
     if (res /= 0) then
@@ -862,8 +895,13 @@ contains
       return
     end if
     nbytes = 4_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMalloc_(cptr, nbytes)
     if (res /= 0) then
@@ -886,9 +924,14 @@ contains
       return
     end if
     nbytes = 4_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMalloc_(cptr, nbytes)
     if (res /= 0) then
@@ -911,9 +954,14 @@ contains
       return
     end if
     nbytes = 4_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMalloc_(cptr, nbytes)
     if (res /= 0) then
@@ -936,10 +984,15 @@ contains
       return
     end if
     nbytes = 4_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMalloc_(cptr, nbytes)
     if (res /= 0) then
@@ -962,10 +1015,15 @@ contains
       return
     end if
     nbytes = 4_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMalloc_(cptr, nbytes)
     if (res /= 0) then
@@ -988,11 +1046,16 @@ contains
       return
     end if
     nbytes = 4_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length5, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMalloc_(cptr, nbytes)
     if (res /= 0) then
@@ -1015,11 +1078,16 @@ contains
       return
     end if
     nbytes = 4_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length5, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMalloc_(cptr, nbytes)
     if (res /= 0) then
@@ -1042,12 +1110,17 @@ contains
       return
     end if
     nbytes = 4_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
-    nbytes = nbytes * int(length6, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length5, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length6, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMalloc_(cptr, nbytes)
     if (res /= 0) then
@@ -1070,12 +1143,17 @@ contains
       return
     end if
     nbytes = 4_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
-    nbytes = nbytes * int(length6, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length5, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length6, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMalloc_(cptr, nbytes)
     if (res /= 0) then
@@ -1098,13 +1176,18 @@ contains
       return
     end if
     nbytes = 4_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
-    nbytes = nbytes * int(length6, c_size_t)
-    nbytes = nbytes * int(length7, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length5, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length6, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length7, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMalloc_(cptr, nbytes)
     if (res /= 0) then
@@ -1127,13 +1210,18 @@ contains
       return
     end if
     nbytes = 4_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
-    nbytes = nbytes * int(length6, c_size_t)
-    nbytes = nbytes * int(length7, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length5, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length6, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length7, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMalloc_(cptr, nbytes)
     if (res /= 0) then
@@ -1156,7 +1244,12 @@ contains
       return
     end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMalloc_(cptr, nbytes)
     if (res /= 0) then
@@ -1179,7 +1272,12 @@ contains
       return
     end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMalloc_(cptr, nbytes)
     if (res /= 0) then
@@ -1202,8 +1300,13 @@ contains
       return
     end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMalloc_(cptr, nbytes)
     if (res /= 0) then
@@ -1226,8 +1329,13 @@ contains
       return
     end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMalloc_(cptr, nbytes)
     if (res /= 0) then
@@ -1250,9 +1358,14 @@ contains
       return
     end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMalloc_(cptr, nbytes)
     if (res /= 0) then
@@ -1275,9 +1388,14 @@ contains
       return
     end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMalloc_(cptr, nbytes)
     if (res /= 0) then
@@ -1300,10 +1418,15 @@ contains
       return
     end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMalloc_(cptr, nbytes)
     if (res /= 0) then
@@ -1326,10 +1449,15 @@ contains
       return
     end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMalloc_(cptr, nbytes)
     if (res /= 0) then
@@ -1352,11 +1480,16 @@ contains
       return
     end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length5, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMalloc_(cptr, nbytes)
     if (res /= 0) then
@@ -1379,11 +1512,16 @@ contains
       return
     end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length5, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMalloc_(cptr, nbytes)
     if (res /= 0) then
@@ -1406,12 +1544,17 @@ contains
       return
     end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
-    nbytes = nbytes * int(length6, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length5, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length6, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMalloc_(cptr, nbytes)
     if (res /= 0) then
@@ -1434,12 +1577,17 @@ contains
       return
     end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
-    nbytes = nbytes * int(length6, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length5, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length6, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMalloc_(cptr, nbytes)
     if (res /= 0) then
@@ -1462,13 +1610,18 @@ contains
       return
     end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
-    nbytes = nbytes * int(length6, c_size_t)
-    nbytes = nbytes * int(length7, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length5, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length6, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length7, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMalloc_(cptr, nbytes)
     if (res /= 0) then
@@ -1491,13 +1644,18 @@ contains
       return
     end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
-    nbytes = nbytes * int(length6, c_size_t)
-    nbytes = nbytes * int(length7, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length5, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length6, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length7, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMalloc_(cptr, nbytes)
     if (res /= 0) then
@@ -1520,7 +1678,12 @@ contains
       return
     end if
     nbytes = 4_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMalloc_(cptr, nbytes)
     if (res /= 0) then
@@ -1543,7 +1706,12 @@ contains
       return
     end if
     nbytes = 4_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMalloc_(cptr, nbytes)
     if (res /= 0) then
@@ -1566,8 +1734,13 @@ contains
       return
     end if
     nbytes = 4_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMalloc_(cptr, nbytes)
     if (res /= 0) then
@@ -1590,8 +1763,13 @@ contains
       return
     end if
     nbytes = 4_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMalloc_(cptr, nbytes)
     if (res /= 0) then
@@ -1614,9 +1792,14 @@ contains
       return
     end if
     nbytes = 4_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMalloc_(cptr, nbytes)
     if (res /= 0) then
@@ -1639,9 +1822,14 @@ contains
       return
     end if
     nbytes = 4_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMalloc_(cptr, nbytes)
     if (res /= 0) then
@@ -1664,10 +1852,15 @@ contains
       return
     end if
     nbytes = 4_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMalloc_(cptr, nbytes)
     if (res /= 0) then
@@ -1690,10 +1883,15 @@ contains
       return
     end if
     nbytes = 4_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMalloc_(cptr, nbytes)
     if (res /= 0) then
@@ -1716,11 +1914,16 @@ contains
       return
     end if
     nbytes = 4_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length5, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMalloc_(cptr, nbytes)
     if (res /= 0) then
@@ -1743,11 +1946,16 @@ contains
       return
     end if
     nbytes = 4_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length5, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMalloc_(cptr, nbytes)
     if (res /= 0) then
@@ -1770,12 +1978,17 @@ contains
       return
     end if
     nbytes = 4_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
-    nbytes = nbytes * int(length6, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length5, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length6, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMalloc_(cptr, nbytes)
     if (res /= 0) then
@@ -1798,12 +2011,17 @@ contains
       return
     end if
     nbytes = 4_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
-    nbytes = nbytes * int(length6, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length5, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length6, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMalloc_(cptr, nbytes)
     if (res /= 0) then
@@ -1826,13 +2044,18 @@ contains
       return
     end if
     nbytes = 4_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
-    nbytes = nbytes * int(length6, c_size_t)
-    nbytes = nbytes * int(length7, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length5, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length6, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length7, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMalloc_(cptr, nbytes)
     if (res /= 0) then
@@ -1855,13 +2078,18 @@ contains
       return
     end if
     nbytes = 4_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
-    nbytes = nbytes * int(length6, c_size_t)
-    nbytes = nbytes * int(length7, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length5, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length6, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length7, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMalloc_(cptr, nbytes)
     if (res /= 0) then
@@ -1884,7 +2112,12 @@ contains
       return
     end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMalloc_(cptr, nbytes)
     if (res /= 0) then
@@ -1907,7 +2140,12 @@ contains
       return
     end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMalloc_(cptr, nbytes)
     if (res /= 0) then
@@ -1930,8 +2168,13 @@ contains
       return
     end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMalloc_(cptr, nbytes)
     if (res /= 0) then
@@ -1954,8 +2197,13 @@ contains
       return
     end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMalloc_(cptr, nbytes)
     if (res /= 0) then
@@ -1978,9 +2226,14 @@ contains
       return
     end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMalloc_(cptr, nbytes)
     if (res /= 0) then
@@ -2003,9 +2256,14 @@ contains
       return
     end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMalloc_(cptr, nbytes)
     if (res /= 0) then
@@ -2028,10 +2286,15 @@ contains
       return
     end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMalloc_(cptr, nbytes)
     if (res /= 0) then
@@ -2054,10 +2317,15 @@ contains
       return
     end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMalloc_(cptr, nbytes)
     if (res /= 0) then
@@ -2080,11 +2348,16 @@ contains
       return
     end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length5, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMalloc_(cptr, nbytes)
     if (res /= 0) then
@@ -2107,11 +2380,16 @@ contains
       return
     end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length5, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMalloc_(cptr, nbytes)
     if (res /= 0) then
@@ -2134,12 +2412,17 @@ contains
       return
     end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
-    nbytes = nbytes * int(length6, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length5, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length6, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMalloc_(cptr, nbytes)
     if (res /= 0) then
@@ -2162,12 +2445,17 @@ contains
       return
     end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
-    nbytes = nbytes * int(length6, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length5, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length6, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMalloc_(cptr, nbytes)
     if (res /= 0) then
@@ -2190,13 +2478,18 @@ contains
       return
     end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
-    nbytes = nbytes * int(length6, c_size_t)
-    nbytes = nbytes * int(length7, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length5, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length6, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length7, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMalloc_(cptr, nbytes)
     if (res /= 0) then
@@ -2219,13 +2512,18 @@ contains
       return
     end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
-    nbytes = nbytes * int(length6, c_size_t)
-    nbytes = nbytes * int(length7, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length5, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length6, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length7, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMalloc_(cptr, nbytes)
     if (res /= 0) then
@@ -2248,7 +2546,12 @@ contains
       return
     end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMalloc_(cptr, nbytes)
     if (res /= 0) then
@@ -2271,7 +2574,12 @@ contains
       return
     end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMalloc_(cptr, nbytes)
     if (res /= 0) then
@@ -2294,8 +2602,13 @@ contains
       return
     end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMalloc_(cptr, nbytes)
     if (res /= 0) then
@@ -2318,8 +2631,13 @@ contains
       return
     end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMalloc_(cptr, nbytes)
     if (res /= 0) then
@@ -2342,9 +2660,14 @@ contains
       return
     end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMalloc_(cptr, nbytes)
     if (res /= 0) then
@@ -2367,9 +2690,14 @@ contains
       return
     end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMalloc_(cptr, nbytes)
     if (res /= 0) then
@@ -2392,10 +2720,15 @@ contains
       return
     end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMalloc_(cptr, nbytes)
     if (res /= 0) then
@@ -2418,10 +2751,15 @@ contains
       return
     end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMalloc_(cptr, nbytes)
     if (res /= 0) then
@@ -2444,11 +2782,16 @@ contains
       return
     end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length5, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMalloc_(cptr, nbytes)
     if (res /= 0) then
@@ -2471,11 +2814,16 @@ contains
       return
     end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length5, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMalloc_(cptr, nbytes)
     if (res /= 0) then
@@ -2498,12 +2846,17 @@ contains
       return
     end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
-    nbytes = nbytes * int(length6, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length5, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length6, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMalloc_(cptr, nbytes)
     if (res /= 0) then
@@ -2526,12 +2879,17 @@ contains
       return
     end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
-    nbytes = nbytes * int(length6, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length5, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length6, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMalloc_(cptr, nbytes)
     if (res /= 0) then
@@ -2554,13 +2912,18 @@ contains
       return
     end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
-    nbytes = nbytes * int(length6, c_size_t)
-    nbytes = nbytes * int(length7, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length5, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length6, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length7, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMalloc_(cptr, nbytes)
     if (res /= 0) then
@@ -2583,13 +2946,18 @@ contains
       return
     end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
-    nbytes = nbytes * int(length6, c_size_t)
-    nbytes = nbytes * int(length7, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length5, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length6, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length7, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMalloc_(cptr, nbytes)
     if (res /= 0) then
@@ -2612,7 +2980,12 @@ contains
       return
     end if
     nbytes = 16_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMalloc_(cptr, nbytes)
     if (res /= 0) then
@@ -2635,7 +3008,12 @@ contains
       return
     end if
     nbytes = 16_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMalloc_(cptr, nbytes)
     if (res /= 0) then
@@ -2658,8 +3036,13 @@ contains
       return
     end if
     nbytes = 16_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMalloc_(cptr, nbytes)
     if (res /= 0) then
@@ -2682,8 +3065,13 @@ contains
       return
     end if
     nbytes = 16_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMalloc_(cptr, nbytes)
     if (res /= 0) then
@@ -2706,9 +3094,14 @@ contains
       return
     end if
     nbytes = 16_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMalloc_(cptr, nbytes)
     if (res /= 0) then
@@ -2731,9 +3124,14 @@ contains
       return
     end if
     nbytes = 16_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMalloc_(cptr, nbytes)
     if (res /= 0) then
@@ -2756,10 +3154,15 @@ contains
       return
     end if
     nbytes = 16_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMalloc_(cptr, nbytes)
     if (res /= 0) then
@@ -2782,10 +3185,15 @@ contains
       return
     end if
     nbytes = 16_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMalloc_(cptr, nbytes)
     if (res /= 0) then
@@ -2808,11 +3216,16 @@ contains
       return
     end if
     nbytes = 16_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length5, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMalloc_(cptr, nbytes)
     if (res /= 0) then
@@ -2835,11 +3248,16 @@ contains
       return
     end if
     nbytes = 16_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length5, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMalloc_(cptr, nbytes)
     if (res /= 0) then
@@ -2862,12 +3280,17 @@ contains
       return
     end if
     nbytes = 16_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
-    nbytes = nbytes * int(length6, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length5, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length6, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMalloc_(cptr, nbytes)
     if (res /= 0) then
@@ -2890,12 +3313,17 @@ contains
       return
     end if
     nbytes = 16_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
-    nbytes = nbytes * int(length6, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length5, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length6, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMalloc_(cptr, nbytes)
     if (res /= 0) then
@@ -2918,13 +3346,18 @@ contains
       return
     end if
     nbytes = 16_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
-    nbytes = nbytes * int(length6, c_size_t)
-    nbytes = nbytes * int(length7, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length5, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length6, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length7, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMalloc_(cptr, nbytes)
     if (res /= 0) then
@@ -2947,13 +3380,18 @@ contains
       return
     end if
     nbytes = 16_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
-    nbytes = nbytes * int(length6, c_size_t)
-    nbytes = nbytes * int(length7, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length5, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length6, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length7, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMalloc_(cptr, nbytes)
     if (res /= 0) then
@@ -2976,7 +3414,12 @@ contains
       return
     end if
     nbytes = 1_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMalloc_(cptr, nbytes)
     if (res /= 0) then
@@ -2999,7 +3442,12 @@ contains
       return
     end if
     nbytes = 1_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMalloc_(cptr, nbytes)
     if (res /= 0) then
@@ -3022,8 +3470,13 @@ contains
       return
     end if
     nbytes = 1_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMalloc_(cptr, nbytes)
     if (res /= 0) then
@@ -3046,8 +3499,13 @@ contains
       return
     end if
     nbytes = 1_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMalloc_(cptr, nbytes)
     if (res /= 0) then
@@ -3070,9 +3528,14 @@ contains
       return
     end if
     nbytes = 1_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMalloc_(cptr, nbytes)
     if (res /= 0) then
@@ -3095,9 +3558,14 @@ contains
       return
     end if
     nbytes = 1_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMalloc_(cptr, nbytes)
     if (res /= 0) then
@@ -3120,10 +3588,15 @@ contains
       return
     end if
     nbytes = 1_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMalloc_(cptr, nbytes)
     if (res /= 0) then
@@ -3146,10 +3619,15 @@ contains
       return
     end if
     nbytes = 1_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMalloc_(cptr, nbytes)
     if (res /= 0) then
@@ -3172,11 +3650,16 @@ contains
       return
     end if
     nbytes = 1_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length5, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMalloc_(cptr, nbytes)
     if (res /= 0) then
@@ -3199,11 +3682,16 @@ contains
       return
     end if
     nbytes = 1_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length5, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMalloc_(cptr, nbytes)
     if (res /= 0) then
@@ -3226,12 +3714,17 @@ contains
       return
     end if
     nbytes = 1_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
-    nbytes = nbytes * int(length6, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length5, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length6, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMalloc_(cptr, nbytes)
     if (res /= 0) then
@@ -3254,12 +3747,17 @@ contains
       return
     end if
     nbytes = 1_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
-    nbytes = nbytes * int(length6, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length5, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length6, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMalloc_(cptr, nbytes)
     if (res /= 0) then
@@ -3282,13 +3780,18 @@ contains
       return
     end if
     nbytes = 1_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
-    nbytes = nbytes * int(length6, c_size_t)
-    nbytes = nbytes * int(length7, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length5, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length6, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length7, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMalloc_(cptr, nbytes)
     if (res /= 0) then
@@ -3311,13 +3814,18 @@ contains
       return
     end if
     nbytes = 1_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
-    nbytes = nbytes * int(length6, c_size_t)
-    nbytes = nbytes * int(length7, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length5, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length6, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length7, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMalloc_(cptr, nbytes)
     if (res /= 0) then
@@ -3333,7 +3841,7 @@ contains
     implicit none
     integer(c_int), pointer, intent(inout) :: ptr
     integer(c_int), target, intent(in), optional :: dsource, source
-    integer(c_int) :: res
+    integer(c_int) :: res, freed
     integer :: nOptArgs
     type(c_ptr) :: cptr
     cptr = c_null_ptr
@@ -3348,6 +3856,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), 4_c_size_t, hipMemcpyDeviceToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, ptr)
     else if (present(source)) then
       res = hipMalloc_(cptr, 4_c_size_t)
@@ -3356,6 +3869,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), 4_c_size_t, hipMemcpyHostToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, ptr)
     else
       res = hipMalloc_(cptr, 4_c_size_t)
@@ -3375,8 +3893,9 @@ contains
     integer(c_int), intent(in), optional :: dims(1), lbounds(1)
     integer(c_int64_t), intent(in), optional :: dims8(1), lbounds8(1)
     integer(c_int), target, dimension(:), intent(in), optional :: dsource, source, mold
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     integer(c_int), pointer, dimension(:) :: tmp
     cptr = c_null_ptr
@@ -3396,6 +3915,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*4_c_size_t, hipMemcpyDeviceToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*4_c_size_t)
@@ -3404,6 +3928,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*4_c_size_t, hipMemcpyHostToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*4_c_size_t)
@@ -3418,7 +3947,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMalloc_(cptr, product(dims8)*4_c_size_t)
+      nbytes = 4_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMalloc_(cptr, nbytes)
       if (res /= 0) then
         ptr => null()
         return
@@ -3430,7 +3968,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMalloc_(cptr, product(int(dims, c_size_t))*4_c_size_t)
+      nbytes = 4_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMalloc_(cptr, nbytes)
       if (res /= 0) then
         ptr => null()
         return
@@ -3454,8 +4001,9 @@ contains
     integer(c_int), intent(in), optional :: dims(2), lbounds(2)
     integer(c_int64_t), intent(in), optional :: dims8(2), lbounds8(2)
     integer(c_int), target, dimension(:,:), intent(in), optional :: dsource, source, mold
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     integer(c_int), pointer, dimension(:,:) :: tmp
     cptr = c_null_ptr
@@ -3475,6 +4023,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*4_c_size_t, hipMemcpyDeviceToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*4_c_size_t)
@@ -3483,6 +4036,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*4_c_size_t, hipMemcpyHostToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*4_c_size_t)
@@ -3497,7 +4055,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMalloc_(cptr, product(dims8)*4_c_size_t)
+      nbytes = 4_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMalloc_(cptr, nbytes)
       if (res /= 0) then
         ptr => null()
         return
@@ -3509,7 +4076,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMalloc_(cptr, product(int(dims, c_size_t))*4_c_size_t)
+      nbytes = 4_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMalloc_(cptr, nbytes)
       if (res /= 0) then
         ptr => null()
         return
@@ -3533,8 +4109,9 @@ contains
     integer(c_int), intent(in), optional :: dims(3), lbounds(3)
     integer(c_int64_t), intent(in), optional :: dims8(3), lbounds8(3)
     integer(c_int), target, dimension(:,:,:), intent(in), optional :: dsource, source, mold
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     integer(c_int), pointer, dimension(:,:,:) :: tmp
     cptr = c_null_ptr
@@ -3554,6 +4131,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*4_c_size_t, hipMemcpyDeviceToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*4_c_size_t)
@@ -3562,6 +4144,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*4_c_size_t, hipMemcpyHostToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*4_c_size_t)
@@ -3576,7 +4163,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMalloc_(cptr, product(dims8)*4_c_size_t)
+      nbytes = 4_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMalloc_(cptr, nbytes)
       if (res /= 0) then
         ptr => null()
         return
@@ -3588,7 +4184,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMalloc_(cptr, product(int(dims, c_size_t))*4_c_size_t)
+      nbytes = 4_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMalloc_(cptr, nbytes)
       if (res /= 0) then
         ptr => null()
         return
@@ -3612,8 +4217,9 @@ contains
     integer(c_int), intent(in), optional :: dims(4), lbounds(4)
     integer(c_int64_t), intent(in), optional :: dims8(4), lbounds8(4)
     integer(c_int), target, dimension(:,:,:,:), intent(in), optional :: dsource, source, mold
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     integer(c_int), pointer, dimension(:,:,:,:) :: tmp
     cptr = c_null_ptr
@@ -3633,6 +4239,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*4_c_size_t, hipMemcpyDeviceToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*4_c_size_t)
@@ -3641,6 +4252,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*4_c_size_t, hipMemcpyHostToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*4_c_size_t)
@@ -3655,7 +4271,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMalloc_(cptr, product(dims8)*4_c_size_t)
+      nbytes = 4_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMalloc_(cptr, nbytes)
       if (res /= 0) then
         ptr => null()
         return
@@ -3667,7 +4292,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMalloc_(cptr, product(int(dims, c_size_t))*4_c_size_t)
+      nbytes = 4_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMalloc_(cptr, nbytes)
       if (res /= 0) then
         ptr => null()
         return
@@ -3691,8 +4325,9 @@ contains
     integer(c_int), intent(in), optional :: dims(5), lbounds(5)
     integer(c_int64_t), intent(in), optional :: dims8(5), lbounds8(5)
     integer(c_int), target, dimension(:,:,:,:,:), intent(in), optional :: dsource, source, mold
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     integer(c_int), pointer, dimension(:,:,:,:,:) :: tmp
     cptr = c_null_ptr
@@ -3712,6 +4347,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*4_c_size_t, hipMemcpyDeviceToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*4_c_size_t)
@@ -3720,6 +4360,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*4_c_size_t, hipMemcpyHostToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*4_c_size_t)
@@ -3734,7 +4379,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMalloc_(cptr, product(dims8)*4_c_size_t)
+      nbytes = 4_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMalloc_(cptr, nbytes)
       if (res /= 0) then
         ptr => null()
         return
@@ -3746,7 +4400,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMalloc_(cptr, product(int(dims, c_size_t))*4_c_size_t)
+      nbytes = 4_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMalloc_(cptr, nbytes)
       if (res /= 0) then
         ptr => null()
         return
@@ -3770,8 +4433,9 @@ contains
     integer(c_int), intent(in), optional :: dims(6), lbounds(6)
     integer(c_int64_t), intent(in), optional :: dims8(6), lbounds8(6)
     integer(c_int), target, dimension(:,:,:,:,:,:), intent(in), optional :: dsource, source, mold
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     integer(c_int), pointer, dimension(:,:,:,:,:,:) :: tmp
     cptr = c_null_ptr
@@ -3791,6 +4455,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*4_c_size_t, hipMemcpyDeviceToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*4_c_size_t)
@@ -3799,6 +4468,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*4_c_size_t, hipMemcpyHostToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*4_c_size_t)
@@ -3813,7 +4487,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMalloc_(cptr, product(dims8)*4_c_size_t)
+      nbytes = 4_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMalloc_(cptr, nbytes)
       if (res /= 0) then
         ptr => null()
         return
@@ -3825,7 +4508,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMalloc_(cptr, product(int(dims, c_size_t))*4_c_size_t)
+      nbytes = 4_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMalloc_(cptr, nbytes)
       if (res /= 0) then
         ptr => null()
         return
@@ -3849,8 +4541,9 @@ contains
     integer(c_int), intent(in), optional :: dims(7), lbounds(7)
     integer(c_int64_t), intent(in), optional :: dims8(7), lbounds8(7)
     integer(c_int), target, dimension(:,:,:,:,:,:,:), intent(in), optional :: dsource, source, mold
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     integer(c_int), pointer, dimension(:,:,:,:,:,:,:) :: tmp
     cptr = c_null_ptr
@@ -3870,6 +4563,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*4_c_size_t, hipMemcpyDeviceToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*4_c_size_t)
@@ -3878,6 +4576,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*4_c_size_t, hipMemcpyHostToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*4_c_size_t)
@@ -3892,7 +4595,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMalloc_(cptr, product(dims8)*4_c_size_t)
+      nbytes = 4_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMalloc_(cptr, nbytes)
       if (res /= 0) then
         ptr => null()
         return
@@ -3904,7 +4616,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMalloc_(cptr, product(int(dims, c_size_t))*4_c_size_t)
+      nbytes = 4_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMalloc_(cptr, nbytes)
       if (res /= 0) then
         ptr => null()
         return
@@ -3926,7 +4647,7 @@ contains
     implicit none
     integer(c_int64_t), pointer, intent(inout) :: ptr
     integer(c_int64_t), target, intent(in), optional :: dsource, source
-    integer(c_int) :: res
+    integer(c_int) :: res, freed
     integer :: nOptArgs
     type(c_ptr) :: cptr
     cptr = c_null_ptr
@@ -3941,6 +4662,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), 8_c_size_t, hipMemcpyDeviceToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, ptr)
     else if (present(source)) then
       res = hipMalloc_(cptr, 8_c_size_t)
@@ -3949,6 +4675,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), 8_c_size_t, hipMemcpyHostToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, ptr)
     else
       res = hipMalloc_(cptr, 8_c_size_t)
@@ -3968,8 +4699,9 @@ contains
     integer(c_int), intent(in), optional :: dims(1), lbounds(1)
     integer(c_int64_t), intent(in), optional :: dims8(1), lbounds8(1)
     integer(c_int64_t), target, dimension(:), intent(in), optional :: dsource, source, mold
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     integer(c_int64_t), pointer, dimension(:) :: tmp
     cptr = c_null_ptr
@@ -3989,6 +4721,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*8_c_size_t)
@@ -3997,6 +4734,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*8_c_size_t)
@@ -4011,7 +4753,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMalloc_(cptr, product(dims8)*8_c_size_t)
+      nbytes = 8_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMalloc_(cptr, nbytes)
       if (res /= 0) then
         ptr => null()
         return
@@ -4023,7 +4774,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMalloc_(cptr, product(int(dims, c_size_t))*8_c_size_t)
+      nbytes = 8_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMalloc_(cptr, nbytes)
       if (res /= 0) then
         ptr => null()
         return
@@ -4047,8 +4807,9 @@ contains
     integer(c_int), intent(in), optional :: dims(2), lbounds(2)
     integer(c_int64_t), intent(in), optional :: dims8(2), lbounds8(2)
     integer(c_int64_t), target, dimension(:,:), intent(in), optional :: dsource, source, mold
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     integer(c_int64_t), pointer, dimension(:,:) :: tmp
     cptr = c_null_ptr
@@ -4068,6 +4829,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*8_c_size_t)
@@ -4076,6 +4842,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*8_c_size_t)
@@ -4090,7 +4861,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMalloc_(cptr, product(dims8)*8_c_size_t)
+      nbytes = 8_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMalloc_(cptr, nbytes)
       if (res /= 0) then
         ptr => null()
         return
@@ -4102,7 +4882,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMalloc_(cptr, product(int(dims, c_size_t))*8_c_size_t)
+      nbytes = 8_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMalloc_(cptr, nbytes)
       if (res /= 0) then
         ptr => null()
         return
@@ -4126,8 +4915,9 @@ contains
     integer(c_int), intent(in), optional :: dims(3), lbounds(3)
     integer(c_int64_t), intent(in), optional :: dims8(3), lbounds8(3)
     integer(c_int64_t), target, dimension(:,:,:), intent(in), optional :: dsource, source, mold
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     integer(c_int64_t), pointer, dimension(:,:,:) :: tmp
     cptr = c_null_ptr
@@ -4147,6 +4937,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*8_c_size_t)
@@ -4155,6 +4950,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*8_c_size_t)
@@ -4169,7 +4969,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMalloc_(cptr, product(dims8)*8_c_size_t)
+      nbytes = 8_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMalloc_(cptr, nbytes)
       if (res /= 0) then
         ptr => null()
         return
@@ -4181,7 +4990,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMalloc_(cptr, product(int(dims, c_size_t))*8_c_size_t)
+      nbytes = 8_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMalloc_(cptr, nbytes)
       if (res /= 0) then
         ptr => null()
         return
@@ -4205,8 +5023,9 @@ contains
     integer(c_int), intent(in), optional :: dims(4), lbounds(4)
     integer(c_int64_t), intent(in), optional :: dims8(4), lbounds8(4)
     integer(c_int64_t), target, dimension(:,:,:,:), intent(in), optional :: dsource, source, mold
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     integer(c_int64_t), pointer, dimension(:,:,:,:) :: tmp
     cptr = c_null_ptr
@@ -4226,6 +5045,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*8_c_size_t)
@@ -4234,6 +5058,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*8_c_size_t)
@@ -4248,7 +5077,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMalloc_(cptr, product(dims8)*8_c_size_t)
+      nbytes = 8_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMalloc_(cptr, nbytes)
       if (res /= 0) then
         ptr => null()
         return
@@ -4260,7 +5098,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMalloc_(cptr, product(int(dims, c_size_t))*8_c_size_t)
+      nbytes = 8_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMalloc_(cptr, nbytes)
       if (res /= 0) then
         ptr => null()
         return
@@ -4284,8 +5131,9 @@ contains
     integer(c_int), intent(in), optional :: dims(5), lbounds(5)
     integer(c_int64_t), intent(in), optional :: dims8(5), lbounds8(5)
     integer(c_int64_t), target, dimension(:,:,:,:,:), intent(in), optional :: dsource, source, mold
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     integer(c_int64_t), pointer, dimension(:,:,:,:,:) :: tmp
     cptr = c_null_ptr
@@ -4305,6 +5153,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*8_c_size_t)
@@ -4313,6 +5166,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*8_c_size_t)
@@ -4327,7 +5185,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMalloc_(cptr, product(dims8)*8_c_size_t)
+      nbytes = 8_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMalloc_(cptr, nbytes)
       if (res /= 0) then
         ptr => null()
         return
@@ -4339,7 +5206,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMalloc_(cptr, product(int(dims, c_size_t))*8_c_size_t)
+      nbytes = 8_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMalloc_(cptr, nbytes)
       if (res /= 0) then
         ptr => null()
         return
@@ -4363,8 +5239,9 @@ contains
     integer(c_int), intent(in), optional :: dims(6), lbounds(6)
     integer(c_int64_t), intent(in), optional :: dims8(6), lbounds8(6)
     integer(c_int64_t), target, dimension(:,:,:,:,:,:), intent(in), optional :: dsource, source, mold
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     integer(c_int64_t), pointer, dimension(:,:,:,:,:,:) :: tmp
     cptr = c_null_ptr
@@ -4384,6 +5261,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*8_c_size_t)
@@ -4392,6 +5274,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*8_c_size_t)
@@ -4406,7 +5293,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMalloc_(cptr, product(dims8)*8_c_size_t)
+      nbytes = 8_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMalloc_(cptr, nbytes)
       if (res /= 0) then
         ptr => null()
         return
@@ -4418,7 +5314,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMalloc_(cptr, product(int(dims, c_size_t))*8_c_size_t)
+      nbytes = 8_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMalloc_(cptr, nbytes)
       if (res /= 0) then
         ptr => null()
         return
@@ -4442,8 +5347,9 @@ contains
     integer(c_int), intent(in), optional :: dims(7), lbounds(7)
     integer(c_int64_t), intent(in), optional :: dims8(7), lbounds8(7)
     integer(c_int64_t), target, dimension(:,:,:,:,:,:,:), intent(in), optional :: dsource, source, mold
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     integer(c_int64_t), pointer, dimension(:,:,:,:,:,:,:) :: tmp
     cptr = c_null_ptr
@@ -4463,6 +5369,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*8_c_size_t)
@@ -4471,6 +5382,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*8_c_size_t)
@@ -4485,7 +5401,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMalloc_(cptr, product(dims8)*8_c_size_t)
+      nbytes = 8_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMalloc_(cptr, nbytes)
       if (res /= 0) then
         ptr => null()
         return
@@ -4497,7 +5422,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMalloc_(cptr, product(int(dims, c_size_t))*8_c_size_t)
+      nbytes = 8_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMalloc_(cptr, nbytes)
       if (res /= 0) then
         ptr => null()
         return
@@ -4519,7 +5453,7 @@ contains
     implicit none
     real(c_float), pointer, intent(inout) :: ptr
     real(c_float), target, intent(in), optional :: dsource, source
-    integer(c_int) :: res
+    integer(c_int) :: res, freed
     integer :: nOptArgs
     type(c_ptr) :: cptr
     cptr = c_null_ptr
@@ -4534,6 +5468,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), 4_c_size_t, hipMemcpyDeviceToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, ptr)
     else if (present(source)) then
       res = hipMalloc_(cptr, 4_c_size_t)
@@ -4542,6 +5481,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), 4_c_size_t, hipMemcpyHostToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, ptr)
     else
       res = hipMalloc_(cptr, 4_c_size_t)
@@ -4561,8 +5505,9 @@ contains
     integer(c_int), intent(in), optional :: dims(1), lbounds(1)
     integer(c_int64_t), intent(in), optional :: dims8(1), lbounds8(1)
     real(c_float), target, dimension(:), intent(in), optional :: dsource, source, mold
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     real(c_float), pointer, dimension(:) :: tmp
     cptr = c_null_ptr
@@ -4582,6 +5527,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*4_c_size_t, hipMemcpyDeviceToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*4_c_size_t)
@@ -4590,6 +5540,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*4_c_size_t, hipMemcpyHostToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*4_c_size_t)
@@ -4604,7 +5559,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMalloc_(cptr, product(dims8)*4_c_size_t)
+      nbytes = 4_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMalloc_(cptr, nbytes)
       if (res /= 0) then
         ptr => null()
         return
@@ -4616,7 +5580,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMalloc_(cptr, product(int(dims, c_size_t))*4_c_size_t)
+      nbytes = 4_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMalloc_(cptr, nbytes)
       if (res /= 0) then
         ptr => null()
         return
@@ -4640,8 +5613,9 @@ contains
     integer(c_int), intent(in), optional :: dims(2), lbounds(2)
     integer(c_int64_t), intent(in), optional :: dims8(2), lbounds8(2)
     real(c_float), target, dimension(:,:), intent(in), optional :: dsource, source, mold
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     real(c_float), pointer, dimension(:,:) :: tmp
     cptr = c_null_ptr
@@ -4661,6 +5635,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*4_c_size_t, hipMemcpyDeviceToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*4_c_size_t)
@@ -4669,6 +5648,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*4_c_size_t, hipMemcpyHostToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*4_c_size_t)
@@ -4683,7 +5667,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMalloc_(cptr, product(dims8)*4_c_size_t)
+      nbytes = 4_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMalloc_(cptr, nbytes)
       if (res /= 0) then
         ptr => null()
         return
@@ -4695,7 +5688,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMalloc_(cptr, product(int(dims, c_size_t))*4_c_size_t)
+      nbytes = 4_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMalloc_(cptr, nbytes)
       if (res /= 0) then
         ptr => null()
         return
@@ -4719,8 +5721,9 @@ contains
     integer(c_int), intent(in), optional :: dims(3), lbounds(3)
     integer(c_int64_t), intent(in), optional :: dims8(3), lbounds8(3)
     real(c_float), target, dimension(:,:,:), intent(in), optional :: dsource, source, mold
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     real(c_float), pointer, dimension(:,:,:) :: tmp
     cptr = c_null_ptr
@@ -4740,6 +5743,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*4_c_size_t, hipMemcpyDeviceToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*4_c_size_t)
@@ -4748,6 +5756,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*4_c_size_t, hipMemcpyHostToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*4_c_size_t)
@@ -4762,7 +5775,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMalloc_(cptr, product(dims8)*4_c_size_t)
+      nbytes = 4_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMalloc_(cptr, nbytes)
       if (res /= 0) then
         ptr => null()
         return
@@ -4774,7 +5796,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMalloc_(cptr, product(int(dims, c_size_t))*4_c_size_t)
+      nbytes = 4_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMalloc_(cptr, nbytes)
       if (res /= 0) then
         ptr => null()
         return
@@ -4798,8 +5829,9 @@ contains
     integer(c_int), intent(in), optional :: dims(4), lbounds(4)
     integer(c_int64_t), intent(in), optional :: dims8(4), lbounds8(4)
     real(c_float), target, dimension(:,:,:,:), intent(in), optional :: dsource, source, mold
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     real(c_float), pointer, dimension(:,:,:,:) :: tmp
     cptr = c_null_ptr
@@ -4819,6 +5851,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*4_c_size_t, hipMemcpyDeviceToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*4_c_size_t)
@@ -4827,6 +5864,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*4_c_size_t, hipMemcpyHostToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*4_c_size_t)
@@ -4841,7 +5883,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMalloc_(cptr, product(dims8)*4_c_size_t)
+      nbytes = 4_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMalloc_(cptr, nbytes)
       if (res /= 0) then
         ptr => null()
         return
@@ -4853,7 +5904,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMalloc_(cptr, product(int(dims, c_size_t))*4_c_size_t)
+      nbytes = 4_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMalloc_(cptr, nbytes)
       if (res /= 0) then
         ptr => null()
         return
@@ -4877,8 +5937,9 @@ contains
     integer(c_int), intent(in), optional :: dims(5), lbounds(5)
     integer(c_int64_t), intent(in), optional :: dims8(5), lbounds8(5)
     real(c_float), target, dimension(:,:,:,:,:), intent(in), optional :: dsource, source, mold
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     real(c_float), pointer, dimension(:,:,:,:,:) :: tmp
     cptr = c_null_ptr
@@ -4898,6 +5959,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*4_c_size_t, hipMemcpyDeviceToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*4_c_size_t)
@@ -4906,6 +5972,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*4_c_size_t, hipMemcpyHostToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*4_c_size_t)
@@ -4920,7 +5991,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMalloc_(cptr, product(dims8)*4_c_size_t)
+      nbytes = 4_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMalloc_(cptr, nbytes)
       if (res /= 0) then
         ptr => null()
         return
@@ -4932,7 +6012,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMalloc_(cptr, product(int(dims, c_size_t))*4_c_size_t)
+      nbytes = 4_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMalloc_(cptr, nbytes)
       if (res /= 0) then
         ptr => null()
         return
@@ -4956,8 +6045,9 @@ contains
     integer(c_int), intent(in), optional :: dims(6), lbounds(6)
     integer(c_int64_t), intent(in), optional :: dims8(6), lbounds8(6)
     real(c_float), target, dimension(:,:,:,:,:,:), intent(in), optional :: dsource, source, mold
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     real(c_float), pointer, dimension(:,:,:,:,:,:) :: tmp
     cptr = c_null_ptr
@@ -4977,6 +6067,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*4_c_size_t, hipMemcpyDeviceToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*4_c_size_t)
@@ -4985,6 +6080,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*4_c_size_t, hipMemcpyHostToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*4_c_size_t)
@@ -4999,7 +6099,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMalloc_(cptr, product(dims8)*4_c_size_t)
+      nbytes = 4_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMalloc_(cptr, nbytes)
       if (res /= 0) then
         ptr => null()
         return
@@ -5011,7 +6120,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMalloc_(cptr, product(int(dims, c_size_t))*4_c_size_t)
+      nbytes = 4_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMalloc_(cptr, nbytes)
       if (res /= 0) then
         ptr => null()
         return
@@ -5035,8 +6153,9 @@ contains
     integer(c_int), intent(in), optional :: dims(7), lbounds(7)
     integer(c_int64_t), intent(in), optional :: dims8(7), lbounds8(7)
     real(c_float), target, dimension(:,:,:,:,:,:,:), intent(in), optional :: dsource, source, mold
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     real(c_float), pointer, dimension(:,:,:,:,:,:,:) :: tmp
     cptr = c_null_ptr
@@ -5056,6 +6175,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*4_c_size_t, hipMemcpyDeviceToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*4_c_size_t)
@@ -5064,6 +6188,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*4_c_size_t, hipMemcpyHostToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*4_c_size_t)
@@ -5078,7 +6207,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMalloc_(cptr, product(dims8)*4_c_size_t)
+      nbytes = 4_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMalloc_(cptr, nbytes)
       if (res /= 0) then
         ptr => null()
         return
@@ -5090,7 +6228,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMalloc_(cptr, product(int(dims, c_size_t))*4_c_size_t)
+      nbytes = 4_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMalloc_(cptr, nbytes)
       if (res /= 0) then
         ptr => null()
         return
@@ -5112,7 +6259,7 @@ contains
     implicit none
     real(c_double), pointer, intent(inout) :: ptr
     real(c_double), target, intent(in), optional :: dsource, source
-    integer(c_int) :: res
+    integer(c_int) :: res, freed
     integer :: nOptArgs
     type(c_ptr) :: cptr
     cptr = c_null_ptr
@@ -5127,6 +6274,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), 8_c_size_t, hipMemcpyDeviceToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, ptr)
     else if (present(source)) then
       res = hipMalloc_(cptr, 8_c_size_t)
@@ -5135,6 +6287,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), 8_c_size_t, hipMemcpyHostToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, ptr)
     else
       res = hipMalloc_(cptr, 8_c_size_t)
@@ -5154,8 +6311,9 @@ contains
     integer(c_int), intent(in), optional :: dims(1), lbounds(1)
     integer(c_int64_t), intent(in), optional :: dims8(1), lbounds8(1)
     real(c_double), target, dimension(:), intent(in), optional :: dsource, source, mold
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     real(c_double), pointer, dimension(:) :: tmp
     cptr = c_null_ptr
@@ -5175,6 +6333,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*8_c_size_t)
@@ -5183,6 +6346,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*8_c_size_t)
@@ -5197,7 +6365,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMalloc_(cptr, product(dims8)*8_c_size_t)
+      nbytes = 8_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMalloc_(cptr, nbytes)
       if (res /= 0) then
         ptr => null()
         return
@@ -5209,7 +6386,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMalloc_(cptr, product(int(dims, c_size_t))*8_c_size_t)
+      nbytes = 8_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMalloc_(cptr, nbytes)
       if (res /= 0) then
         ptr => null()
         return
@@ -5233,8 +6419,9 @@ contains
     integer(c_int), intent(in), optional :: dims(2), lbounds(2)
     integer(c_int64_t), intent(in), optional :: dims8(2), lbounds8(2)
     real(c_double), target, dimension(:,:), intent(in), optional :: dsource, source, mold
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     real(c_double), pointer, dimension(:,:) :: tmp
     cptr = c_null_ptr
@@ -5254,6 +6441,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*8_c_size_t)
@@ -5262,6 +6454,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*8_c_size_t)
@@ -5276,7 +6473,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMalloc_(cptr, product(dims8)*8_c_size_t)
+      nbytes = 8_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMalloc_(cptr, nbytes)
       if (res /= 0) then
         ptr => null()
         return
@@ -5288,7 +6494,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMalloc_(cptr, product(int(dims, c_size_t))*8_c_size_t)
+      nbytes = 8_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMalloc_(cptr, nbytes)
       if (res /= 0) then
         ptr => null()
         return
@@ -5312,8 +6527,9 @@ contains
     integer(c_int), intent(in), optional :: dims(3), lbounds(3)
     integer(c_int64_t), intent(in), optional :: dims8(3), lbounds8(3)
     real(c_double), target, dimension(:,:,:), intent(in), optional :: dsource, source, mold
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     real(c_double), pointer, dimension(:,:,:) :: tmp
     cptr = c_null_ptr
@@ -5333,6 +6549,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*8_c_size_t)
@@ -5341,6 +6562,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*8_c_size_t)
@@ -5355,7 +6581,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMalloc_(cptr, product(dims8)*8_c_size_t)
+      nbytes = 8_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMalloc_(cptr, nbytes)
       if (res /= 0) then
         ptr => null()
         return
@@ -5367,7 +6602,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMalloc_(cptr, product(int(dims, c_size_t))*8_c_size_t)
+      nbytes = 8_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMalloc_(cptr, nbytes)
       if (res /= 0) then
         ptr => null()
         return
@@ -5391,8 +6635,9 @@ contains
     integer(c_int), intent(in), optional :: dims(4), lbounds(4)
     integer(c_int64_t), intent(in), optional :: dims8(4), lbounds8(4)
     real(c_double), target, dimension(:,:,:,:), intent(in), optional :: dsource, source, mold
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     real(c_double), pointer, dimension(:,:,:,:) :: tmp
     cptr = c_null_ptr
@@ -5412,6 +6657,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*8_c_size_t)
@@ -5420,6 +6670,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*8_c_size_t)
@@ -5434,7 +6689,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMalloc_(cptr, product(dims8)*8_c_size_t)
+      nbytes = 8_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMalloc_(cptr, nbytes)
       if (res /= 0) then
         ptr => null()
         return
@@ -5446,7 +6710,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMalloc_(cptr, product(int(dims, c_size_t))*8_c_size_t)
+      nbytes = 8_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMalloc_(cptr, nbytes)
       if (res /= 0) then
         ptr => null()
         return
@@ -5470,8 +6743,9 @@ contains
     integer(c_int), intent(in), optional :: dims(5), lbounds(5)
     integer(c_int64_t), intent(in), optional :: dims8(5), lbounds8(5)
     real(c_double), target, dimension(:,:,:,:,:), intent(in), optional :: dsource, source, mold
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     real(c_double), pointer, dimension(:,:,:,:,:) :: tmp
     cptr = c_null_ptr
@@ -5491,6 +6765,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*8_c_size_t)
@@ -5499,6 +6778,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*8_c_size_t)
@@ -5513,7 +6797,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMalloc_(cptr, product(dims8)*8_c_size_t)
+      nbytes = 8_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMalloc_(cptr, nbytes)
       if (res /= 0) then
         ptr => null()
         return
@@ -5525,7 +6818,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMalloc_(cptr, product(int(dims, c_size_t))*8_c_size_t)
+      nbytes = 8_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMalloc_(cptr, nbytes)
       if (res /= 0) then
         ptr => null()
         return
@@ -5549,8 +6851,9 @@ contains
     integer(c_int), intent(in), optional :: dims(6), lbounds(6)
     integer(c_int64_t), intent(in), optional :: dims8(6), lbounds8(6)
     real(c_double), target, dimension(:,:,:,:,:,:), intent(in), optional :: dsource, source, mold
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     real(c_double), pointer, dimension(:,:,:,:,:,:) :: tmp
     cptr = c_null_ptr
@@ -5570,6 +6873,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*8_c_size_t)
@@ -5578,6 +6886,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*8_c_size_t)
@@ -5592,7 +6905,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMalloc_(cptr, product(dims8)*8_c_size_t)
+      nbytes = 8_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMalloc_(cptr, nbytes)
       if (res /= 0) then
         ptr => null()
         return
@@ -5604,7 +6926,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMalloc_(cptr, product(int(dims, c_size_t))*8_c_size_t)
+      nbytes = 8_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMalloc_(cptr, nbytes)
       if (res /= 0) then
         ptr => null()
         return
@@ -5628,8 +6959,9 @@ contains
     integer(c_int), intent(in), optional :: dims(7), lbounds(7)
     integer(c_int64_t), intent(in), optional :: dims8(7), lbounds8(7)
     real(c_double), target, dimension(:,:,:,:,:,:,:), intent(in), optional :: dsource, source, mold
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     real(c_double), pointer, dimension(:,:,:,:,:,:,:) :: tmp
     cptr = c_null_ptr
@@ -5649,6 +6981,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*8_c_size_t)
@@ -5657,6 +6994,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*8_c_size_t)
@@ -5671,7 +7013,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMalloc_(cptr, product(dims8)*8_c_size_t)
+      nbytes = 8_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMalloc_(cptr, nbytes)
       if (res /= 0) then
         ptr => null()
         return
@@ -5683,7 +7034,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMalloc_(cptr, product(int(dims, c_size_t))*8_c_size_t)
+      nbytes = 8_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMalloc_(cptr, nbytes)
       if (res /= 0) then
         ptr => null()
         return
@@ -5705,7 +7065,7 @@ contains
     implicit none
     complex(c_float_complex), pointer, intent(inout) :: ptr
     complex(c_float_complex), target, intent(in), optional :: dsource, source
-    integer(c_int) :: res
+    integer(c_int) :: res, freed
     integer :: nOptArgs
     type(c_ptr) :: cptr
     cptr = c_null_ptr
@@ -5720,6 +7080,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), 8_c_size_t, hipMemcpyDeviceToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, ptr)
     else if (present(source)) then
       res = hipMalloc_(cptr, 8_c_size_t)
@@ -5728,6 +7093,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), 8_c_size_t, hipMemcpyHostToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, ptr)
     else
       res = hipMalloc_(cptr, 8_c_size_t)
@@ -5747,8 +7117,9 @@ contains
     integer(c_int), intent(in), optional :: dims(1), lbounds(1)
     integer(c_int64_t), intent(in), optional :: dims8(1), lbounds8(1)
     complex(c_float_complex), target, dimension(:), intent(in), optional :: dsource, source, mold
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     complex(c_float_complex), pointer, dimension(:) :: tmp
     cptr = c_null_ptr
@@ -5768,6 +7139,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*8_c_size_t)
@@ -5776,6 +7152,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*8_c_size_t)
@@ -5790,7 +7171,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMalloc_(cptr, product(dims8)*8_c_size_t)
+      nbytes = 8_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMalloc_(cptr, nbytes)
       if (res /= 0) then
         ptr => null()
         return
@@ -5802,7 +7192,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMalloc_(cptr, product(int(dims, c_size_t))*8_c_size_t)
+      nbytes = 8_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMalloc_(cptr, nbytes)
       if (res /= 0) then
         ptr => null()
         return
@@ -5826,8 +7225,9 @@ contains
     integer(c_int), intent(in), optional :: dims(2), lbounds(2)
     integer(c_int64_t), intent(in), optional :: dims8(2), lbounds8(2)
     complex(c_float_complex), target, dimension(:,:), intent(in), optional :: dsource, source, mold
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     complex(c_float_complex), pointer, dimension(:,:) :: tmp
     cptr = c_null_ptr
@@ -5847,6 +7247,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*8_c_size_t)
@@ -5855,6 +7260,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*8_c_size_t)
@@ -5869,7 +7279,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMalloc_(cptr, product(dims8)*8_c_size_t)
+      nbytes = 8_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMalloc_(cptr, nbytes)
       if (res /= 0) then
         ptr => null()
         return
@@ -5881,7 +7300,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMalloc_(cptr, product(int(dims, c_size_t))*8_c_size_t)
+      nbytes = 8_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMalloc_(cptr, nbytes)
       if (res /= 0) then
         ptr => null()
         return
@@ -5905,8 +7333,9 @@ contains
     integer(c_int), intent(in), optional :: dims(3), lbounds(3)
     integer(c_int64_t), intent(in), optional :: dims8(3), lbounds8(3)
     complex(c_float_complex), target, dimension(:,:,:), intent(in), optional :: dsource, source, mold
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     complex(c_float_complex), pointer, dimension(:,:,:) :: tmp
     cptr = c_null_ptr
@@ -5926,6 +7355,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*8_c_size_t)
@@ -5934,6 +7368,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*8_c_size_t)
@@ -5948,7 +7387,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMalloc_(cptr, product(dims8)*8_c_size_t)
+      nbytes = 8_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMalloc_(cptr, nbytes)
       if (res /= 0) then
         ptr => null()
         return
@@ -5960,7 +7408,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMalloc_(cptr, product(int(dims, c_size_t))*8_c_size_t)
+      nbytes = 8_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMalloc_(cptr, nbytes)
       if (res /= 0) then
         ptr => null()
         return
@@ -5984,8 +7441,9 @@ contains
     integer(c_int), intent(in), optional :: dims(4), lbounds(4)
     integer(c_int64_t), intent(in), optional :: dims8(4), lbounds8(4)
     complex(c_float_complex), target, dimension(:,:,:,:), intent(in), optional :: dsource, source, mold
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     complex(c_float_complex), pointer, dimension(:,:,:,:) :: tmp
     cptr = c_null_ptr
@@ -6005,6 +7463,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*8_c_size_t)
@@ -6013,6 +7476,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*8_c_size_t)
@@ -6027,7 +7495,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMalloc_(cptr, product(dims8)*8_c_size_t)
+      nbytes = 8_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMalloc_(cptr, nbytes)
       if (res /= 0) then
         ptr => null()
         return
@@ -6039,7 +7516,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMalloc_(cptr, product(int(dims, c_size_t))*8_c_size_t)
+      nbytes = 8_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMalloc_(cptr, nbytes)
       if (res /= 0) then
         ptr => null()
         return
@@ -6063,8 +7549,9 @@ contains
     integer(c_int), intent(in), optional :: dims(5), lbounds(5)
     integer(c_int64_t), intent(in), optional :: dims8(5), lbounds8(5)
     complex(c_float_complex), target, dimension(:,:,:,:,:), intent(in), optional :: dsource, source, mold
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     complex(c_float_complex), pointer, dimension(:,:,:,:,:) :: tmp
     cptr = c_null_ptr
@@ -6084,6 +7571,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*8_c_size_t)
@@ -6092,6 +7584,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*8_c_size_t)
@@ -6106,7 +7603,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMalloc_(cptr, product(dims8)*8_c_size_t)
+      nbytes = 8_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMalloc_(cptr, nbytes)
       if (res /= 0) then
         ptr => null()
         return
@@ -6118,7 +7624,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMalloc_(cptr, product(int(dims, c_size_t))*8_c_size_t)
+      nbytes = 8_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMalloc_(cptr, nbytes)
       if (res /= 0) then
         ptr => null()
         return
@@ -6142,8 +7657,9 @@ contains
     integer(c_int), intent(in), optional :: dims(6), lbounds(6)
     integer(c_int64_t), intent(in), optional :: dims8(6), lbounds8(6)
     complex(c_float_complex), target, dimension(:,:,:,:,:,:), intent(in), optional :: dsource, source, mold
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     complex(c_float_complex), pointer, dimension(:,:,:,:,:,:) :: tmp
     cptr = c_null_ptr
@@ -6163,6 +7679,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*8_c_size_t)
@@ -6171,6 +7692,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*8_c_size_t)
@@ -6185,7 +7711,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMalloc_(cptr, product(dims8)*8_c_size_t)
+      nbytes = 8_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMalloc_(cptr, nbytes)
       if (res /= 0) then
         ptr => null()
         return
@@ -6197,7 +7732,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMalloc_(cptr, product(int(dims, c_size_t))*8_c_size_t)
+      nbytes = 8_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMalloc_(cptr, nbytes)
       if (res /= 0) then
         ptr => null()
         return
@@ -6221,8 +7765,9 @@ contains
     integer(c_int), intent(in), optional :: dims(7), lbounds(7)
     integer(c_int64_t), intent(in), optional :: dims8(7), lbounds8(7)
     complex(c_float_complex), target, dimension(:,:,:,:,:,:,:), intent(in), optional :: dsource, source, mold
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     complex(c_float_complex), pointer, dimension(:,:,:,:,:,:,:) :: tmp
     cptr = c_null_ptr
@@ -6242,6 +7787,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*8_c_size_t)
@@ -6250,6 +7800,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*8_c_size_t)
@@ -6264,7 +7819,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMalloc_(cptr, product(dims8)*8_c_size_t)
+      nbytes = 8_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMalloc_(cptr, nbytes)
       if (res /= 0) then
         ptr => null()
         return
@@ -6276,7 +7840,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMalloc_(cptr, product(int(dims, c_size_t))*8_c_size_t)
+      nbytes = 8_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMalloc_(cptr, nbytes)
       if (res /= 0) then
         ptr => null()
         return
@@ -6298,7 +7871,7 @@ contains
     implicit none
     complex(c_double_complex), pointer, intent(inout) :: ptr
     complex(c_double_complex), target, intent(in), optional :: dsource, source
-    integer(c_int) :: res
+    integer(c_int) :: res, freed
     integer :: nOptArgs
     type(c_ptr) :: cptr
     cptr = c_null_ptr
@@ -6313,6 +7886,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), 16_c_size_t, hipMemcpyDeviceToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, ptr)
     else if (present(source)) then
       res = hipMalloc_(cptr, 16_c_size_t)
@@ -6321,6 +7899,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), 16_c_size_t, hipMemcpyHostToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, ptr)
     else
       res = hipMalloc_(cptr, 16_c_size_t)
@@ -6340,8 +7923,9 @@ contains
     integer(c_int), intent(in), optional :: dims(1), lbounds(1)
     integer(c_int64_t), intent(in), optional :: dims8(1), lbounds8(1)
     complex(c_double_complex), target, dimension(:), intent(in), optional :: dsource, source, mold
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     complex(c_double_complex), pointer, dimension(:) :: tmp
     cptr = c_null_ptr
@@ -6361,6 +7945,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*16_c_size_t, hipMemcpyDeviceToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*16_c_size_t)
@@ -6369,6 +7958,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*16_c_size_t, hipMemcpyHostToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*16_c_size_t)
@@ -6383,7 +7977,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMalloc_(cptr, product(dims8)*16_c_size_t)
+      nbytes = 16_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMalloc_(cptr, nbytes)
       if (res /= 0) then
         ptr => null()
         return
@@ -6395,7 +7998,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMalloc_(cptr, product(int(dims, c_size_t))*16_c_size_t)
+      nbytes = 16_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMalloc_(cptr, nbytes)
       if (res /= 0) then
         ptr => null()
         return
@@ -6419,8 +8031,9 @@ contains
     integer(c_int), intent(in), optional :: dims(2), lbounds(2)
     integer(c_int64_t), intent(in), optional :: dims8(2), lbounds8(2)
     complex(c_double_complex), target, dimension(:,:), intent(in), optional :: dsource, source, mold
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     complex(c_double_complex), pointer, dimension(:,:) :: tmp
     cptr = c_null_ptr
@@ -6440,6 +8053,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*16_c_size_t, hipMemcpyDeviceToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*16_c_size_t)
@@ -6448,6 +8066,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*16_c_size_t, hipMemcpyHostToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*16_c_size_t)
@@ -6462,7 +8085,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMalloc_(cptr, product(dims8)*16_c_size_t)
+      nbytes = 16_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMalloc_(cptr, nbytes)
       if (res /= 0) then
         ptr => null()
         return
@@ -6474,7 +8106,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMalloc_(cptr, product(int(dims, c_size_t))*16_c_size_t)
+      nbytes = 16_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMalloc_(cptr, nbytes)
       if (res /= 0) then
         ptr => null()
         return
@@ -6498,8 +8139,9 @@ contains
     integer(c_int), intent(in), optional :: dims(3), lbounds(3)
     integer(c_int64_t), intent(in), optional :: dims8(3), lbounds8(3)
     complex(c_double_complex), target, dimension(:,:,:), intent(in), optional :: dsource, source, mold
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     complex(c_double_complex), pointer, dimension(:,:,:) :: tmp
     cptr = c_null_ptr
@@ -6519,6 +8161,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*16_c_size_t, hipMemcpyDeviceToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*16_c_size_t)
@@ -6527,6 +8174,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*16_c_size_t, hipMemcpyHostToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*16_c_size_t)
@@ -6541,7 +8193,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMalloc_(cptr, product(dims8)*16_c_size_t)
+      nbytes = 16_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMalloc_(cptr, nbytes)
       if (res /= 0) then
         ptr => null()
         return
@@ -6553,7 +8214,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMalloc_(cptr, product(int(dims, c_size_t))*16_c_size_t)
+      nbytes = 16_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMalloc_(cptr, nbytes)
       if (res /= 0) then
         ptr => null()
         return
@@ -6577,8 +8247,9 @@ contains
     integer(c_int), intent(in), optional :: dims(4), lbounds(4)
     integer(c_int64_t), intent(in), optional :: dims8(4), lbounds8(4)
     complex(c_double_complex), target, dimension(:,:,:,:), intent(in), optional :: dsource, source, mold
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     complex(c_double_complex), pointer, dimension(:,:,:,:) :: tmp
     cptr = c_null_ptr
@@ -6598,6 +8269,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*16_c_size_t, hipMemcpyDeviceToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*16_c_size_t)
@@ -6606,6 +8282,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*16_c_size_t, hipMemcpyHostToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*16_c_size_t)
@@ -6620,7 +8301,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMalloc_(cptr, product(dims8)*16_c_size_t)
+      nbytes = 16_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMalloc_(cptr, nbytes)
       if (res /= 0) then
         ptr => null()
         return
@@ -6632,7 +8322,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMalloc_(cptr, product(int(dims, c_size_t))*16_c_size_t)
+      nbytes = 16_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMalloc_(cptr, nbytes)
       if (res /= 0) then
         ptr => null()
         return
@@ -6656,8 +8355,9 @@ contains
     integer(c_int), intent(in), optional :: dims(5), lbounds(5)
     integer(c_int64_t), intent(in), optional :: dims8(5), lbounds8(5)
     complex(c_double_complex), target, dimension(:,:,:,:,:), intent(in), optional :: dsource, source, mold
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     complex(c_double_complex), pointer, dimension(:,:,:,:,:) :: tmp
     cptr = c_null_ptr
@@ -6677,6 +8377,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*16_c_size_t, hipMemcpyDeviceToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*16_c_size_t)
@@ -6685,6 +8390,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*16_c_size_t, hipMemcpyHostToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*16_c_size_t)
@@ -6699,7 +8409,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMalloc_(cptr, product(dims8)*16_c_size_t)
+      nbytes = 16_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMalloc_(cptr, nbytes)
       if (res /= 0) then
         ptr => null()
         return
@@ -6711,7 +8430,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMalloc_(cptr, product(int(dims, c_size_t))*16_c_size_t)
+      nbytes = 16_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMalloc_(cptr, nbytes)
       if (res /= 0) then
         ptr => null()
         return
@@ -6735,8 +8463,9 @@ contains
     integer(c_int), intent(in), optional :: dims(6), lbounds(6)
     integer(c_int64_t), intent(in), optional :: dims8(6), lbounds8(6)
     complex(c_double_complex), target, dimension(:,:,:,:,:,:), intent(in), optional :: dsource, source, mold
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     complex(c_double_complex), pointer, dimension(:,:,:,:,:,:) :: tmp
     cptr = c_null_ptr
@@ -6756,6 +8485,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*16_c_size_t, hipMemcpyDeviceToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*16_c_size_t)
@@ -6764,6 +8498,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*16_c_size_t, hipMemcpyHostToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*16_c_size_t)
@@ -6778,7 +8517,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMalloc_(cptr, product(dims8)*16_c_size_t)
+      nbytes = 16_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMalloc_(cptr, nbytes)
       if (res /= 0) then
         ptr => null()
         return
@@ -6790,7 +8538,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMalloc_(cptr, product(int(dims, c_size_t))*16_c_size_t)
+      nbytes = 16_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMalloc_(cptr, nbytes)
       if (res /= 0) then
         ptr => null()
         return
@@ -6814,8 +8571,9 @@ contains
     integer(c_int), intent(in), optional :: dims(7), lbounds(7)
     integer(c_int64_t), intent(in), optional :: dims8(7), lbounds8(7)
     complex(c_double_complex), target, dimension(:,:,:,:,:,:,:), intent(in), optional :: dsource, source, mold
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     complex(c_double_complex), pointer, dimension(:,:,:,:,:,:,:) :: tmp
     cptr = c_null_ptr
@@ -6835,6 +8593,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*16_c_size_t, hipMemcpyDeviceToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*16_c_size_t)
@@ -6843,6 +8606,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*16_c_size_t, hipMemcpyHostToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*16_c_size_t)
@@ -6857,7 +8625,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMalloc_(cptr, product(dims8)*16_c_size_t)
+      nbytes = 16_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMalloc_(cptr, nbytes)
       if (res /= 0) then
         ptr => null()
         return
@@ -6869,7 +8646,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMalloc_(cptr, product(int(dims, c_size_t))*16_c_size_t)
+      nbytes = 16_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMalloc_(cptr, nbytes)
       if (res /= 0) then
         ptr => null()
         return
@@ -6891,7 +8677,7 @@ contains
     implicit none
     logical(c_bool), pointer, intent(inout) :: ptr
     logical(c_bool), target, intent(in), optional :: dsource, source
-    integer(c_int) :: res
+    integer(c_int) :: res, freed
     integer :: nOptArgs
     type(c_ptr) :: cptr
     cptr = c_null_ptr
@@ -6906,6 +8692,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), 1_c_size_t, hipMemcpyDeviceToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, ptr)
     else if (present(source)) then
       res = hipMalloc_(cptr, 1_c_size_t)
@@ -6914,6 +8705,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), 1_c_size_t, hipMemcpyHostToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, ptr)
     else
       res = hipMalloc_(cptr, 1_c_size_t)
@@ -6933,8 +8729,9 @@ contains
     integer(c_int), intent(in), optional :: dims(1), lbounds(1)
     integer(c_int64_t), intent(in), optional :: dims8(1), lbounds8(1)
     logical(c_bool), target, dimension(:), intent(in), optional :: dsource, source, mold
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     logical(c_bool), pointer, dimension(:) :: tmp
     cptr = c_null_ptr
@@ -6954,6 +8751,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*1_c_size_t, hipMemcpyDeviceToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*1_c_size_t)
@@ -6962,6 +8764,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*1_c_size_t, hipMemcpyHostToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*1_c_size_t)
@@ -6976,7 +8783,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMalloc_(cptr, product(dims8)*1_c_size_t)
+      nbytes = 1_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMalloc_(cptr, nbytes)
       if (res /= 0) then
         ptr => null()
         return
@@ -6988,7 +8804,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMalloc_(cptr, product(int(dims, c_size_t))*1_c_size_t)
+      nbytes = 1_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMalloc_(cptr, nbytes)
       if (res /= 0) then
         ptr => null()
         return
@@ -7012,8 +8837,9 @@ contains
     integer(c_int), intent(in), optional :: dims(2), lbounds(2)
     integer(c_int64_t), intent(in), optional :: dims8(2), lbounds8(2)
     logical(c_bool), target, dimension(:,:), intent(in), optional :: dsource, source, mold
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     logical(c_bool), pointer, dimension(:,:) :: tmp
     cptr = c_null_ptr
@@ -7033,6 +8859,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*1_c_size_t, hipMemcpyDeviceToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*1_c_size_t)
@@ -7041,6 +8872,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*1_c_size_t, hipMemcpyHostToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*1_c_size_t)
@@ -7055,7 +8891,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMalloc_(cptr, product(dims8)*1_c_size_t)
+      nbytes = 1_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMalloc_(cptr, nbytes)
       if (res /= 0) then
         ptr => null()
         return
@@ -7067,7 +8912,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMalloc_(cptr, product(int(dims, c_size_t))*1_c_size_t)
+      nbytes = 1_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMalloc_(cptr, nbytes)
       if (res /= 0) then
         ptr => null()
         return
@@ -7091,8 +8945,9 @@ contains
     integer(c_int), intent(in), optional :: dims(3), lbounds(3)
     integer(c_int64_t), intent(in), optional :: dims8(3), lbounds8(3)
     logical(c_bool), target, dimension(:,:,:), intent(in), optional :: dsource, source, mold
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     logical(c_bool), pointer, dimension(:,:,:) :: tmp
     cptr = c_null_ptr
@@ -7112,6 +8967,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*1_c_size_t, hipMemcpyDeviceToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*1_c_size_t)
@@ -7120,6 +8980,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*1_c_size_t, hipMemcpyHostToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*1_c_size_t)
@@ -7134,7 +8999,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMalloc_(cptr, product(dims8)*1_c_size_t)
+      nbytes = 1_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMalloc_(cptr, nbytes)
       if (res /= 0) then
         ptr => null()
         return
@@ -7146,7 +9020,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMalloc_(cptr, product(int(dims, c_size_t))*1_c_size_t)
+      nbytes = 1_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMalloc_(cptr, nbytes)
       if (res /= 0) then
         ptr => null()
         return
@@ -7170,8 +9053,9 @@ contains
     integer(c_int), intent(in), optional :: dims(4), lbounds(4)
     integer(c_int64_t), intent(in), optional :: dims8(4), lbounds8(4)
     logical(c_bool), target, dimension(:,:,:,:), intent(in), optional :: dsource, source, mold
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     logical(c_bool), pointer, dimension(:,:,:,:) :: tmp
     cptr = c_null_ptr
@@ -7191,6 +9075,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*1_c_size_t, hipMemcpyDeviceToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*1_c_size_t)
@@ -7199,6 +9088,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*1_c_size_t, hipMemcpyHostToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*1_c_size_t)
@@ -7213,7 +9107,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMalloc_(cptr, product(dims8)*1_c_size_t)
+      nbytes = 1_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMalloc_(cptr, nbytes)
       if (res /= 0) then
         ptr => null()
         return
@@ -7225,7 +9128,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMalloc_(cptr, product(int(dims, c_size_t))*1_c_size_t)
+      nbytes = 1_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMalloc_(cptr, nbytes)
       if (res /= 0) then
         ptr => null()
         return
@@ -7249,8 +9161,9 @@ contains
     integer(c_int), intent(in), optional :: dims(5), lbounds(5)
     integer(c_int64_t), intent(in), optional :: dims8(5), lbounds8(5)
     logical(c_bool), target, dimension(:,:,:,:,:), intent(in), optional :: dsource, source, mold
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     logical(c_bool), pointer, dimension(:,:,:,:,:) :: tmp
     cptr = c_null_ptr
@@ -7270,6 +9183,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*1_c_size_t, hipMemcpyDeviceToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*1_c_size_t)
@@ -7278,6 +9196,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*1_c_size_t, hipMemcpyHostToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*1_c_size_t)
@@ -7292,7 +9215,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMalloc_(cptr, product(dims8)*1_c_size_t)
+      nbytes = 1_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMalloc_(cptr, nbytes)
       if (res /= 0) then
         ptr => null()
         return
@@ -7304,7 +9236,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMalloc_(cptr, product(int(dims, c_size_t))*1_c_size_t)
+      nbytes = 1_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMalloc_(cptr, nbytes)
       if (res /= 0) then
         ptr => null()
         return
@@ -7328,8 +9269,9 @@ contains
     integer(c_int), intent(in), optional :: dims(6), lbounds(6)
     integer(c_int64_t), intent(in), optional :: dims8(6), lbounds8(6)
     logical(c_bool), target, dimension(:,:,:,:,:,:), intent(in), optional :: dsource, source, mold
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     logical(c_bool), pointer, dimension(:,:,:,:,:,:) :: tmp
     cptr = c_null_ptr
@@ -7349,6 +9291,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*1_c_size_t, hipMemcpyDeviceToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*1_c_size_t)
@@ -7357,6 +9304,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*1_c_size_t, hipMemcpyHostToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*1_c_size_t)
@@ -7371,7 +9323,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMalloc_(cptr, product(dims8)*1_c_size_t)
+      nbytes = 1_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMalloc_(cptr, nbytes)
       if (res /= 0) then
         ptr => null()
         return
@@ -7383,7 +9344,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMalloc_(cptr, product(int(dims, c_size_t))*1_c_size_t)
+      nbytes = 1_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMalloc_(cptr, nbytes)
       if (res /= 0) then
         ptr => null()
         return
@@ -7407,8 +9377,9 @@ contains
     integer(c_int), intent(in), optional :: dims(7), lbounds(7)
     integer(c_int64_t), intent(in), optional :: dims8(7), lbounds8(7)
     logical(c_bool), target, dimension(:,:,:,:,:,:,:), intent(in), optional :: dsource, source, mold
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     logical(c_bool), pointer, dimension(:,:,:,:,:,:,:) :: tmp
     cptr = c_null_ptr
@@ -7428,6 +9399,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*1_c_size_t, hipMemcpyDeviceToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipMalloc_(cptr, size(source, kind=c_size_t)*1_c_size_t)
@@ -7436,6 +9412,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*1_c_size_t, hipMemcpyHostToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipMalloc_(cptr, size(mold, kind=c_size_t)*1_c_size_t)
@@ -7450,7 +9431,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMalloc_(cptr, product(dims8)*1_c_size_t)
+      nbytes = 1_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMalloc_(cptr, nbytes)
       if (res /= 0) then
         ptr => null()
         return
@@ -7462,7 +9452,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMalloc_(cptr, product(int(dims, c_size_t))*1_c_size_t)
+      nbytes = 1_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMalloc_(cptr, nbytes)
       if (res /= 0) then
         ptr => null()
         return
@@ -7496,7 +9495,12 @@ contains
       return
     end if
     nbytes = 4_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMallocManaged_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -7524,7 +9528,12 @@ contains
       return
     end if
     nbytes = 4_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMallocManaged_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -7552,8 +9561,13 @@ contains
       return
     end if
     nbytes = 4_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMallocManaged_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -7581,8 +9595,13 @@ contains
       return
     end if
     nbytes = 4_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMallocManaged_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -7610,9 +9629,14 @@ contains
       return
     end if
     nbytes = 4_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMallocManaged_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -7640,9 +9664,14 @@ contains
       return
     end if
     nbytes = 4_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMallocManaged_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -7670,10 +9699,15 @@ contains
       return
     end if
     nbytes = 4_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMallocManaged_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -7701,10 +9735,15 @@ contains
       return
     end if
     nbytes = 4_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMallocManaged_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -7732,11 +9771,16 @@ contains
       return
     end if
     nbytes = 4_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length5, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMallocManaged_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -7764,11 +9808,16 @@ contains
       return
     end if
     nbytes = 4_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length5, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMallocManaged_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -7796,12 +9845,17 @@ contains
       return
     end if
     nbytes = 4_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
-    nbytes = nbytes * int(length6, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length5, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length6, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMallocManaged_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -7829,12 +9883,17 @@ contains
       return
     end if
     nbytes = 4_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
-    nbytes = nbytes * int(length6, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length5, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length6, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMallocManaged_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -7862,13 +9921,18 @@ contains
       return
     end if
     nbytes = 4_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
-    nbytes = nbytes * int(length6, c_size_t)
-    nbytes = nbytes * int(length7, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length5, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length6, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length7, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMallocManaged_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -7896,13 +9960,18 @@ contains
       return
     end if
     nbytes = 4_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
-    nbytes = nbytes * int(length6, c_size_t)
-    nbytes = nbytes * int(length7, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length5, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length6, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length7, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMallocManaged_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -7930,7 +9999,12 @@ contains
       return
     end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMallocManaged_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -7958,7 +10032,12 @@ contains
       return
     end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMallocManaged_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -7986,8 +10065,13 @@ contains
       return
     end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMallocManaged_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -8015,8 +10099,13 @@ contains
       return
     end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMallocManaged_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -8044,9 +10133,14 @@ contains
       return
     end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMallocManaged_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -8074,9 +10168,14 @@ contains
       return
     end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMallocManaged_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -8104,10 +10203,15 @@ contains
       return
     end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMallocManaged_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -8135,10 +10239,15 @@ contains
       return
     end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMallocManaged_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -8166,11 +10275,16 @@ contains
       return
     end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length5, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMallocManaged_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -8198,11 +10312,16 @@ contains
       return
     end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length5, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMallocManaged_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -8230,12 +10349,17 @@ contains
       return
     end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
-    nbytes = nbytes * int(length6, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length5, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length6, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMallocManaged_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -8263,12 +10387,17 @@ contains
       return
     end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
-    nbytes = nbytes * int(length6, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length5, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length6, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMallocManaged_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -8296,13 +10425,18 @@ contains
       return
     end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
-    nbytes = nbytes * int(length6, c_size_t)
-    nbytes = nbytes * int(length7, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length5, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length6, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length7, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMallocManaged_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -8330,13 +10464,18 @@ contains
       return
     end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
-    nbytes = nbytes * int(length6, c_size_t)
-    nbytes = nbytes * int(length7, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length5, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length6, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length7, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMallocManaged_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -8364,7 +10503,12 @@ contains
       return
     end if
     nbytes = 4_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMallocManaged_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -8392,7 +10536,12 @@ contains
       return
     end if
     nbytes = 4_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMallocManaged_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -8420,8 +10569,13 @@ contains
       return
     end if
     nbytes = 4_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMallocManaged_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -8449,8 +10603,13 @@ contains
       return
     end if
     nbytes = 4_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMallocManaged_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -8478,9 +10637,14 @@ contains
       return
     end if
     nbytes = 4_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMallocManaged_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -8508,9 +10672,14 @@ contains
       return
     end if
     nbytes = 4_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMallocManaged_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -8538,10 +10707,15 @@ contains
       return
     end if
     nbytes = 4_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMallocManaged_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -8569,10 +10743,15 @@ contains
       return
     end if
     nbytes = 4_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMallocManaged_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -8600,11 +10779,16 @@ contains
       return
     end if
     nbytes = 4_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length5, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMallocManaged_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -8632,11 +10816,16 @@ contains
       return
     end if
     nbytes = 4_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length5, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMallocManaged_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -8664,12 +10853,17 @@ contains
       return
     end if
     nbytes = 4_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
-    nbytes = nbytes * int(length6, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length5, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length6, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMallocManaged_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -8697,12 +10891,17 @@ contains
       return
     end if
     nbytes = 4_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
-    nbytes = nbytes * int(length6, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length5, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length6, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMallocManaged_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -8730,13 +10929,18 @@ contains
       return
     end if
     nbytes = 4_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
-    nbytes = nbytes * int(length6, c_size_t)
-    nbytes = nbytes * int(length7, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length5, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length6, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length7, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMallocManaged_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -8764,13 +10968,18 @@ contains
       return
     end if
     nbytes = 4_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
-    nbytes = nbytes * int(length6, c_size_t)
-    nbytes = nbytes * int(length7, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length5, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length6, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length7, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMallocManaged_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -8798,7 +11007,12 @@ contains
       return
     end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMallocManaged_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -8826,7 +11040,12 @@ contains
       return
     end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMallocManaged_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -8854,8 +11073,13 @@ contains
       return
     end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMallocManaged_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -8883,8 +11107,13 @@ contains
       return
     end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMallocManaged_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -8912,9 +11141,14 @@ contains
       return
     end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMallocManaged_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -8942,9 +11176,14 @@ contains
       return
     end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMallocManaged_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -8972,10 +11211,15 @@ contains
       return
     end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMallocManaged_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -9003,10 +11247,15 @@ contains
       return
     end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMallocManaged_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -9034,11 +11283,16 @@ contains
       return
     end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length5, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMallocManaged_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -9066,11 +11320,16 @@ contains
       return
     end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length5, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMallocManaged_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -9098,12 +11357,17 @@ contains
       return
     end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
-    nbytes = nbytes * int(length6, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length5, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length6, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMallocManaged_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -9131,12 +11395,17 @@ contains
       return
     end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
-    nbytes = nbytes * int(length6, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length5, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length6, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMallocManaged_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -9164,13 +11433,18 @@ contains
       return
     end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
-    nbytes = nbytes * int(length6, c_size_t)
-    nbytes = nbytes * int(length7, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length5, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length6, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length7, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMallocManaged_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -9198,13 +11472,18 @@ contains
       return
     end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
-    nbytes = nbytes * int(length6, c_size_t)
-    nbytes = nbytes * int(length7, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length5, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length6, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length7, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMallocManaged_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -9232,7 +11511,12 @@ contains
       return
     end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMallocManaged_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -9260,7 +11544,12 @@ contains
       return
     end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMallocManaged_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -9288,8 +11577,13 @@ contains
       return
     end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMallocManaged_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -9317,8 +11611,13 @@ contains
       return
     end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMallocManaged_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -9346,9 +11645,14 @@ contains
       return
     end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMallocManaged_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -9376,9 +11680,14 @@ contains
       return
     end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMallocManaged_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -9406,10 +11715,15 @@ contains
       return
     end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMallocManaged_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -9437,10 +11751,15 @@ contains
       return
     end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMallocManaged_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -9468,11 +11787,16 @@ contains
       return
     end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length5, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMallocManaged_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -9500,11 +11824,16 @@ contains
       return
     end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length5, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMallocManaged_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -9532,12 +11861,17 @@ contains
       return
     end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
-    nbytes = nbytes * int(length6, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length5, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length6, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMallocManaged_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -9565,12 +11899,17 @@ contains
       return
     end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
-    nbytes = nbytes * int(length6, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length5, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length6, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMallocManaged_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -9598,13 +11937,18 @@ contains
       return
     end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
-    nbytes = nbytes * int(length6, c_size_t)
-    nbytes = nbytes * int(length7, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length5, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length6, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length7, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMallocManaged_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -9632,13 +11976,18 @@ contains
       return
     end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
-    nbytes = nbytes * int(length6, c_size_t)
-    nbytes = nbytes * int(length7, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length5, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length6, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length7, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMallocManaged_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -9666,7 +12015,12 @@ contains
       return
     end if
     nbytes = 16_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMallocManaged_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -9694,7 +12048,12 @@ contains
       return
     end if
     nbytes = 16_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMallocManaged_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -9722,8 +12081,13 @@ contains
       return
     end if
     nbytes = 16_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMallocManaged_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -9751,8 +12115,13 @@ contains
       return
     end if
     nbytes = 16_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMallocManaged_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -9780,9 +12149,14 @@ contains
       return
     end if
     nbytes = 16_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMallocManaged_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -9810,9 +12184,14 @@ contains
       return
     end if
     nbytes = 16_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMallocManaged_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -9840,10 +12219,15 @@ contains
       return
     end if
     nbytes = 16_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMallocManaged_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -9871,10 +12255,15 @@ contains
       return
     end if
     nbytes = 16_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMallocManaged_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -9902,11 +12291,16 @@ contains
       return
     end if
     nbytes = 16_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length5, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMallocManaged_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -9934,11 +12328,16 @@ contains
       return
     end if
     nbytes = 16_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length5, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMallocManaged_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -9966,12 +12365,17 @@ contains
       return
     end if
     nbytes = 16_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
-    nbytes = nbytes * int(length6, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length5, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length6, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMallocManaged_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -9999,12 +12403,17 @@ contains
       return
     end if
     nbytes = 16_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
-    nbytes = nbytes * int(length6, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length5, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length6, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMallocManaged_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -10032,13 +12441,18 @@ contains
       return
     end if
     nbytes = 16_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
-    nbytes = nbytes * int(length6, c_size_t)
-    nbytes = nbytes * int(length7, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length5, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length6, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length7, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMallocManaged_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -10066,13 +12480,18 @@ contains
       return
     end if
     nbytes = 16_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
-    nbytes = nbytes * int(length6, c_size_t)
-    nbytes = nbytes * int(length7, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length5, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length6, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length7, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMallocManaged_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -10100,7 +12519,12 @@ contains
       return
     end if
     nbytes = 1_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMallocManaged_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -10128,7 +12552,12 @@ contains
       return
     end if
     nbytes = 1_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMallocManaged_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -10156,8 +12585,13 @@ contains
       return
     end if
     nbytes = 1_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMallocManaged_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -10185,8 +12619,13 @@ contains
       return
     end if
     nbytes = 1_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMallocManaged_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -10214,9 +12653,14 @@ contains
       return
     end if
     nbytes = 1_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMallocManaged_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -10244,9 +12688,14 @@ contains
       return
     end if
     nbytes = 1_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMallocManaged_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -10274,10 +12723,15 @@ contains
       return
     end if
     nbytes = 1_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMallocManaged_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -10305,10 +12759,15 @@ contains
       return
     end if
     nbytes = 1_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMallocManaged_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -10336,11 +12795,16 @@ contains
       return
     end if
     nbytes = 1_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length5, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMallocManaged_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -10368,11 +12832,16 @@ contains
       return
     end if
     nbytes = 1_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length5, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMallocManaged_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -10400,12 +12869,17 @@ contains
       return
     end if
     nbytes = 1_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
-    nbytes = nbytes * int(length6, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length5, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length6, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMallocManaged_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -10433,12 +12907,17 @@ contains
       return
     end if
     nbytes = 1_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
-    nbytes = nbytes * int(length6, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length5, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length6, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMallocManaged_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -10466,13 +12945,18 @@ contains
       return
     end if
     nbytes = 1_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
-    nbytes = nbytes * int(length6, c_size_t)
-    nbytes = nbytes * int(length7, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length5, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length6, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length7, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMallocManaged_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -10500,13 +12984,18 @@ contains
       return
     end if
     nbytes = 1_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
-    nbytes = nbytes * int(length6, c_size_t)
-    nbytes = nbytes * int(length7, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length5, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length6, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length7, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipMallocManaged_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -10523,7 +13012,7 @@ contains
     integer(c_int), pointer, intent(inout) :: ptr
     integer(c_int), target, intent(in), optional :: dsource, source
     integer(c_int), intent(in) :: flags
-    integer(c_int) :: res
+    integer(c_int) :: res, freed
     integer :: nOptArgs
     type(c_ptr) :: cptr
     cptr = c_null_ptr
@@ -10538,6 +13027,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), 4_c_size_t, hipMemcpyDeviceToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, ptr)
     else if (present(source)) then
       res = hipMallocManaged_(cptr, 4_c_size_t, flags)
@@ -10546,6 +13040,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), 4_c_size_t, hipMemcpyHostToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, ptr)
     else
       res = hipMallocManaged_(cptr, 4_c_size_t, flags)
@@ -10566,8 +13065,9 @@ contains
     integer(c_int64_t), intent(in), optional :: dims8(1), lbounds8(1)
     integer(c_int), target, dimension(:), intent(in), optional :: dsource, source, mold
     integer(c_int), intent(in) :: flags
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     integer(c_int), pointer, dimension(:) :: tmp
     cptr = c_null_ptr
@@ -10587,6 +13087,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*4_c_size_t, hipMemcpyDeviceToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*4_c_size_t, flags)
@@ -10595,6 +13100,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*4_c_size_t, hipMemcpyHostToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*4_c_size_t, flags)
@@ -10609,7 +13119,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMallocManaged_(cptr, product(dims8)*4_c_size_t, flags)
+      nbytes = 4_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMallocManaged_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -10621,7 +13140,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMallocManaged_(cptr, product(int(dims, c_size_t))*4_c_size_t, flags)
+      nbytes = 4_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMallocManaged_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -10646,8 +13174,9 @@ contains
     integer(c_int64_t), intent(in), optional :: dims8(2), lbounds8(2)
     integer(c_int), target, dimension(:,:), intent(in), optional :: dsource, source, mold
     integer(c_int), intent(in) :: flags
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     integer(c_int), pointer, dimension(:,:) :: tmp
     cptr = c_null_ptr
@@ -10667,6 +13196,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*4_c_size_t, hipMemcpyDeviceToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*4_c_size_t, flags)
@@ -10675,6 +13209,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*4_c_size_t, hipMemcpyHostToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*4_c_size_t, flags)
@@ -10689,7 +13228,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMallocManaged_(cptr, product(dims8)*4_c_size_t, flags)
+      nbytes = 4_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMallocManaged_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -10701,7 +13249,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMallocManaged_(cptr, product(int(dims, c_size_t))*4_c_size_t, flags)
+      nbytes = 4_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMallocManaged_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -10726,8 +13283,9 @@ contains
     integer(c_int64_t), intent(in), optional :: dims8(3), lbounds8(3)
     integer(c_int), target, dimension(:,:,:), intent(in), optional :: dsource, source, mold
     integer(c_int), intent(in) :: flags
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     integer(c_int), pointer, dimension(:,:,:) :: tmp
     cptr = c_null_ptr
@@ -10747,6 +13305,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*4_c_size_t, hipMemcpyDeviceToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*4_c_size_t, flags)
@@ -10755,6 +13318,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*4_c_size_t, hipMemcpyHostToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*4_c_size_t, flags)
@@ -10769,7 +13337,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMallocManaged_(cptr, product(dims8)*4_c_size_t, flags)
+      nbytes = 4_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMallocManaged_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -10781,7 +13358,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMallocManaged_(cptr, product(int(dims, c_size_t))*4_c_size_t, flags)
+      nbytes = 4_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMallocManaged_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -10806,8 +13392,9 @@ contains
     integer(c_int64_t), intent(in), optional :: dims8(4), lbounds8(4)
     integer(c_int), target, dimension(:,:,:,:), intent(in), optional :: dsource, source, mold
     integer(c_int), intent(in) :: flags
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     integer(c_int), pointer, dimension(:,:,:,:) :: tmp
     cptr = c_null_ptr
@@ -10827,6 +13414,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*4_c_size_t, hipMemcpyDeviceToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*4_c_size_t, flags)
@@ -10835,6 +13427,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*4_c_size_t, hipMemcpyHostToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*4_c_size_t, flags)
@@ -10849,7 +13446,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMallocManaged_(cptr, product(dims8)*4_c_size_t, flags)
+      nbytes = 4_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMallocManaged_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -10861,7 +13467,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMallocManaged_(cptr, product(int(dims, c_size_t))*4_c_size_t, flags)
+      nbytes = 4_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMallocManaged_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -10886,8 +13501,9 @@ contains
     integer(c_int64_t), intent(in), optional :: dims8(5), lbounds8(5)
     integer(c_int), target, dimension(:,:,:,:,:), intent(in), optional :: dsource, source, mold
     integer(c_int), intent(in) :: flags
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     integer(c_int), pointer, dimension(:,:,:,:,:) :: tmp
     cptr = c_null_ptr
@@ -10907,6 +13523,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*4_c_size_t, hipMemcpyDeviceToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*4_c_size_t, flags)
@@ -10915,6 +13536,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*4_c_size_t, hipMemcpyHostToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*4_c_size_t, flags)
@@ -10929,7 +13555,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMallocManaged_(cptr, product(dims8)*4_c_size_t, flags)
+      nbytes = 4_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMallocManaged_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -10941,7 +13576,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMallocManaged_(cptr, product(int(dims, c_size_t))*4_c_size_t, flags)
+      nbytes = 4_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMallocManaged_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -10966,8 +13610,9 @@ contains
     integer(c_int64_t), intent(in), optional :: dims8(6), lbounds8(6)
     integer(c_int), target, dimension(:,:,:,:,:,:), intent(in), optional :: dsource, source, mold
     integer(c_int), intent(in) :: flags
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     integer(c_int), pointer, dimension(:,:,:,:,:,:) :: tmp
     cptr = c_null_ptr
@@ -10987,6 +13632,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*4_c_size_t, hipMemcpyDeviceToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*4_c_size_t, flags)
@@ -10995,6 +13645,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*4_c_size_t, hipMemcpyHostToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*4_c_size_t, flags)
@@ -11009,7 +13664,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMallocManaged_(cptr, product(dims8)*4_c_size_t, flags)
+      nbytes = 4_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMallocManaged_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -11021,7 +13685,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMallocManaged_(cptr, product(int(dims, c_size_t))*4_c_size_t, flags)
+      nbytes = 4_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMallocManaged_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -11046,8 +13719,9 @@ contains
     integer(c_int64_t), intent(in), optional :: dims8(7), lbounds8(7)
     integer(c_int), target, dimension(:,:,:,:,:,:,:), intent(in), optional :: dsource, source, mold
     integer(c_int), intent(in) :: flags
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     integer(c_int), pointer, dimension(:,:,:,:,:,:,:) :: tmp
     cptr = c_null_ptr
@@ -11067,6 +13741,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*4_c_size_t, hipMemcpyDeviceToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*4_c_size_t, flags)
@@ -11075,6 +13754,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*4_c_size_t, hipMemcpyHostToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*4_c_size_t, flags)
@@ -11089,7 +13773,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMallocManaged_(cptr, product(dims8)*4_c_size_t, flags)
+      nbytes = 4_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMallocManaged_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -11101,7 +13794,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMallocManaged_(cptr, product(int(dims, c_size_t))*4_c_size_t, flags)
+      nbytes = 4_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMallocManaged_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -11124,7 +13826,7 @@ contains
     integer(c_int64_t), pointer, intent(inout) :: ptr
     integer(c_int64_t), target, intent(in), optional :: dsource, source
     integer(c_int), intent(in) :: flags
-    integer(c_int) :: res
+    integer(c_int) :: res, freed
     integer :: nOptArgs
     type(c_ptr) :: cptr
     cptr = c_null_ptr
@@ -11139,6 +13841,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), 8_c_size_t, hipMemcpyDeviceToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, ptr)
     else if (present(source)) then
       res = hipMallocManaged_(cptr, 8_c_size_t, flags)
@@ -11147,6 +13854,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), 8_c_size_t, hipMemcpyHostToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, ptr)
     else
       res = hipMallocManaged_(cptr, 8_c_size_t, flags)
@@ -11167,8 +13879,9 @@ contains
     integer(c_int64_t), intent(in), optional :: dims8(1), lbounds8(1)
     integer(c_int64_t), target, dimension(:), intent(in), optional :: dsource, source, mold
     integer(c_int), intent(in) :: flags
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     integer(c_int64_t), pointer, dimension(:) :: tmp
     cptr = c_null_ptr
@@ -11188,6 +13901,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*8_c_size_t, flags)
@@ -11196,6 +13914,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*8_c_size_t, flags)
@@ -11210,7 +13933,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMallocManaged_(cptr, product(dims8)*8_c_size_t, flags)
+      nbytes = 8_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMallocManaged_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -11222,7 +13954,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMallocManaged_(cptr, product(int(dims, c_size_t))*8_c_size_t, flags)
+      nbytes = 8_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMallocManaged_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -11247,8 +13988,9 @@ contains
     integer(c_int64_t), intent(in), optional :: dims8(2), lbounds8(2)
     integer(c_int64_t), target, dimension(:,:), intent(in), optional :: dsource, source, mold
     integer(c_int), intent(in) :: flags
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     integer(c_int64_t), pointer, dimension(:,:) :: tmp
     cptr = c_null_ptr
@@ -11268,6 +14010,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*8_c_size_t, flags)
@@ -11276,6 +14023,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*8_c_size_t, flags)
@@ -11290,7 +14042,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMallocManaged_(cptr, product(dims8)*8_c_size_t, flags)
+      nbytes = 8_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMallocManaged_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -11302,7 +14063,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMallocManaged_(cptr, product(int(dims, c_size_t))*8_c_size_t, flags)
+      nbytes = 8_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMallocManaged_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -11327,8 +14097,9 @@ contains
     integer(c_int64_t), intent(in), optional :: dims8(3), lbounds8(3)
     integer(c_int64_t), target, dimension(:,:,:), intent(in), optional :: dsource, source, mold
     integer(c_int), intent(in) :: flags
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     integer(c_int64_t), pointer, dimension(:,:,:) :: tmp
     cptr = c_null_ptr
@@ -11348,6 +14119,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*8_c_size_t, flags)
@@ -11356,6 +14132,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*8_c_size_t, flags)
@@ -11370,7 +14151,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMallocManaged_(cptr, product(dims8)*8_c_size_t, flags)
+      nbytes = 8_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMallocManaged_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -11382,7 +14172,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMallocManaged_(cptr, product(int(dims, c_size_t))*8_c_size_t, flags)
+      nbytes = 8_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMallocManaged_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -11407,8 +14206,9 @@ contains
     integer(c_int64_t), intent(in), optional :: dims8(4), lbounds8(4)
     integer(c_int64_t), target, dimension(:,:,:,:), intent(in), optional :: dsource, source, mold
     integer(c_int), intent(in) :: flags
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     integer(c_int64_t), pointer, dimension(:,:,:,:) :: tmp
     cptr = c_null_ptr
@@ -11428,6 +14228,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*8_c_size_t, flags)
@@ -11436,6 +14241,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*8_c_size_t, flags)
@@ -11450,7 +14260,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMallocManaged_(cptr, product(dims8)*8_c_size_t, flags)
+      nbytes = 8_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMallocManaged_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -11462,7 +14281,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMallocManaged_(cptr, product(int(dims, c_size_t))*8_c_size_t, flags)
+      nbytes = 8_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMallocManaged_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -11487,8 +14315,9 @@ contains
     integer(c_int64_t), intent(in), optional :: dims8(5), lbounds8(5)
     integer(c_int64_t), target, dimension(:,:,:,:,:), intent(in), optional :: dsource, source, mold
     integer(c_int), intent(in) :: flags
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     integer(c_int64_t), pointer, dimension(:,:,:,:,:) :: tmp
     cptr = c_null_ptr
@@ -11508,6 +14337,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*8_c_size_t, flags)
@@ -11516,6 +14350,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*8_c_size_t, flags)
@@ -11530,7 +14369,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMallocManaged_(cptr, product(dims8)*8_c_size_t, flags)
+      nbytes = 8_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMallocManaged_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -11542,7 +14390,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMallocManaged_(cptr, product(int(dims, c_size_t))*8_c_size_t, flags)
+      nbytes = 8_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMallocManaged_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -11567,8 +14424,9 @@ contains
     integer(c_int64_t), intent(in), optional :: dims8(6), lbounds8(6)
     integer(c_int64_t), target, dimension(:,:,:,:,:,:), intent(in), optional :: dsource, source, mold
     integer(c_int), intent(in) :: flags
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     integer(c_int64_t), pointer, dimension(:,:,:,:,:,:) :: tmp
     cptr = c_null_ptr
@@ -11588,6 +14446,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*8_c_size_t, flags)
@@ -11596,6 +14459,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*8_c_size_t, flags)
@@ -11610,7 +14478,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMallocManaged_(cptr, product(dims8)*8_c_size_t, flags)
+      nbytes = 8_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMallocManaged_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -11622,7 +14499,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMallocManaged_(cptr, product(int(dims, c_size_t))*8_c_size_t, flags)
+      nbytes = 8_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMallocManaged_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -11647,8 +14533,9 @@ contains
     integer(c_int64_t), intent(in), optional :: dims8(7), lbounds8(7)
     integer(c_int64_t), target, dimension(:,:,:,:,:,:,:), intent(in), optional :: dsource, source, mold
     integer(c_int), intent(in) :: flags
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     integer(c_int64_t), pointer, dimension(:,:,:,:,:,:,:) :: tmp
     cptr = c_null_ptr
@@ -11668,6 +14555,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*8_c_size_t, flags)
@@ -11676,6 +14568,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*8_c_size_t, flags)
@@ -11690,7 +14587,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMallocManaged_(cptr, product(dims8)*8_c_size_t, flags)
+      nbytes = 8_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMallocManaged_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -11702,7 +14608,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMallocManaged_(cptr, product(int(dims, c_size_t))*8_c_size_t, flags)
+      nbytes = 8_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMallocManaged_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -11725,7 +14640,7 @@ contains
     real(c_float), pointer, intent(inout) :: ptr
     real(c_float), target, intent(in), optional :: dsource, source
     integer(c_int), intent(in) :: flags
-    integer(c_int) :: res
+    integer(c_int) :: res, freed
     integer :: nOptArgs
     type(c_ptr) :: cptr
     cptr = c_null_ptr
@@ -11740,6 +14655,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), 4_c_size_t, hipMemcpyDeviceToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, ptr)
     else if (present(source)) then
       res = hipMallocManaged_(cptr, 4_c_size_t, flags)
@@ -11748,6 +14668,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), 4_c_size_t, hipMemcpyHostToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, ptr)
     else
       res = hipMallocManaged_(cptr, 4_c_size_t, flags)
@@ -11768,8 +14693,9 @@ contains
     integer(c_int64_t), intent(in), optional :: dims8(1), lbounds8(1)
     real(c_float), target, dimension(:), intent(in), optional :: dsource, source, mold
     integer(c_int), intent(in) :: flags
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     real(c_float), pointer, dimension(:) :: tmp
     cptr = c_null_ptr
@@ -11789,6 +14715,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*4_c_size_t, hipMemcpyDeviceToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*4_c_size_t, flags)
@@ -11797,6 +14728,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*4_c_size_t, hipMemcpyHostToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*4_c_size_t, flags)
@@ -11811,7 +14747,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMallocManaged_(cptr, product(dims8)*4_c_size_t, flags)
+      nbytes = 4_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMallocManaged_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -11823,7 +14768,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMallocManaged_(cptr, product(int(dims, c_size_t))*4_c_size_t, flags)
+      nbytes = 4_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMallocManaged_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -11848,8 +14802,9 @@ contains
     integer(c_int64_t), intent(in), optional :: dims8(2), lbounds8(2)
     real(c_float), target, dimension(:,:), intent(in), optional :: dsource, source, mold
     integer(c_int), intent(in) :: flags
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     real(c_float), pointer, dimension(:,:) :: tmp
     cptr = c_null_ptr
@@ -11869,6 +14824,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*4_c_size_t, hipMemcpyDeviceToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*4_c_size_t, flags)
@@ -11877,6 +14837,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*4_c_size_t, hipMemcpyHostToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*4_c_size_t, flags)
@@ -11891,7 +14856,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMallocManaged_(cptr, product(dims8)*4_c_size_t, flags)
+      nbytes = 4_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMallocManaged_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -11903,7 +14877,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMallocManaged_(cptr, product(int(dims, c_size_t))*4_c_size_t, flags)
+      nbytes = 4_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMallocManaged_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -11928,8 +14911,9 @@ contains
     integer(c_int64_t), intent(in), optional :: dims8(3), lbounds8(3)
     real(c_float), target, dimension(:,:,:), intent(in), optional :: dsource, source, mold
     integer(c_int), intent(in) :: flags
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     real(c_float), pointer, dimension(:,:,:) :: tmp
     cptr = c_null_ptr
@@ -11949,6 +14933,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*4_c_size_t, hipMemcpyDeviceToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*4_c_size_t, flags)
@@ -11957,6 +14946,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*4_c_size_t, hipMemcpyHostToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*4_c_size_t, flags)
@@ -11971,7 +14965,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMallocManaged_(cptr, product(dims8)*4_c_size_t, flags)
+      nbytes = 4_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMallocManaged_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -11983,7 +14986,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMallocManaged_(cptr, product(int(dims, c_size_t))*4_c_size_t, flags)
+      nbytes = 4_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMallocManaged_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -12008,8 +15020,9 @@ contains
     integer(c_int64_t), intent(in), optional :: dims8(4), lbounds8(4)
     real(c_float), target, dimension(:,:,:,:), intent(in), optional :: dsource, source, mold
     integer(c_int), intent(in) :: flags
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     real(c_float), pointer, dimension(:,:,:,:) :: tmp
     cptr = c_null_ptr
@@ -12029,6 +15042,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*4_c_size_t, hipMemcpyDeviceToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*4_c_size_t, flags)
@@ -12037,6 +15055,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*4_c_size_t, hipMemcpyHostToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*4_c_size_t, flags)
@@ -12051,7 +15074,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMallocManaged_(cptr, product(dims8)*4_c_size_t, flags)
+      nbytes = 4_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMallocManaged_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -12063,7 +15095,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMallocManaged_(cptr, product(int(dims, c_size_t))*4_c_size_t, flags)
+      nbytes = 4_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMallocManaged_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -12088,8 +15129,9 @@ contains
     integer(c_int64_t), intent(in), optional :: dims8(5), lbounds8(5)
     real(c_float), target, dimension(:,:,:,:,:), intent(in), optional :: dsource, source, mold
     integer(c_int), intent(in) :: flags
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     real(c_float), pointer, dimension(:,:,:,:,:) :: tmp
     cptr = c_null_ptr
@@ -12109,6 +15151,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*4_c_size_t, hipMemcpyDeviceToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*4_c_size_t, flags)
@@ -12117,6 +15164,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*4_c_size_t, hipMemcpyHostToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*4_c_size_t, flags)
@@ -12131,7 +15183,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMallocManaged_(cptr, product(dims8)*4_c_size_t, flags)
+      nbytes = 4_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMallocManaged_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -12143,7 +15204,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMallocManaged_(cptr, product(int(dims, c_size_t))*4_c_size_t, flags)
+      nbytes = 4_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMallocManaged_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -12168,8 +15238,9 @@ contains
     integer(c_int64_t), intent(in), optional :: dims8(6), lbounds8(6)
     real(c_float), target, dimension(:,:,:,:,:,:), intent(in), optional :: dsource, source, mold
     integer(c_int), intent(in) :: flags
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     real(c_float), pointer, dimension(:,:,:,:,:,:) :: tmp
     cptr = c_null_ptr
@@ -12189,6 +15260,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*4_c_size_t, hipMemcpyDeviceToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*4_c_size_t, flags)
@@ -12197,6 +15273,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*4_c_size_t, hipMemcpyHostToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*4_c_size_t, flags)
@@ -12211,7 +15292,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMallocManaged_(cptr, product(dims8)*4_c_size_t, flags)
+      nbytes = 4_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMallocManaged_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -12223,7 +15313,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMallocManaged_(cptr, product(int(dims, c_size_t))*4_c_size_t, flags)
+      nbytes = 4_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMallocManaged_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -12248,8 +15347,9 @@ contains
     integer(c_int64_t), intent(in), optional :: dims8(7), lbounds8(7)
     real(c_float), target, dimension(:,:,:,:,:,:,:), intent(in), optional :: dsource, source, mold
     integer(c_int), intent(in) :: flags
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     real(c_float), pointer, dimension(:,:,:,:,:,:,:) :: tmp
     cptr = c_null_ptr
@@ -12269,6 +15369,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*4_c_size_t, hipMemcpyDeviceToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*4_c_size_t, flags)
@@ -12277,6 +15382,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*4_c_size_t, hipMemcpyHostToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*4_c_size_t, flags)
@@ -12291,7 +15401,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMallocManaged_(cptr, product(dims8)*4_c_size_t, flags)
+      nbytes = 4_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMallocManaged_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -12303,7 +15422,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMallocManaged_(cptr, product(int(dims, c_size_t))*4_c_size_t, flags)
+      nbytes = 4_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMallocManaged_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -12326,7 +15454,7 @@ contains
     real(c_double), pointer, intent(inout) :: ptr
     real(c_double), target, intent(in), optional :: dsource, source
     integer(c_int), intent(in) :: flags
-    integer(c_int) :: res
+    integer(c_int) :: res, freed
     integer :: nOptArgs
     type(c_ptr) :: cptr
     cptr = c_null_ptr
@@ -12341,6 +15469,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), 8_c_size_t, hipMemcpyDeviceToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, ptr)
     else if (present(source)) then
       res = hipMallocManaged_(cptr, 8_c_size_t, flags)
@@ -12349,6 +15482,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), 8_c_size_t, hipMemcpyHostToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, ptr)
     else
       res = hipMallocManaged_(cptr, 8_c_size_t, flags)
@@ -12369,8 +15507,9 @@ contains
     integer(c_int64_t), intent(in), optional :: dims8(1), lbounds8(1)
     real(c_double), target, dimension(:), intent(in), optional :: dsource, source, mold
     integer(c_int), intent(in) :: flags
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     real(c_double), pointer, dimension(:) :: tmp
     cptr = c_null_ptr
@@ -12390,6 +15529,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*8_c_size_t, flags)
@@ -12398,6 +15542,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*8_c_size_t, flags)
@@ -12412,7 +15561,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMallocManaged_(cptr, product(dims8)*8_c_size_t, flags)
+      nbytes = 8_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMallocManaged_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -12424,7 +15582,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMallocManaged_(cptr, product(int(dims, c_size_t))*8_c_size_t, flags)
+      nbytes = 8_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMallocManaged_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -12449,8 +15616,9 @@ contains
     integer(c_int64_t), intent(in), optional :: dims8(2), lbounds8(2)
     real(c_double), target, dimension(:,:), intent(in), optional :: dsource, source, mold
     integer(c_int), intent(in) :: flags
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     real(c_double), pointer, dimension(:,:) :: tmp
     cptr = c_null_ptr
@@ -12470,6 +15638,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*8_c_size_t, flags)
@@ -12478,6 +15651,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*8_c_size_t, flags)
@@ -12492,7 +15670,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMallocManaged_(cptr, product(dims8)*8_c_size_t, flags)
+      nbytes = 8_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMallocManaged_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -12504,7 +15691,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMallocManaged_(cptr, product(int(dims, c_size_t))*8_c_size_t, flags)
+      nbytes = 8_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMallocManaged_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -12529,8 +15725,9 @@ contains
     integer(c_int64_t), intent(in), optional :: dims8(3), lbounds8(3)
     real(c_double), target, dimension(:,:,:), intent(in), optional :: dsource, source, mold
     integer(c_int), intent(in) :: flags
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     real(c_double), pointer, dimension(:,:,:) :: tmp
     cptr = c_null_ptr
@@ -12550,6 +15747,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*8_c_size_t, flags)
@@ -12558,6 +15760,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*8_c_size_t, flags)
@@ -12572,7 +15779,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMallocManaged_(cptr, product(dims8)*8_c_size_t, flags)
+      nbytes = 8_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMallocManaged_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -12584,7 +15800,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMallocManaged_(cptr, product(int(dims, c_size_t))*8_c_size_t, flags)
+      nbytes = 8_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMallocManaged_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -12609,8 +15834,9 @@ contains
     integer(c_int64_t), intent(in), optional :: dims8(4), lbounds8(4)
     real(c_double), target, dimension(:,:,:,:), intent(in), optional :: dsource, source, mold
     integer(c_int), intent(in) :: flags
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     real(c_double), pointer, dimension(:,:,:,:) :: tmp
     cptr = c_null_ptr
@@ -12630,6 +15856,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*8_c_size_t, flags)
@@ -12638,6 +15869,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*8_c_size_t, flags)
@@ -12652,7 +15888,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMallocManaged_(cptr, product(dims8)*8_c_size_t, flags)
+      nbytes = 8_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMallocManaged_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -12664,7 +15909,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMallocManaged_(cptr, product(int(dims, c_size_t))*8_c_size_t, flags)
+      nbytes = 8_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMallocManaged_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -12689,8 +15943,9 @@ contains
     integer(c_int64_t), intent(in), optional :: dims8(5), lbounds8(5)
     real(c_double), target, dimension(:,:,:,:,:), intent(in), optional :: dsource, source, mold
     integer(c_int), intent(in) :: flags
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     real(c_double), pointer, dimension(:,:,:,:,:) :: tmp
     cptr = c_null_ptr
@@ -12710,6 +15965,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*8_c_size_t, flags)
@@ -12718,6 +15978,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*8_c_size_t, flags)
@@ -12732,7 +15997,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMallocManaged_(cptr, product(dims8)*8_c_size_t, flags)
+      nbytes = 8_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMallocManaged_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -12744,7 +16018,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMallocManaged_(cptr, product(int(dims, c_size_t))*8_c_size_t, flags)
+      nbytes = 8_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMallocManaged_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -12769,8 +16052,9 @@ contains
     integer(c_int64_t), intent(in), optional :: dims8(6), lbounds8(6)
     real(c_double), target, dimension(:,:,:,:,:,:), intent(in), optional :: dsource, source, mold
     integer(c_int), intent(in) :: flags
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     real(c_double), pointer, dimension(:,:,:,:,:,:) :: tmp
     cptr = c_null_ptr
@@ -12790,6 +16074,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*8_c_size_t, flags)
@@ -12798,6 +16087,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*8_c_size_t, flags)
@@ -12812,7 +16106,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMallocManaged_(cptr, product(dims8)*8_c_size_t, flags)
+      nbytes = 8_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMallocManaged_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -12824,7 +16127,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMallocManaged_(cptr, product(int(dims, c_size_t))*8_c_size_t, flags)
+      nbytes = 8_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMallocManaged_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -12849,8 +16161,9 @@ contains
     integer(c_int64_t), intent(in), optional :: dims8(7), lbounds8(7)
     real(c_double), target, dimension(:,:,:,:,:,:,:), intent(in), optional :: dsource, source, mold
     integer(c_int), intent(in) :: flags
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     real(c_double), pointer, dimension(:,:,:,:,:,:,:) :: tmp
     cptr = c_null_ptr
@@ -12870,6 +16183,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*8_c_size_t, flags)
@@ -12878,6 +16196,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*8_c_size_t, flags)
@@ -12892,7 +16215,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMallocManaged_(cptr, product(dims8)*8_c_size_t, flags)
+      nbytes = 8_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMallocManaged_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -12904,7 +16236,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMallocManaged_(cptr, product(int(dims, c_size_t))*8_c_size_t, flags)
+      nbytes = 8_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMallocManaged_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -12927,7 +16268,7 @@ contains
     complex(c_float_complex), pointer, intent(inout) :: ptr
     complex(c_float_complex), target, intent(in), optional :: dsource, source
     integer(c_int), intent(in) :: flags
-    integer(c_int) :: res
+    integer(c_int) :: res, freed
     integer :: nOptArgs
     type(c_ptr) :: cptr
     cptr = c_null_ptr
@@ -12942,6 +16283,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), 8_c_size_t, hipMemcpyDeviceToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, ptr)
     else if (present(source)) then
       res = hipMallocManaged_(cptr, 8_c_size_t, flags)
@@ -12950,6 +16296,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), 8_c_size_t, hipMemcpyHostToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, ptr)
     else
       res = hipMallocManaged_(cptr, 8_c_size_t, flags)
@@ -12970,8 +16321,9 @@ contains
     integer(c_int64_t), intent(in), optional :: dims8(1), lbounds8(1)
     complex(c_float_complex), target, dimension(:), intent(in), optional :: dsource, source, mold
     integer(c_int), intent(in) :: flags
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     complex(c_float_complex), pointer, dimension(:) :: tmp
     cptr = c_null_ptr
@@ -12991,6 +16343,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*8_c_size_t, flags)
@@ -12999,6 +16356,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*8_c_size_t, flags)
@@ -13013,7 +16375,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMallocManaged_(cptr, product(dims8)*8_c_size_t, flags)
+      nbytes = 8_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMallocManaged_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -13025,7 +16396,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMallocManaged_(cptr, product(int(dims, c_size_t))*8_c_size_t, flags)
+      nbytes = 8_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMallocManaged_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -13050,8 +16430,9 @@ contains
     integer(c_int64_t), intent(in), optional :: dims8(2), lbounds8(2)
     complex(c_float_complex), target, dimension(:,:), intent(in), optional :: dsource, source, mold
     integer(c_int), intent(in) :: flags
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     complex(c_float_complex), pointer, dimension(:,:) :: tmp
     cptr = c_null_ptr
@@ -13071,6 +16452,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*8_c_size_t, flags)
@@ -13079,6 +16465,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*8_c_size_t, flags)
@@ -13093,7 +16484,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMallocManaged_(cptr, product(dims8)*8_c_size_t, flags)
+      nbytes = 8_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMallocManaged_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -13105,7 +16505,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMallocManaged_(cptr, product(int(dims, c_size_t))*8_c_size_t, flags)
+      nbytes = 8_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMallocManaged_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -13130,8 +16539,9 @@ contains
     integer(c_int64_t), intent(in), optional :: dims8(3), lbounds8(3)
     complex(c_float_complex), target, dimension(:,:,:), intent(in), optional :: dsource, source, mold
     integer(c_int), intent(in) :: flags
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     complex(c_float_complex), pointer, dimension(:,:,:) :: tmp
     cptr = c_null_ptr
@@ -13151,6 +16561,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*8_c_size_t, flags)
@@ -13159,6 +16574,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*8_c_size_t, flags)
@@ -13173,7 +16593,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMallocManaged_(cptr, product(dims8)*8_c_size_t, flags)
+      nbytes = 8_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMallocManaged_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -13185,7 +16614,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMallocManaged_(cptr, product(int(dims, c_size_t))*8_c_size_t, flags)
+      nbytes = 8_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMallocManaged_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -13210,8 +16648,9 @@ contains
     integer(c_int64_t), intent(in), optional :: dims8(4), lbounds8(4)
     complex(c_float_complex), target, dimension(:,:,:,:), intent(in), optional :: dsource, source, mold
     integer(c_int), intent(in) :: flags
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     complex(c_float_complex), pointer, dimension(:,:,:,:) :: tmp
     cptr = c_null_ptr
@@ -13231,6 +16670,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*8_c_size_t, flags)
@@ -13239,6 +16683,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*8_c_size_t, flags)
@@ -13253,7 +16702,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMallocManaged_(cptr, product(dims8)*8_c_size_t, flags)
+      nbytes = 8_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMallocManaged_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -13265,7 +16723,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMallocManaged_(cptr, product(int(dims, c_size_t))*8_c_size_t, flags)
+      nbytes = 8_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMallocManaged_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -13290,8 +16757,9 @@ contains
     integer(c_int64_t), intent(in), optional :: dims8(5), lbounds8(5)
     complex(c_float_complex), target, dimension(:,:,:,:,:), intent(in), optional :: dsource, source, mold
     integer(c_int), intent(in) :: flags
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     complex(c_float_complex), pointer, dimension(:,:,:,:,:) :: tmp
     cptr = c_null_ptr
@@ -13311,6 +16779,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*8_c_size_t, flags)
@@ -13319,6 +16792,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*8_c_size_t, flags)
@@ -13333,7 +16811,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMallocManaged_(cptr, product(dims8)*8_c_size_t, flags)
+      nbytes = 8_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMallocManaged_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -13345,7 +16832,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMallocManaged_(cptr, product(int(dims, c_size_t))*8_c_size_t, flags)
+      nbytes = 8_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMallocManaged_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -13370,8 +16866,9 @@ contains
     integer(c_int64_t), intent(in), optional :: dims8(6), lbounds8(6)
     complex(c_float_complex), target, dimension(:,:,:,:,:,:), intent(in), optional :: dsource, source, mold
     integer(c_int), intent(in) :: flags
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     complex(c_float_complex), pointer, dimension(:,:,:,:,:,:) :: tmp
     cptr = c_null_ptr
@@ -13391,6 +16888,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*8_c_size_t, flags)
@@ -13399,6 +16901,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*8_c_size_t, flags)
@@ -13413,7 +16920,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMallocManaged_(cptr, product(dims8)*8_c_size_t, flags)
+      nbytes = 8_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMallocManaged_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -13425,7 +16941,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMallocManaged_(cptr, product(int(dims, c_size_t))*8_c_size_t, flags)
+      nbytes = 8_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMallocManaged_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -13450,8 +16975,9 @@ contains
     integer(c_int64_t), intent(in), optional :: dims8(7), lbounds8(7)
     complex(c_float_complex), target, dimension(:,:,:,:,:,:,:), intent(in), optional :: dsource, source, mold
     integer(c_int), intent(in) :: flags
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     complex(c_float_complex), pointer, dimension(:,:,:,:,:,:,:) :: tmp
     cptr = c_null_ptr
@@ -13471,6 +16997,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*8_c_size_t, flags)
@@ -13479,6 +17010,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*8_c_size_t, flags)
@@ -13493,7 +17029,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMallocManaged_(cptr, product(dims8)*8_c_size_t, flags)
+      nbytes = 8_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMallocManaged_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -13505,7 +17050,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMallocManaged_(cptr, product(int(dims, c_size_t))*8_c_size_t, flags)
+      nbytes = 8_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMallocManaged_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -13528,7 +17082,7 @@ contains
     complex(c_double_complex), pointer, intent(inout) :: ptr
     complex(c_double_complex), target, intent(in), optional :: dsource, source
     integer(c_int), intent(in) :: flags
-    integer(c_int) :: res
+    integer(c_int) :: res, freed
     integer :: nOptArgs
     type(c_ptr) :: cptr
     cptr = c_null_ptr
@@ -13543,6 +17097,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), 16_c_size_t, hipMemcpyDeviceToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, ptr)
     else if (present(source)) then
       res = hipMallocManaged_(cptr, 16_c_size_t, flags)
@@ -13551,6 +17110,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), 16_c_size_t, hipMemcpyHostToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, ptr)
     else
       res = hipMallocManaged_(cptr, 16_c_size_t, flags)
@@ -13571,8 +17135,9 @@ contains
     integer(c_int64_t), intent(in), optional :: dims8(1), lbounds8(1)
     complex(c_double_complex), target, dimension(:), intent(in), optional :: dsource, source, mold
     integer(c_int), intent(in) :: flags
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     complex(c_double_complex), pointer, dimension(:) :: tmp
     cptr = c_null_ptr
@@ -13592,6 +17157,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*16_c_size_t, hipMemcpyDeviceToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*16_c_size_t, flags)
@@ -13600,6 +17170,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*16_c_size_t, hipMemcpyHostToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*16_c_size_t, flags)
@@ -13614,7 +17189,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMallocManaged_(cptr, product(dims8)*16_c_size_t, flags)
+      nbytes = 16_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMallocManaged_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -13626,7 +17210,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMallocManaged_(cptr, product(int(dims, c_size_t))*16_c_size_t, flags)
+      nbytes = 16_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMallocManaged_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -13651,8 +17244,9 @@ contains
     integer(c_int64_t), intent(in), optional :: dims8(2), lbounds8(2)
     complex(c_double_complex), target, dimension(:,:), intent(in), optional :: dsource, source, mold
     integer(c_int), intent(in) :: flags
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     complex(c_double_complex), pointer, dimension(:,:) :: tmp
     cptr = c_null_ptr
@@ -13672,6 +17266,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*16_c_size_t, hipMemcpyDeviceToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*16_c_size_t, flags)
@@ -13680,6 +17279,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*16_c_size_t, hipMemcpyHostToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*16_c_size_t, flags)
@@ -13694,7 +17298,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMallocManaged_(cptr, product(dims8)*16_c_size_t, flags)
+      nbytes = 16_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMallocManaged_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -13706,7 +17319,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMallocManaged_(cptr, product(int(dims, c_size_t))*16_c_size_t, flags)
+      nbytes = 16_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMallocManaged_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -13731,8 +17353,9 @@ contains
     integer(c_int64_t), intent(in), optional :: dims8(3), lbounds8(3)
     complex(c_double_complex), target, dimension(:,:,:), intent(in), optional :: dsource, source, mold
     integer(c_int), intent(in) :: flags
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     complex(c_double_complex), pointer, dimension(:,:,:) :: tmp
     cptr = c_null_ptr
@@ -13752,6 +17375,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*16_c_size_t, hipMemcpyDeviceToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*16_c_size_t, flags)
@@ -13760,6 +17388,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*16_c_size_t, hipMemcpyHostToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*16_c_size_t, flags)
@@ -13774,7 +17407,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMallocManaged_(cptr, product(dims8)*16_c_size_t, flags)
+      nbytes = 16_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMallocManaged_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -13786,7 +17428,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMallocManaged_(cptr, product(int(dims, c_size_t))*16_c_size_t, flags)
+      nbytes = 16_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMallocManaged_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -13811,8 +17462,9 @@ contains
     integer(c_int64_t), intent(in), optional :: dims8(4), lbounds8(4)
     complex(c_double_complex), target, dimension(:,:,:,:), intent(in), optional :: dsource, source, mold
     integer(c_int), intent(in) :: flags
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     complex(c_double_complex), pointer, dimension(:,:,:,:) :: tmp
     cptr = c_null_ptr
@@ -13832,6 +17484,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*16_c_size_t, hipMemcpyDeviceToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*16_c_size_t, flags)
@@ -13840,6 +17497,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*16_c_size_t, hipMemcpyHostToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*16_c_size_t, flags)
@@ -13854,7 +17516,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMallocManaged_(cptr, product(dims8)*16_c_size_t, flags)
+      nbytes = 16_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMallocManaged_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -13866,7 +17537,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMallocManaged_(cptr, product(int(dims, c_size_t))*16_c_size_t, flags)
+      nbytes = 16_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMallocManaged_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -13891,8 +17571,9 @@ contains
     integer(c_int64_t), intent(in), optional :: dims8(5), lbounds8(5)
     complex(c_double_complex), target, dimension(:,:,:,:,:), intent(in), optional :: dsource, source, mold
     integer(c_int), intent(in) :: flags
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     complex(c_double_complex), pointer, dimension(:,:,:,:,:) :: tmp
     cptr = c_null_ptr
@@ -13912,6 +17593,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*16_c_size_t, hipMemcpyDeviceToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*16_c_size_t, flags)
@@ -13920,6 +17606,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*16_c_size_t, hipMemcpyHostToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*16_c_size_t, flags)
@@ -13934,7 +17625,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMallocManaged_(cptr, product(dims8)*16_c_size_t, flags)
+      nbytes = 16_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMallocManaged_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -13946,7 +17646,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMallocManaged_(cptr, product(int(dims, c_size_t))*16_c_size_t, flags)
+      nbytes = 16_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMallocManaged_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -13971,8 +17680,9 @@ contains
     integer(c_int64_t), intent(in), optional :: dims8(6), lbounds8(6)
     complex(c_double_complex), target, dimension(:,:,:,:,:,:), intent(in), optional :: dsource, source, mold
     integer(c_int), intent(in) :: flags
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     complex(c_double_complex), pointer, dimension(:,:,:,:,:,:) :: tmp
     cptr = c_null_ptr
@@ -13992,6 +17702,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*16_c_size_t, hipMemcpyDeviceToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*16_c_size_t, flags)
@@ -14000,6 +17715,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*16_c_size_t, hipMemcpyHostToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*16_c_size_t, flags)
@@ -14014,7 +17734,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMallocManaged_(cptr, product(dims8)*16_c_size_t, flags)
+      nbytes = 16_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMallocManaged_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -14026,7 +17755,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMallocManaged_(cptr, product(int(dims, c_size_t))*16_c_size_t, flags)
+      nbytes = 16_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMallocManaged_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -14051,8 +17789,9 @@ contains
     integer(c_int64_t), intent(in), optional :: dims8(7), lbounds8(7)
     complex(c_double_complex), target, dimension(:,:,:,:,:,:,:), intent(in), optional :: dsource, source, mold
     integer(c_int), intent(in) :: flags
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     complex(c_double_complex), pointer, dimension(:,:,:,:,:,:,:) :: tmp
     cptr = c_null_ptr
@@ -14072,6 +17811,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*16_c_size_t, hipMemcpyDeviceToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*16_c_size_t, flags)
@@ -14080,6 +17824,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*16_c_size_t, hipMemcpyHostToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*16_c_size_t, flags)
@@ -14094,7 +17843,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMallocManaged_(cptr, product(dims8)*16_c_size_t, flags)
+      nbytes = 16_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMallocManaged_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -14106,7 +17864,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMallocManaged_(cptr, product(int(dims, c_size_t))*16_c_size_t, flags)
+      nbytes = 16_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMallocManaged_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -14129,7 +17896,7 @@ contains
     logical(c_bool), pointer, intent(inout) :: ptr
     logical(c_bool), target, intent(in), optional :: dsource, source
     integer(c_int), intent(in) :: flags
-    integer(c_int) :: res
+    integer(c_int) :: res, freed
     integer :: nOptArgs
     type(c_ptr) :: cptr
     cptr = c_null_ptr
@@ -14144,6 +17911,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), 1_c_size_t, hipMemcpyDeviceToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, ptr)
     else if (present(source)) then
       res = hipMallocManaged_(cptr, 1_c_size_t, flags)
@@ -14152,6 +17924,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), 1_c_size_t, hipMemcpyHostToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, ptr)
     else
       res = hipMallocManaged_(cptr, 1_c_size_t, flags)
@@ -14172,8 +17949,9 @@ contains
     integer(c_int64_t), intent(in), optional :: dims8(1), lbounds8(1)
     logical(c_bool), target, dimension(:), intent(in), optional :: dsource, source, mold
     integer(c_int), intent(in) :: flags
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     logical(c_bool), pointer, dimension(:) :: tmp
     cptr = c_null_ptr
@@ -14193,6 +17971,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*1_c_size_t, hipMemcpyDeviceToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*1_c_size_t, flags)
@@ -14201,6 +17984,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*1_c_size_t, hipMemcpyHostToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*1_c_size_t, flags)
@@ -14215,7 +18003,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMallocManaged_(cptr, product(dims8)*1_c_size_t, flags)
+      nbytes = 1_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMallocManaged_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -14227,7 +18024,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMallocManaged_(cptr, product(int(dims, c_size_t))*1_c_size_t, flags)
+      nbytes = 1_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMallocManaged_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -14252,8 +18058,9 @@ contains
     integer(c_int64_t), intent(in), optional :: dims8(2), lbounds8(2)
     logical(c_bool), target, dimension(:,:), intent(in), optional :: dsource, source, mold
     integer(c_int), intent(in) :: flags
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     logical(c_bool), pointer, dimension(:,:) :: tmp
     cptr = c_null_ptr
@@ -14273,6 +18080,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*1_c_size_t, hipMemcpyDeviceToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*1_c_size_t, flags)
@@ -14281,6 +18093,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*1_c_size_t, hipMemcpyHostToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*1_c_size_t, flags)
@@ -14295,7 +18112,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMallocManaged_(cptr, product(dims8)*1_c_size_t, flags)
+      nbytes = 1_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMallocManaged_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -14307,7 +18133,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMallocManaged_(cptr, product(int(dims, c_size_t))*1_c_size_t, flags)
+      nbytes = 1_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMallocManaged_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -14332,8 +18167,9 @@ contains
     integer(c_int64_t), intent(in), optional :: dims8(3), lbounds8(3)
     logical(c_bool), target, dimension(:,:,:), intent(in), optional :: dsource, source, mold
     integer(c_int), intent(in) :: flags
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     logical(c_bool), pointer, dimension(:,:,:) :: tmp
     cptr = c_null_ptr
@@ -14353,6 +18189,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*1_c_size_t, hipMemcpyDeviceToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*1_c_size_t, flags)
@@ -14361,6 +18202,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*1_c_size_t, hipMemcpyHostToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*1_c_size_t, flags)
@@ -14375,7 +18221,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMallocManaged_(cptr, product(dims8)*1_c_size_t, flags)
+      nbytes = 1_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMallocManaged_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -14387,7 +18242,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMallocManaged_(cptr, product(int(dims, c_size_t))*1_c_size_t, flags)
+      nbytes = 1_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMallocManaged_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -14412,8 +18276,9 @@ contains
     integer(c_int64_t), intent(in), optional :: dims8(4), lbounds8(4)
     logical(c_bool), target, dimension(:,:,:,:), intent(in), optional :: dsource, source, mold
     integer(c_int), intent(in) :: flags
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     logical(c_bool), pointer, dimension(:,:,:,:) :: tmp
     cptr = c_null_ptr
@@ -14433,6 +18298,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*1_c_size_t, hipMemcpyDeviceToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*1_c_size_t, flags)
@@ -14441,6 +18311,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*1_c_size_t, hipMemcpyHostToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*1_c_size_t, flags)
@@ -14455,7 +18330,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMallocManaged_(cptr, product(dims8)*1_c_size_t, flags)
+      nbytes = 1_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMallocManaged_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -14467,7 +18351,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMallocManaged_(cptr, product(int(dims, c_size_t))*1_c_size_t, flags)
+      nbytes = 1_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMallocManaged_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -14492,8 +18385,9 @@ contains
     integer(c_int64_t), intent(in), optional :: dims8(5), lbounds8(5)
     logical(c_bool), target, dimension(:,:,:,:,:), intent(in), optional :: dsource, source, mold
     integer(c_int), intent(in) :: flags
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     logical(c_bool), pointer, dimension(:,:,:,:,:) :: tmp
     cptr = c_null_ptr
@@ -14513,6 +18407,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*1_c_size_t, hipMemcpyDeviceToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*1_c_size_t, flags)
@@ -14521,6 +18420,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*1_c_size_t, hipMemcpyHostToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*1_c_size_t, flags)
@@ -14535,7 +18439,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMallocManaged_(cptr, product(dims8)*1_c_size_t, flags)
+      nbytes = 1_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMallocManaged_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -14547,7 +18460,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMallocManaged_(cptr, product(int(dims, c_size_t))*1_c_size_t, flags)
+      nbytes = 1_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMallocManaged_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -14572,8 +18494,9 @@ contains
     integer(c_int64_t), intent(in), optional :: dims8(6), lbounds8(6)
     logical(c_bool), target, dimension(:,:,:,:,:,:), intent(in), optional :: dsource, source, mold
     integer(c_int), intent(in) :: flags
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     logical(c_bool), pointer, dimension(:,:,:,:,:,:) :: tmp
     cptr = c_null_ptr
@@ -14593,6 +18516,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*1_c_size_t, hipMemcpyDeviceToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*1_c_size_t, flags)
@@ -14601,6 +18529,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*1_c_size_t, hipMemcpyHostToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*1_c_size_t, flags)
@@ -14615,7 +18548,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMallocManaged_(cptr, product(dims8)*1_c_size_t, flags)
+      nbytes = 1_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMallocManaged_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -14627,7 +18569,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMallocManaged_(cptr, product(int(dims, c_size_t))*1_c_size_t, flags)
+      nbytes = 1_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMallocManaged_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -14652,8 +18603,9 @@ contains
     integer(c_int64_t), intent(in), optional :: dims8(7), lbounds8(7)
     logical(c_bool), target, dimension(:,:,:,:,:,:,:), intent(in), optional :: dsource, source, mold
     integer(c_int), intent(in) :: flags
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     logical(c_bool), pointer, dimension(:,:,:,:,:,:,:) :: tmp
     cptr = c_null_ptr
@@ -14673,6 +18625,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*1_c_size_t, hipMemcpyDeviceToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipMallocManaged_(cptr, size(source, kind=c_size_t)*1_c_size_t, flags)
@@ -14681,6 +18638,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*1_c_size_t, hipMemcpyHostToDevice)
+      if (res /= 0) then
+        freed = hipFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipMallocManaged_(cptr, size(mold, kind=c_size_t)*1_c_size_t, flags)
@@ -14695,7 +18657,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMallocManaged_(cptr, product(dims8)*1_c_size_t, flags)
+      nbytes = 1_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMallocManaged_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -14707,7 +18678,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipMallocManaged_(cptr, product(int(dims, c_size_t))*1_c_size_t, flags)
+      nbytes = 1_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipMallocManaged_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -14741,7 +18721,12 @@ contains
       return
     end if
     nbytes = 4_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipHostMalloc_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -14769,7 +18754,12 @@ contains
       return
     end if
     nbytes = 4_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipHostMalloc_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -14797,8 +18787,13 @@ contains
       return
     end if
     nbytes = 4_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipHostMalloc_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -14826,8 +18821,13 @@ contains
       return
     end if
     nbytes = 4_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipHostMalloc_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -14855,9 +18855,14 @@ contains
       return
     end if
     nbytes = 4_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipHostMalloc_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -14885,9 +18890,14 @@ contains
       return
     end if
     nbytes = 4_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipHostMalloc_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -14915,10 +18925,15 @@ contains
       return
     end if
     nbytes = 4_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipHostMalloc_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -14946,10 +18961,15 @@ contains
       return
     end if
     nbytes = 4_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipHostMalloc_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -14977,11 +18997,16 @@ contains
       return
     end if
     nbytes = 4_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length5, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipHostMalloc_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -15009,11 +19034,16 @@ contains
       return
     end if
     nbytes = 4_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length5, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipHostMalloc_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -15041,12 +19071,17 @@ contains
       return
     end if
     nbytes = 4_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
-    nbytes = nbytes * int(length6, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length5, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length6, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipHostMalloc_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -15074,12 +19109,17 @@ contains
       return
     end if
     nbytes = 4_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
-    nbytes = nbytes * int(length6, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length5, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length6, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipHostMalloc_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -15107,13 +19147,18 @@ contains
       return
     end if
     nbytes = 4_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
-    nbytes = nbytes * int(length6, c_size_t)
-    nbytes = nbytes * int(length7, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length5, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length6, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length7, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipHostMalloc_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -15141,13 +19186,18 @@ contains
       return
     end if
     nbytes = 4_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
-    nbytes = nbytes * int(length6, c_size_t)
-    nbytes = nbytes * int(length7, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length5, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length6, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length7, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipHostMalloc_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -15175,7 +19225,12 @@ contains
       return
     end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipHostMalloc_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -15203,7 +19258,12 @@ contains
       return
     end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipHostMalloc_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -15231,8 +19291,13 @@ contains
       return
     end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipHostMalloc_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -15260,8 +19325,13 @@ contains
       return
     end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipHostMalloc_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -15289,9 +19359,14 @@ contains
       return
     end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipHostMalloc_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -15319,9 +19394,14 @@ contains
       return
     end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipHostMalloc_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -15349,10 +19429,15 @@ contains
       return
     end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipHostMalloc_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -15380,10 +19465,15 @@ contains
       return
     end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipHostMalloc_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -15411,11 +19501,16 @@ contains
       return
     end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length5, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipHostMalloc_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -15443,11 +19538,16 @@ contains
       return
     end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length5, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipHostMalloc_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -15475,12 +19575,17 @@ contains
       return
     end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
-    nbytes = nbytes * int(length6, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length5, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length6, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipHostMalloc_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -15508,12 +19613,17 @@ contains
       return
     end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
-    nbytes = nbytes * int(length6, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length5, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length6, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipHostMalloc_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -15541,13 +19651,18 @@ contains
       return
     end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
-    nbytes = nbytes * int(length6, c_size_t)
-    nbytes = nbytes * int(length7, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length5, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length6, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length7, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipHostMalloc_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -15575,13 +19690,18 @@ contains
       return
     end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
-    nbytes = nbytes * int(length6, c_size_t)
-    nbytes = nbytes * int(length7, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length5, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length6, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length7, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipHostMalloc_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -15609,7 +19729,12 @@ contains
       return
     end if
     nbytes = 4_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipHostMalloc_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -15637,7 +19762,12 @@ contains
       return
     end if
     nbytes = 4_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipHostMalloc_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -15665,8 +19795,13 @@ contains
       return
     end if
     nbytes = 4_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipHostMalloc_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -15694,8 +19829,13 @@ contains
       return
     end if
     nbytes = 4_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipHostMalloc_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -15723,9 +19863,14 @@ contains
       return
     end if
     nbytes = 4_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipHostMalloc_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -15753,9 +19898,14 @@ contains
       return
     end if
     nbytes = 4_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipHostMalloc_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -15783,10 +19933,15 @@ contains
       return
     end if
     nbytes = 4_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipHostMalloc_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -15814,10 +19969,15 @@ contains
       return
     end if
     nbytes = 4_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipHostMalloc_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -15845,11 +20005,16 @@ contains
       return
     end if
     nbytes = 4_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length5, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipHostMalloc_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -15877,11 +20042,16 @@ contains
       return
     end if
     nbytes = 4_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length5, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipHostMalloc_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -15909,12 +20079,17 @@ contains
       return
     end if
     nbytes = 4_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
-    nbytes = nbytes * int(length6, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length5, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length6, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipHostMalloc_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -15942,12 +20117,17 @@ contains
       return
     end if
     nbytes = 4_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
-    nbytes = nbytes * int(length6, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length5, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length6, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipHostMalloc_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -15975,13 +20155,18 @@ contains
       return
     end if
     nbytes = 4_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
-    nbytes = nbytes * int(length6, c_size_t)
-    nbytes = nbytes * int(length7, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length5, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length6, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length7, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipHostMalloc_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -16009,13 +20194,18 @@ contains
       return
     end if
     nbytes = 4_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
-    nbytes = nbytes * int(length6, c_size_t)
-    nbytes = nbytes * int(length7, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length5, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length6, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length7, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipHostMalloc_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -16043,7 +20233,12 @@ contains
       return
     end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipHostMalloc_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -16071,7 +20266,12 @@ contains
       return
     end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipHostMalloc_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -16099,8 +20299,13 @@ contains
       return
     end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipHostMalloc_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -16128,8 +20333,13 @@ contains
       return
     end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipHostMalloc_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -16157,9 +20367,14 @@ contains
       return
     end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipHostMalloc_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -16187,9 +20402,14 @@ contains
       return
     end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipHostMalloc_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -16217,10 +20437,15 @@ contains
       return
     end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipHostMalloc_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -16248,10 +20473,15 @@ contains
       return
     end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipHostMalloc_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -16279,11 +20509,16 @@ contains
       return
     end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length5, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipHostMalloc_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -16311,11 +20546,16 @@ contains
       return
     end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length5, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipHostMalloc_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -16343,12 +20583,17 @@ contains
       return
     end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
-    nbytes = nbytes * int(length6, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length5, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length6, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipHostMalloc_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -16376,12 +20621,17 @@ contains
       return
     end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
-    nbytes = nbytes * int(length6, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length5, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length6, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipHostMalloc_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -16409,13 +20659,18 @@ contains
       return
     end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
-    nbytes = nbytes * int(length6, c_size_t)
-    nbytes = nbytes * int(length7, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length5, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length6, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length7, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipHostMalloc_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -16443,13 +20698,18 @@ contains
       return
     end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
-    nbytes = nbytes * int(length6, c_size_t)
-    nbytes = nbytes * int(length7, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length5, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length6, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length7, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipHostMalloc_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -16477,7 +20737,12 @@ contains
       return
     end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipHostMalloc_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -16505,7 +20770,12 @@ contains
       return
     end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipHostMalloc_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -16533,8 +20803,13 @@ contains
       return
     end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipHostMalloc_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -16562,8 +20837,13 @@ contains
       return
     end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipHostMalloc_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -16591,9 +20871,14 @@ contains
       return
     end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipHostMalloc_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -16621,9 +20906,14 @@ contains
       return
     end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipHostMalloc_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -16651,10 +20941,15 @@ contains
       return
     end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipHostMalloc_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -16682,10 +20977,15 @@ contains
       return
     end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipHostMalloc_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -16713,11 +21013,16 @@ contains
       return
     end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length5, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipHostMalloc_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -16745,11 +21050,16 @@ contains
       return
     end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length5, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipHostMalloc_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -16777,12 +21087,17 @@ contains
       return
     end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
-    nbytes = nbytes * int(length6, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length5, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length6, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipHostMalloc_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -16810,12 +21125,17 @@ contains
       return
     end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
-    nbytes = nbytes * int(length6, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length5, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length6, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipHostMalloc_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -16843,13 +21163,18 @@ contains
       return
     end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
-    nbytes = nbytes * int(length6, c_size_t)
-    nbytes = nbytes * int(length7, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length5, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length6, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length7, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipHostMalloc_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -16877,13 +21202,18 @@ contains
       return
     end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
-    nbytes = nbytes * int(length6, c_size_t)
-    nbytes = nbytes * int(length7, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length5, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length6, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length7, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipHostMalloc_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -16911,7 +21241,12 @@ contains
       return
     end if
     nbytes = 16_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipHostMalloc_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -16939,7 +21274,12 @@ contains
       return
     end if
     nbytes = 16_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipHostMalloc_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -16967,8 +21307,13 @@ contains
       return
     end if
     nbytes = 16_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipHostMalloc_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -16996,8 +21341,13 @@ contains
       return
     end if
     nbytes = 16_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipHostMalloc_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -17025,9 +21375,14 @@ contains
       return
     end if
     nbytes = 16_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipHostMalloc_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -17055,9 +21410,14 @@ contains
       return
     end if
     nbytes = 16_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipHostMalloc_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -17085,10 +21445,15 @@ contains
       return
     end if
     nbytes = 16_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipHostMalloc_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -17116,10 +21481,15 @@ contains
       return
     end if
     nbytes = 16_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipHostMalloc_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -17147,11 +21517,16 @@ contains
       return
     end if
     nbytes = 16_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length5, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipHostMalloc_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -17179,11 +21554,16 @@ contains
       return
     end if
     nbytes = 16_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length5, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipHostMalloc_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -17211,12 +21591,17 @@ contains
       return
     end if
     nbytes = 16_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
-    nbytes = nbytes * int(length6, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length5, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length6, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipHostMalloc_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -17244,12 +21629,17 @@ contains
       return
     end if
     nbytes = 16_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
-    nbytes = nbytes * int(length6, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length5, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length6, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipHostMalloc_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -17277,13 +21667,18 @@ contains
       return
     end if
     nbytes = 16_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
-    nbytes = nbytes * int(length6, c_size_t)
-    nbytes = nbytes * int(length7, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length5, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length6, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length7, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipHostMalloc_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -17311,13 +21706,18 @@ contains
       return
     end if
     nbytes = 16_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
-    nbytes = nbytes * int(length6, c_size_t)
-    nbytes = nbytes * int(length7, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length5, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length6, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length7, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipHostMalloc_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -17345,7 +21745,12 @@ contains
       return
     end if
     nbytes = 1_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipHostMalloc_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -17373,7 +21778,12 @@ contains
       return
     end if
     nbytes = 1_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipHostMalloc_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -17401,8 +21811,13 @@ contains
       return
     end if
     nbytes = 1_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipHostMalloc_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -17430,8 +21845,13 @@ contains
       return
     end if
     nbytes = 1_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipHostMalloc_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -17459,9 +21879,14 @@ contains
       return
     end if
     nbytes = 1_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipHostMalloc_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -17489,9 +21914,14 @@ contains
       return
     end if
     nbytes = 1_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipHostMalloc_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -17519,10 +21949,15 @@ contains
       return
     end if
     nbytes = 1_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipHostMalloc_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -17550,10 +21985,15 @@ contains
       return
     end if
     nbytes = 1_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipHostMalloc_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -17581,11 +22021,16 @@ contains
       return
     end if
     nbytes = 1_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length5, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipHostMalloc_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -17613,11 +22058,16 @@ contains
       return
     end if
     nbytes = 1_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length5, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipHostMalloc_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -17645,12 +22095,17 @@ contains
       return
     end if
     nbytes = 1_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
-    nbytes = nbytes * int(length6, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length5, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length6, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipHostMalloc_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -17678,12 +22133,17 @@ contains
       return
     end if
     nbytes = 1_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
-    nbytes = nbytes * int(length6, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length5, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length6, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipHostMalloc_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -17711,13 +22171,18 @@ contains
       return
     end if
     nbytes = 1_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
-    nbytes = nbytes * int(length6, c_size_t)
-    nbytes = nbytes * int(length7, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length5, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length6, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length7, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipHostMalloc_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -17745,13 +22210,18 @@ contains
       return
     end if
     nbytes = 1_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
-    nbytes = nbytes * int(length6, c_size_t)
-    nbytes = nbytes * int(length7, c_size_t)
+    nbytes = alloc_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length5, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length6, c_size_t))
+    nbytes = alloc_byte_count(nbytes, int(length7, c_size_t))
+    if (nbytes < 0) then
+      ptr => null()
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     cptr = c_null_ptr
     res = hipHostMalloc_(cptr, nbytes, fl)
     if (res /= 0) then
@@ -17768,7 +22238,7 @@ contains
     integer(c_int), pointer, intent(inout) :: ptr
     integer(c_int), target, intent(in), optional :: dsource, source
     integer(c_int), intent(in) :: flags
-    integer(c_int) :: res
+    integer(c_int) :: res, freed
     integer :: nOptArgs
     type(c_ptr) :: cptr
     cptr = c_null_ptr
@@ -17783,6 +22253,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), 4_c_size_t, hipMemcpyDeviceToHost)
+      if (res /= 0) then
+        freed = hipHostFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, ptr)
     else if (present(source)) then
       res = hipHostMalloc_(cptr, 4_c_size_t, flags)
@@ -17791,6 +22266,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), 4_c_size_t, hipMemcpyHostToHost)
+      if (res /= 0) then
+        freed = hipHostFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, ptr)
     else
       res = hipHostMalloc_(cptr, 4_c_size_t, flags)
@@ -17811,8 +22291,9 @@ contains
     integer(c_int64_t), intent(in), optional :: dims8(1), lbounds8(1)
     integer(c_int), target, dimension(:), intent(in), optional :: dsource, source, mold
     integer(c_int), intent(in) :: flags
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     integer(c_int), pointer, dimension(:) :: tmp
     cptr = c_null_ptr
@@ -17832,6 +22313,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*4_c_size_t, hipMemcpyDeviceToHost)
+      if (res /= 0) then
+        freed = hipHostFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*4_c_size_t, flags)
@@ -17840,6 +22326,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*4_c_size_t, hipMemcpyHostToHost)
+      if (res /= 0) then
+        freed = hipHostFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*4_c_size_t, flags)
@@ -17854,7 +22345,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipHostMalloc_(cptr, product(dims8)*4_c_size_t, flags)
+      nbytes = 4_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipHostMalloc_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -17866,7 +22366,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipHostMalloc_(cptr, product(int(dims, c_size_t))*4_c_size_t, flags)
+      nbytes = 4_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipHostMalloc_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -17891,8 +22400,9 @@ contains
     integer(c_int64_t), intent(in), optional :: dims8(2), lbounds8(2)
     integer(c_int), target, dimension(:,:), intent(in), optional :: dsource, source, mold
     integer(c_int), intent(in) :: flags
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     integer(c_int), pointer, dimension(:,:) :: tmp
     cptr = c_null_ptr
@@ -17912,6 +22422,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*4_c_size_t, hipMemcpyDeviceToHost)
+      if (res /= 0) then
+        freed = hipHostFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*4_c_size_t, flags)
@@ -17920,6 +22435,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*4_c_size_t, hipMemcpyHostToHost)
+      if (res /= 0) then
+        freed = hipHostFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*4_c_size_t, flags)
@@ -17934,7 +22454,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipHostMalloc_(cptr, product(dims8)*4_c_size_t, flags)
+      nbytes = 4_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipHostMalloc_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -17946,7 +22475,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipHostMalloc_(cptr, product(int(dims, c_size_t))*4_c_size_t, flags)
+      nbytes = 4_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipHostMalloc_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -17971,8 +22509,9 @@ contains
     integer(c_int64_t), intent(in), optional :: dims8(3), lbounds8(3)
     integer(c_int), target, dimension(:,:,:), intent(in), optional :: dsource, source, mold
     integer(c_int), intent(in) :: flags
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     integer(c_int), pointer, dimension(:,:,:) :: tmp
     cptr = c_null_ptr
@@ -17992,6 +22531,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*4_c_size_t, hipMemcpyDeviceToHost)
+      if (res /= 0) then
+        freed = hipHostFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*4_c_size_t, flags)
@@ -18000,6 +22544,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*4_c_size_t, hipMemcpyHostToHost)
+      if (res /= 0) then
+        freed = hipHostFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*4_c_size_t, flags)
@@ -18014,7 +22563,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipHostMalloc_(cptr, product(dims8)*4_c_size_t, flags)
+      nbytes = 4_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipHostMalloc_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -18026,7 +22584,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipHostMalloc_(cptr, product(int(dims, c_size_t))*4_c_size_t, flags)
+      nbytes = 4_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipHostMalloc_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -18051,8 +22618,9 @@ contains
     integer(c_int64_t), intent(in), optional :: dims8(4), lbounds8(4)
     integer(c_int), target, dimension(:,:,:,:), intent(in), optional :: dsource, source, mold
     integer(c_int), intent(in) :: flags
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     integer(c_int), pointer, dimension(:,:,:,:) :: tmp
     cptr = c_null_ptr
@@ -18072,6 +22640,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*4_c_size_t, hipMemcpyDeviceToHost)
+      if (res /= 0) then
+        freed = hipHostFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*4_c_size_t, flags)
@@ -18080,6 +22653,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*4_c_size_t, hipMemcpyHostToHost)
+      if (res /= 0) then
+        freed = hipHostFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*4_c_size_t, flags)
@@ -18094,7 +22672,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipHostMalloc_(cptr, product(dims8)*4_c_size_t, flags)
+      nbytes = 4_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipHostMalloc_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -18106,7 +22693,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipHostMalloc_(cptr, product(int(dims, c_size_t))*4_c_size_t, flags)
+      nbytes = 4_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipHostMalloc_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -18131,8 +22727,9 @@ contains
     integer(c_int64_t), intent(in), optional :: dims8(5), lbounds8(5)
     integer(c_int), target, dimension(:,:,:,:,:), intent(in), optional :: dsource, source, mold
     integer(c_int), intent(in) :: flags
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     integer(c_int), pointer, dimension(:,:,:,:,:) :: tmp
     cptr = c_null_ptr
@@ -18152,6 +22749,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*4_c_size_t, hipMemcpyDeviceToHost)
+      if (res /= 0) then
+        freed = hipHostFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*4_c_size_t, flags)
@@ -18160,6 +22762,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*4_c_size_t, hipMemcpyHostToHost)
+      if (res /= 0) then
+        freed = hipHostFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*4_c_size_t, flags)
@@ -18174,7 +22781,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipHostMalloc_(cptr, product(dims8)*4_c_size_t, flags)
+      nbytes = 4_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipHostMalloc_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -18186,7 +22802,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipHostMalloc_(cptr, product(int(dims, c_size_t))*4_c_size_t, flags)
+      nbytes = 4_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipHostMalloc_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -18211,8 +22836,9 @@ contains
     integer(c_int64_t), intent(in), optional :: dims8(6), lbounds8(6)
     integer(c_int), target, dimension(:,:,:,:,:,:), intent(in), optional :: dsource, source, mold
     integer(c_int), intent(in) :: flags
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     integer(c_int), pointer, dimension(:,:,:,:,:,:) :: tmp
     cptr = c_null_ptr
@@ -18232,6 +22858,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*4_c_size_t, hipMemcpyDeviceToHost)
+      if (res /= 0) then
+        freed = hipHostFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*4_c_size_t, flags)
@@ -18240,6 +22871,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*4_c_size_t, hipMemcpyHostToHost)
+      if (res /= 0) then
+        freed = hipHostFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*4_c_size_t, flags)
@@ -18254,7 +22890,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipHostMalloc_(cptr, product(dims8)*4_c_size_t, flags)
+      nbytes = 4_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipHostMalloc_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -18266,7 +22911,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipHostMalloc_(cptr, product(int(dims, c_size_t))*4_c_size_t, flags)
+      nbytes = 4_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipHostMalloc_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -18291,8 +22945,9 @@ contains
     integer(c_int64_t), intent(in), optional :: dims8(7), lbounds8(7)
     integer(c_int), target, dimension(:,:,:,:,:,:,:), intent(in), optional :: dsource, source, mold
     integer(c_int), intent(in) :: flags
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     integer(c_int), pointer, dimension(:,:,:,:,:,:,:) :: tmp
     cptr = c_null_ptr
@@ -18312,6 +22967,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*4_c_size_t, hipMemcpyDeviceToHost)
+      if (res /= 0) then
+        freed = hipHostFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*4_c_size_t, flags)
@@ -18320,6 +22980,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*4_c_size_t, hipMemcpyHostToHost)
+      if (res /= 0) then
+        freed = hipHostFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*4_c_size_t, flags)
@@ -18334,7 +22999,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipHostMalloc_(cptr, product(dims8)*4_c_size_t, flags)
+      nbytes = 4_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipHostMalloc_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -18346,7 +23020,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipHostMalloc_(cptr, product(int(dims, c_size_t))*4_c_size_t, flags)
+      nbytes = 4_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipHostMalloc_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -18369,7 +23052,7 @@ contains
     integer(c_int64_t), pointer, intent(inout) :: ptr
     integer(c_int64_t), target, intent(in), optional :: dsource, source
     integer(c_int), intent(in) :: flags
-    integer(c_int) :: res
+    integer(c_int) :: res, freed
     integer :: nOptArgs
     type(c_ptr) :: cptr
     cptr = c_null_ptr
@@ -18384,6 +23067,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), 8_c_size_t, hipMemcpyDeviceToHost)
+      if (res /= 0) then
+        freed = hipHostFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, ptr)
     else if (present(source)) then
       res = hipHostMalloc_(cptr, 8_c_size_t, flags)
@@ -18392,6 +23080,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), 8_c_size_t, hipMemcpyHostToHost)
+      if (res /= 0) then
+        freed = hipHostFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, ptr)
     else
       res = hipHostMalloc_(cptr, 8_c_size_t, flags)
@@ -18412,8 +23105,9 @@ contains
     integer(c_int64_t), intent(in), optional :: dims8(1), lbounds8(1)
     integer(c_int64_t), target, dimension(:), intent(in), optional :: dsource, source, mold
     integer(c_int), intent(in) :: flags
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     integer(c_int64_t), pointer, dimension(:) :: tmp
     cptr = c_null_ptr
@@ -18433,6 +23127,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToHost)
+      if (res /= 0) then
+        freed = hipHostFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*8_c_size_t, flags)
@@ -18441,6 +23140,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToHost)
+      if (res /= 0) then
+        freed = hipHostFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*8_c_size_t, flags)
@@ -18455,7 +23159,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipHostMalloc_(cptr, product(dims8)*8_c_size_t, flags)
+      nbytes = 8_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipHostMalloc_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -18467,7 +23180,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipHostMalloc_(cptr, product(int(dims, c_size_t))*8_c_size_t, flags)
+      nbytes = 8_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipHostMalloc_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -18492,8 +23214,9 @@ contains
     integer(c_int64_t), intent(in), optional :: dims8(2), lbounds8(2)
     integer(c_int64_t), target, dimension(:,:), intent(in), optional :: dsource, source, mold
     integer(c_int), intent(in) :: flags
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     integer(c_int64_t), pointer, dimension(:,:) :: tmp
     cptr = c_null_ptr
@@ -18513,6 +23236,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToHost)
+      if (res /= 0) then
+        freed = hipHostFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*8_c_size_t, flags)
@@ -18521,6 +23249,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToHost)
+      if (res /= 0) then
+        freed = hipHostFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*8_c_size_t, flags)
@@ -18535,7 +23268,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipHostMalloc_(cptr, product(dims8)*8_c_size_t, flags)
+      nbytes = 8_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipHostMalloc_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -18547,7 +23289,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipHostMalloc_(cptr, product(int(dims, c_size_t))*8_c_size_t, flags)
+      nbytes = 8_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipHostMalloc_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -18572,8 +23323,9 @@ contains
     integer(c_int64_t), intent(in), optional :: dims8(3), lbounds8(3)
     integer(c_int64_t), target, dimension(:,:,:), intent(in), optional :: dsource, source, mold
     integer(c_int), intent(in) :: flags
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     integer(c_int64_t), pointer, dimension(:,:,:) :: tmp
     cptr = c_null_ptr
@@ -18593,6 +23345,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToHost)
+      if (res /= 0) then
+        freed = hipHostFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*8_c_size_t, flags)
@@ -18601,6 +23358,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToHost)
+      if (res /= 0) then
+        freed = hipHostFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*8_c_size_t, flags)
@@ -18615,7 +23377,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipHostMalloc_(cptr, product(dims8)*8_c_size_t, flags)
+      nbytes = 8_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipHostMalloc_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -18627,7 +23398,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipHostMalloc_(cptr, product(int(dims, c_size_t))*8_c_size_t, flags)
+      nbytes = 8_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipHostMalloc_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -18652,8 +23432,9 @@ contains
     integer(c_int64_t), intent(in), optional :: dims8(4), lbounds8(4)
     integer(c_int64_t), target, dimension(:,:,:,:), intent(in), optional :: dsource, source, mold
     integer(c_int), intent(in) :: flags
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     integer(c_int64_t), pointer, dimension(:,:,:,:) :: tmp
     cptr = c_null_ptr
@@ -18673,6 +23454,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToHost)
+      if (res /= 0) then
+        freed = hipHostFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*8_c_size_t, flags)
@@ -18681,6 +23467,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToHost)
+      if (res /= 0) then
+        freed = hipHostFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*8_c_size_t, flags)
@@ -18695,7 +23486,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipHostMalloc_(cptr, product(dims8)*8_c_size_t, flags)
+      nbytes = 8_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipHostMalloc_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -18707,7 +23507,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipHostMalloc_(cptr, product(int(dims, c_size_t))*8_c_size_t, flags)
+      nbytes = 8_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipHostMalloc_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -18732,8 +23541,9 @@ contains
     integer(c_int64_t), intent(in), optional :: dims8(5), lbounds8(5)
     integer(c_int64_t), target, dimension(:,:,:,:,:), intent(in), optional :: dsource, source, mold
     integer(c_int), intent(in) :: flags
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     integer(c_int64_t), pointer, dimension(:,:,:,:,:) :: tmp
     cptr = c_null_ptr
@@ -18753,6 +23563,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToHost)
+      if (res /= 0) then
+        freed = hipHostFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*8_c_size_t, flags)
@@ -18761,6 +23576,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToHost)
+      if (res /= 0) then
+        freed = hipHostFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*8_c_size_t, flags)
@@ -18775,7 +23595,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipHostMalloc_(cptr, product(dims8)*8_c_size_t, flags)
+      nbytes = 8_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipHostMalloc_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -18787,7 +23616,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipHostMalloc_(cptr, product(int(dims, c_size_t))*8_c_size_t, flags)
+      nbytes = 8_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipHostMalloc_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -18812,8 +23650,9 @@ contains
     integer(c_int64_t), intent(in), optional :: dims8(6), lbounds8(6)
     integer(c_int64_t), target, dimension(:,:,:,:,:,:), intent(in), optional :: dsource, source, mold
     integer(c_int), intent(in) :: flags
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     integer(c_int64_t), pointer, dimension(:,:,:,:,:,:) :: tmp
     cptr = c_null_ptr
@@ -18833,6 +23672,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToHost)
+      if (res /= 0) then
+        freed = hipHostFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*8_c_size_t, flags)
@@ -18841,6 +23685,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToHost)
+      if (res /= 0) then
+        freed = hipHostFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*8_c_size_t, flags)
@@ -18855,7 +23704,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipHostMalloc_(cptr, product(dims8)*8_c_size_t, flags)
+      nbytes = 8_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipHostMalloc_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -18867,7 +23725,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipHostMalloc_(cptr, product(int(dims, c_size_t))*8_c_size_t, flags)
+      nbytes = 8_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipHostMalloc_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -18892,8 +23759,9 @@ contains
     integer(c_int64_t), intent(in), optional :: dims8(7), lbounds8(7)
     integer(c_int64_t), target, dimension(:,:,:,:,:,:,:), intent(in), optional :: dsource, source, mold
     integer(c_int), intent(in) :: flags
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     integer(c_int64_t), pointer, dimension(:,:,:,:,:,:,:) :: tmp
     cptr = c_null_ptr
@@ -18913,6 +23781,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToHost)
+      if (res /= 0) then
+        freed = hipHostFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*8_c_size_t, flags)
@@ -18921,6 +23794,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToHost)
+      if (res /= 0) then
+        freed = hipHostFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*8_c_size_t, flags)
@@ -18935,7 +23813,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipHostMalloc_(cptr, product(dims8)*8_c_size_t, flags)
+      nbytes = 8_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipHostMalloc_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -18947,7 +23834,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipHostMalloc_(cptr, product(int(dims, c_size_t))*8_c_size_t, flags)
+      nbytes = 8_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipHostMalloc_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -18970,7 +23866,7 @@ contains
     real(c_float), pointer, intent(inout) :: ptr
     real(c_float), target, intent(in), optional :: dsource, source
     integer(c_int), intent(in) :: flags
-    integer(c_int) :: res
+    integer(c_int) :: res, freed
     integer :: nOptArgs
     type(c_ptr) :: cptr
     cptr = c_null_ptr
@@ -18985,6 +23881,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), 4_c_size_t, hipMemcpyDeviceToHost)
+      if (res /= 0) then
+        freed = hipHostFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, ptr)
     else if (present(source)) then
       res = hipHostMalloc_(cptr, 4_c_size_t, flags)
@@ -18993,6 +23894,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), 4_c_size_t, hipMemcpyHostToHost)
+      if (res /= 0) then
+        freed = hipHostFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, ptr)
     else
       res = hipHostMalloc_(cptr, 4_c_size_t, flags)
@@ -19013,8 +23919,9 @@ contains
     integer(c_int64_t), intent(in), optional :: dims8(1), lbounds8(1)
     real(c_float), target, dimension(:), intent(in), optional :: dsource, source, mold
     integer(c_int), intent(in) :: flags
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     real(c_float), pointer, dimension(:) :: tmp
     cptr = c_null_ptr
@@ -19034,6 +23941,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*4_c_size_t, hipMemcpyDeviceToHost)
+      if (res /= 0) then
+        freed = hipHostFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*4_c_size_t, flags)
@@ -19042,6 +23954,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*4_c_size_t, hipMemcpyHostToHost)
+      if (res /= 0) then
+        freed = hipHostFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*4_c_size_t, flags)
@@ -19056,7 +23973,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipHostMalloc_(cptr, product(dims8)*4_c_size_t, flags)
+      nbytes = 4_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipHostMalloc_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -19068,7 +23994,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipHostMalloc_(cptr, product(int(dims, c_size_t))*4_c_size_t, flags)
+      nbytes = 4_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipHostMalloc_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -19093,8 +24028,9 @@ contains
     integer(c_int64_t), intent(in), optional :: dims8(2), lbounds8(2)
     real(c_float), target, dimension(:,:), intent(in), optional :: dsource, source, mold
     integer(c_int), intent(in) :: flags
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     real(c_float), pointer, dimension(:,:) :: tmp
     cptr = c_null_ptr
@@ -19114,6 +24050,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*4_c_size_t, hipMemcpyDeviceToHost)
+      if (res /= 0) then
+        freed = hipHostFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*4_c_size_t, flags)
@@ -19122,6 +24063,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*4_c_size_t, hipMemcpyHostToHost)
+      if (res /= 0) then
+        freed = hipHostFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*4_c_size_t, flags)
@@ -19136,7 +24082,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipHostMalloc_(cptr, product(dims8)*4_c_size_t, flags)
+      nbytes = 4_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipHostMalloc_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -19148,7 +24103,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipHostMalloc_(cptr, product(int(dims, c_size_t))*4_c_size_t, flags)
+      nbytes = 4_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipHostMalloc_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -19173,8 +24137,9 @@ contains
     integer(c_int64_t), intent(in), optional :: dims8(3), lbounds8(3)
     real(c_float), target, dimension(:,:,:), intent(in), optional :: dsource, source, mold
     integer(c_int), intent(in) :: flags
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     real(c_float), pointer, dimension(:,:,:) :: tmp
     cptr = c_null_ptr
@@ -19194,6 +24159,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*4_c_size_t, hipMemcpyDeviceToHost)
+      if (res /= 0) then
+        freed = hipHostFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*4_c_size_t, flags)
@@ -19202,6 +24172,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*4_c_size_t, hipMemcpyHostToHost)
+      if (res /= 0) then
+        freed = hipHostFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*4_c_size_t, flags)
@@ -19216,7 +24191,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipHostMalloc_(cptr, product(dims8)*4_c_size_t, flags)
+      nbytes = 4_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipHostMalloc_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -19228,7 +24212,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipHostMalloc_(cptr, product(int(dims, c_size_t))*4_c_size_t, flags)
+      nbytes = 4_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipHostMalloc_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -19253,8 +24246,9 @@ contains
     integer(c_int64_t), intent(in), optional :: dims8(4), lbounds8(4)
     real(c_float), target, dimension(:,:,:,:), intent(in), optional :: dsource, source, mold
     integer(c_int), intent(in) :: flags
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     real(c_float), pointer, dimension(:,:,:,:) :: tmp
     cptr = c_null_ptr
@@ -19274,6 +24268,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*4_c_size_t, hipMemcpyDeviceToHost)
+      if (res /= 0) then
+        freed = hipHostFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*4_c_size_t, flags)
@@ -19282,6 +24281,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*4_c_size_t, hipMemcpyHostToHost)
+      if (res /= 0) then
+        freed = hipHostFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*4_c_size_t, flags)
@@ -19296,7 +24300,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipHostMalloc_(cptr, product(dims8)*4_c_size_t, flags)
+      nbytes = 4_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipHostMalloc_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -19308,7 +24321,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipHostMalloc_(cptr, product(int(dims, c_size_t))*4_c_size_t, flags)
+      nbytes = 4_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipHostMalloc_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -19333,8 +24355,9 @@ contains
     integer(c_int64_t), intent(in), optional :: dims8(5), lbounds8(5)
     real(c_float), target, dimension(:,:,:,:,:), intent(in), optional :: dsource, source, mold
     integer(c_int), intent(in) :: flags
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     real(c_float), pointer, dimension(:,:,:,:,:) :: tmp
     cptr = c_null_ptr
@@ -19354,6 +24377,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*4_c_size_t, hipMemcpyDeviceToHost)
+      if (res /= 0) then
+        freed = hipHostFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*4_c_size_t, flags)
@@ -19362,6 +24390,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*4_c_size_t, hipMemcpyHostToHost)
+      if (res /= 0) then
+        freed = hipHostFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*4_c_size_t, flags)
@@ -19376,7 +24409,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipHostMalloc_(cptr, product(dims8)*4_c_size_t, flags)
+      nbytes = 4_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipHostMalloc_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -19388,7 +24430,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipHostMalloc_(cptr, product(int(dims, c_size_t))*4_c_size_t, flags)
+      nbytes = 4_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipHostMalloc_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -19413,8 +24464,9 @@ contains
     integer(c_int64_t), intent(in), optional :: dims8(6), lbounds8(6)
     real(c_float), target, dimension(:,:,:,:,:,:), intent(in), optional :: dsource, source, mold
     integer(c_int), intent(in) :: flags
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     real(c_float), pointer, dimension(:,:,:,:,:,:) :: tmp
     cptr = c_null_ptr
@@ -19434,6 +24486,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*4_c_size_t, hipMemcpyDeviceToHost)
+      if (res /= 0) then
+        freed = hipHostFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*4_c_size_t, flags)
@@ -19442,6 +24499,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*4_c_size_t, hipMemcpyHostToHost)
+      if (res /= 0) then
+        freed = hipHostFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*4_c_size_t, flags)
@@ -19456,7 +24518,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipHostMalloc_(cptr, product(dims8)*4_c_size_t, flags)
+      nbytes = 4_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipHostMalloc_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -19468,7 +24539,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipHostMalloc_(cptr, product(int(dims, c_size_t))*4_c_size_t, flags)
+      nbytes = 4_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipHostMalloc_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -19493,8 +24573,9 @@ contains
     integer(c_int64_t), intent(in), optional :: dims8(7), lbounds8(7)
     real(c_float), target, dimension(:,:,:,:,:,:,:), intent(in), optional :: dsource, source, mold
     integer(c_int), intent(in) :: flags
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     real(c_float), pointer, dimension(:,:,:,:,:,:,:) :: tmp
     cptr = c_null_ptr
@@ -19514,6 +24595,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*4_c_size_t, hipMemcpyDeviceToHost)
+      if (res /= 0) then
+        freed = hipHostFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*4_c_size_t, flags)
@@ -19522,6 +24608,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*4_c_size_t, hipMemcpyHostToHost)
+      if (res /= 0) then
+        freed = hipHostFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*4_c_size_t, flags)
@@ -19536,7 +24627,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipHostMalloc_(cptr, product(dims8)*4_c_size_t, flags)
+      nbytes = 4_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipHostMalloc_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -19548,7 +24648,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipHostMalloc_(cptr, product(int(dims, c_size_t))*4_c_size_t, flags)
+      nbytes = 4_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipHostMalloc_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -19571,7 +24680,7 @@ contains
     real(c_double), pointer, intent(inout) :: ptr
     real(c_double), target, intent(in), optional :: dsource, source
     integer(c_int), intent(in) :: flags
-    integer(c_int) :: res
+    integer(c_int) :: res, freed
     integer :: nOptArgs
     type(c_ptr) :: cptr
     cptr = c_null_ptr
@@ -19586,6 +24695,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), 8_c_size_t, hipMemcpyDeviceToHost)
+      if (res /= 0) then
+        freed = hipHostFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, ptr)
     else if (present(source)) then
       res = hipHostMalloc_(cptr, 8_c_size_t, flags)
@@ -19594,6 +24708,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), 8_c_size_t, hipMemcpyHostToHost)
+      if (res /= 0) then
+        freed = hipHostFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, ptr)
     else
       res = hipHostMalloc_(cptr, 8_c_size_t, flags)
@@ -19614,8 +24733,9 @@ contains
     integer(c_int64_t), intent(in), optional :: dims8(1), lbounds8(1)
     real(c_double), target, dimension(:), intent(in), optional :: dsource, source, mold
     integer(c_int), intent(in) :: flags
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     real(c_double), pointer, dimension(:) :: tmp
     cptr = c_null_ptr
@@ -19635,6 +24755,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToHost)
+      if (res /= 0) then
+        freed = hipHostFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*8_c_size_t, flags)
@@ -19643,6 +24768,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToHost)
+      if (res /= 0) then
+        freed = hipHostFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*8_c_size_t, flags)
@@ -19657,7 +24787,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipHostMalloc_(cptr, product(dims8)*8_c_size_t, flags)
+      nbytes = 8_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipHostMalloc_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -19669,7 +24808,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipHostMalloc_(cptr, product(int(dims, c_size_t))*8_c_size_t, flags)
+      nbytes = 8_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipHostMalloc_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -19694,8 +24842,9 @@ contains
     integer(c_int64_t), intent(in), optional :: dims8(2), lbounds8(2)
     real(c_double), target, dimension(:,:), intent(in), optional :: dsource, source, mold
     integer(c_int), intent(in) :: flags
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     real(c_double), pointer, dimension(:,:) :: tmp
     cptr = c_null_ptr
@@ -19715,6 +24864,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToHost)
+      if (res /= 0) then
+        freed = hipHostFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*8_c_size_t, flags)
@@ -19723,6 +24877,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToHost)
+      if (res /= 0) then
+        freed = hipHostFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*8_c_size_t, flags)
@@ -19737,7 +24896,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipHostMalloc_(cptr, product(dims8)*8_c_size_t, flags)
+      nbytes = 8_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipHostMalloc_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -19749,7 +24917,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipHostMalloc_(cptr, product(int(dims, c_size_t))*8_c_size_t, flags)
+      nbytes = 8_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipHostMalloc_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -19774,8 +24951,9 @@ contains
     integer(c_int64_t), intent(in), optional :: dims8(3), lbounds8(3)
     real(c_double), target, dimension(:,:,:), intent(in), optional :: dsource, source, mold
     integer(c_int), intent(in) :: flags
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     real(c_double), pointer, dimension(:,:,:) :: tmp
     cptr = c_null_ptr
@@ -19795,6 +24973,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToHost)
+      if (res /= 0) then
+        freed = hipHostFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*8_c_size_t, flags)
@@ -19803,6 +24986,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToHost)
+      if (res /= 0) then
+        freed = hipHostFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*8_c_size_t, flags)
@@ -19817,7 +25005,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipHostMalloc_(cptr, product(dims8)*8_c_size_t, flags)
+      nbytes = 8_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipHostMalloc_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -19829,7 +25026,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipHostMalloc_(cptr, product(int(dims, c_size_t))*8_c_size_t, flags)
+      nbytes = 8_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipHostMalloc_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -19854,8 +25060,9 @@ contains
     integer(c_int64_t), intent(in), optional :: dims8(4), lbounds8(4)
     real(c_double), target, dimension(:,:,:,:), intent(in), optional :: dsource, source, mold
     integer(c_int), intent(in) :: flags
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     real(c_double), pointer, dimension(:,:,:,:) :: tmp
     cptr = c_null_ptr
@@ -19875,6 +25082,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToHost)
+      if (res /= 0) then
+        freed = hipHostFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*8_c_size_t, flags)
@@ -19883,6 +25095,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToHost)
+      if (res /= 0) then
+        freed = hipHostFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*8_c_size_t, flags)
@@ -19897,7 +25114,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipHostMalloc_(cptr, product(dims8)*8_c_size_t, flags)
+      nbytes = 8_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipHostMalloc_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -19909,7 +25135,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipHostMalloc_(cptr, product(int(dims, c_size_t))*8_c_size_t, flags)
+      nbytes = 8_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipHostMalloc_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -19934,8 +25169,9 @@ contains
     integer(c_int64_t), intent(in), optional :: dims8(5), lbounds8(5)
     real(c_double), target, dimension(:,:,:,:,:), intent(in), optional :: dsource, source, mold
     integer(c_int), intent(in) :: flags
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     real(c_double), pointer, dimension(:,:,:,:,:) :: tmp
     cptr = c_null_ptr
@@ -19955,6 +25191,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToHost)
+      if (res /= 0) then
+        freed = hipHostFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*8_c_size_t, flags)
@@ -19963,6 +25204,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToHost)
+      if (res /= 0) then
+        freed = hipHostFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*8_c_size_t, flags)
@@ -19977,7 +25223,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipHostMalloc_(cptr, product(dims8)*8_c_size_t, flags)
+      nbytes = 8_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipHostMalloc_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -19989,7 +25244,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipHostMalloc_(cptr, product(int(dims, c_size_t))*8_c_size_t, flags)
+      nbytes = 8_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipHostMalloc_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -20014,8 +25278,9 @@ contains
     integer(c_int64_t), intent(in), optional :: dims8(6), lbounds8(6)
     real(c_double), target, dimension(:,:,:,:,:,:), intent(in), optional :: dsource, source, mold
     integer(c_int), intent(in) :: flags
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     real(c_double), pointer, dimension(:,:,:,:,:,:) :: tmp
     cptr = c_null_ptr
@@ -20035,6 +25300,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToHost)
+      if (res /= 0) then
+        freed = hipHostFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*8_c_size_t, flags)
@@ -20043,6 +25313,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToHost)
+      if (res /= 0) then
+        freed = hipHostFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*8_c_size_t, flags)
@@ -20057,7 +25332,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipHostMalloc_(cptr, product(dims8)*8_c_size_t, flags)
+      nbytes = 8_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipHostMalloc_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -20069,7 +25353,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipHostMalloc_(cptr, product(int(dims, c_size_t))*8_c_size_t, flags)
+      nbytes = 8_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipHostMalloc_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -20094,8 +25387,9 @@ contains
     integer(c_int64_t), intent(in), optional :: dims8(7), lbounds8(7)
     real(c_double), target, dimension(:,:,:,:,:,:,:), intent(in), optional :: dsource, source, mold
     integer(c_int), intent(in) :: flags
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     real(c_double), pointer, dimension(:,:,:,:,:,:,:) :: tmp
     cptr = c_null_ptr
@@ -20115,6 +25409,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToHost)
+      if (res /= 0) then
+        freed = hipHostFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*8_c_size_t, flags)
@@ -20123,6 +25422,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToHost)
+      if (res /= 0) then
+        freed = hipHostFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*8_c_size_t, flags)
@@ -20137,7 +25441,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipHostMalloc_(cptr, product(dims8)*8_c_size_t, flags)
+      nbytes = 8_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipHostMalloc_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -20149,7 +25462,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipHostMalloc_(cptr, product(int(dims, c_size_t))*8_c_size_t, flags)
+      nbytes = 8_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipHostMalloc_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -20172,7 +25494,7 @@ contains
     complex(c_float_complex), pointer, intent(inout) :: ptr
     complex(c_float_complex), target, intent(in), optional :: dsource, source
     integer(c_int), intent(in) :: flags
-    integer(c_int) :: res
+    integer(c_int) :: res, freed
     integer :: nOptArgs
     type(c_ptr) :: cptr
     cptr = c_null_ptr
@@ -20187,6 +25509,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), 8_c_size_t, hipMemcpyDeviceToHost)
+      if (res /= 0) then
+        freed = hipHostFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, ptr)
     else if (present(source)) then
       res = hipHostMalloc_(cptr, 8_c_size_t, flags)
@@ -20195,6 +25522,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), 8_c_size_t, hipMemcpyHostToHost)
+      if (res /= 0) then
+        freed = hipHostFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, ptr)
     else
       res = hipHostMalloc_(cptr, 8_c_size_t, flags)
@@ -20215,8 +25547,9 @@ contains
     integer(c_int64_t), intent(in), optional :: dims8(1), lbounds8(1)
     complex(c_float_complex), target, dimension(:), intent(in), optional :: dsource, source, mold
     integer(c_int), intent(in) :: flags
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     complex(c_float_complex), pointer, dimension(:) :: tmp
     cptr = c_null_ptr
@@ -20236,6 +25569,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToHost)
+      if (res /= 0) then
+        freed = hipHostFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*8_c_size_t, flags)
@@ -20244,6 +25582,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToHost)
+      if (res /= 0) then
+        freed = hipHostFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*8_c_size_t, flags)
@@ -20258,7 +25601,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipHostMalloc_(cptr, product(dims8)*8_c_size_t, flags)
+      nbytes = 8_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipHostMalloc_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -20270,7 +25622,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipHostMalloc_(cptr, product(int(dims, c_size_t))*8_c_size_t, flags)
+      nbytes = 8_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipHostMalloc_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -20295,8 +25656,9 @@ contains
     integer(c_int64_t), intent(in), optional :: dims8(2), lbounds8(2)
     complex(c_float_complex), target, dimension(:,:), intent(in), optional :: dsource, source, mold
     integer(c_int), intent(in) :: flags
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     complex(c_float_complex), pointer, dimension(:,:) :: tmp
     cptr = c_null_ptr
@@ -20316,6 +25678,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToHost)
+      if (res /= 0) then
+        freed = hipHostFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*8_c_size_t, flags)
@@ -20324,6 +25691,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToHost)
+      if (res /= 0) then
+        freed = hipHostFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*8_c_size_t, flags)
@@ -20338,7 +25710,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipHostMalloc_(cptr, product(dims8)*8_c_size_t, flags)
+      nbytes = 8_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipHostMalloc_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -20350,7 +25731,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipHostMalloc_(cptr, product(int(dims, c_size_t))*8_c_size_t, flags)
+      nbytes = 8_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipHostMalloc_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -20375,8 +25765,9 @@ contains
     integer(c_int64_t), intent(in), optional :: dims8(3), lbounds8(3)
     complex(c_float_complex), target, dimension(:,:,:), intent(in), optional :: dsource, source, mold
     integer(c_int), intent(in) :: flags
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     complex(c_float_complex), pointer, dimension(:,:,:) :: tmp
     cptr = c_null_ptr
@@ -20396,6 +25787,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToHost)
+      if (res /= 0) then
+        freed = hipHostFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*8_c_size_t, flags)
@@ -20404,6 +25800,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToHost)
+      if (res /= 0) then
+        freed = hipHostFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*8_c_size_t, flags)
@@ -20418,7 +25819,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipHostMalloc_(cptr, product(dims8)*8_c_size_t, flags)
+      nbytes = 8_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipHostMalloc_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -20430,7 +25840,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipHostMalloc_(cptr, product(int(dims, c_size_t))*8_c_size_t, flags)
+      nbytes = 8_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipHostMalloc_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -20455,8 +25874,9 @@ contains
     integer(c_int64_t), intent(in), optional :: dims8(4), lbounds8(4)
     complex(c_float_complex), target, dimension(:,:,:,:), intent(in), optional :: dsource, source, mold
     integer(c_int), intent(in) :: flags
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     complex(c_float_complex), pointer, dimension(:,:,:,:) :: tmp
     cptr = c_null_ptr
@@ -20476,6 +25896,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToHost)
+      if (res /= 0) then
+        freed = hipHostFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*8_c_size_t, flags)
@@ -20484,6 +25909,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToHost)
+      if (res /= 0) then
+        freed = hipHostFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*8_c_size_t, flags)
@@ -20498,7 +25928,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipHostMalloc_(cptr, product(dims8)*8_c_size_t, flags)
+      nbytes = 8_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipHostMalloc_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -20510,7 +25949,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipHostMalloc_(cptr, product(int(dims, c_size_t))*8_c_size_t, flags)
+      nbytes = 8_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipHostMalloc_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -20535,8 +25983,9 @@ contains
     integer(c_int64_t), intent(in), optional :: dims8(5), lbounds8(5)
     complex(c_float_complex), target, dimension(:,:,:,:,:), intent(in), optional :: dsource, source, mold
     integer(c_int), intent(in) :: flags
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     complex(c_float_complex), pointer, dimension(:,:,:,:,:) :: tmp
     cptr = c_null_ptr
@@ -20556,6 +26005,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToHost)
+      if (res /= 0) then
+        freed = hipHostFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*8_c_size_t, flags)
@@ -20564,6 +26018,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToHost)
+      if (res /= 0) then
+        freed = hipHostFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*8_c_size_t, flags)
@@ -20578,7 +26037,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipHostMalloc_(cptr, product(dims8)*8_c_size_t, flags)
+      nbytes = 8_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipHostMalloc_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -20590,7 +26058,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipHostMalloc_(cptr, product(int(dims, c_size_t))*8_c_size_t, flags)
+      nbytes = 8_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipHostMalloc_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -20615,8 +26092,9 @@ contains
     integer(c_int64_t), intent(in), optional :: dims8(6), lbounds8(6)
     complex(c_float_complex), target, dimension(:,:,:,:,:,:), intent(in), optional :: dsource, source, mold
     integer(c_int), intent(in) :: flags
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     complex(c_float_complex), pointer, dimension(:,:,:,:,:,:) :: tmp
     cptr = c_null_ptr
@@ -20636,6 +26114,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToHost)
+      if (res /= 0) then
+        freed = hipHostFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*8_c_size_t, flags)
@@ -20644,6 +26127,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToHost)
+      if (res /= 0) then
+        freed = hipHostFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*8_c_size_t, flags)
@@ -20658,7 +26146,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipHostMalloc_(cptr, product(dims8)*8_c_size_t, flags)
+      nbytes = 8_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipHostMalloc_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -20670,7 +26167,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipHostMalloc_(cptr, product(int(dims, c_size_t))*8_c_size_t, flags)
+      nbytes = 8_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipHostMalloc_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -20695,8 +26201,9 @@ contains
     integer(c_int64_t), intent(in), optional :: dims8(7), lbounds8(7)
     complex(c_float_complex), target, dimension(:,:,:,:,:,:,:), intent(in), optional :: dsource, source, mold
     integer(c_int), intent(in) :: flags
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     complex(c_float_complex), pointer, dimension(:,:,:,:,:,:,:) :: tmp
     cptr = c_null_ptr
@@ -20716,6 +26223,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*8_c_size_t, hipMemcpyDeviceToHost)
+      if (res /= 0) then
+        freed = hipHostFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*8_c_size_t, flags)
@@ -20724,6 +26236,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*8_c_size_t, hipMemcpyHostToHost)
+      if (res /= 0) then
+        freed = hipHostFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*8_c_size_t, flags)
@@ -20738,7 +26255,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipHostMalloc_(cptr, product(dims8)*8_c_size_t, flags)
+      nbytes = 8_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipHostMalloc_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -20750,7 +26276,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipHostMalloc_(cptr, product(int(dims, c_size_t))*8_c_size_t, flags)
+      nbytes = 8_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipHostMalloc_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -20773,7 +26308,7 @@ contains
     complex(c_double_complex), pointer, intent(inout) :: ptr
     complex(c_double_complex), target, intent(in), optional :: dsource, source
     integer(c_int), intent(in) :: flags
-    integer(c_int) :: res
+    integer(c_int) :: res, freed
     integer :: nOptArgs
     type(c_ptr) :: cptr
     cptr = c_null_ptr
@@ -20788,6 +26323,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), 16_c_size_t, hipMemcpyDeviceToHost)
+      if (res /= 0) then
+        freed = hipHostFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, ptr)
     else if (present(source)) then
       res = hipHostMalloc_(cptr, 16_c_size_t, flags)
@@ -20796,6 +26336,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), 16_c_size_t, hipMemcpyHostToHost)
+      if (res /= 0) then
+        freed = hipHostFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, ptr)
     else
       res = hipHostMalloc_(cptr, 16_c_size_t, flags)
@@ -20816,8 +26361,9 @@ contains
     integer(c_int64_t), intent(in), optional :: dims8(1), lbounds8(1)
     complex(c_double_complex), target, dimension(:), intent(in), optional :: dsource, source, mold
     integer(c_int), intent(in) :: flags
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     complex(c_double_complex), pointer, dimension(:) :: tmp
     cptr = c_null_ptr
@@ -20837,6 +26383,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*16_c_size_t, hipMemcpyDeviceToHost)
+      if (res /= 0) then
+        freed = hipHostFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*16_c_size_t, flags)
@@ -20845,6 +26396,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*16_c_size_t, hipMemcpyHostToHost)
+      if (res /= 0) then
+        freed = hipHostFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*16_c_size_t, flags)
@@ -20859,7 +26415,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipHostMalloc_(cptr, product(dims8)*16_c_size_t, flags)
+      nbytes = 16_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipHostMalloc_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -20871,7 +26436,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipHostMalloc_(cptr, product(int(dims, c_size_t))*16_c_size_t, flags)
+      nbytes = 16_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipHostMalloc_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -20896,8 +26470,9 @@ contains
     integer(c_int64_t), intent(in), optional :: dims8(2), lbounds8(2)
     complex(c_double_complex), target, dimension(:,:), intent(in), optional :: dsource, source, mold
     integer(c_int), intent(in) :: flags
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     complex(c_double_complex), pointer, dimension(:,:) :: tmp
     cptr = c_null_ptr
@@ -20917,6 +26492,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*16_c_size_t, hipMemcpyDeviceToHost)
+      if (res /= 0) then
+        freed = hipHostFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*16_c_size_t, flags)
@@ -20925,6 +26505,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*16_c_size_t, hipMemcpyHostToHost)
+      if (res /= 0) then
+        freed = hipHostFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*16_c_size_t, flags)
@@ -20939,7 +26524,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipHostMalloc_(cptr, product(dims8)*16_c_size_t, flags)
+      nbytes = 16_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipHostMalloc_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -20951,7 +26545,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipHostMalloc_(cptr, product(int(dims, c_size_t))*16_c_size_t, flags)
+      nbytes = 16_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipHostMalloc_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -20976,8 +26579,9 @@ contains
     integer(c_int64_t), intent(in), optional :: dims8(3), lbounds8(3)
     complex(c_double_complex), target, dimension(:,:,:), intent(in), optional :: dsource, source, mold
     integer(c_int), intent(in) :: flags
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     complex(c_double_complex), pointer, dimension(:,:,:) :: tmp
     cptr = c_null_ptr
@@ -20997,6 +26601,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*16_c_size_t, hipMemcpyDeviceToHost)
+      if (res /= 0) then
+        freed = hipHostFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*16_c_size_t, flags)
@@ -21005,6 +26614,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*16_c_size_t, hipMemcpyHostToHost)
+      if (res /= 0) then
+        freed = hipHostFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*16_c_size_t, flags)
@@ -21019,7 +26633,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipHostMalloc_(cptr, product(dims8)*16_c_size_t, flags)
+      nbytes = 16_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipHostMalloc_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -21031,7 +26654,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipHostMalloc_(cptr, product(int(dims, c_size_t))*16_c_size_t, flags)
+      nbytes = 16_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipHostMalloc_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -21056,8 +26688,9 @@ contains
     integer(c_int64_t), intent(in), optional :: dims8(4), lbounds8(4)
     complex(c_double_complex), target, dimension(:,:,:,:), intent(in), optional :: dsource, source, mold
     integer(c_int), intent(in) :: flags
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     complex(c_double_complex), pointer, dimension(:,:,:,:) :: tmp
     cptr = c_null_ptr
@@ -21077,6 +26710,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*16_c_size_t, hipMemcpyDeviceToHost)
+      if (res /= 0) then
+        freed = hipHostFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*16_c_size_t, flags)
@@ -21085,6 +26723,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*16_c_size_t, hipMemcpyHostToHost)
+      if (res /= 0) then
+        freed = hipHostFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*16_c_size_t, flags)
@@ -21099,7 +26742,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipHostMalloc_(cptr, product(dims8)*16_c_size_t, flags)
+      nbytes = 16_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipHostMalloc_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -21111,7 +26763,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipHostMalloc_(cptr, product(int(dims, c_size_t))*16_c_size_t, flags)
+      nbytes = 16_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipHostMalloc_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -21136,8 +26797,9 @@ contains
     integer(c_int64_t), intent(in), optional :: dims8(5), lbounds8(5)
     complex(c_double_complex), target, dimension(:,:,:,:,:), intent(in), optional :: dsource, source, mold
     integer(c_int), intent(in) :: flags
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     complex(c_double_complex), pointer, dimension(:,:,:,:,:) :: tmp
     cptr = c_null_ptr
@@ -21157,6 +26819,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*16_c_size_t, hipMemcpyDeviceToHost)
+      if (res /= 0) then
+        freed = hipHostFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*16_c_size_t, flags)
@@ -21165,6 +26832,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*16_c_size_t, hipMemcpyHostToHost)
+      if (res /= 0) then
+        freed = hipHostFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*16_c_size_t, flags)
@@ -21179,7 +26851,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipHostMalloc_(cptr, product(dims8)*16_c_size_t, flags)
+      nbytes = 16_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipHostMalloc_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -21191,7 +26872,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipHostMalloc_(cptr, product(int(dims, c_size_t))*16_c_size_t, flags)
+      nbytes = 16_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipHostMalloc_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -21216,8 +26906,9 @@ contains
     integer(c_int64_t), intent(in), optional :: dims8(6), lbounds8(6)
     complex(c_double_complex), target, dimension(:,:,:,:,:,:), intent(in), optional :: dsource, source, mold
     integer(c_int), intent(in) :: flags
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     complex(c_double_complex), pointer, dimension(:,:,:,:,:,:) :: tmp
     cptr = c_null_ptr
@@ -21237,6 +26928,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*16_c_size_t, hipMemcpyDeviceToHost)
+      if (res /= 0) then
+        freed = hipHostFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*16_c_size_t, flags)
@@ -21245,6 +26941,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*16_c_size_t, hipMemcpyHostToHost)
+      if (res /= 0) then
+        freed = hipHostFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*16_c_size_t, flags)
@@ -21259,7 +26960,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipHostMalloc_(cptr, product(dims8)*16_c_size_t, flags)
+      nbytes = 16_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipHostMalloc_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -21271,7 +26981,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipHostMalloc_(cptr, product(int(dims, c_size_t))*16_c_size_t, flags)
+      nbytes = 16_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipHostMalloc_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -21296,8 +27015,9 @@ contains
     integer(c_int64_t), intent(in), optional :: dims8(7), lbounds8(7)
     complex(c_double_complex), target, dimension(:,:,:,:,:,:,:), intent(in), optional :: dsource, source, mold
     integer(c_int), intent(in) :: flags
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     complex(c_double_complex), pointer, dimension(:,:,:,:,:,:,:) :: tmp
     cptr = c_null_ptr
@@ -21317,6 +27037,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*16_c_size_t, hipMemcpyDeviceToHost)
+      if (res /= 0) then
+        freed = hipHostFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*16_c_size_t, flags)
@@ -21325,6 +27050,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*16_c_size_t, hipMemcpyHostToHost)
+      if (res /= 0) then
+        freed = hipHostFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*16_c_size_t, flags)
@@ -21339,7 +27069,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipHostMalloc_(cptr, product(dims8)*16_c_size_t, flags)
+      nbytes = 16_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipHostMalloc_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -21351,7 +27090,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipHostMalloc_(cptr, product(int(dims, c_size_t))*16_c_size_t, flags)
+      nbytes = 16_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipHostMalloc_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -21374,7 +27122,7 @@ contains
     logical(c_bool), pointer, intent(inout) :: ptr
     logical(c_bool), target, intent(in), optional :: dsource, source
     integer(c_int), intent(in) :: flags
-    integer(c_int) :: res
+    integer(c_int) :: res, freed
     integer :: nOptArgs
     type(c_ptr) :: cptr
     cptr = c_null_ptr
@@ -21389,6 +27137,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), 1_c_size_t, hipMemcpyDeviceToHost)
+      if (res /= 0) then
+        freed = hipHostFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, ptr)
     else if (present(source)) then
       res = hipHostMalloc_(cptr, 1_c_size_t, flags)
@@ -21397,6 +27150,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), 1_c_size_t, hipMemcpyHostToHost)
+      if (res /= 0) then
+        freed = hipHostFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, ptr)
     else
       res = hipHostMalloc_(cptr, 1_c_size_t, flags)
@@ -21417,8 +27175,9 @@ contains
     integer(c_int64_t), intent(in), optional :: dims8(1), lbounds8(1)
     logical(c_bool), target, dimension(:), intent(in), optional :: dsource, source, mold
     integer(c_int), intent(in) :: flags
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     logical(c_bool), pointer, dimension(:) :: tmp
     cptr = c_null_ptr
@@ -21438,6 +27197,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*1_c_size_t, hipMemcpyDeviceToHost)
+      if (res /= 0) then
+        freed = hipHostFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*1_c_size_t, flags)
@@ -21446,6 +27210,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*1_c_size_t, hipMemcpyHostToHost)
+      if (res /= 0) then
+        freed = hipHostFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*1_c_size_t, flags)
@@ -21460,7 +27229,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipHostMalloc_(cptr, product(dims8)*1_c_size_t, flags)
+      nbytes = 1_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipHostMalloc_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -21472,7 +27250,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipHostMalloc_(cptr, product(int(dims, c_size_t))*1_c_size_t, flags)
+      nbytes = 1_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipHostMalloc_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -21497,8 +27284,9 @@ contains
     integer(c_int64_t), intent(in), optional :: dims8(2), lbounds8(2)
     logical(c_bool), target, dimension(:,:), intent(in), optional :: dsource, source, mold
     integer(c_int), intent(in) :: flags
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     logical(c_bool), pointer, dimension(:,:) :: tmp
     cptr = c_null_ptr
@@ -21518,6 +27306,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*1_c_size_t, hipMemcpyDeviceToHost)
+      if (res /= 0) then
+        freed = hipHostFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*1_c_size_t, flags)
@@ -21526,6 +27319,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*1_c_size_t, hipMemcpyHostToHost)
+      if (res /= 0) then
+        freed = hipHostFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*1_c_size_t, flags)
@@ -21540,7 +27338,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipHostMalloc_(cptr, product(dims8)*1_c_size_t, flags)
+      nbytes = 1_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipHostMalloc_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -21552,7 +27359,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipHostMalloc_(cptr, product(int(dims, c_size_t))*1_c_size_t, flags)
+      nbytes = 1_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipHostMalloc_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -21577,8 +27393,9 @@ contains
     integer(c_int64_t), intent(in), optional :: dims8(3), lbounds8(3)
     logical(c_bool), target, dimension(:,:,:), intent(in), optional :: dsource, source, mold
     integer(c_int), intent(in) :: flags
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     logical(c_bool), pointer, dimension(:,:,:) :: tmp
     cptr = c_null_ptr
@@ -21598,6 +27415,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*1_c_size_t, hipMemcpyDeviceToHost)
+      if (res /= 0) then
+        freed = hipHostFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*1_c_size_t, flags)
@@ -21606,6 +27428,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*1_c_size_t, hipMemcpyHostToHost)
+      if (res /= 0) then
+        freed = hipHostFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*1_c_size_t, flags)
@@ -21620,7 +27447,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipHostMalloc_(cptr, product(dims8)*1_c_size_t, flags)
+      nbytes = 1_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipHostMalloc_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -21632,7 +27468,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipHostMalloc_(cptr, product(int(dims, c_size_t))*1_c_size_t, flags)
+      nbytes = 1_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipHostMalloc_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -21657,8 +27502,9 @@ contains
     integer(c_int64_t), intent(in), optional :: dims8(4), lbounds8(4)
     logical(c_bool), target, dimension(:,:,:,:), intent(in), optional :: dsource, source, mold
     integer(c_int), intent(in) :: flags
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     logical(c_bool), pointer, dimension(:,:,:,:) :: tmp
     cptr = c_null_ptr
@@ -21678,6 +27524,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*1_c_size_t, hipMemcpyDeviceToHost)
+      if (res /= 0) then
+        freed = hipHostFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*1_c_size_t, flags)
@@ -21686,6 +27537,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*1_c_size_t, hipMemcpyHostToHost)
+      if (res /= 0) then
+        freed = hipHostFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*1_c_size_t, flags)
@@ -21700,7 +27556,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipHostMalloc_(cptr, product(dims8)*1_c_size_t, flags)
+      nbytes = 1_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipHostMalloc_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -21712,7 +27577,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipHostMalloc_(cptr, product(int(dims, c_size_t))*1_c_size_t, flags)
+      nbytes = 1_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipHostMalloc_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -21737,8 +27611,9 @@ contains
     integer(c_int64_t), intent(in), optional :: dims8(5), lbounds8(5)
     logical(c_bool), target, dimension(:,:,:,:,:), intent(in), optional :: dsource, source, mold
     integer(c_int), intent(in) :: flags
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     logical(c_bool), pointer, dimension(:,:,:,:,:) :: tmp
     cptr = c_null_ptr
@@ -21758,6 +27633,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*1_c_size_t, hipMemcpyDeviceToHost)
+      if (res /= 0) then
+        freed = hipHostFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*1_c_size_t, flags)
@@ -21766,6 +27646,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*1_c_size_t, hipMemcpyHostToHost)
+      if (res /= 0) then
+        freed = hipHostFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*1_c_size_t, flags)
@@ -21780,7 +27665,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipHostMalloc_(cptr, product(dims8)*1_c_size_t, flags)
+      nbytes = 1_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipHostMalloc_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -21792,7 +27686,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipHostMalloc_(cptr, product(int(dims, c_size_t))*1_c_size_t, flags)
+      nbytes = 1_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipHostMalloc_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -21817,8 +27720,9 @@ contains
     integer(c_int64_t), intent(in), optional :: dims8(6), lbounds8(6)
     logical(c_bool), target, dimension(:,:,:,:,:,:), intent(in), optional :: dsource, source, mold
     integer(c_int), intent(in) :: flags
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     logical(c_bool), pointer, dimension(:,:,:,:,:,:) :: tmp
     cptr = c_null_ptr
@@ -21838,6 +27742,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*1_c_size_t, hipMemcpyDeviceToHost)
+      if (res /= 0) then
+        freed = hipHostFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*1_c_size_t, flags)
@@ -21846,6 +27755,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*1_c_size_t, hipMemcpyHostToHost)
+      if (res /= 0) then
+        freed = hipHostFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*1_c_size_t, flags)
@@ -21860,7 +27774,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipHostMalloc_(cptr, product(dims8)*1_c_size_t, flags)
+      nbytes = 1_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipHostMalloc_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -21872,7 +27795,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipHostMalloc_(cptr, product(int(dims, c_size_t))*1_c_size_t, flags)
+      nbytes = 1_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipHostMalloc_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -21897,8 +27829,9 @@ contains
     integer(c_int64_t), intent(in), optional :: dims8(7), lbounds8(7)
     logical(c_bool), target, dimension(:,:,:,:,:,:,:), intent(in), optional :: dsource, source, mold
     integer(c_int), intent(in) :: flags
-    integer(c_int) :: res
-    integer :: nOptArgs
+    integer(c_int) :: res, freed
+    integer :: nOptArgs, i
+    integer(c_size_t) :: nbytes
     type(c_ptr) :: cptr
     logical(c_bool), pointer, dimension(:,:,:,:,:,:,:) :: tmp
     cptr = c_null_ptr
@@ -21918,6 +27851,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(dsource), size(dsource, kind=c_size_t)*1_c_size_t, hipMemcpyDeviceToHost)
+      if (res /= 0) then
+        freed = hipHostFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(dsource, kind=c_size_t))
     else if (present(source)) then
       res = hipHostMalloc_(cptr, size(source, kind=c_size_t)*1_c_size_t, flags)
@@ -21926,6 +27864,11 @@ contains
         return
       end if
       res = hipMemcpy(cptr, c_loc(source), size(source, kind=c_size_t)*1_c_size_t, hipMemcpyHostToHost)
+      if (res /= 0) then
+        freed = hipHostFree_(cptr)
+        ptr => null()
+        return
+      end if
       call c_f_pointer(cptr, tmp, shape=shape(source, kind=c_size_t))
     else if (present(mold)) then
       res = hipHostMalloc_(cptr, size(mold, kind=c_size_t)*1_c_size_t, flags)
@@ -21940,7 +27883,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipHostMalloc_(cptr, product(dims8)*1_c_size_t, flags)
+      nbytes = 1_c_size_t
+      do i = 1, size(dims8)
+        nbytes = alloc_byte_count(nbytes, int(dims8(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipHostMalloc_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
@@ -21952,7 +27904,16 @@ contains
         res = 1   ! hipErrorInvalidValue
         return
       end if
-      res = hipHostMalloc_(cptr, product(int(dims, c_size_t))*1_c_size_t, flags)
+      nbytes = 1_c_size_t
+      do i = 1, size(dims)
+        nbytes = alloc_byte_count(nbytes, int(dims(i), c_size_t))
+      end do
+      if (nbytes < 0) then
+        ptr => null()
+        res = 1   ! hipErrorInvalidValue
+        return
+      end if
+      res = hipHostMalloc_(cptr, nbytes, flags)
       if (res /= 0) then
         ptr => null()
         return
