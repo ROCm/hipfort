@@ -26,7 +26,7 @@
 !!!!!!!!!!!!!!
 ! dpotf2_64 example (unblocked Cholesky with the 64-bit integer API)
 ! Same result as dpotrf; n/lda/info are 64-bit. Device buffers are passed as
-! type(c_ptr) (the _64 routines have no native-array overloads). info lives on
+! type(c_ptr), which the raw form of the _64 routines takes. info lives on
 ! the DEVICE. With rocblas_fill_upper the factor is written to the upper
 ! triangle; the lower triangle keeps the input values.
 !!!!!!!!!!!!!!

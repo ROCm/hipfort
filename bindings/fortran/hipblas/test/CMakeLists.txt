@@ -56,7 +56,8 @@ if(NOT TARGET roc::hipblas)
 endif()
 
 # hipblas_fortran_add_test(<name> <ext>): a .f03 test calls the C interfaces; a
-# .f08 test calls the array overloads and registers as <name>_f2008.
+# .f08 test calls the array overloads and registers as <name>_f2008; a .f90
+# source (symbol and assumed-rank tests) registers as <name>.
 function(hipblas_fortran_add_test name ext)
   set(src "${CMAKE_CURRENT_SOURCE_DIR}/${name}.${ext}")
   if(ext STREQUAL "f08")
@@ -76,6 +77,9 @@ function(hipblas_fortran_add_test name ext)
 endfunction()
 
 set(HIPBLAS_FORTRAN_TESTS
+    asum_variants
+    axpy_ex_test
+    axpy_variants
     caxpy
     caxpy_devptr
     cdotc
@@ -92,6 +96,9 @@ set(HIPBLAS_FORTRAN_TESTS
     cgemv
     cgemv_devptr
     cgemv_trans
+    copy_variants
+    csrot_variants
+    csscal_variants
     csymm
     csymm_devptr
     csyrk
@@ -119,7 +126,11 @@ set(HIPBLAS_FORTRAN_TESTS
     dgemv_trans
     dger
     dger_devptr
+    dgmm_variants
     dnrm2
+    dot_variants
+    dotcex_variants
+    dotex_variants
     dscal
     dscal_devptr
     dsymm
@@ -133,18 +144,57 @@ set(HIPBLAS_FORTRAN_TESTS
     dtrsv
     dzasum
     dznrm2
+    gbmv_variants
+    geam_variants
+    gels_variants
+    gemm_ex_variants
+    gemm_grouped_test
+    gemm_variants
     gemmex
     gemmex_devptr
+    gemv_variants
+    geqrf_variants
+    ger_variants
+    geru_variants
+    get_aux_test
+    getrf_variants
+    getri_variants
+    getrs_variants
+    hbmv_variants
+    hemm_variants
+    hemv_variants
+    her2_variants
+    her2k_variants
+    her_variants
+    herk_variants
+    herkex_test
+    herkx_variants
     hipblas_handle_state
     hipblas_pointer_mode
+    hipblas_set_test
     hipblas_version
+    hpmv_variants
+    hpr2_variants
+    hpr_variants
+    iamax_variants
+    iamin_variants
     icamax
     idamax
     isamax
     izamax
+    nrm2_variants
+    nrm2ex_variants
+    rot_variants
+    rotex_variants
+    rotg_variants
+    rotm_variants
+    rotmg_variants
     sasum
     saxpy
     saxpy_devptr
+    sbmv_variants
+    scal_ex_test
+    scal_variants
     scasum
     scnrm2
     scopy
@@ -166,6 +216,9 @@ set(HIPBLAS_FORTRAN_TESTS
     sger_devptr
     snrm2
     snrm2_typed
+    spmv_variants
+    spr2_variants
+    spr_variants
     sswap
     ssymm
     ssymm_devptr
@@ -176,6 +229,25 @@ set(HIPBLAS_FORTRAN_TESTS
     strsm
     strsm_devptr
     strsv
+    swap_variants
+    symm_variants
+    symv_variants
+    syr2_variants
+    syr2k_variants
+    syr_variants
+    syrk_variants
+    syrkex_test
+    syrkx_variants
+    tbmv_variants
+    tbsv_variants
+    tpmv_variants
+    tpsv_variants
+    trmm_variants
+    trmv_variants
+    trsm_variants
+    trsmex_variants
+    trsv_variants
+    trtri_variants
     zaxpy
     zaxpy_devptr
     zaxpy_typed
@@ -296,6 +368,21 @@ if(NOT FORTRAN_ARRAY_INTERFACES STREQUAL "none")
   foreach(_t IN LISTS HIPBLAS_FORTRAN_F2008_TESTS)
     hipblas_fortran_add_test(${_t} f08)
   endforeach()
+  # The rank-2 Set/Get Matrix overloads on submatrices: the assumed-rank tier has
+  # no such overload, its Set/Get Matrix forms take lda and ldb.
+  if(NOT FORTRAN_ARRAY_INTERFACES STREQUAL "assumed-rank")
+    hipblas_fortran_add_test(set_get_matrix_section f08)
+  endif()
+endif()
+
+# The symbol test references every bound routine (and calls none): it turns a
+# routine missing from the installed libhipblas into a link error, so it is off
+# unless the ROCm is as recent as the headers the bindings were generated from.
+if(NOT DEFINED FORTRAN_SYMBOL_TESTS)
+  option(FORTRAN_SYMBOL_TESTS "Build the symbol test that links every bound routine (needs a ROCm as recent as the headers)" OFF)
+endif()
+if(FORTRAN_SYMBOL_TESTS)
+  hipblas_fortran_add_test(test_hipblas f90)
 endif()
 
 # Installed tests: the executables go to bin/, and a CTestTestfile.cmake with

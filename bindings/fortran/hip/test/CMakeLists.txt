@@ -105,16 +105,40 @@ function(hip_fortran_add_test name)
 endfunction()
 
 set(HIP_FORTRAN_TESTS
+    array_texture_surface
     cache_config
+    context_stream_ext
     device_management
     device_properties
+    drv_error_strings
     error_version
     event
     event_timing
+    ext_logging
     graph
     graph_empty_node
     graph_memset_node
     graph_nodes
+    hip_array_variants
+    hip_batch_memop_variants
+    hip_device_variants
+    hip_entry_point_variants
+    hip_execution_ctx_variants
+    hip_graph_exec_variants
+    hip_graph_node_variants
+    hip_host_memory_variants
+    hip_managed_variants
+    hip_mem_pool_variants
+    hip_memcpy_batch_variants
+    hip_memcpy_variants
+    hip_memset_variants
+    hip_prefetch_batch_variants
+    hip_stream_capture_deps_variants
+    hip_stream_event_variants
+    hip_stream_spt_variants
+    hip_stream_value_variants
+    hip_texture_query_variants
+    hip_vmm_query_variants
     host_malloc
     host_register
     malloc_managed
@@ -124,6 +148,7 @@ set(HIP_FORTRAN_TESTS
     memcpy_async
     memory_ops
     memset
+    object_create_destroy
     peer_access
     peer_copy
     pointer_attributes
@@ -133,6 +158,7 @@ set(HIP_FORTRAN_TESTS
     stream_capture_info
     stream_capture_info_spt_opt
     stream_flags
+    types_default
     virtual_memory
 )
 
@@ -150,9 +176,13 @@ if(NOT FORTRAN_ARRAY_INTERFACES STREQUAL "none")
             malloc_failure
             malloc_lbounds
             malloc_managed
+            malloc_mold_large
+            malloc_negative
+            malloc_source_lbounds
             mem_advise
             memcpy2d
             pointer_attributes
+            size_overflow
     )
         hip_fortran_add_test(${_t} F2008)
     endforeach()
@@ -239,13 +269,24 @@ if(NOT _archs)
         "build GPU code. Set CMAKE_HIP_ARCHITECTURES or GPU_TARGETS to build them."
     )
 elseif(CMAKE_HIP_COMPILER_LOADED)
+    set_source_files_properties(
+        vecadd_kernel.hip.cpp
+        symbol_kernel.hip.cpp
+        PROPERTIES LANGUAGE HIP
+    )
     foreach(_kt IN ITEMS occupancy cooperative_launch)
         hip_fortran_add_test(${_kt})
         target_sources(hip_fortran_test_${_kt} PRIVATE vecadd_kernel.hip.cpp)
-        set_source_files_properties(
-            vecadd_kernel.hip.cpp
-            PROPERTIES LANGUAGE HIP
+        set_target_properties(
+            hip_fortran_test_${_kt}
+            PROPERTIES LINKER_LANGUAGE Fortran POSITION_INDEPENDENT_CODE ON
         )
+    endforeach()
+    # Copies to and from a device global, and the launch, attribute and kernel
+    # node routines on its kernel: both link the HIP source defining them.
+    foreach(_kt IN ITEMS hip_symbol_variants hip_launch_variants)
+        hip_fortran_add_test(${_kt})
+        target_sources(hip_fortran_test_${_kt} PRIVATE symbol_kernel.hip.cpp)
         set_target_properties(
             hip_fortran_test_${_kt}
             PROPERTIES LINKER_LANGUAGE Fortran POSITION_INDEPENDENT_CODE ON
@@ -255,17 +296,21 @@ else()
     message(
         STATUS
         "HIP: no HIP compiler, skipping the Fortran binding tests that embed a "
-        "GPU kernel (occupancy, cooperative_launch)"
+        "GPU kernel (occupancy, cooperative_launch, hip_symbol_variants, "
+        "hip_launch_variants)"
     )
 endif()
 
-# module_kernel and library_module load the same kernel as a code object at
-# runtime. --offload-device-only makes the object a bundle hipModuleLoad takes.
+# module_kernel, module_kernel_graph and library_module load the same kernel as
+# a code object at runtime, and hip_library_data_variants a code object of
+# symbol_kernel.hip.cpp. --offload-device-only makes the object a bundle
+# hipModuleLoad takes.
 if(_archs AND NOT CMAKE_HIP_COMPILER_LOADED)
     message(
         STATUS
-        "HIP: no HIP compiler, skipping the module_kernel and library_module "
-        "Fortran binding tests (they load a code object of a GPU kernel)"
+        "HIP: no HIP compiler, skipping the module_kernel, module_kernel_graph, "
+        "library_module and hip_library_data_variants Fortran binding tests "
+        "(they load a code object of a GPU kernel)"
     )
 elseif(_archs)
     add_library(hip_fortran_test_kernel_object OBJECT vecadd_kernel.hip.cpp)
@@ -286,40 +331,111 @@ elseif(_archs)
     add_custom_target(hip_fortran_test_code_object DEPENDS "${_code_object}")
     # The object file alone gives no target-level dependency, so a parallel build
     # could run the copy before the object library is built.
-    add_dependencies(hip_fortran_test_code_object hip_fortran_test_kernel_object)
+    add_dependencies(
+        hip_fortran_test_code_object
+        hip_fortran_test_kernel_object
+    )
     install(
         FILES "${_code_object}"
         DESTINATION "${CMAKE_INSTALL_BINDIR}/hip-fortran"
         COMPONENT tests
     )
 
-    hip_fortran_add_test(module_kernel)
-    add_dependencies(
-        hip_fortran_test_module_kernel
-        hip_fortran_test_code_object
+    # module_kernel_graph runs the same kernel in a graph kernel node and
+    # launches it cooperatively; library_module goes through hipLibrary* and
+    # the module behind the library.
+    foreach(_kt IN ITEMS module_kernel module_kernel_graph library_module)
+        hip_fortran_add_test(${_kt})
+        add_dependencies(hip_fortran_test_${_kt} hip_fortran_test_code_object)
+        set_tests_properties(
+            hip_fortran_${_kt}
+            PROPERTIES
+                ENVIRONMENT "HIP_FORTRAN_TEST_CODE_OBJECT=${_code_object}"
+        )
+        file(
+            APPEND "${_hip_ctest}"
+            "set_tests_properties(hip_fortran_${_kt} PROPERTIES ENVIRONMENT HIP_FORTRAN_TEST_CODE_OBJECT=vecadd_kernel.co)\n"
+        )
+    endforeach()
+
+    # hipModuleLoadData*, hipLibraryLoadData and the kernel, global and managed
+    # queries load a second code object, with a device global and a managed
+    # variable (HIPFORT_TEST_MANAGED). The test exits 77 without managed memory.
+    add_library(hip_fortran_test_symbol_object OBJECT symbol_kernel.hip.cpp)
+    target_compile_definitions(
+        hip_fortran_test_symbol_object
+        PRIVATE HIPFORT_TEST_MANAGED
     )
-    set_tests_properties(
-        hip_fortran_module_kernel
-        PROPERTIES ENVIRONMENT "HIP_FORTRAN_TEST_CODE_OBJECT=${_code_object}"
-    )
-    file(
-        APPEND "${_hip_ctest}"
-        "set_tests_properties(hip_fortran_module_kernel PROPERTIES ENVIRONMENT HIP_FORTRAN_TEST_CODE_OBJECT=vecadd_kernel.co)\n"
+    target_compile_options(
+        hip_fortran_test_symbol_object
+        PRIVATE --offload-device-only
     )
 
-    # hipLibrary* on the same code object, and the module behind the library.
-    hip_fortran_add_test(library_module)
+    set(_symbol_code_object "${CMAKE_CURRENT_BINARY_DIR}/symbol_kernel.co")
+    add_custom_command(
+        OUTPUT "${_symbol_code_object}"
+        COMMAND
+            ${CMAKE_COMMAND} -E copy
+            "$<TARGET_OBJECTS:hip_fortran_test_symbol_object>"
+            "${_symbol_code_object}"
+        DEPENDS "$<TARGET_OBJECTS:hip_fortran_test_symbol_object>"
+        COMMENT
+            "Building the HIP code object used by the hip_library_data_variants test"
+    )
+    add_custom_target(
+        hip_fortran_test_symbol_code_object
+        DEPENDS "${_symbol_code_object}"
+    )
     add_dependencies(
-        hip_fortran_test_library_module
-        hip_fortran_test_code_object
+        hip_fortran_test_symbol_code_object
+        hip_fortran_test_symbol_object
+    )
+    install(
+        FILES "${_symbol_code_object}"
+        DESTINATION "${CMAKE_INSTALL_BINDIR}/hip-fortran"
+        COMPONENT tests
+    )
+
+    hip_fortran_add_test(hip_library_data_variants)
+    add_dependencies(
+        hip_fortran_test_hip_library_data_variants
+        hip_fortran_test_symbol_code_object
     )
     set_tests_properties(
-        hip_fortran_library_module
-        PROPERTIES ENVIRONMENT "HIP_FORTRAN_TEST_CODE_OBJECT=${_code_object}"
+        hip_fortran_hip_library_data_variants
+        PROPERTIES
+            ENVIRONMENT
+                "HIP_FORTRAN_TEST_SYMBOL_CODE_OBJECT=${_symbol_code_object}"
     )
     file(
         APPEND "${_hip_ctest}"
-        "set_tests_properties(hip_fortran_library_module PROPERTIES ENVIRONMENT HIP_FORTRAN_TEST_CODE_OBJECT=vecadd_kernel.co)\n"
+        "set_tests_properties(hip_fortran_hip_library_data_variants PROPERTIES ENVIRONMENT HIP_FORTRAN_TEST_SYMBOL_CODE_OBJECT=symbol_kernel.co)\n"
+    )
+endif()
+
+# The symbol test references every bound routine, through its generic name,
+# behind a branch never taken: it only proves that each interface compiles and
+# each C symbol links, so it needs a HIP runtime as recent as the headers.
+option(
+    FORTRAN_SYMBOL_TESTS
+    "Build the symbol test that links every bound routine (needs a ROCm as recent as the headers)"
+    OFF
+)
+if(FORTRAN_SYMBOL_TESTS)
+    add_executable(hip_fortran_test_symbols test_hip.f90)
+    set_target_properties(
+        hip_fortran_test_symbols
+        PROPERTIES LINKER_LANGUAGE Fortran
+    )
+    target_link_libraries(
+        hip_fortran_test_symbols
+        PRIVATE hip_fortran ${HIP_FORTRAN_RUNTIME}
+    )
+    add_test(NAME hip_fortran_symbols COMMAND hip_fortran_test_symbols)
+    fortran_binding_install_test(
+        "${_hip_ctest}"
+        hip_fortran_symbols
+        hip_fortran_test_symbols
     )
 endif()
 

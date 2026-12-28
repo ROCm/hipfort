@@ -86,6 +86,8 @@ endfunction()
 
 set(ROCSOLVER_FORTRAN_TESTS
     rocsolver_alg_mode
+    rocsolver_bdsqr_test
+    rocsolver_bdsvdx_test
     rocsolver_cgebrd
     rocsolver_cgels
     rocsolver_cgeqrf
@@ -98,13 +100,17 @@ set(ROCSOLVER_FORTRAN_TESTS
     rocsolver_cheevj
     rocsolver_chegvd
     rocsolver_chegvdx
+    rocsolver_cholqr_test
     rocsolver_cpotrf
     rocsolver_cpotrs
+    rocsolver_csrrf_test
     rocsolver_csytrf
     rocsolver_csytrs
     rocsolver_cungqr
     rocsolver_cunmqr
     rocsolver_dgebrd
+    rocsolver_dgehrd
+    rocsolver_dgehrd_batched
     rocsolver_dgels
     rocsolver_dgeqrf
     rocsolver_dgesv
@@ -132,6 +138,66 @@ set(ROCSOLVER_FORTRAN_TESTS
     rocsolver_dsytrf
     rocsolver_dsytrs
     rocsolver_dtrtri
+    rocsolver_gebd2_variants
+    rocsolver_geblttrf_npvt_test
+    rocsolver_gebrd_variants
+    rocsolver_gecon_variants
+    rocsolver_gehd2_variants
+    rocsolver_gehrd_variants
+    rocsolver_gelq2_variants
+    rocsolver_gelqf_variants
+    rocsolver_gels_variants
+    rocsolver_geql2_variants
+    rocsolver_geqlf_variants
+    rocsolver_geqr2_variants
+    rocsolver_geqrf_variants
+    rocsolver_gerq2_variants
+    rocsolver_gerqf_variants
+    rocsolver_gesdd_variants
+    rocsolver_gesv_variants
+    rocsolver_gesvd_variants
+    rocsolver_gesvdj_variants
+    rocsolver_gesvdx_variants
+    rocsolver_getf2_npvt_variants
+    rocsolver_getf2_variants
+    rocsolver_getrf_npvt_variants
+    rocsolver_getrf_variants
+    rocsolver_getri_npvt_variants
+    rocsolver_getri_outofplace_variants
+    rocsolver_getri_variants
+    rocsolver_getrs_npvt_variants
+    rocsolver_getrs_variants
+    rocsolver_heev_variants
+    rocsolver_heevd_variants
+    rocsolver_heevdx_variants
+    rocsolver_heevj_variants
+    rocsolver_hegvd_variants
+    rocsolver_hegvdx_variants
+    rocsolver_labrd_variants
+    rocsolver_lacgv_variants
+    rocsolver_lange_variants
+    rocsolver_larf_variants
+    rocsolver_larfb_variants
+    rocsolver_larfg_variants
+    rocsolver_larft_variants
+    rocsolver_lasr_variants
+    rocsolver_laswp_variants
+    rocsolver_lasyf_variants
+    rocsolver_latrd_variants
+    rocsolver_lauum_variants
+    rocsolver_log_toggles
+    rocsolver_org2r_orm2r_variants
+    rocsolver_orgbr_ormbr_variants
+    rocsolver_orglq_ormlq_variants
+    rocsolver_orgql_ormql_variants
+    rocsolver_orgtr_ormtr_variants
+    rocsolver_posv_variants
+    rocsolver_potf2_variants
+    rocsolver_potrf_variants
+    rocsolver_potri_variants
+    rocsolver_potrs_variants
+    rocsolver_rfinfo_create_destroy
+    rocsolver_set_rfinfo_mode_test
     rocsolver_sgebrd
     rocsolver_sgels
     rocsolver_sgeqrf
@@ -150,8 +216,32 @@ set(ROCSOLVER_FORTRAN_TESTS
     rocsolver_ssygvdx
     rocsolver_ssytrf
     rocsolver_ssytrs
+    rocsolver_stebz_stein_test
+    rocsolver_stedc_variants
+    rocsolver_steqr_variants
+    rocsolver_sterf_variants
+    rocsolver_syev_variants
+    rocsolver_syevd_variants
+    rocsolver_syevdj_heevdj_variants
+    rocsolver_syevdx_variants
+    rocsolver_syevj_variants
+    rocsolver_syevx_heevx_variants
+    rocsolver_sygst_hegst_variants
+    rocsolver_sygv_hegv_variants
+    rocsolver_sygvd_variants
+    rocsolver_sygvdj_hegvdj_variants
+    rocsolver_sygvdx_variants
+    rocsolver_sygvj_hegvj_variants
+    rocsolver_sygvx_hegvx_variants
+    rocsolver_sytd2_hetd2_variants
+    rocsolver_sytf2_variants
+    rocsolver_sytrd_variants
+    rocsolver_sytrf_variants
+    rocsolver_sytrs_variants
+    rocsolver_trtri_variants
     rocsolver_version
     rocsolver_zgebrd
+    rocsolver_zgehrd
     rocsolver_zgels
     rocsolver_zgeqrf
     rocsolver_zgesvd
@@ -191,6 +281,7 @@ set(ROCSOLVER_FORTRAN_F2008_TESTS
     rocsolver_cungqr
     rocsolver_cunmqr
     rocsolver_dgebrd
+    rocsolver_dgecon_lange
     rocsolver_dgels
     rocsolver_dgeqrf
     rocsolver_dgesv
@@ -202,8 +293,10 @@ set(ROCSOLVER_FORTRAN_F2008_TESTS
     rocsolver_dgetrf
     rocsolver_dgetrf_64
     rocsolver_dgetrf_batched
+    rocsolver_dgetrf_info
     rocsolver_dgetrf_npvt
     rocsolver_dgetrf_strided_batched
+    rocsolver_dgetrf_strided_batched_info
     rocsolver_dgetri
     rocsolver_dgetri_npvt
     rocsolver_dgetrs
@@ -225,6 +318,7 @@ set(ROCSOLVER_FORTRAN_F2008_TESTS
     rocsolver_dsyevd
     rocsolver_dsyevdx
     rocsolver_dsyevj
+    rocsolver_dsyevj_sweeps
     rocsolver_dsygvd
     rocsolver_dsygvdx
     rocsolver_dsytf2
@@ -264,6 +358,7 @@ set(ROCSOLVER_FORTRAN_F2008_TESTS
     rocsolver_zheevj
     rocsolver_zhegvd
     rocsolver_zhegvdx
+    rocsolver_zhegvdx_nev
     rocsolver_zpotrf
     rocsolver_zpotrs
     rocsolver_zsytrf
@@ -281,6 +376,28 @@ if(_have_hip_binding)
       rocsolver_fortran_add_test(${_t} f08)
     endforeach()
   endif()
+  # Exit with 77, reported as skipped: the refactorization tests when rocSOLVER
+  # has no rocSPARSE, and sytrs_variants before rocSOLVER 3.39 (ROCm 10.3),
+  # whose sytrs gives a wrong solution on its data (the test reads the version
+  # of the rocSOLVER it runs against, so no configure-time check is needed).
+  foreach(_t rocsolver_rfinfo_create_destroy rocsolver_csrrf_test
+             rocsolver_set_rfinfo_mode_test rocsolver_sytrs_variants)
+    set_tests_properties(rocsolver_fortran_${_t} PROPERTIES SKIP_RETURN_CODE 77)
+  endforeach()
+endif()
+
+# A program that names every bound routine, never calls one, and prints PASSED:
+# it proves each interface compiles and each C symbol links, so it fails against
+# a rocSOLVER older than the headers the binding was generated from.
+option(FORTRAN_SYMBOL_TESTS
+       "Build the symbol test that links every bound routine (needs a ROCm as recent as the headers)" OFF)
+if(FORTRAN_SYMBOL_TESTS)
+  set(_src "${CMAKE_CURRENT_SOURCE_DIR}/test_rocsolver.f90")
+  add_executable(rocsolver_fortran_test_symbols "${_src}")
+  set_target_properties(rocsolver_fortran_test_symbols PROPERTIES LINKER_LANGUAGE Fortran)
+  target_link_libraries(rocsolver_fortran_test_symbols PRIVATE rocsolver_fortran roc::rocsolver)
+  add_test(NAME rocsolver_fortran_symbols COMMAND rocsolver_fortran_test_symbols)
+  set_tests_properties(rocsolver_fortran_symbols PROPERTIES PASS_REGULAR_EXPRESSION "PASSED")
 endif()
 
 # Installed tests: the executables go to bin/, and a CTestTestfile.cmake with

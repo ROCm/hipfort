@@ -63,9 +63,9 @@ program stream_capture_info
   type(c_ptr) :: nodes_out(8)
   integer(kind(hipStreamCaptureStatusNone)) :: capstat
   integer(kind(hipGraphNodeTypeKernel)) :: nodetype
-  integer(kind(hipGraphNodeTypeKernel)) :: nodetypes(2)
-  integer(c_long_long) :: capid, capid_v2
-  integer(c_size_t) :: ndeps, numnodes
+  integer(c_long_long), target :: capid, capid_v2
+  integer(c_size_t), target :: ndeps, numnodes
+  integer :: i, nmemset
 
   write(*,"(a)",advance="no") &
     "-- Running test 'hip stream_capture_info' (Fortran 2003 interfaces) - "
@@ -145,16 +145,22 @@ program stream_capture_info
      call exit(1)
   end if
 
-  ! hipGraphGetNodes returns the nodes in no specified order, so accept the
-  ! set {Memset, Empty} either way round.
-  nodetypes = -1
-  call hipCheck(hipGraphNodeGetType(nodes_out(1), nodetypes(1)))
-  call hipCheck(hipGraphNodeGetType(nodes_out(2), nodetypes(2)))
-  if (.not. ((nodetypes(1) == hipGraphNodeTypeMemset .and. nodetypes(2) == hipGraphNodeTypeEmpty) .or. &
-             (nodetypes(1) == hipGraphNodeTypeEmpty .and. nodetypes(2) == hipGraphNodeTypeMemset))) then
-     write(*,*) "FAILED! hipGraphNodeGetType on the graph nodes returned ", nodetypes, &
-                " (expected hipGraphNodeTypeMemset = ", hipGraphNodeTypeMemset, &
-                " and hipGraphNodeTypeEmpty = ", hipGraphNodeTypeEmpty, " in either order)"
+  ! hipGraphGetNodes promises no order: the captured memset is the node that is
+  ! not the empty node, and it must be the graph's only memset node.
+  nmemset = 0
+  do i = 1, int(numnodes)
+     if (c_associated(nodes_out(i), emptynode)) cycle
+     nodetype = -1
+     call hipCheck(hipGraphNodeGetType(nodes_out(i), nodetype))
+     if (nodetype /= hipGraphNodeTypeMemset) then
+        write(*,*) "FAILED! hipGraphNodeGetType on the captured memset returned ", nodetype, &
+                   " (expected hipGraphNodeTypeMemset = ", hipGraphNodeTypeMemset, ")"
+        call exit(1)
+     end if
+     nmemset = nmemset + 1
+  end do
+  if (nmemset /= 1) then
+     write(*,*) "FAILED! hipGraphGetNodes listed ", nmemset, " nodes besides the empty node (expected 1)"
      call exit(1)
   end if
 

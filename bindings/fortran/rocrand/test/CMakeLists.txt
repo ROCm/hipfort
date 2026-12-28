@@ -119,6 +119,13 @@ set(ROCRAND_FORTRAN_TESTS
     xorwow_uniform
     xorwow_uniform_double)
 
+# Handle and stream routines, and the generators of the other output types: no
+# .f08 variant.
+set(ROCRAND_FORTRAN_F2003_ONLY_TESTS
+    rocrand_create_destroy
+    rocrand_generate_variants
+    rocrand_stream)
+
 # The .f08 variants use the array overloads, present in both the assumed-shape
 # and the assumed-rank tier; they are registered as <name>_f2008.
 set(_rocrand_version_tests rocrand_version)
@@ -133,7 +140,7 @@ foreach(_t IN LISTS _rocrand_version_tests)
 endforeach()
 
 if(_have_hip_binding)
-  foreach(_t IN LISTS ROCRAND_FORTRAN_TESTS)
+  foreach(_t IN LISTS ROCRAND_FORTRAN_TESTS ROCRAND_FORTRAN_F2003_ONLY_TESTS)
     rocrand_fortran_add_test(${_t})
     target_link_libraries(rocrand_fortran_test_${_t} PRIVATE hip::hip_fortran)
   endforeach()
@@ -153,6 +160,22 @@ if(_have_hip_binding)
       test_rocrand.f90
       fruit_test_driver_rocrand.f90)
   target_link_libraries(rocrand_fortran_test_fruit PRIVATE hip::hip_fortran)
+endif()
+
+# The symbol test references every bound routine (and calls none): a routine
+# missing from the installed librocrand becomes a link error, so it is off
+# unless the ROCm is as recent as the headers the bindings were generated from.
+if(NOT DEFINED FORTRAN_SYMBOL_TESTS)
+  option(FORTRAN_SYMBOL_TESTS "Build the symbol test that links every bound routine (needs a ROCm as recent as the headers)" OFF)
+endif()
+if(FORTRAN_SYMBOL_TESTS)
+  set_source_files_properties("${CMAKE_CURRENT_SOURCE_DIR}/symbols_rocrand.f90"
+    PROPERTIES LANGUAGE Fortran)
+  add_executable(rocrand_fortran_test_symbols "${CMAKE_CURRENT_SOURCE_DIR}/symbols_rocrand.f90")
+  set_target_properties(rocrand_fortran_test_symbols PROPERTIES LINKER_LANGUAGE Fortran)
+  target_link_libraries(rocrand_fortran_test_symbols PRIVATE rocrand_fortran roc::rocrand)
+  # Link-only: it prints PASSED without touching a device.
+  add_test(NAME rocrand_fortran_symbols COMMAND rocrand_fortran_test_symbols)
 endif()
 
 # Installed tests: the executables go to bin/, and a CTestTestfile.cmake with

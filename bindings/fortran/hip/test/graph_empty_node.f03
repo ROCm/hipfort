@@ -29,11 +29,11 @@
 ! Builds a diamond-shaped graph by hand:
 !   nodeH2D  (hipGraphAddMemcpyNode, 3-D parms, host->device)
 !     -> nodeEmpty (hipGraphAddEmptyNode)
-!        -> nodeMemset (fills the device buffer with 7)
+!        -> nodeMemset (zeros the first half of the device buffer)
 !        -> nodeD2H   (hipGraphAddMemcpyNode, 3-D parms, device->host)
 !   nodeMemset -> nodeD2H  (completes the diamond)
-! Verifies node count, then that D2H delivers the memset value: hdst starts as
-! -1 and hsrc as 1..n, so a no-op copy or a skipped memset both fail.
+! Verifies node count, then that D2H delivers zeros in the first half (memset
+! after H2D) and the H2D values in the second half (H2D ran).
 !!!!!!!!!!!!!!
 !
 program graph_empty_node
@@ -43,7 +43,6 @@ program graph_empty_node
   implicit none
 
   integer(c_int), parameter :: n = 64    ! elements (int32)
-  integer(c_int), parameter :: fill = 7
   integer(c_int), target    :: hsrc(n), hdst(n)
   type(c_ptr) :: dptr      = c_null_ptr
   type(c_ptr) :: graph     = c_null_ptr
@@ -58,7 +57,7 @@ program graph_empty_node
   type(hipMemcpy3DParms) :: cp
   type(hipMemsetParams)  :: mp
   integer(c_size_t) :: nbytes
-  integer(c_size_t) :: numnodes
+  integer(c_size_t), target :: numnodes
   integer :: i
 
   write(*,"(a)",advance="no") &
@@ -77,7 +76,7 @@ program graph_empty_node
   call hipCheck(hipStreamCreate(stream))
   call hipCheck(hipGraphCreate(graph, 0))
 
-  ! The 1-D array is laid out as an n x 1 x 1 volume; extent%width is in bytes.
+  ! The 1-D array is laid out as an n x 1 x 1 volume. extent%width is in bytes.
   cp%srcArray = c_null_ptr
   cp%srcPos   = hipPos(0_c_size_t, 0_c_size_t, 0_c_size_t)
   cp%srcPtr   = hipPitchedPtr(c_loc(hsrc(1)), nbytes, int(n, c_size_t), 1_c_size_t)
@@ -92,10 +91,10 @@ program graph_empty_node
 
   mp%dst         = dptr
   mp%elementSize = 4_c_int
-  mp%width       = int(n, c_size_t)
+  mp%width       = int(n / 2, c_size_t)   ! the first half only
   mp%height      = 1_c_size_t
   mp%pitch       = nbytes
-  mp%value       = fill
+  mp%value       = 0_c_int
   call hipCheck(hipGraphAddMemsetNode(nodeMemset, graph, [nodeEmpty], 1_c_size_t, mp))
 
   cp%srcArray = c_null_ptr
@@ -108,7 +107,7 @@ program graph_empty_node
   cp%kind     = int(hipMemcpyDeviceToHost, c_int)
   call hipCheck(hipGraphAddMemcpyNode(nodeD2H, graph, [nodeEmpty], 1_c_size_t, cp))
 
-  ! Complete the diamond: D2H must also wait for memset so it reads the fill.
+  ! Complete the diamond: D2H must also wait for memset so it reads zeros.
   call hipCheck(hipGraphAddDependencies(graph, [nodeMemset], [nodeD2H], 1_c_size_t))
 
   numnodes = size(nodes_out, kind=c_size_t)
@@ -123,10 +122,17 @@ program graph_empty_node
   call hipCheck(hipGraphLaunch(gexec, stream))
   call hipCheck(hipStreamSynchronize(stream))
 
-  ! ---- Verify: memset runs after H2D and before D2H, so hdst must be fill ----
-  do i = 1, n
-    if (hdst(i) /= fill) then
-      write(*,*) "FAILED! hdst(", i, ") =", hdst(i), " (expected", fill, ")"
+  ! ---- Verify: memset runs after H2D and before D2H, so the first half is zero ----
+  do i = 1, n / 2
+    if (hdst(i) /= 0) then
+      write(*,*) "FAILED! hdst(", i, ") =", hdst(i), " (expected 0 from the memset)"
+      call exit(1)
+    end if
+  end do
+  ! ---- ... and the H2D node delivered the second half ----
+  do i = n / 2 + 1, n
+    if (hdst(i) /= hsrc(i)) then
+      write(*,*) "FAILED! hdst(", i, ") =", hdst(i), " (expected ", hsrc(i), " from the H2D node)"
       call exit(1)
     end if
   end do

@@ -98,9 +98,25 @@ set(HIPSOLVER_FORTRAN_TESTS
     hipsolver_cungqr
     hipsolver_cunmqr
     hipsolver_deterministic_mode
+    hipsolver_dgelsbatched
     hipsolver_dgeqrf
+    hipsolver_dgeqrfbatched
     hipsolver_dgesvdj
     hipsolver_dgetrf
+    hipsolver_dgetrfbatched
+    hipsolver_dn_gebrd_variants
+    hipsolver_dn_geqrf_variants
+    hipsolver_dn_gesv_gels_variants
+    hipsolver_dn_gesvd_variants
+    hipsolver_dn_getrf_variants
+    hipsolver_dn_info_create_destroy
+    hipsolver_dn_potrf_variants
+    hipsolver_dn_syevd_variants
+    hipsolver_dn_sygvd_variants
+    hipsolver_dn_sytrd_variants
+    hipsolver_dn_sytrf_variants
+    hipsolver_dnx_variants
+    hipsolver_dnxtrtri
     hipsolver_dorgqr
     hipsolver_dormqr
     hipsolver_dpotrfbatched
@@ -109,13 +125,23 @@ set(HIPSOLVER_FORTRAN_TESTS
     hipsolver_dsyevj
     hipsolver_dsygvd
     hipsolver_dsygvdx
+    hipsolver_gebrd_variants
+    hipsolver_geqrf_gels_batched_variants
+    hipsolver_gesv_gels_variants
+    hipsolver_gesvdj_batched_variants
+    hipsolver_getrf_batched_variants
+    hipsolver_potri_variants
+    hipsolver_potrs_batched_variants
+    hipsolver_rf_batch_test
     hipsolver_rf_params
+    hipsolver_rf_test
     hipsolver_sgeqrf
     hipsolver_sgesvd
     hipsolver_sgesvdj
     hipsolver_sgetrf
     hipsolver_sorgqr
     hipsolver_sormqr
+    hipsolver_sp_handle
     hipsolver_spotrfbatched
     hipsolver_spotrs
     hipsolver_ssyevd
@@ -123,7 +149,10 @@ set(HIPSOLVER_FORTRAN_TESTS
     hipsolver_ssyevj
     hipsolver_ssygvd
     hipsolver_ssygvdx
+    hipsolver_syevj_heevj_variants
     hipsolver_syevj_info
+    hipsolver_sytrd_variants
+    hipsolver_sytrf_variants
     hipsolver_zgeqrf
     hipsolver_zgesvd
     hipsolver_zgesvdj
@@ -155,7 +184,9 @@ set(HIPSOLVER_FORTRAN_F2008_TESTS
     hipsolver_dgesvd
     hipsolver_dgesvdj
     hipsolver_dgetrf
+    hipsolver_dgetrfbatched_work
     hipsolver_dgetrs
+    hipsolver_dnxpotrf_info
     hipsolver_dorgqr
     hipsolver_dormqr
     hipsolver_dpotrf
@@ -204,6 +235,43 @@ if(_have_hip_binding)
       hipsolver_fortran_add_test(${_t} f08)
     endforeach()
   endif()
+
+  # The sparse solvers take a hipSPARSE matrix descriptor (`use hipsparse`), so
+  # they need the hipSPARSE Fortran binding built with this compiler.
+  if(NOT TARGET roc::hipsparse_fortran)
+    find_package(hipsparse-fortran QUIET)
+  endif()
+  if(TARGET roc::hipsparse_fortran)
+    foreach(_t hipsolver_sp_csrlsv_test hipsolver_sp_csrlsvqr_sc_test)
+      hipsolver_fortran_add_test(${_t} f03)
+      target_link_libraries(hipsolver_fortran_test_${_t} PRIVATE roc::hipsparse_fortran)
+    endforeach()
+  else()
+    message(STATUS
+      "hipSOLVER: no roc::hipsparse_fortran target, skipping the sparse solver "
+      "tests (they `use hipsparse`).")
+  endif()
+
+  # Exit with 77, reported as skipped, when hipsolverSpCreate reports no sparse support.
+  foreach(_t hipsolver_sp_handle hipsolver_sp_csrlsv_test hipsolver_sp_csrlsvqr_sc_test)
+    if(TEST hipsolver_fortran_${_t})
+      set_tests_properties(hipsolver_fortran_${_t} PROPERTIES SKIP_RETURN_CODE 77)
+    endif()
+  endforeach()
+endif()
+
+# A program that names every bound routine, never calls one, and prints PASSED:
+# it proves each interface compiles and each C symbol links, so it fails against
+# a hipSOLVER older than the headers the binding was generated from.
+option(FORTRAN_SYMBOL_TESTS
+       "Build the symbol test that links every bound routine (needs a ROCm as recent as the headers)" OFF)
+if(FORTRAN_SYMBOL_TESTS)
+  set(_src "${CMAKE_CURRENT_SOURCE_DIR}/test_hipsolver.f90")
+  add_executable(hipsolver_fortran_test_symbols "${_src}")
+  set_target_properties(hipsolver_fortran_test_symbols PROPERTIES LINKER_LANGUAGE Fortran)
+  target_link_libraries(hipsolver_fortran_test_symbols PRIVATE hipsolver_fortran roc::hipsolver)
+  add_test(NAME hipsolver_fortran_symbols COMMAND hipsolver_fortran_test_symbols)
+  set_tests_properties(hipsolver_fortran_symbols PROPERTIES PASS_REGULAR_EXPRESSION "PASSED")
 endif()
 
 # Installed tests: the executables go to bin/, and a CTestTestfile.cmake with

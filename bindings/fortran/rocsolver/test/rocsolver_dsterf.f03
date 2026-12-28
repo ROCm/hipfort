@@ -40,7 +40,7 @@ program dsterf
   real(c_double), target :: hD(3) = (/ 2, 2, 2 /)
   real(c_double), target :: hE(2) = (/ -1, -1 /)
   real(c_double), target :: hResult(3) = (/ 0.58578643762690485d0, 2.0d0, 3.41421356237309515d0 /)
-  integer(c_int), target :: hInfo = -1
+  integer(c_int), target :: hInfo = 12345   ! uploaded as a sentinel: an unwritten info fails
 
   integer(c_int), parameter :: n = 3
 
@@ -86,7 +86,7 @@ program dsterf
   else
     do i = 1,n
       error = abs(hD(i) - hResult(i)) / abs(hResult(i))
-        if(.not. (error .le. error_max)) then
+        if(.not. (error <= error_max)) then   ! NaN-safe
             write(*,*) "FAILED! Error bigger than max! Error = ", error, " hD(", i, ") = ", hD(i)
             call exit(1)
         end if

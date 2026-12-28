@@ -24,15 +24,18 @@
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 
 !!!!!!!!!!!!!!
-! hipsolver zpotrfBatched example (batched Cholesky factorization, double complex, Fortran 2003)
+! hipsolver zpotrfBatched example (batched Cholesky factorization, double-complex, Fortran 2003)
 ! see: https://rocm.docs.amd.com/projects/hipSOLVER/en/latest/
 !
-! Factorizes a batch of Hermitian positive-definite matrices. The batched API takes A as an array
-! of device pointers that itself lives in DEVICE memory: each matrix is allocated
-! on the device, their device addresses are collected in a host array, and that
-! array is copied to a device buffer whose address (by value) is passed as A.
-! Batch b holds b**2 * U**H*U, so its upper factor is b*U. Checks info == 0
-! (seeded with -1) and the upper triangle of every factor.
+! Factorizes a batch of distinct, non-diagonal Hermitian positive-definite
+! matrices A_b = U_b**H*U_b (upper triangle referenced). The batched API
+! takes A as an array of device pointers that itself lives in DEVICE memory: each
+! matrix is allocated on the device, their device addresses are collected in a
+! host array, and that array is copied to a device buffer whose address (by
+! value) is passed as A. devInfo is a device array of batch ints. The strictly
+! lower triangle and the padding row (lda > N) hold garbage, so a wrong uplo
+! fails. Checks info == 0 and U**H*U = A on the upper triangle for every
+! batch entry.
 !
 ! f2003 style: device buffers are type(c_ptr) allocated by byte count; host data
 ! is moved with hipMemcpy + c_loc.
@@ -44,32 +47,41 @@ program zpotrfbatched
   use hipsolver
   implicit none
   integer :: b, i, j
-  integer(c_int), parameter :: N = 3, lda = 3, batch = 2
-  ! Upper Cholesky factor with a positive diagonal; A = U**H * U.
-  complex(c_double_complex), parameter :: hU(N,N) = reshape((/ &
-      (2,0), (0,0), (0,0), &
-      (1,1), (3,0), (0,0), &
-      (1,0), (0,1), (4,0)/), (/N,N/))
-  complex(c_double_complex), target :: hA(N,N,batch), hOut(N,N)
+  integer(c_int), parameter :: N = 3, lda = 4, batch = 2
+  complex(c_double_complex) :: hU(N,N,batch)         ! exact upper Cholesky factors
+  complex(c_double_complex) :: hRef(N,N,batch)       ! A_b = U_b**H*U_b
+  complex(c_double_complex), target :: hA(lda,N,batch)
+  complex(c_double_complex), target :: hOut(lda,N)
+  complex(c_double_complex) :: U(N,N), UHU(N,N)
   integer(c_int), target :: hInfo(batch)
   type(c_ptr), target :: hostPtrs(batch)
   type(c_ptr) :: dPtrArray, dWork, dInfo
   type(c_ptr) :: handle
   integer(c_int) :: lwork
-  integer(c_size_t) :: ptrbytes, matbytes
-  real(c_double) :: error
-  real(c_double), parameter :: rtol = 1.0d-12
+  integer(c_size_t) :: ptrbytes, abytes
+  real(c_double) :: tol
+  real(c_double), parameter :: eps = epsilon(1.0_c_double)
   write(*,"(a)",advance="no") "-- Running test 'hipsolver_zpotrfbatched' (Fortran 2003 interfaces) - "
 
-  matbytes = int(N*N,c_size_t) * 16
-  call hipsolverCheck(hipsolverCreate(handle))
+  ! Two distinct upper factors with positive real diagonals (column-major)
+  hU = cmplx(reshape((/2, 0, 0,  1, 3, 0,  -1, 2, 1,    3, 0, 0,  -1, 2, 0,  2, 1, 4/), (/N,N,batch/)), &
+        reshape((/0, 0, 0,  1, 0, 0,  2, -1, 0,    0, 0, 0,  -2, 0, 0,  1, 1, 0/), (/N,N,batch/)), kind=c_double)
+  hA = cmplx(-777, 555, kind=c_double)
   do b = 1, batch
-     hA(:,:,b) = b**2 * matmul(conjg(transpose(hU)), hU)
-     call hipCheck(hipMalloc(hostPtrs(b), matbytes))
-     call hipCheck(hipMemcpy(hostPtrs(b), c_loc(hA(1,1,b)), matbytes, hipMemcpyHostToDevice))
+     U = hU(:,:,b)
+     hRef(:,:,b) = matmul(conjg(transpose(U)), U)
+     do j = 1, N
+        hA(1:j,j,b) = hRef(1:j,j,b)   ! upper triangle only; garbage below
+     end do
   end do
 
-  ! Host array of device addresses, copied to a device-resident pointer array.
+  call hipsolverCheck(hipsolverCreate(handle))
+  abytes = int(lda*N,c_size_t) * 16
+  do b = 1, batch
+     call hipCheck(hipMalloc(hostPtrs(b), abytes))
+     call hipCheck(hipMemcpy(hostPtrs(b), c_loc(hA(1,1,b)), abytes, hipMemcpyHostToDevice))
+  end do
+
   ptrbytes = int(batch,c_size_t) * c_sizeof(c_null_ptr)
   call hipCheck(hipMalloc(dPtrArray, ptrbytes))
   call hipCheck(hipMemcpy(dPtrArray, c_loc(hostPtrs), ptrbytes, hipMemcpyHostToDevice))
@@ -92,14 +104,19 @@ program zpotrfbatched
      end if
   end do
 
+  ! Check U**H*U = A on the referenced (upper) triangle of every batch entry
   do b = 1, batch
-     call hipCheck(hipMemcpy(c_loc(hOut(1,1)), hostPtrs(b), matbytes, hipMemcpyDeviceToHost))
+     call hipCheck(hipMemcpy(c_loc(hOut(1,1)), hostPtrs(b), abytes, hipMemcpyDeviceToHost))
+     U = 0
+     do j = 1, N
+        U(1:j,j) = hOut(1:j,j)
+     end do
+     UHU = matmul(conjg(transpose(U)), U)
+     tol = 100 * eps * N * maxval(abs(hRef(:,:,b)))
      do j = 1, N
         do i = 1, j
-           error = abs(hOut(i,j) - b * hU(i,j)) / max(abs(b * hU(i,j)), 1.0_c_double)
-           if (.not. (error <= rtol)) then
-              write(*,*) "FAILED! batch ", b, " U(", i, ",", j, ") = ", hOut(i,j), &
-                         " expected ", b * hU(i,j)
+           if (.not. (abs(UHU(i,j) - hRef(i,j,b)) <= tol)) then
+              write(*,*) "FAILED! batch ", b, ": (U**H*U)(", i, ",", j, ") = ", UHU(i,j), " expected ", hRef(i,j,b)
               call exit(1)
            end if
         end do
@@ -109,7 +126,8 @@ program zpotrfbatched
   do b = 1, batch
      call hipCheck(hipFree(hostPtrs(b)))
   end do
-  call hipCheck(hipFree(dPtrArray)); call hipCheck(hipFree(dWork)); call hipCheck(hipFree(dInfo))
+  call hipCheck(hipFree(dPtrArray))
+  call hipCheck(hipFree(dWork)); call hipCheck(hipFree(dInfo))
   call hipsolverCheck(hipsolverDestroy(handle)); call hipCheck(hipDeviceReset())
   write(*,*) "PASSED!"
 end program zpotrfbatched

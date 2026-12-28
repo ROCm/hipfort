@@ -100,15 +100,22 @@ else()
         hipfft_r2c_c2r_1d_s
         hipfft_setstream_z
         hipfft_version
+        hipfft_xt_callback_variants
+        hipfft_xt_descriptor_variants
         hipfft_xt_descriptor_z
         hipfft_xt_makeplanmany_c)
 
-    foreach(_t IN LISTS HIPFFT_FORTRAN_TESTS)
+    # Tests with no .f08 variant.
+    set(HIPFFT_FORTRAN_F2003_ONLY_TESTS
+        hipfft_many64_variants)
+
+    foreach(_t IN LISTS HIPFFT_FORTRAN_TESTS HIPFFT_FORTRAN_F2003_ONLY_TESTS)
       hipfft_fortran_add_test(${_t})
     endforeach()
-    # Exits 77 when fewer than two GPUs are present.
-    set_tests_properties(hipfft_fortran_hipfft_xt_descriptor_z PROPERTIES
-                         SKIP_RETURN_CODE 77)
+    # Exit 77 when fewer than two GPUs are present.
+    set_tests_properties(hipfft_fortran_hipfft_xt_descriptor_z
+                         hipfft_fortran_hipfft_xt_descriptor_variants
+                         PROPERTIES SKIP_RETURN_CODE 77)
 
     # The .f08 variants use the array overloads, present in both the
     # assumed-shape and the assumed-rank tier.
@@ -149,20 +156,85 @@ else()
     set_tests_properties(hipfftw_fortran_${name} PROPERTIES LABELS "gpu")
   endfunction()
 
+  # The hipFFTW routines the tests call came with the hipFFT releases:
+  #   1.0.22 (ROCm 7.2): fftw_execute_dft, and with it the basic tests;
+  #   1.0.23 (ROCm 7.3): fftw_plan_many_dft and fftw_plan_guru_dft.
+  # hipfft_VERSION is the installed hipFFT's, which the tests link. Without it
+  # (hip::hipfftw defined by an enclosing build), every test is registered.
+  set(_hipfft_version "${hipfft_VERSION}")
+  if(NOT _hipfft_version AND EXISTS "${hipfft_DIR}/hipfft-config-version.cmake")
+    file(STRINGS "${hipfft_DIR}/hipfft-config-version.cmake" _hipfft_version_line
+         REGEX "^set\\(PACKAGE_VERSION \"[0-9]+\\.[0-9]+\\.[0-9]+\"\\)")
+    if(_hipfft_version_line)
+      string(REGEX REPLACE ".*\"([0-9]+\\.[0-9]+\\.[0-9]+)\".*" "\\1"
+             _hipfft_version "${_hipfft_version_line}")
+    endif()
+  endif()
+
   if(TARGET hip::hip_fortran)
-    set(HIPFFTW_FORTRAN_TESTS
-        hipfftw_alloc
-        hipfftw_c2c
-        hipfftw_dft_2d
-        hipfftw_dft_3d
-        hipfftw_guru
-        hipfftw_guru64
-        hipfftw_many
-        hipfftw_r2c_c2r)
+    set(HIPFFTW_FORTRAN_TESTS "")
+    if(NOT _hipfft_version OR _hipfft_version VERSION_GREATER_EQUAL "1.0.22")
+      list(APPEND HIPFFTW_FORTRAN_TESTS
+           hipfftw_alloc
+           hipfftw_c2c
+           hipfftw_dft_2d
+           hipfftw_dft_3d
+           hipfftw_r2c_c2r)
+    else()
+      message(STATUS "hipFFTW: hipFFT ${_hipfft_version} < 1.0.22, skipping the "
+                     "hipFFTW Fortran binding tests (they need fftw_execute_dft)")
+    endif()
+    if(NOT _hipfft_version OR _hipfft_version VERSION_GREATER_EQUAL "1.0.23")
+      list(APPEND HIPFFTW_FORTRAN_TESTS
+           hipfftw_double_variants
+           hipfftw_float_variants
+           hipfftw_guru
+           hipfftw_guru64
+           hipfftw_many
+           hipfftw_many_vs_individual)
+    else()
+      message(STATUS "hipFFTW: hipFFT ${_hipfft_version} < 1.0.23, skipping the "
+                     "many/guru hipFFTW Fortran binding tests")
+    endif()
 
     foreach(_t IN LISTS HIPFFTW_FORTRAN_TESTS)
       hipfftw_fortran_add_test(${_t})
     endforeach()
+  endif()
+endif()
+
+# The symbol tests reference every bound routine (and call none): a routine
+# missing from the installed libhipfft or libhipfftw becomes a link error, so they
+# are off unless the ROCm is as recent as the headers the bindings were
+# generated from.
+if(NOT DEFINED FORTRAN_SYMBOL_TESTS)
+  option(FORTRAN_SYMBOL_TESTS "Build the symbol test that links every bound routine (needs a ROCm as recent as the headers)" OFF)
+endif()
+if(FORTRAN_SYMBOL_TESTS)
+  if(TARGET hip::hipfft)
+    set_source_files_properties("${CMAKE_CURRENT_SOURCE_DIR}/test_hipfft.f90"
+      PROPERTIES LANGUAGE Fortran)
+    add_executable(hipfft_fortran_test_symbols "${CMAKE_CURRENT_SOURCE_DIR}/test_hipfft.f90")
+    set_target_properties(hipfft_fortran_test_symbols PROPERTIES LINKER_LANGUAGE Fortran)
+    target_link_libraries(hipfft_fortran_test_symbols PRIVATE hipfft_fortran hip::hipfft)
+    # Link-only: it prints PASSED without touching a device.
+    add_test(NAME hipfft_fortran_symbols COMMAND hipfft_fortran_test_symbols)
+    set_source_files_properties("${CMAKE_CURRENT_SOURCE_DIR}/test_hipfftxt.f90"
+      PROPERTIES LANGUAGE Fortran)
+    add_executable(hipfft_fortran_test_symbols_xt "${CMAKE_CURRENT_SOURCE_DIR}/test_hipfftxt.f90")
+    set_target_properties(hipfft_fortran_test_symbols_xt PROPERTIES LINKER_LANGUAGE Fortran)
+    target_link_libraries(hipfft_fortran_test_symbols_xt PRIVATE hipfft_fortran hip::hipfft)
+    # Link-only: it prints PASSED without touching a device.
+    add_test(NAME hipfft_fortran_symbols_xt COMMAND hipfft_fortran_test_symbols_xt)
+  endif()
+  if(TARGET hip::hipfftw)
+    set_source_files_properties("${CMAKE_CURRENT_SOURCE_DIR}/test_hipfftw.f90"
+      PROPERTIES LANGUAGE Fortran)
+    add_executable(hipfftw_fortran_test_symbols "${CMAKE_CURRENT_SOURCE_DIR}/test_hipfftw.f90")
+    set_target_properties(hipfftw_fortran_test_symbols PROPERTIES LINKER_LANGUAGE Fortran)
+    target_link_libraries(hipfftw_fortran_test_symbols PRIVATE hipfftw_fortran hip::hipfftw)
+    # Link-only: it prints PASSED without touching a device.
+    add_test(NAME hipfftw_fortran_symbols COMMAND hipfftw_fortran_test_symbols)
   endif()
 endif()
 

@@ -117,8 +117,12 @@ set(ROCFFT_FORTRAN_TESTS
     rocfft_version
     rocfft_work_buffer_z)
 
+# Tests with no .f08 variant.
+set(ROCFFT_FORTRAN_F2003_ONLY_TESTS
+    rocfft_callback_variants)
+
 if(_have_hip_binding)
-  foreach(_t IN LISTS ROCFFT_FORTRAN_TESTS)
+  foreach(_t IN LISTS ROCFFT_FORTRAN_TESTS ROCFFT_FORTRAN_F2003_ONLY_TESTS)
     rocfft_fortran_add_test(${_t})
   endforeach()
   # Exits 77 when fewer than two GPUs are present.
@@ -133,6 +137,22 @@ if(_have_hip_binding)
     set_tests_properties(rocfft_fortran_rocfft_field_brick_z_f2008 PROPERTIES
                          SKIP_RETURN_CODE 77)
   endif()
+endif()
+
+# The symbol test references every bound routine (and calls none): a routine
+# missing from the installed librocfft becomes a link error, so it is off
+# unless the ROCm is as recent as the headers the bindings were generated from.
+if(NOT DEFINED FORTRAN_SYMBOL_TESTS)
+  option(FORTRAN_SYMBOL_TESTS "Build the symbol test that links every bound routine (needs a ROCm as recent as the headers)" OFF)
+endif()
+if(FORTRAN_SYMBOL_TESTS)
+  set_source_files_properties("${CMAKE_CURRENT_SOURCE_DIR}/test_rocfft.f90"
+    PROPERTIES LANGUAGE Fortran)
+  add_executable(rocfft_fortran_test_symbols "${CMAKE_CURRENT_SOURCE_DIR}/test_rocfft.f90")
+  set_target_properties(rocfft_fortran_test_symbols PROPERTIES LINKER_LANGUAGE Fortran)
+  target_link_libraries(rocfft_fortran_test_symbols PRIVATE rocfft_fortran roc::rocfft hip::host)
+  # Link-only: it prints PASSED without touching a device.
+  add_test(NAME rocfft_fortran_symbols COMMAND rocfft_fortran_test_symbols)
 endif()
 
 # Installed tests: the executables go to bin/, and a CTestTestfile.cmake with

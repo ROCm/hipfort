@@ -29,7 +29,8 @@
 !
 ! Forms the triangular factor T of a block Householder reflector
 ! H = I - V T V**T from the reflectors V and their scalar factors tau. The
-! device buffers, tau included, are passed as type(c_ptr).
+! device buffers are passed as type(c_ptr), which resolves to the raw bind(c)
+! interface, where tau is a type(c_ptr) to the device array of scalar factors.
 !!!!!!!!!!!!!!
 !
 program dlarft
@@ -42,14 +43,15 @@ program dlarft
 
   integer(c_int), parameter :: order = 4, k = 3, ldv = 4, ldt = 3
 
-  ! V holds the Householder vectors column-wise (unit diagonal implicit).
+  ! V holds the Householder vectors column-wise. Only its strictly lower part is
+  ! read (unit diagonal implicit): the entries above the diagonal are garbage
+  ! that must be ignored.
   real(c_double), target :: hV(order,k) = reshape([ &
       1.0d0,  0.3d0,  0.2d0,  0.1d0, &
-      0.0d0,  1.0d0,  0.4d0,  0.2d0, &
-      0.0d0,  0.0d0,  1.0d0,  0.5d0], [order,k])
+     77.0d0,  1.0d0,  0.4d0,  0.2d0, &
+    -55.0d0, 33.0d0,  1.0d0,  0.5d0], [order,k])
   real(c_double), target :: htau(k) = [1.5d0, 1.2d0, 1.8d0]
   real(c_double), target :: hT(k,k) = 0.0d0
-  real(c_double) :: hTref(k,k) = 0.0d0
 
   integer(c_size_t) :: size_V   = order*k
   integer(c_size_t) :: size_tau = k
@@ -59,8 +61,11 @@ program dlarft
   type(c_ptr) :: handle ! rocblas_handle
 
   integer :: i, j
+  real(c_double) :: hVu(order,k)   ! unit lower triangular V seen by larft
+  real(c_double) :: hTref(k,k)     ! host reference for T
+  real(c_double) :: w(k)
   real(c_double) :: error
-  real(c_double), parameter :: rtol = 1.0d-12
+  real(c_double), parameter :: rtol = 1.0d-11
 
   write(*,"(a)",advance="no") "-- Running test 'rocsolver_dlarft' (Fortran 2003 interfaces) - "
 
@@ -73,24 +78,34 @@ program dlarft
   call hipCheck(hipMemcpy(dV,   c_loc(hV(1,1)),  size_V   * 8, hipMemcpyHostToDevice))
   call hipCheck(hipMemcpy(dtau, c_loc(htau(1)),  size_tau * 8, hipMemcpyHostToDevice))
 
+  ! Device buffers passed as type(c_ptr) (resolves to the raw bind(c) interface).
   call rocsolverCheck(rocsolver_dlarft(handle, rocblas_forward_direction, rocblas_column_wise, &
                                        order, k, dV, ldv, dtau, dT, ldt))
 
   call hipCheck(hipDeviceSynchronize())
   call hipCheck(hipMemcpy(c_loc(hT(1,1)), dT, size_T * 8, hipMemcpyDeviceToHost))
 
-  ! Forward, column-wise reference (LAPACK dlarft): T(i,i) = tau(i) and
-  ! T(1:i-1,i) = -tau(i) * T(1:i-1,1:i-1) * V(:,1:i-1)**T * V(:,i).
+  ! Host reference for the forward, column-wise variant: T is upper triangular
+  ! with T(i,i) = tau(i) and T(1:i-1,i) = -tau(i) * T(1:i-1,1:i-1) * V(:,1:i-1)**T * V(:,i).
+  hVu = 0.0d0
+  do j = 1, k
+     hVu(j,j) = 1.0d0
+     hVu(j+1:order,j) = hV(j+1:order,j)
+  end do
+  hTref = 0.0d0
   do i = 1, k
      hTref(i,i) = htau(i)
      if (i > 1) then
-        hTref(1:i-1,i) = -htau(i) * matmul(hTref(1:i-1,1:i-1), &
-                                          matmul(transpose(hV(:,1:i-1)), hV(:,i)))
+        w(1:i-1) = matmul(transpose(hVu(:,1:i-1)), hVu(:,i))
+        hTref(1:i-1,i) = -htau(i) * matmul(hTref(1:i-1,1:i-1), w(1:i-1))
      end if
   end do
+
+  ! Compare the whole upper triangle (the strictly lower part of T is not
+  ! referenced). NaN-safe: a NaN error fails the test.
   do j = 1, k
      do i = 1, j
-        error = abs(hT(i,j) - hTref(i,j)) / max(abs(hTref(i,j)), 1.0d0)
+        error = abs(hT(i,j) - hTref(i,j))
         if (.not. (error <= rtol)) then
            write(*,*) "FAILED! T(", i, ",", j, ") = ", hT(i,j), " expected ", hTref(i,j)
            call exit(1)

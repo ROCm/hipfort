@@ -72,6 +72,9 @@ function(hipsparse_fortran_add_test name std)
 endfunction()
 
 set(HIPSPARSE_FORTRAN_TESTS
+    hipsparse_bsr_variants
+    hipsparse_bsric02_bsrilu02_variants
+    hipsparse_bsrsv2_bsrsm2_variants
     hipsparse_ccsr2csc
     hipsparse_ccsrgemm
     hipsparse_ccsrilu02
@@ -80,6 +83,7 @@ set(HIPSPARSE_FORTRAN_TESTS
     hipsparse_cgemvi
     hipsparse_cgemvi_devptr
     hipsparse_cgthr
+    hipsparse_const_vec_mat_create
     hipsparse_csctr
     hipsparse_csddmm
     hipsparse_csddmm_devptr
@@ -91,12 +95,24 @@ set(HIPSPARSE_FORTRAN_TESTS
     hipsparse_csptrsm_devptr
     hipsparse_csptrsv
     hipsparse_csptrsv_devptr
+    hipsparse_csr_compress_variants
+    hipsparse_csrcolor_variants
+    hipsparse_csrgeam2_variants
+    hipsparse_csrgeam_csrgemm2_variants
+    hipsparse_csric02_csrilu02_variants
+    hipsparse_csrmv_csrmm_variants
+    hipsparse_csrsm2_bufferext_variants
+    hipsparse_csru2csr_variants
     hipsparse_dcsr2csc
     hipsparse_dcsrgemm
     hipsparse_dcsrilu02
+    hipsparse_dcsrilu02_boost_optional
     hipsparse_dcsrsv2
     hipsparse_dcsrsv2_devptr
+    hipsparse_dense_conversion_variants
+    hipsparse_descr_accessors_test
     hipsparse_descr_get
+    hipsparse_descr_rocm_only_test
     hipsparse_dgemvi
     hipsparse_dgemvi_devptr
     hipsparse_dgemvi_typed
@@ -112,7 +128,19 @@ set(HIPSPARSE_FORTRAN_TESTS
     hipsparse_dsptrsm_devptr
     hipsparse_dsptrsv
     hipsparse_dsptrsv_devptr
+    hipsparse_error_strings
+    hipsparse_gebsr_rocm_only_variants
+    hipsparse_gebsr_variants
+    hipsparse_generic_conversion_test
+    hipsparse_generic_rocm_only_test
+    hipsparse_gtsv2_variants
+    hipsparse_hyb_variants
+    hipsparse_info_create_destroy
+    hipsparse_interleaved_batch_variants
+    hipsparse_level1_variants
     hipsparse_pointer_mode
+    hipsparse_prune_variants
+    hipsparse_rocm_only_create_destroy
     hipsparse_scsrgemm
     hipsparse_scsrilu02
     hipsparse_scsrsv2
@@ -120,6 +148,11 @@ set(HIPSPARSE_FORTRAN_TESTS
     hipsparse_sgemvi
     hipsparse_sgemvi_devptr
     hipsparse_sgthr
+    hipsparse_sort_test
+    hipsparse_spgemm_spgeam_descr
+    hipsparse_spgemm_test
+    hipsparse_spmat_create
+    hipsparse_spvec_test
     hipsparse_ssctr
     hipsparse_ssddmm
     hipsparse_ssddmm_devptr
@@ -131,6 +164,7 @@ set(HIPSPARSE_FORTRAN_TESTS
     hipsparse_ssptrsm_devptr
     hipsparse_ssptrsv
     hipsparse_ssptrsv_devptr
+    hipsparse_stream
     hipsparse_version
     hipsparse_xcoo2csr
     hipsparse_xcsr2coo
@@ -169,6 +203,7 @@ set(HIPSPARSE_FORTRAN_F2008_TESTS
     hipsparse_csptrsm
     hipsparse_csptrsv
     hipsparse_dcsr2csc
+    hipsparse_dcsrcolor_reordering_devptr
     hipsparse_dcsrgemm
     hipsparse_dcsrilu02
     hipsparse_dcsrsv2
@@ -183,12 +218,14 @@ set(HIPSPARSE_FORTRAN_F2008_TESTS
     hipsparse_dsptrsv
     hipsparse_pointer_mode
     hipsparse_scsr2csc
+    hipsparse_scsrcolor_fraction_host
     hipsparse_scsrgemm
     hipsparse_scsrilu02
     hipsparse_scsrsv2
     hipsparse_sgemvi
     hipsparse_sgthr
     hipsparse_sgtsv
+    hipsparse_size_query_scalars
     hipsparse_ssctr
     hipsparse_ssddmm
     hipsparse_sspmm
@@ -220,6 +257,22 @@ if(_have_hip_binding)
       hipsparse_fortran_add_test(${_t} f2008)
     endforeach()
   endif()
+endif()
+
+# The symbol test references every bound routine (and calls none): a routine
+# missing from the installed libhipsparse becomes a link error, so it is off
+# unless the ROCm is as recent as the headers the bindings were generated from.
+if(NOT DEFINED FORTRAN_SYMBOL_TESTS)
+  option(FORTRAN_SYMBOL_TESTS "Build the symbol test that links every bound routine (needs a ROCm as recent as the headers)" OFF)
+endif()
+if(FORTRAN_SYMBOL_TESTS)
+  set_source_files_properties("${CMAKE_CURRENT_SOURCE_DIR}/test_hipsparse.f90"
+    PROPERTIES LANGUAGE Fortran)
+  add_executable(hipsparse_fortran_test_symbols "${CMAKE_CURRENT_SOURCE_DIR}/test_hipsparse.f90")
+  set_target_properties(hipsparse_fortran_test_symbols PROPERTIES LINKER_LANGUAGE Fortran)
+  target_link_libraries(hipsparse_fortran_test_symbols PRIVATE hipsparse_fortran roc::hipsparse)
+  # Link-only: it prints PASSED without touching a device.
+  add_test(NAME hipsparse_fortran_symbols COMMAND hipsparse_fortran_test_symbols)
 endif()
 
 # Installed tests: the executables go to bin/, and a CTestTestfile.cmake with

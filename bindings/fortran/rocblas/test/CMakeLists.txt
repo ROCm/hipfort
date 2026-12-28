@@ -56,7 +56,8 @@ if(NOT TARGET roc::rocblas)
 endif()
 
 # rocblas_fortran_add_test(<name> <ext>): a .f03 test calls the C interfaces; a
-# .f08 test calls the array overloads and registers as <name>_f2008.
+# .f08 test calls the array overloads and registers as <name>_f2008; a .f90
+# source (symbol and assumed-rank tests) registers as <name>.
 function(rocblas_fortran_add_test name ext)
   set(src "${CMAKE_CURRENT_SOURCE_DIR}/${name}.${ext}")
   if(ext STREQUAL "f08")
@@ -156,9 +157,84 @@ set(ROCBLAS_FORTRAN_TESTS
     isamin
     izamax
     izamin
+    rocblas_asum_variants
+    rocblas_axpy_ex_test
+    rocblas_axpy_variants
+    rocblas_bfdot_test
+    rocblas_build_info_test
+    rocblas_copy_test
+    rocblas_csrot_variants
+    rocblas_device_malloc_test
+    rocblas_device_memory_query_test
+    rocblas_dgmm_test
+    rocblas_dot_ex_variants
+    rocblas_dot_variants
+    rocblas_dotc_variants
+    rocblas_gbmv_test
+    rocblas_geam_ex_test
+    rocblas_geam_variants
+    rocblas_gemm_ex_variants
+    rocblas_gemm_grouped_batched_ex_test
+    rocblas_gemm_grouped_test
+    rocblas_gemm_strided_batched_ex_test
+    rocblas_gemm_variants
+    rocblas_gemmt_variants
+    rocblas_gemv_variants
+    rocblas_ger_variants
+    rocblas_get_vector_matrix_test
     rocblas_handle_modes
     rocblas_handle_query
+    rocblas_hbmv_variants
+    rocblas_hemm_variants
+    rocblas_hemv_variants
+    rocblas_her2_variants
+    rocblas_her2k_variants
+    rocblas_her_variants
+    rocblas_herk_ex_test
+    rocblas_herk_variants
+    rocblas_herkx_variants
+    rocblas_hpmv_variants
+    rocblas_hpr2_variants
+    rocblas_hpr_variants
+    rocblas_iamax_variants
+    rocblas_iamin_variants
+    rocblas_mixed_gemv_variants
+    rocblas_nrm2_ex_variants
+    rocblas_nrm2_variants
+    rocblas_rot_ex_variants
+    rocblas_rot_variants
+    rocblas_rotg_variants
+    rocblas_rotm_variants
+    rocblas_rotmg_variants
+    rocblas_sbmv_variants
+    rocblas_scal_ex_test
+    rocblas_scal_variants
+    rocblas_set_vector_matrix_test
+    rocblas_spmv_variants
+    rocblas_spr2_variants
+    rocblas_spr_variants
+    rocblas_swap_variants
+    rocblas_symm_variants
+    rocblas_symv_variants
+    rocblas_syr2_variants
+    rocblas_syr2k_variants
+    rocblas_syr_variants
+    rocblas_syrk_ex_test
+    rocblas_syrk_variants
+    rocblas_syrkx_variants
+    rocblas_tbmv_variants
+    rocblas_tbsv_variants
+    rocblas_tpmv_variants
+    rocblas_tpsv_variants
+    rocblas_trmm_variants
+    rocblas_trmv_variants
+    rocblas_trsm_ex_variants
+    rocblas_trsm_variants
+    rocblas_trsv_variants
+    rocblas_trtri_variants
     rocblas_version
+    rocblas_workspace_test
+    rocblas_zdrot_test
     sasum
     saxpy
     saxpy_devptr
@@ -332,6 +408,25 @@ if(NOT FORTRAN_ARRAY_INTERFACES STREQUAL "none")
   foreach(_t IN LISTS ROCBLAS_FORTRAN_F2008_TESTS)
     rocblas_fortran_add_test(${_t} f08)
   endforeach()
+  # The rank-2 Set/Get Matrix overloads on submatrices: the assumed-rank tier has
+  # no such overload, its Set/Get Matrix forms take lda and ldb.
+  if(NOT FORTRAN_ARRAY_INTERFACES STREQUAL "assumed-rank")
+    rocblas_fortran_add_test(set_get_matrix_section f08)
+  endif()
+endif()
+# A rank-3 array passed to rocblas_saxpy: only the assumed-rank tier accepts it.
+if(FORTRAN_ARRAY_INTERFACES STREQUAL "assumed-rank")
+  rocblas_fortran_add_test(saxpy_assumed_rank f90)
+endif()
+
+# The symbol test references every bound routine (and calls none): it turns a
+# routine missing from the installed librocblas into a link error, so it is off
+# unless the ROCm is as recent as the headers the bindings were generated from.
+if(NOT DEFINED FORTRAN_SYMBOL_TESTS)
+  option(FORTRAN_SYMBOL_TESTS "Build the symbol test that links every bound routine (needs a ROCm as recent as the headers)" OFF)
+endif()
+if(FORTRAN_SYMBOL_TESTS)
+  rocblas_fortran_add_test(test_rocblas f90)
 endif()
 
 # Installed tests: the executables go to bin/, and a CTestTestfile.cmake with

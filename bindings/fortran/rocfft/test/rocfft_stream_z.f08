@@ -45,14 +45,13 @@ program rocfft_stream_z
      type(c_ptr) :: plan_fwd = c_null_ptr
      type(c_ptr) :: plan_bwd = c_null_ptr
      type(c_ptr) :: work = c_null_ptr
-     integer(c_size_t) :: work_size = 0
   end type fft_t
 
   type(fft_t) :: ffts(Nfft)
   complex(8), allocatable, target, dimension(:,:) :: hx, hx_input
   integer(c_size_t), allocatable, target, dimension(:) :: lengths
   integer(c_size_t), parameter :: one = 1
-  integer(c_size_t) :: work_fwd, work_bwd
+  integer(c_size_t) :: work_size, work_bwd
   integer :: i, k
   double precision :: error
   double precision, parameter :: error_max = 1.0d-8
@@ -103,16 +102,15 @@ program rocfft_stream_z
                                          one,&
                                          c_null_ptr))
 
-     ! Each transform runs on its own stream, so each gets its own work buffer,
-     ! sized from what its two plans report.
-     call rocfftCheck(rocfft_plan_get_work_buffer_size(ffts(k)%plan_fwd, work_fwd))
+     ! Whether a plan needs scratch memory depends on the rocFFT version and the
+     ! GPU. If it does, give each transform its own buffer: the two run at the
+     ! same time on different streams, so they must not share one.
+     call rocfftCheck(rocfft_plan_get_work_buffer_size(ffts(k)%plan_fwd, work_size))
      call rocfftCheck(rocfft_plan_get_work_buffer_size(ffts(k)%plan_bwd, work_bwd))
-     ffts(k)%work_size = max(work_fwd, work_bwd)
-     if (ffts(k)%work_size > 0) then
-        call hipCheck(hipMalloc(ffts(k)%work, ffts(k)%work_size))
-        call rocfftCheck(rocfft_execution_info_set_work_buffer(ffts(k)%info, &
-                                                               ffts(k)%work, &
-                                                               ffts(k)%work_size))
+     work_size = max(work_size, work_bwd)
+     if (work_size > 0) then
+        call hipCheck(hipMalloc(ffts(k)%work, work_size))
+        call rocfftCheck(rocfft_execution_info_set_work_buffer(ffts(k)%info, ffts(k)%work, work_size))
      end if
   end do
 
