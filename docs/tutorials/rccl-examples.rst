@@ -97,9 +97,11 @@ one rank per GPU, with ``local_rank`` the index of the rank on its node.
 Where RCCL accepts a NULL pointer, the argument is optional. Omit ``config`` in
 ``ncclCommSplit``, ``ncclCommShrink`` and ``ncclCommGrow`` to give the new
 communicator the configuration of its parent, and in
-``ncclCommInitRankScalable`` to use the library defaults, as
-``test/f2003/rccl/rccl_comm_single.f03`` and
-``test/f2003/rccl/rccl_allreduce_multi.f03`` do. Arrays, such as the unique
+``ncclCommInitRankScalable``, ``ncclCommInitRankConfig`` and the
+``nccl*Config`` collectives to use the library defaults, as
+``test/f2003/rccl/rccl_comm_single.f03``,
+``test/f2003/rccl/rccl_allreduce_multi.f03`` and
+``test/f2003/rccl/rccl_config_default.f03`` do. Arrays, such as the unique
 identifiers of ``ncclCommInitRankScalable`` and the descriptors of
 ``ncclWaitSignal``, are passed whole, as in
 ``test/f2003/rccl/rccl_signal_single.f03``.

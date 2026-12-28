@@ -34,13 +34,11 @@ program test_rccl
   integer(c_size_t) :: v1
   integer(c_int) :: v2
   type(ncclUniqueId) :: v3
-  type(ncclConfig_t) :: v4
-  type(c_ptr) :: v5(1)
-  type(ncclUniqueId) :: v6(1)
-  type(ncclCollConfig_t) :: v7
-  type(ncclWaitSignalDesc_t) :: v8(1)
-  type(ncclSimInfo_t) :: v9
-  type(ncclEncryptionConfig_t) :: v10
+  type(c_ptr) :: v4(1)
+  type(ncclUniqueId) :: v5(1)
+  type(ncclWaitSignalDesc_t) :: v6(1)
+  type(ncclSimInfo_t) :: v7
+  type(ncclEncryptionConfig_t) :: v8
 
   ! Always .false., but not foldable by the compiler, so every guarded
   ! call is compiled and linked yet never run (no null-pointer segfaults).
@@ -50,9 +48,9 @@ program test_rccl
     if (never) v2 = ncclMemFree_(v0)
     if (never) v2 = ncclGetVersion_(v0)
     if (never) v2 = ncclGetUniqueId_(v3)
-    if (never) v2 = ncclCommInitRankConfig_(v0, v2, v3, v2, v4)
+    if (never) v2 = ncclCommInitRankConfig_(v0, v2, v3, v2, v0)
     if (never) v2 = ncclCommInitRank_(v0, v2, v3, v2)
-    if (never) v2 = ncclCommInitAll_(v5, v2, v0)
+    if (never) v2 = ncclCommInitAll_(v4, v2, v0)
     if (never) v2 = ncclCommFinalize_(v0)
     if (never) v2 = ncclCommDestroy_(v0)
     if (never) v2 = ncclCommAbort_(v0)
@@ -61,7 +59,7 @@ program test_rccl
     if (never) v2 = ncclCommShrink_(v0, v0, v2, v0, v0, v2)
     if (never) v2 = ncclCommGetUniqueId_(v0, v3)
     if (never) v2 = ncclCommGrow_(v0, v2, v0, v2, v0, v0)
-    if (never) v2 = ncclCommInitRankScalable_(v0, v2, v2, v2, v6, v0)
+    if (never) v2 = ncclCommInitRankScalable_(v0, v2, v2, v2, v5, v0)
     if (never) v0 = ncclGetErrorString_(v2)
     if (never) v0 = ncclGetLastError_(v0)
     if (never) call ncclResetDebugInit_()
@@ -90,23 +88,23 @@ program test_rccl
     if (never) v2 = ncclAlltoAllv_(v0, v0, v0, v0, v0, v0, v2, v0, v0)
     if (never) v2 = ncclGather_(v0, v0, v1, v2, v2, v0, v0)
     if (never) v2 = ncclScatter_(v0, v0, v1, v2, v2, v0, v0)
-    if (never) v2 = ncclAllReduceConfig_(v0, v0, v1, v2, v2, v0, v0, v7)
-    if (never) v2 = ncclBroadcastConfig_(v0, v0, v1, v2, v2, v0, v0, v7)
-    if (never) v2 = ncclReduceConfig_(v0, v0, v1, v2, v2, v2, v0, v0, v7)
-    if (never) v2 = ncclAllGatherConfig_(v0, v0, v1, v2, v0, v0, v7)
-    if (never) v2 = ncclReduceScatterConfig_(v0, v0, v1, v2, v2, v0, v0, v7)
-    if (never) v2 = ncclAlltoAllConfig_(v0, v0, v1, v2, v0, v0, v7)
-    if (never) v2 = ncclGatherConfig_(v0, v0, v1, v2, v2, v0, v0, v7)
-    if (never) v2 = ncclScatterConfig_(v0, v0, v1, v2, v2, v0, v0, v7)
+    if (never) v2 = ncclAllReduceConfig_(v0, v0, v1, v2, v2, v0, v0, v0)
+    if (never) v2 = ncclBroadcastConfig_(v0, v0, v1, v2, v2, v0, v0, v0)
+    if (never) v2 = ncclReduceConfig_(v0, v0, v1, v2, v2, v2, v0, v0, v0)
+    if (never) v2 = ncclAllGatherConfig_(v0, v0, v1, v2, v0, v0, v0)
+    if (never) v2 = ncclReduceScatterConfig_(v0, v0, v1, v2, v2, v0, v0, v0)
+    if (never) v2 = ncclAlltoAllConfig_(v0, v0, v1, v2, v0, v0, v0)
+    if (never) v2 = ncclGatherConfig_(v0, v0, v1, v2, v2, v0, v0, v0)
+    if (never) v2 = ncclScatterConfig_(v0, v0, v1, v2, v2, v0, v0, v0)
     if (never) v2 = ncclSend_(v0, v1, v2, v2, v0, v0)
     if (never) v2 = ncclRecv_(v0, v1, v2, v2, v0, v0)
     if (never) v2 = ncclPutSignal_(v0, v1, v2, v2, v0, v1, v2, v2, v2, v0, v0)
     if (never) v2 = ncclSignal_(v2, v2, v2, v2, v0, v0)
-    if (never) v2 = ncclWaitSignal_(v2, v8, v0, v0)
+    if (never) v2 = ncclWaitSignal_(v2, v6, v0, v0)
     if (never) v2 = ncclGroupStart_()
     if (never) v2 = ncclGroupEnd_()
-    if (never) v2 = ncclGroupSimulateEnd_(v9)
-    if (never) v2 = ncclSetEncryption_(v10)
+    if (never) v2 = ncclGroupSimulateEnd_(v7)
+    if (never) v2 = ncclSetEncryption_(v8)
     if (never) v2 = ncclParamBind_(v0, v0)
     if (never) v2 = ncclParamGetI8_(v0, v0)
     if (never) v2 = ncclParamGetI16_(v0, v0)

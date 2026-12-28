@@ -92,7 +92,7 @@ module hipfort_rccl
   !>     @param[in] commId - UniqueId required for initialization
   !>     @param[in] rank - Current rank to create communicator for. [0 to nranks-1]
   !>     @param[in] config - Pointer to communicator configuration
-  interface ncclCommInitRankConfig
+  interface
     function ncclCommInitRankConfig_(comm,nranks,commId,rank,config) &
         bind(c, name="ncclCommInitRankConfig")
       import
@@ -102,8 +102,13 @@ module hipfort_rccl
       integer(c_int),value :: nranks
       type(ncclUniqueId),value :: commId
       integer(c_int),value :: rank
-      type(ncclConfig_t) :: config
+      type(c_ptr),value :: config
     end function
+  end interface
+
+  interface ncclCommInitRankConfig
+
+    module procedure ncclCommInitRankConfig_opt
   end interface
 
   !>  @brief      Creates a new communicator (multi thread/process version).
@@ -1029,7 +1034,7 @@ module hipfort_rccl
     end function
   end interface
 
-  interface ncclAllReduceConfig
+  interface
     function ncclAllReduceConfig_(sendbuff,recvbuff,count,datatype,op,comm,stream,config) &
         bind(c, name="ncclAllReduceConfig")
       import
@@ -1042,11 +1047,16 @@ module hipfort_rccl
       integer(c_int),value :: op
       type(c_ptr),value :: comm
       type(c_ptr),value :: stream
-      type(ncclCollConfig_t) :: config
+      type(c_ptr),value :: config
     end function
   end interface
 
-  interface ncclBroadcastConfig
+  interface ncclAllReduceConfig
+
+    module procedure ncclAllReduceConfig_opt
+  end interface
+
+  interface
     function ncclBroadcastConfig_(sendbuff,recvbuff,count,datatype,root,comm,stream,config) &
         bind(c, name="ncclBroadcastConfig")
       import
@@ -1059,11 +1069,16 @@ module hipfort_rccl
       integer(c_int),value :: root
       type(c_ptr),value :: comm
       type(c_ptr),value :: stream
-      type(ncclCollConfig_t) :: config
+      type(c_ptr),value :: config
     end function
   end interface
 
-  interface ncclReduceConfig
+  interface ncclBroadcastConfig
+
+    module procedure ncclBroadcastConfig_opt
+  end interface
+
+  interface
     function ncclReduceConfig_(sendbuff,recvbuff,count,datatype,op,root,comm,stream,config) &
         bind(c, name="ncclReduceConfig")
       import
@@ -1077,11 +1092,16 @@ module hipfort_rccl
       integer(c_int),value :: root
       type(c_ptr),value :: comm
       type(c_ptr),value :: stream
-      type(ncclCollConfig_t) :: config
+      type(c_ptr),value :: config
     end function
   end interface
 
-  interface ncclAllGatherConfig
+  interface ncclReduceConfig
+
+    module procedure ncclReduceConfig_opt
+  end interface
+
+  interface
     function ncclAllGatherConfig_(sendbuff,recvbuff,sendcount,datatype,comm,stream,config) &
         bind(c, name="ncclAllGatherConfig")
       import
@@ -1093,11 +1113,16 @@ module hipfort_rccl
       integer(c_int),value :: datatype
       type(c_ptr),value :: comm
       type(c_ptr),value :: stream
-      type(ncclCollConfig_t) :: config
+      type(c_ptr),value :: config
     end function
   end interface
 
-  interface ncclReduceScatterConfig
+  interface ncclAllGatherConfig
+
+    module procedure ncclAllGatherConfig_opt
+  end interface
+
+  interface
     function ncclReduceScatterConfig_(sendbuff,recvbuff,recvcount,datatype,op,comm,stream,config) &
         bind(c, name="ncclReduceScatterConfig")
       import
@@ -1110,11 +1135,16 @@ module hipfort_rccl
       integer(c_int),value :: op
       type(c_ptr),value :: comm
       type(c_ptr),value :: stream
-      type(ncclCollConfig_t) :: config
+      type(c_ptr),value :: config
     end function
   end interface
 
-  interface ncclAlltoAllConfig
+  interface ncclReduceScatterConfig
+
+    module procedure ncclReduceScatterConfig_opt
+  end interface
+
+  interface
     function ncclAlltoAllConfig_(sendbuff,recvbuff,count,datatype,comm,stream,config) &
         bind(c, name="ncclAlltoAllConfig")
       import
@@ -1126,11 +1156,16 @@ module hipfort_rccl
       integer(c_int),value :: datatype
       type(c_ptr),value :: comm
       type(c_ptr),value :: stream
-      type(ncclCollConfig_t) :: config
+      type(c_ptr),value :: config
     end function
   end interface
 
-  interface ncclGatherConfig
+  interface ncclAlltoAllConfig
+
+    module procedure ncclAlltoAllConfig_opt
+  end interface
+
+  interface
     function ncclGatherConfig_(sendbuff,recvbuff,count,datatype,root,comm,stream,config) &
         bind(c, name="ncclGatherConfig")
       import
@@ -1143,11 +1178,16 @@ module hipfort_rccl
       integer(c_int),value :: root
       type(c_ptr),value :: comm
       type(c_ptr),value :: stream
-      type(ncclCollConfig_t) :: config
+      type(c_ptr),value :: config
     end function
   end interface
 
-  interface ncclScatterConfig
+  interface ncclGatherConfig
+
+    module procedure ncclGatherConfig_opt
+  end interface
+
+  interface
     function ncclScatterConfig_(sendbuff,recvbuff,count,datatype,root,comm,stream,config) &
         bind(c, name="ncclScatterConfig")
       import
@@ -1160,8 +1200,13 @@ module hipfort_rccl
       integer(c_int),value :: root
       type(c_ptr),value :: comm
       type(c_ptr),value :: stream
-      type(ncclCollConfig_t) :: config
+      type(c_ptr),value :: config
     end function
+  end interface
+
+  interface ncclScatterConfig
+
+    module procedure ncclScatterConfig_opt
   end interface
 
   !>  @brief      Send
@@ -1492,6 +1537,21 @@ module hipfort_rccl
       ncclGetVersion_typed = ncclGetVersion_(c_loc(version))
     end function
 
+    function ncclCommInitRankConfig_opt(comm,nranks,commId,rank,config)
+      implicit none
+      integer(kind(ncclSuccess)) :: ncclCommInitRankConfig_opt
+      type(c_ptr) :: comm
+      integer(c_int) :: nranks
+      type(ncclUniqueId) :: commId
+      integer(c_int) :: rank
+      type(ncclConfig_t),optional,target :: config
+      type(c_ptr) :: config__p
+      !
+      config__p = c_null_ptr
+      if (present(config)) config__p = c_loc(config)
+      ncclCommInitRankConfig_opt = ncclCommInitRankConfig_(comm,nranks,commId,rank,config__p)
+    end function
+
     function ncclCommSplit_opt(comm,color,key,newcomm,config)
       implicit none
       integer(kind(ncclSuccess)) :: ncclCommSplit_opt
@@ -1617,6 +1677,157 @@ module hipfort_rccl
       !
       ncclRedOpCreatePreMulSum_typed = ncclRedOpCreatePreMulSum_(c_loc(op),scalar,datatype, &
         residence,comm)
+    end function
+
+    function ncclAllReduceConfig_opt(sendbuff,recvbuff,count,datatype,op,comm,stream,config)
+      implicit none
+      integer(kind(ncclSuccess)) :: ncclAllReduceConfig_opt
+      type(c_ptr), value :: sendbuff
+      type(c_ptr), value :: recvbuff
+      integer(c_size_t) :: count
+      integer(kind(ncclInt8)) :: datatype
+      integer(kind(ncclSum)) :: op
+      type(c_ptr), value :: comm
+      type(c_ptr), value :: stream
+      type(ncclCollConfig_t),optional,target :: config
+      type(c_ptr) :: config__p
+      !
+      config__p = c_null_ptr
+      if (present(config)) config__p = c_loc(config)
+      ncclAllReduceConfig_opt = ncclAllReduceConfig_(sendbuff,recvbuff,count,datatype,op,comm, &
+        stream,config__p)
+    end function
+
+    function ncclBroadcastConfig_opt(sendbuff,recvbuff,count,datatype,root,comm,stream,config)
+      implicit none
+      integer(kind(ncclSuccess)) :: ncclBroadcastConfig_opt
+      type(c_ptr), value :: sendbuff
+      type(c_ptr), value :: recvbuff
+      integer(c_size_t) :: count
+      integer(kind(ncclInt8)) :: datatype
+      integer(c_int) :: root
+      type(c_ptr), value :: comm
+      type(c_ptr), value :: stream
+      type(ncclCollConfig_t),optional,target :: config
+      type(c_ptr) :: config__p
+      !
+      config__p = c_null_ptr
+      if (present(config)) config__p = c_loc(config)
+      ncclBroadcastConfig_opt = ncclBroadcastConfig_(sendbuff,recvbuff,count,datatype,root,comm, &
+        stream,config__p)
+    end function
+
+    function ncclReduceConfig_opt(sendbuff,recvbuff,count,datatype,op,root,comm,stream,config)
+      implicit none
+      integer(kind(ncclSuccess)) :: ncclReduceConfig_opt
+      type(c_ptr), value :: sendbuff
+      type(c_ptr), value :: recvbuff
+      integer(c_size_t) :: count
+      integer(kind(ncclInt8)) :: datatype
+      integer(kind(ncclSum)) :: op
+      integer(c_int) :: root
+      type(c_ptr), value :: comm
+      type(c_ptr), value :: stream
+      type(ncclCollConfig_t),optional,target :: config
+      type(c_ptr) :: config__p
+      !
+      config__p = c_null_ptr
+      if (present(config)) config__p = c_loc(config)
+      ncclReduceConfig_opt = ncclReduceConfig_(sendbuff,recvbuff,count,datatype,op,root,comm, &
+        stream,config__p)
+    end function
+
+    function ncclAllGatherConfig_opt(sendbuff,recvbuff,sendcount,datatype,comm,stream,config)
+      implicit none
+      integer(kind(ncclSuccess)) :: ncclAllGatherConfig_opt
+      type(c_ptr), value :: sendbuff
+      type(c_ptr), value :: recvbuff
+      integer(c_size_t) :: sendcount
+      integer(kind(ncclInt8)) :: datatype
+      type(c_ptr), value :: comm
+      type(c_ptr), value :: stream
+      type(ncclCollConfig_t),optional,target :: config
+      type(c_ptr) :: config__p
+      !
+      config__p = c_null_ptr
+      if (present(config)) config__p = c_loc(config)
+      ncclAllGatherConfig_opt = ncclAllGatherConfig_(sendbuff,recvbuff,sendcount,datatype,comm, &
+        stream,config__p)
+    end function
+
+    function ncclReduceScatterConfig_opt(sendbuff,recvbuff,recvcount,datatype,op,comm,stream,config)
+      implicit none
+      integer(kind(ncclSuccess)) :: ncclReduceScatterConfig_opt
+      type(c_ptr), value :: sendbuff
+      type(c_ptr), value :: recvbuff
+      integer(c_size_t) :: recvcount
+      integer(kind(ncclInt8)) :: datatype
+      integer(kind(ncclSum)) :: op
+      type(c_ptr), value :: comm
+      type(c_ptr), value :: stream
+      type(ncclCollConfig_t),optional,target :: config
+      type(c_ptr) :: config__p
+      !
+      config__p = c_null_ptr
+      if (present(config)) config__p = c_loc(config)
+      ncclReduceScatterConfig_opt = ncclReduceScatterConfig_(sendbuff,recvbuff,recvcount,datatype, &
+        op,comm,stream,config__p)
+    end function
+
+    function ncclAlltoAllConfig_opt(sendbuff,recvbuff,count,datatype,comm,stream,config)
+      implicit none
+      integer(kind(ncclSuccess)) :: ncclAlltoAllConfig_opt
+      type(c_ptr), value :: sendbuff
+      type(c_ptr), value :: recvbuff
+      integer(c_size_t) :: count
+      integer(kind(ncclInt8)) :: datatype
+      type(c_ptr), value :: comm
+      type(c_ptr), value :: stream
+      type(ncclCollConfig_t),optional,target :: config
+      type(c_ptr) :: config__p
+      !
+      config__p = c_null_ptr
+      if (present(config)) config__p = c_loc(config)
+      ncclAlltoAllConfig_opt = ncclAlltoAllConfig_(sendbuff,recvbuff,count,datatype,comm,stream, &
+        config__p)
+    end function
+
+    function ncclGatherConfig_opt(sendbuff,recvbuff,count,datatype,root,comm,stream,config)
+      implicit none
+      integer(kind(ncclSuccess)) :: ncclGatherConfig_opt
+      type(c_ptr), value :: sendbuff
+      type(c_ptr), value :: recvbuff
+      integer(c_size_t) :: count
+      integer(kind(ncclInt8)) :: datatype
+      integer(c_int) :: root
+      type(c_ptr), value :: comm
+      type(c_ptr), value :: stream
+      type(ncclCollConfig_t),optional,target :: config
+      type(c_ptr) :: config__p
+      !
+      config__p = c_null_ptr
+      if (present(config)) config__p = c_loc(config)
+      ncclGatherConfig_opt = ncclGatherConfig_(sendbuff,recvbuff,count,datatype,root,comm,stream, &
+        config__p)
+    end function
+
+    function ncclScatterConfig_opt(sendbuff,recvbuff,count,datatype,root,comm,stream,config)
+      implicit none
+      integer(kind(ncclSuccess)) :: ncclScatterConfig_opt
+      type(c_ptr), value :: sendbuff
+      type(c_ptr), value :: recvbuff
+      integer(c_size_t) :: count
+      integer(kind(ncclInt8)) :: datatype
+      integer(c_int) :: root
+      type(c_ptr), value :: comm
+      type(c_ptr), value :: stream
+      type(ncclCollConfig_t),optional,target :: config
+      type(c_ptr) :: config__p
+      !
+      config__p = c_null_ptr
+      if (present(config)) config__p = c_loc(config)
+      ncclScatterConfig_opt = ncclScatterConfig_(sendbuff,recvbuff,count,datatype,root,comm, &
+        stream,config__p)
     end function
 
     function ncclParamGetI8_typed(h,out)
