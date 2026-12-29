@@ -13,7 +13,8 @@
   `hipMemcpy3DWithAttributesAsync`, with their types and constants.
 * RCCL, the ROCm Communication Collectives Library, in the new `hipfort_rccl`
   module (`hipfort::rccl` CMake component), with `hipfort_rccl_enums`,
-  `hipfort_rccl_types` and `ncclCheck` in `hipfort_check`.
+  `hipfort_rccl_types` and `ncclCheck` in `hipfort_check`. `ncclCheck` does
+  not stop on `ncclInProgress`, which a non-blocking communicator returns.
   It is AMD-only. Arrays are passed whole: the communicators of
   `ncclCommInitAll`, the unique ids of `ncclCommInitRankScalable` and the
   descriptors of `ncclWaitSignal`. The arguments RCCL accepts as NULL can be

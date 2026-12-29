@@ -189,6 +189,8 @@ status (``hipCheck``, ``rocblasCheck``, ``hipsolverCheck``, ``ncclCheck`` for
 RCCL, ...). It prints the status and stops the program when a call fails. On
 the AMD backend it prints the status by name, on the CUDA backend its code.
 ``ncclCheck`` and the ``roc*Check`` helpers exist only on the AMD backend.
+``ncclCheck`` does not stop on ``ncclInProgress``, which a non-blocking RCCL
+communicator returns until the operation completes.
 
 Passing arrays to the array overloads
 -------------------------------------
