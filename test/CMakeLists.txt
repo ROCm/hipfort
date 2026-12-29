@@ -2609,8 +2609,10 @@ if(BUILD_TESTING)
       add_test(NAME hipfort_test_tutorial_rccl_${_t} COMMAND hipfort_test_tutorial_rccl_${_t})
     endforeach()
     set_tests_properties(hipfort_test_tutorial_rccl_split PROPERTIES SKIP_RETURN_CODE 77)
+    # mpi_allreduce and mpi_ring use the Fortran 2008 array forms of hipMalloc
+    # and hipMemcpy.
     find_package(MPI COMPONENTS Fortran QUIET)
-    if(MPI_Fortran_FOUND AND MPI_Fortran_HAVE_F08_MODULE)
+    if(MPI_Fortran_FOUND AND MPI_Fortran_HAVE_F08_MODULE AND HIPFORT_USE_FPOINTER_INTERFACES)
       foreach(_t mpi_allreduce:1 mpi_ring:1 rma:2)
         string(REPLACE ":" ";" _t "${_t}")
         list(GET _t 0 _name)
@@ -2628,7 +2630,7 @@ if(BUILD_TESTING)
                            ENVIRONMENT "OMPI_MCA_rmaps_base_oversubscribe=1")
     else()
       message(STATUS "RCCL tutorial: no MPI with a mpi_f08 module for this compiler, "
-                     "skipping the MPI programs")
+                     "or no array forms, skipping the MPI programs")
     endif()
   endif()
 
