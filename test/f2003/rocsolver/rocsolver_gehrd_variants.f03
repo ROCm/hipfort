@@ -312,7 +312,8 @@ contains
     end if
   end subroutine check_info
 
-  ! got must match ref within tol times the largest entry of ref (at least 1)
+  ! Each entry of got must match ref within tol relative to that entry of ref
+  ! (at least 1). Written so that a NaN also fails.
   subroutine expect(got, ref, cnt, tol, what)
     integer, intent(in) :: cnt
     complex(c_double), intent(in) :: got(cnt), ref(cnt)
@@ -320,9 +321,9 @@ contains
     character(len=*), intent(in) :: what
     real(c_double) :: scale
     integer :: i
-    scale = max(1.0_c_double, maxval(abs(ref)))
     do i = 1, cnt
-      if (abs(got(i) - ref(i)) > tol * scale) then
+      scale = max(1.0_c_double, abs(ref(i)))
+      if (.not. (abs(got(i) - ref(i)) <= tol * scale)) then
         write(*,*) "FAILED! ", what, " entry ", i, " got ", got(i), " expected ", ref(i)
         call exit(1)
       end if

@@ -115,7 +115,10 @@ contains
     hval(1:nnzU) = [2, 1, 2, 1, 2]
     call hipCheck(hipMemcpy(dvalU, c_loc(hval(1)), int(nnzU, c_size_t) * 4, hipMemcpyHostToDevice))
 
-    ! rocsolver_scsrrf_sumlu: T = (L - I) + U
+    ! rocsolver_scsrrf_sumlu: T (poisoned first, it is output only) = (L - I) + U
+    call poison(dptrT, int(n + 1, c_size_t) * 4)
+    call poison(dindT, int(nnzT, c_size_t) * 4)
+    call poison(dvalT, int(nnzT, c_size_t) * 4)
     call rocsolverCheck(rocsolver_scsrrf_sumlu(handle, n, nnzL, dptrL, dindL, dvalL, nnzU, dptrU, &
          dindU, dvalU, dptrT, dindT, dvalT))
     call get_ints(dptrT, n + 1, .false., iv)
@@ -126,7 +129,14 @@ contains
     call expect(cmplx(hval(1:nnzT), kind=c_double), cmplx([2, 1, 1, 2, 1, 1, 2], kind=c_double), nnzT, tol, &
          "rocsolver_scsrrf_sumlu valT")
 
-    ! rocsolver_scsrrf_splitlu: back to L and U
+    ! rocsolver_scsrrf_splitlu: back to L and U. Poison them first: they still hold
+    ! the very values uploaded for sumlu, so a call that does not write them would pass
+    call poison(dptrL, int(n + 1, c_size_t) * 4)
+    call poison(dindL, int(10, c_size_t) * 4)
+    call poison(dvalL, int(10, c_size_t) * 4)
+    call poison(dptrU, int(n + 1, c_size_t) * 4)
+    call poison(dindU, int(nnzT, c_size_t) * 4)
+    call poison(dvalU, int(nnzT, c_size_t) * 4)
     call rocsolverCheck(rocsolver_scsrrf_splitlu(handle, n, nnzT, dptrT, dindT, dvalT, dptrL, dindL, &
          dvalL, dptrU, dindU, dvalU))
     call get_ints(dptrL, n + 1, .false., iv)
@@ -273,7 +283,10 @@ contains
     hval(1:nnzU) = [2, 1, 2, 1, 2]
     call hipCheck(hipMemcpy(dvalU, c_loc(hval(1)), int(nnzU, c_size_t) * 8, hipMemcpyHostToDevice))
 
-    ! rocsolver_dcsrrf_sumlu: T = (L - I) + U
+    ! rocsolver_dcsrrf_sumlu: T (poisoned first, it is output only) = (L - I) + U
+    call poison(dptrT, int(n + 1, c_size_t) * 4)
+    call poison(dindT, int(nnzT, c_size_t) * 4)
+    call poison(dvalT, int(nnzT, c_size_t) * 8)
     call rocsolverCheck(rocsolver_dcsrrf_sumlu(handle, n, nnzL, dptrL, dindL, dvalL, nnzU, dptrU, &
          dindU, dvalU, dptrT, dindT, dvalT))
     call get_ints(dptrT, n + 1, .false., iv)
@@ -284,7 +297,14 @@ contains
     call expect(cmplx(hval(1:nnzT), kind=c_double), cmplx([2, 1, 1, 2, 1, 1, 2], kind=c_double), nnzT, tol, &
          "rocsolver_dcsrrf_sumlu valT")
 
-    ! rocsolver_dcsrrf_splitlu: back to L and U
+    ! rocsolver_dcsrrf_splitlu: back to L and U. Poison them first: they still hold
+    ! the very values uploaded for sumlu, so a call that does not write them would pass
+    call poison(dptrL, int(n + 1, c_size_t) * 4)
+    call poison(dindL, int(10, c_size_t) * 4)
+    call poison(dvalL, int(10, c_size_t) * 8)
+    call poison(dptrU, int(n + 1, c_size_t) * 4)
+    call poison(dindU, int(nnzT, c_size_t) * 4)
+    call poison(dvalU, int(nnzT, c_size_t) * 8)
     call rocsolverCheck(rocsolver_dcsrrf_splitlu(handle, n, nnzT, dptrT, dindT, dvalT, dptrL, dindL, &
          dvalL, dptrU, dindU, dvalU))
     call get_ints(dptrL, n + 1, .false., iv)
@@ -442,6 +462,14 @@ contains
     call hipCheck(hipFree(dArr))
   end subroutine freeptrs
 
+  ! Fill bytes of device memory with 0xFF bytes: NaN for the values and -1 for
+  ! the indices, so an output the routine did not write fails its check
+  subroutine poison(d, bytes)
+    type(c_ptr), intent(in) :: d
+    integer(c_size_t), intent(in) :: bytes
+    call hipCheck(hipMemset(d, 255, bytes))
+  end subroutine poison
+
   ! Read cnt integers (int32, or int64 for the _64 routines) from the device
   subroutine get_ints(d, cnt, is64, vals)
     type(c_ptr), intent(in) :: d
@@ -500,7 +528,7 @@ contains
     integer :: i
     scale = max(1.0_c_double, maxval(abs(ref)))
     do i = 1, cnt
-      if (abs(got(i) - ref(i)) > tol * scale) then
+      if (.not. (abs(got(i) - ref(i)) <= tol * scale)) then
         write(*,*) "FAILED! ", what, " entry ", i, " got ", got(i), " expected ", ref(i)
         call exit(1)
       end if

@@ -24,13 +24,20 @@
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 
 !!!!!!!!!!!!!!
-! cheevdx example (complex partial Hermitian eigensolver, Fortran 2008 interfaces)
+! cheevdx example (Fortran 2008 interfaces)
 ! see: https://rocm.docs.amd.com/projects/hipSOLVER/en/latest/
 !
-! heevdx computes a selected subset of eigenvalues/eigenvectors. range=all requests
-! the full spectrum, so nev returns N and A is overwritten with the eigenvectors.
-! Workspace via bufferSize; nev is a host integer, devInfo is device-backed.
-! Self-verifying: A0*v_k = lambda_k*v_k and ||v_k|| = 1.
+! heevdx computes a selected subset of the eigenpairs of a Hermitian A. It is run
+! three times: range=all (all N), range=I with il=2, iu=3 (2 eigenpairs, the 2nd
+! and 3rd) and range=V with (vl, vu] = (0.25, 3.0] (the 3 smallest).
+! A0 = D*tridiag(-1,2,-1)*D**H with D = diag(u**(k-1)),
+! u = 0.6+0.8i: genuinely complex off-diagonals, known spectrum
+! lambda_k = 2-2*cos(k*pi/(N+1)), ascending.
+! Only the upper triangle is referenced (uplo = upper): the strict lower triangle
+! of the uploads is filled with junk. Before each call A is re-uploaded, W is
+! poisoned with NaN and devInfo with -1. Checks devInfo = 0, nev (a HOST integer),
+! the selected eigenvalues against the reference, the residuals
+! ||A0*z_k - lambda_k*z_k|| and Z**H*Z = I for the returned eigenvectors.
 !!!!!!!!!!!!!!
 !
 program hipsolver_cheevdx
@@ -40,84 +47,123 @@ program hipsolver_cheevdx
   use hipfort_hipsolver
   use hipfort_hipsolver_enums
   implicit none
-  integer :: i, k
 
-  integer(c_int), parameter :: N = 3, lda = 3
+  integer, parameter :: wp = c_float
+  integer(c_int), parameter :: N = 4, lda = N
+  integer(c_size_t), parameter :: es = 8, rs = 4
 
-  ! Hermitian with complex off-diagonals, both triangles stored (A(j,i) = conj(A(i,j)))
-  complex(c_float_complex) :: hA(3,3) = reshape((/ &
-       (2.,0.),(-1.,-1.),(0.,1.), (-1.,1.),(2.,0.),(-1.,-1.), (0.,-1.),(-1.,1.),(2.,0.) /), (/3,3/))
-  complex(c_float_complex) :: hA0(3,3)
-  real(c_float) :: hW(3)
-  integer(c_int) :: hNev
-  integer(c_int) :: nevBuf
-  complex(c_float_complex) :: lhs(3), rhs(3)
-
-  complex(c_float_complex), pointer :: dA(:,:)
-  real(c_float), pointer :: dW(:)
+  complex(wp) :: hA(N,N)
+  complex(wp) :: hA0(N,N)
+  real(wp) :: hW(N)
+  real(wp) :: ref(N), pi, cth, tol
+  complex(wp), pointer :: dA(:,:)
+  real(wp), pointer :: dW(:)
   integer(c_int), pointer :: dInfo(:)
   integer(c_int) :: hInfo(1)
-  type(c_ptr) :: dWork, handle = c_null_ptr
-  integer(c_int) :: lwork
-
-  real(c_float) :: error
-  real(c_float), parameter :: error_max = 1.0e-5
+  type(c_ptr) :: handle = c_null_ptr
+  integer :: i
 
   write(*,"(a)",advance="no") "-- Running test 'hipsolver_cheevdx' (Fortran 2008 interfaces) - "
 
-  hA0 = hA
+  pi = acos(-1.0_wp)
+  tol = 1000 * N * epsilon(1.0_wp)
+  hA0 = 0
+  do i = 1, N
+    hA0(i,i) = 2
+    if (i < N) then
+      hA0(i,i+1) = cmplx(-0.6_wp, 0.8_wp, wp); hA0(i+1,i) = cmplx(-0.6_wp, -0.8_wp, wp)
+    end if
+    cth = cos(i * pi / (N + 1))
+    ref(i) = 2 - 2*cth
+  end do
 
-  call hipCheck(hipMalloc(dA, source=hA))
+  call hipsolverCheck(hipsolverCreate(handle))
+  call hipCheck(hipMalloc(dA, source=hA0))
   call hipCheck(hipMalloc(dW, mold=hW))
   call hipCheck(hipMalloc(dInfo, 1))
 
-  call hipsolverCheck(hipsolverCreate(handle))
-
-  call hipsolverCheck(hipsolverCheevdx_bufferSize(handle, HIPSOLVER_EIG_MODE_VECTOR, &
-       HIPSOLVER_EIG_RANGE_ALL, HIPSOLVER_FILL_MODE_UPPER, N, c_loc(dA(1,1)), lda, &
-       0.0, 0.0, 1, N, nevBuf, c_loc(dW(1)), lwork))
-  call hipCheck(hipMalloc(dWork, max(int(lwork,c_size_t) * 8, 1_c_size_t)))
-
-  call hipsolverCheck(hipsolverCheevdx(handle, HIPSOLVER_EIG_MODE_VECTOR, &
-       HIPSOLVER_EIG_RANGE_ALL, HIPSOLVER_FILL_MODE_UPPER, N, c_loc(dA(1,1)), lda, &
-       0.0, 0.0, 1, N, hNev, c_loc(dW(1)), dWork, lwork, c_loc(dInfo(1))))
-
-  call hipCheck(hipMemcpy(hA, dA, hipMemcpyDeviceToHost))
-  call hipCheck(hipMemcpy(hW, dW, hipMemcpyDeviceToHost))
-  call hipCheck(hipMemcpy(hInfo, dInfo, hipMemcpyDeviceToHost))
-  if (hInfo(1) /= 0) then
-     write(*,*) "FAILED! info = ", hInfo(1), " (expected 0)"
-     call exit(1)
-  end if
-
-  if (hNev /= N) then
-    write(*,*) "FAILED! nev = ", hNev, " expected ", N; call exit(1)
-  end if
-
-  do k = 1,N
-    lhs = matmul(hA0, hA(:,k))
-    rhs = hW(k) * hA(:,k)
-    do i = 1,N
-        error = abs(lhs(i) - rhs(i))
-        if(error .gt. error_max) then
-            write(*,*) "FAILED! Error bigger than max! Error = ", error, " eigenpair ", k; call exit(1)
-        end if
-    end do
-  end do
-
-  ! Each returned eigenvector must have unit 2-norm
-  do k = 1,N
-    error = abs(sqrt(sum(abs(hA(:,k))**2)) - 1)
-    if(error .gt. error_max) then
-        write(*,*) "FAILED! eigenvector ", k, " has norm ", sqrt(sum(abs(hA(:,k))**2)), " expected 1"; call exit(1)
-    end if
-  end do
+  call run(HIPSOLVER_EIG_RANGE_ALL, 0.0_wp, 0.0_wp, 1, N, 1, N, "range=all")
+  call run(HIPSOLVER_EIG_RANGE_I, 0.0_wp, 0.0_wp, 2, 3, 2, 2, "range=I")
+  call run(HIPSOLVER_EIG_RANGE_V, 0.25_wp, 3.0_wp, 0, 0, 1, 3, "range=V")
 
   call hipCheck(hipFree(dA)); call hipCheck(hipFree(dW))
-  call hipCheck(hipFree(dInfo)); call hipCheck(hipFree(dWork))
+  call hipCheck(hipFree(dInfo))
   call hipsolverCheck(hipsolverDestroy(handle))
   call hipCheck(hipDeviceReset())
 
   write(*,*) "PASSED!"
+
+contains
+
+  ! Fresh upload of A (junk in the unreferenced strict lower triangle) and
+  ! poisoned outputs: 0xFF bytes are NaN for W and -1 for devInfo.
+  subroutine upload()
+    integer :: j
+    hA = hA0
+    do j = 1, N - 1
+      hA(j+1:N,j) = 99
+    end do
+    call hipCheck(hipMemcpy(dA, hA, hipMemcpyHostToDevice))
+    call hipCheck(hipMemset(c_loc(dW(1)), 255, N * rs))
+    call hipCheck(hipMemset(c_loc(dInfo(1)), 255, 4_c_size_t))
+  end subroutine upload
+
+  subroutine run(rng, vl, vu, il, iu, first, cnt, what)
+    integer(c_int), intent(in) :: rng, il, iu, first, cnt
+    real(wp), intent(in) :: vl, vu
+    character(*), intent(in) :: what
+    integer(c_int) :: hNev, nevBuf, lwork
+    type(c_ptr) :: dWork
+
+    call upload()
+    hNev = -1; nevBuf = -1
+    call hipsolverCheck(hipsolverCheevdx_bufferSize(handle, HIPSOLVER_EIG_MODE_VECTOR, rng, &
+         HIPSOLVER_FILL_MODE_UPPER, N, c_loc(dA(1,1)), lda, vl, vu, il, iu, nevBuf, c_loc(dW(1)), lwork))
+    call hipCheck(hipMalloc(dWork, max(int(lwork,c_size_t) * es, 1_c_size_t)))
+    call hipsolverCheck(hipsolverCheevdx(handle, HIPSOLVER_EIG_MODE_VECTOR, rng, &
+         HIPSOLVER_FILL_MODE_UPPER, N, c_loc(dA(1,1)), lda, vl, vu, il, iu, hNev, c_loc(dW(1)), dWork, lwork, &
+         c_loc(dInfo(1))))
+    if (hNev /= cnt) then
+      write(*,*) "FAILED! ", what, ": nev = ", hNev, " expected ", cnt; call exit(1)
+    end if
+    call check(cnt, first, what)
+    call hipCheck(hipFree(dWork))
+  end subroutine run
+
+  ! Checks devInfo, the nev selected eigenvalues (ref(first:first+nev-1)), the
+  ! residuals and the orthonormality of the returned eigenvectors (NaN-safe).
+  subroutine check(nev, first, what)
+    integer(c_int), intent(in) :: nev, first
+    character(*), intent(in) :: what
+    complex(wp) :: G(N,N)
+    real(wp) :: err
+    integer :: j
+
+    call hipCheck(hipMemcpy(hA, dA, hipMemcpyDeviceToHost))
+    call hipCheck(hipMemcpy(hW, dW, hipMemcpyDeviceToHost))
+    call hipCheck(hipMemcpy(hInfo, dInfo, hipMemcpyDeviceToHost))
+    if (hInfo(1) /= 0) then
+      write(*,*) "FAILED! ", what, ": info = ", hInfo(1), " (expected 0)"; call exit(1)
+    end if
+    do j = 1, nev
+      err = abs(hW(j) - ref(first + j - 1))
+      if (.not. err <= tol) then
+        write(*,*) "FAILED! ", what, ": lambda(", j, ") = ", hW(j), " expected ", ref(first + j - 1)
+        call exit(1)
+      end if
+      err = sum(abs(matmul(hA0, hA(:,j)) - hW(j) * hA(:,j)))
+      if (.not. err <= tol) then
+        write(*,*) "FAILED! ", what, ": residual = ", err, " eigenpair ", j; call exit(1)
+      end if
+    end do
+    G(1:nev,1:nev) = matmul(conjg(transpose(hA(:,1:nev))), hA(:,1:nev))
+    do j = 1, nev
+      G(j,j) = G(j,j) - 1
+    end do
+    err = sum(abs(G(1:nev,1:nev)))
+    if (.not. err <= tol) then
+      write(*,*) "FAILED! ", what, ": Z**H*Z /= I, error = ", err; call exit(1)
+    end if
+  end subroutine check
 
 end program hipsolver_cheevdx

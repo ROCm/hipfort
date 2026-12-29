@@ -36,7 +36,7 @@ program hip_caxpy
   integer :: j
   complex(kind=4), allocatable, target, dimension(:) :: x, y, y_exact
 
-  complex(kind=4), target :: alpha = (2.0, 0.)
+  complex(kind=4), target :: alpha = (2.0, 1.0)
   
   ! Device-resident copies of the dual-mode scalars; the library reads them
   ! from device memory because the handle is in device pointer mode.
@@ -58,8 +58,8 @@ program hip_caxpy
   allocate(y_exact(n))
 
   do j = 1, n
-    x(j) = cmplx(j, 0)
-    y(j) = cmplx(j, 0)
+    x(j) = cmplx(j, -j)
+    y(j) = cmplx(j, 2*j)
   end do
 
   do j = 1, n

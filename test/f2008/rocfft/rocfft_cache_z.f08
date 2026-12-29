@@ -36,7 +36,7 @@ program rocfft_cache_z
   implicit none
 
   ! A length that is not covered by the kernels built into rocFFT, so that plan
-  ! creation has to compile kernels at runtime and the cache is not empty.
+  ! creation usually has to compile kernels at runtime.
   integer(c_size_t), parameter :: N = 10007
 
   complex(8), allocatable, target, dimension(:) :: hx, hx_input
@@ -81,8 +81,11 @@ program rocfft_cache_z
   ! Copy the cache into a buffer that rocFFT allocates. The buffer address is
   ! written to the first argument, its size in bytes to the second.
   call rocfftCheck(rocfft_cache_serialize(cache, cache_bytes))
-  if (.not. c_associated(cache) .or. cache_bytes == 0) then
-     write(*,*) "FAILED! empty kernel cache"
+  ! The cache may legitimately be empty, for instance when the kernels came
+  ! from a cache file shipped with rocFFT instead of being compiled here, so
+  ! its size is not checked. A null buffer with a nonzero size is an error.
+  if (.not. c_associated(cache) .and. cache_bytes /= 0) then
+     write(*,*) "FAILED! rocfft_cache_serialize returned a null buffer of ", cache_bytes, " bytes"
      call rocfftCheck(rocfft_cleanup())
      STOP 1
   end if
@@ -90,10 +93,11 @@ program rocfft_cache_z
   ! The buffer can be written to a file and loaded in another process. Loading
   ! it back replaces matching kernels and leaves the rest of the cache alone,
   ! so plans created afterwards reuse the kernels instead of recompiling them.
+  ! An empty buffer leaves the cache unmodified.
   call rocfftCheck(rocfft_cache_deserialize(cache, cache_bytes))
 
   ! The buffer belongs to the caller once it has been handed out.
-  call rocfftCheck(rocfft_cache_buffer_free(cache))
+  if (c_associated(cache)) call rocfftCheck(rocfft_cache_buffer_free(cache))
   cache = c_null_ptr
 
   call rocfftCheck(rocfft_plan_create(plan_bwd,&

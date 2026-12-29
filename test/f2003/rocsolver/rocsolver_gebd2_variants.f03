@@ -109,6 +109,8 @@ contains
 
     ! rocsolver_sgebd2
     call up(0, hAp, dA, pA, Abytes)
+    call poison(dD, int(n, c_size_t) * 4 * nbatch)
+    call poison(dE, int(n, c_size_t) * 4 * nbatch)
     call rocsolverCheck(rocsolver_sgebd2(handle, m, n, dA, lda, dD, dE, dtauq, dtaup))
     call hipCheck(hipMemcpy(c_loc(hD(1,1)), dD, int(n, c_size_t) * 4 * nbatch, hipMemcpyDeviceToHost))
     call hipCheck(hipMemcpy(c_loc(hE(1,1)), dE, int(n, c_size_t) * 4 * nbatch, hipMemcpyDeviceToHost))
@@ -116,6 +118,8 @@ contains
 
     ! rocsolver_sgebd2_batched
     call up(1, hAp, dA, pA, Abytes)
+    call poison(dD, int(n, c_size_t) * 4 * nbatch)
+    call poison(dE, int(n, c_size_t) * 4 * nbatch)
     call rocsolverCheck(rocsolver_sgebd2_batched(handle, m, n, dAarr, lda, dD, strideD_8, dE, &
          strideE_8, dtauq, strideQ_8, dtaup, strideP_8, batch))
     call hipCheck(hipMemcpy(c_loc(hD(1,1)), dD, int(n, c_size_t) * 4 * nbatch, hipMemcpyDeviceToHost))
@@ -124,6 +128,8 @@ contains
 
     ! rocsolver_sgebd2_strided_batched
     call up(2, hAp, dA, pA, Abytes)
+    call poison(dD, int(n, c_size_t) * 4 * nbatch)
+    call poison(dE, int(n, c_size_t) * 4 * nbatch)
     call rocsolverCheck(rocsolver_sgebd2_strided_batched(handle, m, n, dA, lda, strideA_8, dD, &
          strideD_8, dE, strideE_8, dtauq, strideQ_8, dtaup, strideP_8, batch))
     call hipCheck(hipMemcpy(c_loc(hD(1,1)), dD, int(n, c_size_t) * 4 * nbatch, hipMemcpyDeviceToHost))
@@ -172,6 +178,8 @@ contains
 
     ! rocsolver_dgebd2
     call up(0, hAp, dA, pA, Abytes)
+    call poison(dD, int(n, c_size_t) * 8 * nbatch)
+    call poison(dE, int(n, c_size_t) * 8 * nbatch)
     call rocsolverCheck(rocsolver_dgebd2(handle, m, n, dA, lda, dD, dE, dtauq, dtaup))
     call hipCheck(hipMemcpy(c_loc(hD(1,1)), dD, int(n, c_size_t) * 8 * nbatch, hipMemcpyDeviceToHost))
     call hipCheck(hipMemcpy(c_loc(hE(1,1)), dE, int(n, c_size_t) * 8 * nbatch, hipMemcpyDeviceToHost))
@@ -179,6 +187,8 @@ contains
 
     ! rocsolver_dgebd2_batched
     call up(1, hAp, dA, pA, Abytes)
+    call poison(dD, int(n, c_size_t) * 8 * nbatch)
+    call poison(dE, int(n, c_size_t) * 8 * nbatch)
     call rocsolverCheck(rocsolver_dgebd2_batched(handle, m, n, dAarr, lda, dD, strideD_8, dE, &
          strideE_8, dtauq, strideQ_8, dtaup, strideP_8, batch))
     call hipCheck(hipMemcpy(c_loc(hD(1,1)), dD, int(n, c_size_t) * 8 * nbatch, hipMemcpyDeviceToHost))
@@ -187,6 +197,8 @@ contains
 
     ! rocsolver_dgebd2_strided_batched
     call up(2, hAp, dA, pA, Abytes)
+    call poison(dD, int(n, c_size_t) * 8 * nbatch)
+    call poison(dE, int(n, c_size_t) * 8 * nbatch)
     call rocsolverCheck(rocsolver_dgebd2_strided_batched(handle, m, n, dA, lda, strideA_8, dD, &
          strideD_8, dE, strideE_8, dtauq, strideQ_8, dtaup, strideP_8, batch))
     call hipCheck(hipMemcpy(c_loc(hD(1,1)), dD, int(n, c_size_t) * 8 * nbatch, hipMemcpyDeviceToHost))
@@ -235,6 +247,8 @@ contains
 
     ! rocsolver_cgebd2
     call up(0, hAp, dA, pA, Abytes)
+    call poison(dD, int(n, c_size_t) * 4 * nbatch)
+    call poison(dE, int(n, c_size_t) * 4 * nbatch)
     call rocsolverCheck(rocsolver_cgebd2(handle, m, n, dA, lda, dD, dE, dtauq, dtaup))
     call hipCheck(hipMemcpy(c_loc(hD(1,1)), dD, int(n, c_size_t) * 4 * nbatch, hipMemcpyDeviceToHost))
     call hipCheck(hipMemcpy(c_loc(hE(1,1)), dE, int(n, c_size_t) * 4 * nbatch, hipMemcpyDeviceToHost))
@@ -242,6 +256,8 @@ contains
 
     ! rocsolver_cgebd2_batched
     call up(1, hAp, dA, pA, Abytes)
+    call poison(dD, int(n, c_size_t) * 4 * nbatch)
+    call poison(dE, int(n, c_size_t) * 4 * nbatch)
     call rocsolverCheck(rocsolver_cgebd2_batched(handle, m, n, dAarr, lda, dD, strideD_8, dE, &
          strideE_8, dtauq, strideQ_8, dtaup, strideP_8, batch))
     call hipCheck(hipMemcpy(c_loc(hD(1,1)), dD, int(n, c_size_t) * 4 * nbatch, hipMemcpyDeviceToHost))
@@ -250,6 +266,8 @@ contains
 
     ! rocsolver_cgebd2_strided_batched
     call up(2, hAp, dA, pA, Abytes)
+    call poison(dD, int(n, c_size_t) * 4 * nbatch)
+    call poison(dE, int(n, c_size_t) * 4 * nbatch)
     call rocsolverCheck(rocsolver_cgebd2_strided_batched(handle, m, n, dA, lda, strideA_8, dD, &
          strideD_8, dE, strideE_8, dtauq, strideQ_8, dtaup, strideP_8, batch))
     call hipCheck(hipMemcpy(c_loc(hD(1,1)), dD, int(n, c_size_t) * 4 * nbatch, hipMemcpyDeviceToHost))
@@ -298,6 +316,8 @@ contains
 
     ! rocsolver_zgebd2
     call up(0, hAp, dA, pA, Abytes)
+    call poison(dD, int(n, c_size_t) * 8 * nbatch)
+    call poison(dE, int(n, c_size_t) * 8 * nbatch)
     call rocsolverCheck(rocsolver_zgebd2(handle, m, n, dA, lda, dD, dE, dtauq, dtaup))
     call hipCheck(hipMemcpy(c_loc(hD(1,1)), dD, int(n, c_size_t) * 8 * nbatch, hipMemcpyDeviceToHost))
     call hipCheck(hipMemcpy(c_loc(hE(1,1)), dE, int(n, c_size_t) * 8 * nbatch, hipMemcpyDeviceToHost))
@@ -305,6 +325,8 @@ contains
 
     ! rocsolver_zgebd2_batched
     call up(1, hAp, dA, pA, Abytes)
+    call poison(dD, int(n, c_size_t) * 8 * nbatch)
+    call poison(dE, int(n, c_size_t) * 8 * nbatch)
     call rocsolverCheck(rocsolver_zgebd2_batched(handle, m, n, dAarr, lda, dD, strideD_8, dE, &
          strideE_8, dtauq, strideQ_8, dtaup, strideP_8, batch))
     call hipCheck(hipMemcpy(c_loc(hD(1,1)), dD, int(n, c_size_t) * 8 * nbatch, hipMemcpyDeviceToHost))
@@ -313,6 +335,8 @@ contains
 
     ! rocsolver_zgebd2_strided_batched
     call up(2, hAp, dA, pA, Abytes)
+    call poison(dD, int(n, c_size_t) * 8 * nbatch)
+    call poison(dE, int(n, c_size_t) * 8 * nbatch)
     call rocsolverCheck(rocsolver_zgebd2_strided_batched(handle, m, n, dA, lda, strideA_8, dD, &
          strideD_8, dE, strideE_8, dtauq, strideQ_8, dtaup, strideP_8, batch))
     call hipCheck(hipMemcpy(c_loc(hD(1,1)), dD, int(n, c_size_t) * 8 * nbatch, hipMemcpyDeviceToHost))
@@ -385,6 +409,14 @@ contains
     call hipCheck(hipFree(dArr))
   end subroutine freeptrs
 
+  ! Fill a device buffer with 0xFF bytes before a call: NaN for the floating point
+  ! outputs and -1 for the integer ones, so a variant that writes nothing fails
+  subroutine poison(d, bytes)
+    type(c_ptr), intent(in) :: d
+    integer(c_size_t), intent(in) :: bytes
+    call hipCheck(hipMemset(d, -1, bytes))
+  end subroutine poison
+
   ! Read cnt integers (int32, or int64 for the _64 routines) from the device
   subroutine get_ints(d, cnt, is64, vals)
     type(c_ptr), intent(in) :: d
@@ -433,7 +465,8 @@ contains
     end if
   end subroutine check_info
 
-  ! got must match ref within tol times the largest entry of ref (at least 1)
+  ! Each entry of got must match ref within tol relative to that entry of ref
+  ! (at least 1). Written so that a NaN also fails.
   subroutine expect(got, ref, cnt, tol, what)
     integer, intent(in) :: cnt
     complex(c_double), intent(in) :: got(cnt), ref(cnt)
@@ -441,9 +474,9 @@ contains
     character(len=*), intent(in) :: what
     real(c_double) :: scale
     integer :: i
-    scale = max(1.0_c_double, maxval(abs(ref)))
     do i = 1, cnt
-      if (abs(got(i) - ref(i)) > tol * scale) then
+      scale = max(1.0_c_double, abs(ref(i)))
+      if (.not. (abs(got(i) - ref(i)) <= tol * scale)) then
         write(*,*) "FAILED! ", what, " entry ", i, " got ", got(i), " expected ", ref(i)
         call exit(1)
       end if

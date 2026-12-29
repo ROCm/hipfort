@@ -45,6 +45,7 @@ program pointer_attributes
   type(c_ptr) :: dptr = c_null_ptr, mptr = c_null_ptr, hptr = c_null_ptr
   type(hipPointerAttribute_t) :: attr
   integer(c_size_t) :: nbytes
+  integer(c_int) :: managed
 
   write(*,"(a)",advance="no") "-- Running test 'hip pointer_attributes' (Fortran 2003 interfaces) - "
 
@@ -70,16 +71,20 @@ program pointer_attributes
   end if
 
   ! Managed memory: reported as managed, with the allocation as host address.
-  call hipCheck(hipMallocManaged(mptr, nbytes, hipMemAttachGlobal))
-  call hipCheck(hipPointerGetAttributes(attr, mptr))
-  call expect_type(attr%type, hipMemoryTypeManaged, "hipMallocManaged")
-  if (attr%isManaged /= 1) then
-     write(*,*) "FAILED! hipMallocManaged isManaged = ", attr%isManaged, " (expected 1)"
-     call exit(1)
-  end if
-  if (.not. same_address(attr%hostPointer, mptr)) then
-     write(*,*) "FAILED! hipMallocManaged hostPointer does not match the allocation"
-     call exit(1)
+  ! Only on a device with managed memory.
+  call hipCheck(hipDeviceGetAttribute(managed, hipDeviceAttributeManagedMemory, 0))
+  if (managed /= 0) then
+     call hipCheck(hipMallocManaged(mptr, nbytes, hipMemAttachGlobal))
+     call hipCheck(hipPointerGetAttributes(attr, mptr))
+     call expect_type(attr%type, hipMemoryTypeManaged, "hipMallocManaged")
+     if (attr%isManaged /= 1) then
+        write(*,*) "FAILED! hipMallocManaged isManaged = ", attr%isManaged, " (expected 1)"
+        call exit(1)
+     end if
+     if (.not. same_address(attr%hostPointer, mptr)) then
+        write(*,*) "FAILED! hipMallocManaged hostPointer does not match the allocation"
+        call exit(1)
+     end if
   end if
 
   ! Pinned host memory: host type with a valid device-side address.
@@ -96,7 +101,7 @@ program pointer_attributes
   end if
 
   call hipCheck(hipFree(dptr))
-  call hipCheck(hipFree(mptr))
+  call hipCheck(hipFree(mptr))   ! NULL without managed memory
   call hipCheck(hipHostFree(hptr))
 
   write(*,*) "PASSED!"

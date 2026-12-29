@@ -44,15 +44,15 @@ program hip_zaxpy
   ! On the heap, so 16-byte aligned: the CUDA backend accesses a
   ! cuDoubleComplex scalar with an aligned load or store.
   allocate(alpha)
-  alpha = (2.0d0, 0.d0)
+  alpha = (2.0d0, 1.d0)
 
   allocate(x(n))
   allocate(y(n))
   allocate(y_exact(n))
 
   do j = 1, n
-    x(j) = cmplx(j, 0, kind=8)
-    y(j) = cmplx(j, 0, kind=8)
+    x(j) = cmplx(j, -j, kind=8)
+    y(j) = cmplx(j, 2*j, kind=8)
   end do
 
   do j = 1, n

@@ -25,8 +25,9 @@
 
 ! Calls every precision and form of hipblasXrotmg (s, d; plain, _64, batched,
 ! batched_64, strided batched, strided batched_64) in device pointer mode on
-! d1 = d2 = 1, (x1, y1) = (2b, b), a case of the modified Givens construction
-! with flag = 0 and no rescaling, and checks d1, d2, x1, y1 and param.
+! d1 = 2, d2 = 1, (x1, y1) = (2b, b), a case of the modified Givens
+! construction with flag = 0 and no rescaling, and checks d1, d2, x1, y1 and
+! the param entries defined for that flag (param primed with a sentinel).
 
 program rotmg_variants
 
@@ -96,11 +97,12 @@ contains
 
     ! Input data (distinct per batch entry) and the expected results
     do b = 1, batch_count
-      h_d1(1,b) = 1
+      h_d1(1,b) = 2
       h_d2(1,b) = 1
       h_x1(1,b) = 2*b
       h_y1(1,b) = b
-      h_param(:,b) = 0
+      ! Sentinel: every param entry checked below must be written by rotmg
+      h_param(:,b) = -7
     end do
     e_d1 = h_d1
     k_d1 = .true.
@@ -113,15 +115,17 @@ contains
     e_param = h_param
     k_param = .true.
     do b = 1, batch_count
-      ! d1 = d2 = 1, (x1, y1) = (2b, b): |q1| > |q2|, so flag = 0 with
-      ! h21 = -y1/x1 = -0.5, h12 = d2*y1/(d1*x1) = 0.5, u = 1 - h12*h21 = 1.25,
-      ! d1 = d2 = 1/u = 0.8, x1 = x1*u = 2.5b; y1 is not modified
-      e_d1(1,b) = 0.8_wp
-      e_d2(1,b) = 0.8_wp
-      e_x1(1,b) = 2.5_wp*b
+      ! d1 = 2, d2 = 1, (x1, y1) = (2b, b): p1 = d1*x1 = 4b, p2 = d2*y1 = b,
+      ! q1 = p1*x1 = 8b^2 > q2 = p2*y1 = b^2, so flag = 0 with
+      ! h21 = -y1/x1 = -0.5, h12 = p2/p1 = 0.25, u = 1 - h12*h21 = 1.125,
+      ! d1 = 2/u = 16/9, d2 = 1/u = 8/9, x1 = x1*u = 2.25b (no rescaling);
+      ! y1 is not modified
+      e_d1(1,b) = 16.0_wp/9.0_wp
+      e_d2(1,b) = 8.0_wp/9.0_wp
+      e_x1(1,b) = 2.25_wp*b
       e_param(1,b) = 0
       e_param(3,b) = -0.5_wp
-      e_param(4,b) = 0.5_wp
+      e_param(4,b) = 0.25_wp
       ! h11 and h22 are implicit (1) when flag = 0 and are not stored
       k_param(2,b) = .false.
       k_param(5,b) = .false.
@@ -386,11 +390,12 @@ contains
 
     ! Input data (distinct per batch entry) and the expected results
     do b = 1, batch_count
-      h_d1(1,b) = 1
+      h_d1(1,b) = 2
       h_d2(1,b) = 1
       h_x1(1,b) = 2*b
       h_y1(1,b) = b
-      h_param(:,b) = 0
+      ! Sentinel: every param entry checked below must be written by rotmg
+      h_param(:,b) = -7
     end do
     e_d1 = h_d1
     k_d1 = .true.
@@ -403,15 +408,17 @@ contains
     e_param = h_param
     k_param = .true.
     do b = 1, batch_count
-      ! d1 = d2 = 1, (x1, y1) = (2b, b): |q1| > |q2|, so flag = 0 with
-      ! h21 = -y1/x1 = -0.5, h12 = d2*y1/(d1*x1) = 0.5, u = 1 - h12*h21 = 1.25,
-      ! d1 = d2 = 1/u = 0.8, x1 = x1*u = 2.5b; y1 is not modified
-      e_d1(1,b) = 0.8_wp
-      e_d2(1,b) = 0.8_wp
-      e_x1(1,b) = 2.5_wp*b
+      ! d1 = 2, d2 = 1, (x1, y1) = (2b, b): p1 = d1*x1 = 4b, p2 = d2*y1 = b,
+      ! q1 = p1*x1 = 8b^2 > q2 = p2*y1 = b^2, so flag = 0 with
+      ! h21 = -y1/x1 = -0.5, h12 = p2/p1 = 0.25, u = 1 - h12*h21 = 1.125,
+      ! d1 = 2/u = 16/9, d2 = 1/u = 8/9, x1 = x1*u = 2.25b (no rescaling);
+      ! y1 is not modified
+      e_d1(1,b) = 16.0_wp/9.0_wp
+      e_d2(1,b) = 8.0_wp/9.0_wp
+      e_x1(1,b) = 2.25_wp*b
       e_param(1,b) = 0
       e_param(3,b) = -0.5_wp
-      e_param(4,b) = 0.5_wp
+      e_param(4,b) = 0.25_wp
       ! h11 and h22 are implicit (1) when flag = 0 and are not stored
       k_param(2,b) = .false.
       k_param(5,b) = .false.

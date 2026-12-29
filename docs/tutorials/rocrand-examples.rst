@@ -49,9 +49,8 @@ created with ``rocrand_create_generator_host``, but they are not covered here.
 The count argument is a number of elements, not of bytes. Its type is
 ``integer(c_size_t)``.
 
-A pseudo-random sequence with a fixed seed is reproducible. This is why the
-programs can check the statistics of their samples. Errors are caught by
-``rocrandCheck``.
+With a fixed seed the sequence is reproducible, so a statistical check passes
+or fails the same way on every run. Errors are caught by ``rocrandCheck``.
 
 .. _rocrand-output-distributions:
 
@@ -60,6 +59,9 @@ Output distributions
 
 Each generator below is tested with the same four combinations of distribution
 and precision. Only the routine called and the type of the output buffer change.
+The page shows one program per generator. The others are in
+``test/f2008/rocrand``, named after the generator with the suffixes
+``_uniform``, ``_uniform_double``, ``_normal`` and ``_normal_double``.
 
 * ``rocrand_generate_uniform`` fills the buffer with ``real(c_float)`` values,
   uniformly distributed over ``(0, 1]``. A correct sample has a mean near 0.5.
@@ -88,9 +90,6 @@ and 1/sqrt(12).
    :language: fortran
    :start-at: program rocrand_xorwow_uniform_test
 
-``test/f2008/rocrand/xorwow_uniform_double.f08``, ``xorwow_normal.f08`` and
-``xorwow_normal_double.f08`` cover the other distributions.
-
 Philox
 ------
 
@@ -104,9 +103,7 @@ otherwise pass.
    :language: fortran
    :start-at: program rocrand_philox_normal_test
 
-``test/f2008/rocrand/philox_uniform.f08``,
-``philox_uniform_double.f08`` and ``philox_normal_double.f08`` cover the other
-distributions. The Poisson and log-normal programs below also use Philox.
+The Poisson and log-normal programs below also use Philox.
 
 MRG32K3A
 --------
@@ -118,9 +115,6 @@ generator MRG32k3a.
    :language: fortran
    :start-at: program rocrand_mrg32k3a_uniform_test
 
-``test/f2008/rocrand/mrg32k3a_uniform_double.f08``, ``mrg32k3a_normal.f08``
-and ``mrg32k3a_normal_double.f08`` cover the other distributions.
-
 MTGP32
 ------
 
@@ -130,9 +124,6 @@ processors. This program uses the normal distribution.
 .. literalinclude:: ../../test/f2008/rocrand/mtgp32_normal.f08
    :language: fortran
    :start-at: program rocrand_mtgp32_normal_test
-
-``test/f2008/rocrand/mtgp32_uniform.f08``, ``mtgp32_uniform_double.f08`` and
-``mtgp32_normal_double.f08`` cover the other distributions.
 
 Quasi-random generators
 =======================
@@ -150,20 +141,16 @@ dimensions instead of a seed. The program calls
    :language: fortran
    :start-at: program rocrand_sobol32_uniform_test
 
-``test/f2008/rocrand/sobol32_uniform_double.f08``, ``sobol32_normal.f08`` and
-``sobol32_normal_double.f08`` cover the other distributions.
-
 Poisson and log-normal distributions
 ====================================
 
-Both distributions are tested with Philox only. If one of these programs fails,
-the fault is in the distribution routine, not in the generator.
+Both distributions are tested with Philox only.
 
 Poisson
 -------
 
 ``rocrand_generate_poisson`` draws from a Poisson distribution with parameter
-``lambda``. It produces **unsigned 32-bit integers**, not floating-point values.
+``lambda``. It produces unsigned 32-bit integers, not floating-point values.
 The host and device buffers are therefore ``integer(c_int)``, while ``lambda``
 is ``real(c_double)``. The mean and the variance of a Poisson distribution are
 both ``lambda``, and the program checks both.

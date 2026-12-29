@@ -42,7 +42,7 @@ then ``hipStreamSynchronize``).
 
 Only arrays go in ``use_device_addr``. ``alpha`` stays on the host, and since
 the handle uses the default host pointer mode, hipBLAS reads it from host
-memory. To pass a device scalar instead, see :doc:`fortran-interfaces`.
+memory. To pass a device scalar instead, see :ref:`hipfort-device-pointer-mode`.
 
 The first two calls go through the same generic ``hipblasSaxpy`` but reach
 different specific procedures. The first passes ``x`` and ``y`` as Fortran
@@ -53,9 +53,8 @@ Inside ``use_device_addr``, ``c_loc(x)`` is the device address, passed as a
 
 The offload is done in a subroutine whose dummy arguments ``x(n)`` and ``y(n)``
 are explicit-shape, to work around an ``amdflang`` limitation. An allocatable or
-assumed-shape array carries a descriptor. With the ``amdflang`` versions tested
-(ROCm 10.1 and 10.2), ``use_device_addr`` on such an array maps the descriptor
-too. The host then reads the descriptor from device memory, which crashes on a
+assumed-shape array carries a descriptor. With ``amdflang``,
+``use_device_addr`` on such an array maps the descriptor too. The host then reads the descriptor from device memory, which crashes on a
 discrete GPU. Explicit-shape dummies have no descriptor and avoid the problem.
 The third call shows another way, which works on the allocatables themselves.
 It sets ``type(c_ptr)`` variables to ``c_loc(x)`` and ``c_loc(y)`` before the
@@ -68,10 +67,8 @@ options and the libraries to link. The hipFORT test suite builds and runs this
 example when the Fortran compiler is LLVM Flang with OpenMP offload support. See
 ``test/openmp/README.openmp``.
 
-If you link with ``-Wl,--gc-sections`` (see :ref:`hipfort-gc-sections`), also
-link with ``-Wl,-z,nostart-stop-gc``. ``amdflang`` links with ``ld.lld``, which
-by default lets ``-Wl,--gc-sections`` remove the table of offload kernels. The
-program then aborts at its first ``target`` construct.
+If you link with ``-Wl,--gc-sections``, also pass ``-Wl,-z,nostart-stop-gc``.
+See :ref:`hipfort-gc-sections`.
 
 Where to call hipFORT routines
 ==============================

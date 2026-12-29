@@ -85,8 +85,9 @@ contains
   ! 1D C2C, interleaved batches (the batch index varies fastest)
   ! N=8, howmany=3, istride=howmany=3, idist=1
   ! Data layout: in(j*3+b+1) = signal(j) for transform b, element j
-  ! Signal: x[j] = exp(2*pi*i*j/N) + 2*exp(2*pi*i*3*j/N)
-  ! Expected DFT: X[1]=N, X[3]=2N, rest 0
+  ! Signal of transform b: x[j] = (b+1)*exp(2*pi*i*(b+1)*j/N) + 2*exp(2*pi*i*(b+4)*j/N)
+  ! Expected DFT: X[b+1]=(b+1)*N, X[b+4]=2N, rest 0. The batches differ, so a
+  ! batch mix-up moves the peaks.
   ! ===========================================================================
   subroutine test_1d_c2c_interleaved(nfail)
     integer, intent(inout) :: nfail
@@ -107,7 +108,7 @@ contains
     w = cmplx(0d0, 2d0*pi/dble(N), kind=c_double_complex)
     do b = 0, howmany-1
       do j = 0, N-1
-        hx(j*howmany + b + 1) = exp(w*dble(j)) + 2d0*exp(3d0*w*dble(j))
+        hx(j*howmany + b + 1) = dble(b+1)*exp(w*dble(mod((b+1)*j, N))) + 2d0*exp(w*dble(mod((b+4)*j, N)))
       end do
     end do
 
@@ -126,9 +127,9 @@ contains
     max_err = 0d0
     do b = 0, howmany-1
       do j = 0, N-1
-        if (j == 1) then
-          expected = cmplx(dble(N), 0d0, kind=c_double_complex)
-        else if (j == 3) then
+        if (j == b+1) then
+          expected = cmplx(dble((b+1)*N), 0d0, kind=c_double_complex)
+        else if (j == b+4) then
           expected = cmplx(2d0*dble(N), 0d0, kind=c_double_complex)
         else
           expected = cmplx(0d0, 0d0, kind=c_double_complex)
@@ -152,8 +153,9 @@ contains
   ! Generated bindings call the FFTW C API directly (no dimension reversal),
   ! so pass dimensions in C order: n=[NY,NX], inembed=[NY,LDX].
   !
-  ! Signal: z(ix,iy) = exp(2*pi*i*(ix-1)/NX) * exp(2*pi*i*2*(iy-1)/NY)
-  ! Expected 2D DFT (0-indexed): Z(kx=1,ky=2) = NX*NY, rest 0
+  ! Signal of batch b: z(ix,iy) = exp(2*pi*i*(ix-1)/NX) * exp(2*pi*i*(2+b)*(iy-1)/NY)
+  ! Expected 2D DFT (0-indexed): Z(kx=1,ky=2+b) = NX*NY, rest 0. The batches
+  ! differ, so a wrong batch distance moves the peak.
   ! ===========================================================================
   subroutine test_2d_c2c_padded_embed(nfail)
     integer, intent(inout) :: nfail
@@ -176,7 +178,7 @@ contains
     do b = 0, howmany-1
       do iy = 0, NY-1
         do ix = 0, NX-1
-          hx(b*LDX*NY + iy*LDX + ix + 1) = exp(wx*dble(ix)) * exp(2d0*wy*dble(iy))
+          hx(b*LDX*NY + iy*LDX + ix + 1) = exp(wx*dble(ix)) * exp(wy*dble(mod((2+b)*iy, NY)))
         end do
       end do
     end do
@@ -200,7 +202,7 @@ contains
     do b = 0, howmany-1
       do ky = 0, NY-1
         do kx = 0, NX-1
-          if (kx == 1 .and. ky == 2) then
+          if (kx == 1 .and. ky == 2+b) then
             expected = cmplx(dble(NX*NY), 0d0, kind=c_double_complex)
           else
             expected = cmplx(0d0, 0d0, kind=c_double_complex)

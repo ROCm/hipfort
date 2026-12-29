@@ -489,7 +489,25 @@ module hipfort_hiphostregister
   end interface hipHostGetFlags
 
 #if defined(USE_ASSUMED_SHAPE) || defined(USE_ASSUMED_RANK)
+  private :: register_byte_count
+#endif
+#if defined(USE_ASSUMED_SHAPE) || defined(USE_ASSUMED_RANK)
 contains
+
+  pure function register_byte_count(nbytes, length) result(res)
+    implicit none
+    integer(c_size_t), intent(in) :: nbytes, length
+    integer(c_size_t) :: res
+    if (nbytes == 0 .or. length == 0) then
+      res = 0
+    else if (nbytes < 0) then
+      res = -1
+    else if (length > huge(res) / nbytes) then
+      res = -1
+    else
+      res = nbytes * length
+    end if
+  end function register_byte_count
 
   function hipHostRegister_i4_0_nosize(hostPtr, flags) result(res)
     implicit none
@@ -514,8 +532,16 @@ contains
     integer(c_int), intent(in) :: flags
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
+    if (length1 < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 4_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
+    nbytes = register_byte_count(nbytes, int(length1, c_size_t))
+    if (nbytes < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipHostRegister_(c_loc(hostPtr(1)), nbytes, flags)
   end function hipHostRegister_i4_1
 
@@ -526,8 +552,16 @@ contains
     integer(c_int), intent(in) :: flags
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
+    if (length1 < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 4_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
+    nbytes = register_byte_count(nbytes, int(length1, c_size_t))
+    if (nbytes < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipHostRegister_(c_loc(hostPtr(1)), nbytes, flags)
   end function hipHostRegister_i4_1_c_size_t
 
@@ -546,9 +580,17 @@ contains
     integer(c_int), intent(in) :: flags
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
+    if (length1 < 0 .or. length2 < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 4_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
+    nbytes = register_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length2, c_size_t))
+    if (nbytes < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipHostRegister_(c_loc(hostPtr(1,1)), nbytes, flags)
   end function hipHostRegister_i4_2
 
@@ -559,9 +601,17 @@ contains
     integer(c_int), intent(in) :: flags
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
+    if (length1 < 0 .or. length2 < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 4_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
+    nbytes = register_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length2, c_size_t))
+    if (nbytes < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipHostRegister_(c_loc(hostPtr(1,1)), nbytes, flags)
   end function hipHostRegister_i4_2_c_size_t
 
@@ -580,10 +630,18 @@ contains
     integer(c_int), intent(in) :: flags
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 4_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
+    nbytes = register_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length3, c_size_t))
+    if (nbytes < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipHostRegister_(c_loc(hostPtr(1,1,1)), nbytes, flags)
   end function hipHostRegister_i4_3
 
@@ -594,10 +652,18 @@ contains
     integer(c_int), intent(in) :: flags
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 4_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
+    nbytes = register_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length3, c_size_t))
+    if (nbytes < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipHostRegister_(c_loc(hostPtr(1,1,1)), nbytes, flags)
   end function hipHostRegister_i4_3_c_size_t
 
@@ -616,11 +682,19 @@ contains
     integer(c_int), intent(in) :: flags
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 4_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
+    nbytes = register_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length4, c_size_t))
+    if (nbytes < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipHostRegister_(c_loc(hostPtr(1,1,1,1)), nbytes, flags)
   end function hipHostRegister_i4_4
 
@@ -631,11 +705,19 @@ contains
     integer(c_int), intent(in) :: flags
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 4_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
+    nbytes = register_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length4, c_size_t))
+    if (nbytes < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipHostRegister_(c_loc(hostPtr(1,1,1,1)), nbytes, flags)
   end function hipHostRegister_i4_4_c_size_t
 
@@ -654,12 +736,20 @@ contains
     integer(c_int), intent(in) :: flags
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 4_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
+    nbytes = register_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length5, c_size_t))
+    if (nbytes < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipHostRegister_(c_loc(hostPtr(1,1,1,1,1)), nbytes, flags)
   end function hipHostRegister_i4_5
 
@@ -670,12 +760,20 @@ contains
     integer(c_int), intent(in) :: flags
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 4_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
+    nbytes = register_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length5, c_size_t))
+    if (nbytes < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipHostRegister_(c_loc(hostPtr(1,1,1,1,1)), nbytes, flags)
   end function hipHostRegister_i4_5_c_size_t
 
@@ -694,13 +792,21 @@ contains
     integer(c_int), intent(in) :: flags
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0 .or. length6 < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 4_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
-    nbytes = nbytes * int(length6, c_size_t)
+    nbytes = register_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length5, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length6, c_size_t))
+    if (nbytes < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipHostRegister_(c_loc(hostPtr(1,1,1,1,1,1)), nbytes, flags)
   end function hipHostRegister_i4_6
 
@@ -711,13 +817,21 @@ contains
     integer(c_int), intent(in) :: flags
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0 .or. length6 < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 4_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
-    nbytes = nbytes * int(length6, c_size_t)
+    nbytes = register_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length5, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length6, c_size_t))
+    if (nbytes < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipHostRegister_(c_loc(hostPtr(1,1,1,1,1,1)), nbytes, flags)
   end function hipHostRegister_i4_6_c_size_t
 
@@ -736,14 +850,22 @@ contains
     integer(c_int), intent(in) :: flags
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0 .or. length6 < 0 .or. length7 < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 4_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
-    nbytes = nbytes * int(length6, c_size_t)
-    nbytes = nbytes * int(length7, c_size_t)
+    nbytes = register_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length5, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length6, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length7, c_size_t))
+    if (nbytes < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipHostRegister_(c_loc(hostPtr(1,1,1,1,1,1,1)), nbytes, flags)
   end function hipHostRegister_i4_7
 
@@ -754,14 +876,22 @@ contains
     integer(c_int), intent(in) :: flags
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0 .or. length6 < 0 .or. length7 < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 4_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
-    nbytes = nbytes * int(length6, c_size_t)
-    nbytes = nbytes * int(length7, c_size_t)
+    nbytes = register_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length5, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length6, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length7, c_size_t))
+    if (nbytes < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipHostRegister_(c_loc(hostPtr(1,1,1,1,1,1,1)), nbytes, flags)
   end function hipHostRegister_i4_7_c_size_t
 
@@ -788,8 +918,16 @@ contains
     integer(c_int), intent(in) :: flags
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
+    if (length1 < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
+    nbytes = register_byte_count(nbytes, int(length1, c_size_t))
+    if (nbytes < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipHostRegister_(c_loc(hostPtr(1)), nbytes, flags)
   end function hipHostRegister_i8_1
 
@@ -800,8 +938,16 @@ contains
     integer(c_int), intent(in) :: flags
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
+    if (length1 < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
+    nbytes = register_byte_count(nbytes, int(length1, c_size_t))
+    if (nbytes < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipHostRegister_(c_loc(hostPtr(1)), nbytes, flags)
   end function hipHostRegister_i8_1_c_size_t
 
@@ -820,9 +966,17 @@ contains
     integer(c_int), intent(in) :: flags
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
+    if (length1 < 0 .or. length2 < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
+    nbytes = register_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length2, c_size_t))
+    if (nbytes < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipHostRegister_(c_loc(hostPtr(1,1)), nbytes, flags)
   end function hipHostRegister_i8_2
 
@@ -833,9 +987,17 @@ contains
     integer(c_int), intent(in) :: flags
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
+    if (length1 < 0 .or. length2 < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
+    nbytes = register_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length2, c_size_t))
+    if (nbytes < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipHostRegister_(c_loc(hostPtr(1,1)), nbytes, flags)
   end function hipHostRegister_i8_2_c_size_t
 
@@ -854,10 +1016,18 @@ contains
     integer(c_int), intent(in) :: flags
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
+    nbytes = register_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length3, c_size_t))
+    if (nbytes < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipHostRegister_(c_loc(hostPtr(1,1,1)), nbytes, flags)
   end function hipHostRegister_i8_3
 
@@ -868,10 +1038,18 @@ contains
     integer(c_int), intent(in) :: flags
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
+    nbytes = register_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length3, c_size_t))
+    if (nbytes < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipHostRegister_(c_loc(hostPtr(1,1,1)), nbytes, flags)
   end function hipHostRegister_i8_3_c_size_t
 
@@ -890,11 +1068,19 @@ contains
     integer(c_int), intent(in) :: flags
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
+    nbytes = register_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length4, c_size_t))
+    if (nbytes < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipHostRegister_(c_loc(hostPtr(1,1,1,1)), nbytes, flags)
   end function hipHostRegister_i8_4
 
@@ -905,11 +1091,19 @@ contains
     integer(c_int), intent(in) :: flags
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
+    nbytes = register_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length4, c_size_t))
+    if (nbytes < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipHostRegister_(c_loc(hostPtr(1,1,1,1)), nbytes, flags)
   end function hipHostRegister_i8_4_c_size_t
 
@@ -928,12 +1122,20 @@ contains
     integer(c_int), intent(in) :: flags
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
+    nbytes = register_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length5, c_size_t))
+    if (nbytes < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipHostRegister_(c_loc(hostPtr(1,1,1,1,1)), nbytes, flags)
   end function hipHostRegister_i8_5
 
@@ -944,12 +1146,20 @@ contains
     integer(c_int), intent(in) :: flags
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
+    nbytes = register_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length5, c_size_t))
+    if (nbytes < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipHostRegister_(c_loc(hostPtr(1,1,1,1,1)), nbytes, flags)
   end function hipHostRegister_i8_5_c_size_t
 
@@ -968,13 +1178,21 @@ contains
     integer(c_int), intent(in) :: flags
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0 .or. length6 < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
-    nbytes = nbytes * int(length6, c_size_t)
+    nbytes = register_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length5, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length6, c_size_t))
+    if (nbytes < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipHostRegister_(c_loc(hostPtr(1,1,1,1,1,1)), nbytes, flags)
   end function hipHostRegister_i8_6
 
@@ -985,13 +1203,21 @@ contains
     integer(c_int), intent(in) :: flags
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0 .or. length6 < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
-    nbytes = nbytes * int(length6, c_size_t)
+    nbytes = register_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length5, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length6, c_size_t))
+    if (nbytes < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipHostRegister_(c_loc(hostPtr(1,1,1,1,1,1)), nbytes, flags)
   end function hipHostRegister_i8_6_c_size_t
 
@@ -1010,14 +1236,22 @@ contains
     integer(c_int), intent(in) :: flags
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0 .or. length6 < 0 .or. length7 < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
-    nbytes = nbytes * int(length6, c_size_t)
-    nbytes = nbytes * int(length7, c_size_t)
+    nbytes = register_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length5, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length6, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length7, c_size_t))
+    if (nbytes < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipHostRegister_(c_loc(hostPtr(1,1,1,1,1,1,1)), nbytes, flags)
   end function hipHostRegister_i8_7
 
@@ -1028,14 +1262,22 @@ contains
     integer(c_int), intent(in) :: flags
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0 .or. length6 < 0 .or. length7 < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
-    nbytes = nbytes * int(length6, c_size_t)
-    nbytes = nbytes * int(length7, c_size_t)
+    nbytes = register_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length5, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length6, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length7, c_size_t))
+    if (nbytes < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipHostRegister_(c_loc(hostPtr(1,1,1,1,1,1,1)), nbytes, flags)
   end function hipHostRegister_i8_7_c_size_t
 
@@ -1062,8 +1304,16 @@ contains
     integer(c_int), intent(in) :: flags
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
+    if (length1 < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 4_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
+    nbytes = register_byte_count(nbytes, int(length1, c_size_t))
+    if (nbytes < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipHostRegister_(c_loc(hostPtr(1)), nbytes, flags)
   end function hipHostRegister_r4_1
 
@@ -1074,8 +1324,16 @@ contains
     integer(c_int), intent(in) :: flags
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
+    if (length1 < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 4_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
+    nbytes = register_byte_count(nbytes, int(length1, c_size_t))
+    if (nbytes < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipHostRegister_(c_loc(hostPtr(1)), nbytes, flags)
   end function hipHostRegister_r4_1_c_size_t
 
@@ -1094,9 +1352,17 @@ contains
     integer(c_int), intent(in) :: flags
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
+    if (length1 < 0 .or. length2 < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 4_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
+    nbytes = register_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length2, c_size_t))
+    if (nbytes < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipHostRegister_(c_loc(hostPtr(1,1)), nbytes, flags)
   end function hipHostRegister_r4_2
 
@@ -1107,9 +1373,17 @@ contains
     integer(c_int), intent(in) :: flags
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
+    if (length1 < 0 .or. length2 < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 4_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
+    nbytes = register_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length2, c_size_t))
+    if (nbytes < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipHostRegister_(c_loc(hostPtr(1,1)), nbytes, flags)
   end function hipHostRegister_r4_2_c_size_t
 
@@ -1128,10 +1402,18 @@ contains
     integer(c_int), intent(in) :: flags
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 4_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
+    nbytes = register_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length3, c_size_t))
+    if (nbytes < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipHostRegister_(c_loc(hostPtr(1,1,1)), nbytes, flags)
   end function hipHostRegister_r4_3
 
@@ -1142,10 +1424,18 @@ contains
     integer(c_int), intent(in) :: flags
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 4_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
+    nbytes = register_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length3, c_size_t))
+    if (nbytes < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipHostRegister_(c_loc(hostPtr(1,1,1)), nbytes, flags)
   end function hipHostRegister_r4_3_c_size_t
 
@@ -1164,11 +1454,19 @@ contains
     integer(c_int), intent(in) :: flags
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 4_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
+    nbytes = register_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length4, c_size_t))
+    if (nbytes < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipHostRegister_(c_loc(hostPtr(1,1,1,1)), nbytes, flags)
   end function hipHostRegister_r4_4
 
@@ -1179,11 +1477,19 @@ contains
     integer(c_int), intent(in) :: flags
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 4_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
+    nbytes = register_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length4, c_size_t))
+    if (nbytes < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipHostRegister_(c_loc(hostPtr(1,1,1,1)), nbytes, flags)
   end function hipHostRegister_r4_4_c_size_t
 
@@ -1202,12 +1508,20 @@ contains
     integer(c_int), intent(in) :: flags
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 4_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
+    nbytes = register_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length5, c_size_t))
+    if (nbytes < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipHostRegister_(c_loc(hostPtr(1,1,1,1,1)), nbytes, flags)
   end function hipHostRegister_r4_5
 
@@ -1218,12 +1532,20 @@ contains
     integer(c_int), intent(in) :: flags
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 4_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
+    nbytes = register_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length5, c_size_t))
+    if (nbytes < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipHostRegister_(c_loc(hostPtr(1,1,1,1,1)), nbytes, flags)
   end function hipHostRegister_r4_5_c_size_t
 
@@ -1242,13 +1564,21 @@ contains
     integer(c_int), intent(in) :: flags
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0 .or. length6 < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 4_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
-    nbytes = nbytes * int(length6, c_size_t)
+    nbytes = register_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length5, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length6, c_size_t))
+    if (nbytes < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipHostRegister_(c_loc(hostPtr(1,1,1,1,1,1)), nbytes, flags)
   end function hipHostRegister_r4_6
 
@@ -1259,13 +1589,21 @@ contains
     integer(c_int), intent(in) :: flags
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0 .or. length6 < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 4_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
-    nbytes = nbytes * int(length6, c_size_t)
+    nbytes = register_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length5, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length6, c_size_t))
+    if (nbytes < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipHostRegister_(c_loc(hostPtr(1,1,1,1,1,1)), nbytes, flags)
   end function hipHostRegister_r4_6_c_size_t
 
@@ -1284,14 +1622,22 @@ contains
     integer(c_int), intent(in) :: flags
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0 .or. length6 < 0 .or. length7 < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 4_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
-    nbytes = nbytes * int(length6, c_size_t)
-    nbytes = nbytes * int(length7, c_size_t)
+    nbytes = register_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length5, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length6, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length7, c_size_t))
+    if (nbytes < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipHostRegister_(c_loc(hostPtr(1,1,1,1,1,1,1)), nbytes, flags)
   end function hipHostRegister_r4_7
 
@@ -1302,14 +1648,22 @@ contains
     integer(c_int), intent(in) :: flags
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0 .or. length6 < 0 .or. length7 < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 4_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
-    nbytes = nbytes * int(length6, c_size_t)
-    nbytes = nbytes * int(length7, c_size_t)
+    nbytes = register_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length5, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length6, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length7, c_size_t))
+    if (nbytes < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipHostRegister_(c_loc(hostPtr(1,1,1,1,1,1,1)), nbytes, flags)
   end function hipHostRegister_r4_7_c_size_t
 
@@ -1336,8 +1690,16 @@ contains
     integer(c_int), intent(in) :: flags
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
+    if (length1 < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
+    nbytes = register_byte_count(nbytes, int(length1, c_size_t))
+    if (nbytes < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipHostRegister_(c_loc(hostPtr(1)), nbytes, flags)
   end function hipHostRegister_r8_1
 
@@ -1348,8 +1710,16 @@ contains
     integer(c_int), intent(in) :: flags
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
+    if (length1 < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
+    nbytes = register_byte_count(nbytes, int(length1, c_size_t))
+    if (nbytes < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipHostRegister_(c_loc(hostPtr(1)), nbytes, flags)
   end function hipHostRegister_r8_1_c_size_t
 
@@ -1368,9 +1738,17 @@ contains
     integer(c_int), intent(in) :: flags
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
+    if (length1 < 0 .or. length2 < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
+    nbytes = register_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length2, c_size_t))
+    if (nbytes < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipHostRegister_(c_loc(hostPtr(1,1)), nbytes, flags)
   end function hipHostRegister_r8_2
 
@@ -1381,9 +1759,17 @@ contains
     integer(c_int), intent(in) :: flags
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
+    if (length1 < 0 .or. length2 < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
+    nbytes = register_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length2, c_size_t))
+    if (nbytes < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipHostRegister_(c_loc(hostPtr(1,1)), nbytes, flags)
   end function hipHostRegister_r8_2_c_size_t
 
@@ -1402,10 +1788,18 @@ contains
     integer(c_int), intent(in) :: flags
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
+    nbytes = register_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length3, c_size_t))
+    if (nbytes < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipHostRegister_(c_loc(hostPtr(1,1,1)), nbytes, flags)
   end function hipHostRegister_r8_3
 
@@ -1416,10 +1810,18 @@ contains
     integer(c_int), intent(in) :: flags
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
+    nbytes = register_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length3, c_size_t))
+    if (nbytes < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipHostRegister_(c_loc(hostPtr(1,1,1)), nbytes, flags)
   end function hipHostRegister_r8_3_c_size_t
 
@@ -1438,11 +1840,19 @@ contains
     integer(c_int), intent(in) :: flags
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
+    nbytes = register_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length4, c_size_t))
+    if (nbytes < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipHostRegister_(c_loc(hostPtr(1,1,1,1)), nbytes, flags)
   end function hipHostRegister_r8_4
 
@@ -1453,11 +1863,19 @@ contains
     integer(c_int), intent(in) :: flags
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
+    nbytes = register_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length4, c_size_t))
+    if (nbytes < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipHostRegister_(c_loc(hostPtr(1,1,1,1)), nbytes, flags)
   end function hipHostRegister_r8_4_c_size_t
 
@@ -1476,12 +1894,20 @@ contains
     integer(c_int), intent(in) :: flags
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
+    nbytes = register_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length5, c_size_t))
+    if (nbytes < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipHostRegister_(c_loc(hostPtr(1,1,1,1,1)), nbytes, flags)
   end function hipHostRegister_r8_5
 
@@ -1492,12 +1918,20 @@ contains
     integer(c_int), intent(in) :: flags
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
+    nbytes = register_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length5, c_size_t))
+    if (nbytes < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipHostRegister_(c_loc(hostPtr(1,1,1,1,1)), nbytes, flags)
   end function hipHostRegister_r8_5_c_size_t
 
@@ -1516,13 +1950,21 @@ contains
     integer(c_int), intent(in) :: flags
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0 .or. length6 < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
-    nbytes = nbytes * int(length6, c_size_t)
+    nbytes = register_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length5, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length6, c_size_t))
+    if (nbytes < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipHostRegister_(c_loc(hostPtr(1,1,1,1,1,1)), nbytes, flags)
   end function hipHostRegister_r8_6
 
@@ -1533,13 +1975,21 @@ contains
     integer(c_int), intent(in) :: flags
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0 .or. length6 < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
-    nbytes = nbytes * int(length6, c_size_t)
+    nbytes = register_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length5, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length6, c_size_t))
+    if (nbytes < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipHostRegister_(c_loc(hostPtr(1,1,1,1,1,1)), nbytes, flags)
   end function hipHostRegister_r8_6_c_size_t
 
@@ -1558,14 +2008,22 @@ contains
     integer(c_int), intent(in) :: flags
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0 .or. length6 < 0 .or. length7 < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
-    nbytes = nbytes * int(length6, c_size_t)
-    nbytes = nbytes * int(length7, c_size_t)
+    nbytes = register_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length5, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length6, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length7, c_size_t))
+    if (nbytes < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipHostRegister_(c_loc(hostPtr(1,1,1,1,1,1,1)), nbytes, flags)
   end function hipHostRegister_r8_7
 
@@ -1576,14 +2034,22 @@ contains
     integer(c_int), intent(in) :: flags
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0 .or. length6 < 0 .or. length7 < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
-    nbytes = nbytes * int(length6, c_size_t)
-    nbytes = nbytes * int(length7, c_size_t)
+    nbytes = register_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length5, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length6, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length7, c_size_t))
+    if (nbytes < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipHostRegister_(c_loc(hostPtr(1,1,1,1,1,1,1)), nbytes, flags)
   end function hipHostRegister_r8_7_c_size_t
 
@@ -1610,8 +2076,16 @@ contains
     integer(c_int), intent(in) :: flags
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
+    if (length1 < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
+    nbytes = register_byte_count(nbytes, int(length1, c_size_t))
+    if (nbytes < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipHostRegister_(c_loc(hostPtr(1)), nbytes, flags)
   end function hipHostRegister_c4_1
 
@@ -1622,8 +2096,16 @@ contains
     integer(c_int), intent(in) :: flags
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
+    if (length1 < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
+    nbytes = register_byte_count(nbytes, int(length1, c_size_t))
+    if (nbytes < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipHostRegister_(c_loc(hostPtr(1)), nbytes, flags)
   end function hipHostRegister_c4_1_c_size_t
 
@@ -1642,9 +2124,17 @@ contains
     integer(c_int), intent(in) :: flags
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
+    if (length1 < 0 .or. length2 < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
+    nbytes = register_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length2, c_size_t))
+    if (nbytes < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipHostRegister_(c_loc(hostPtr(1,1)), nbytes, flags)
   end function hipHostRegister_c4_2
 
@@ -1655,9 +2145,17 @@ contains
     integer(c_int), intent(in) :: flags
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
+    if (length1 < 0 .or. length2 < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
+    nbytes = register_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length2, c_size_t))
+    if (nbytes < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipHostRegister_(c_loc(hostPtr(1,1)), nbytes, flags)
   end function hipHostRegister_c4_2_c_size_t
 
@@ -1676,10 +2174,18 @@ contains
     integer(c_int), intent(in) :: flags
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
+    nbytes = register_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length3, c_size_t))
+    if (nbytes < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipHostRegister_(c_loc(hostPtr(1,1,1)), nbytes, flags)
   end function hipHostRegister_c4_3
 
@@ -1690,10 +2196,18 @@ contains
     integer(c_int), intent(in) :: flags
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
+    nbytes = register_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length3, c_size_t))
+    if (nbytes < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipHostRegister_(c_loc(hostPtr(1,1,1)), nbytes, flags)
   end function hipHostRegister_c4_3_c_size_t
 
@@ -1712,11 +2226,19 @@ contains
     integer(c_int), intent(in) :: flags
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
+    nbytes = register_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length4, c_size_t))
+    if (nbytes < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipHostRegister_(c_loc(hostPtr(1,1,1,1)), nbytes, flags)
   end function hipHostRegister_c4_4
 
@@ -1727,11 +2249,19 @@ contains
     integer(c_int), intent(in) :: flags
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
+    nbytes = register_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length4, c_size_t))
+    if (nbytes < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipHostRegister_(c_loc(hostPtr(1,1,1,1)), nbytes, flags)
   end function hipHostRegister_c4_4_c_size_t
 
@@ -1750,12 +2280,20 @@ contains
     integer(c_int), intent(in) :: flags
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
+    nbytes = register_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length5, c_size_t))
+    if (nbytes < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipHostRegister_(c_loc(hostPtr(1,1,1,1,1)), nbytes, flags)
   end function hipHostRegister_c4_5
 
@@ -1766,12 +2304,20 @@ contains
     integer(c_int), intent(in) :: flags
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
+    nbytes = register_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length5, c_size_t))
+    if (nbytes < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipHostRegister_(c_loc(hostPtr(1,1,1,1,1)), nbytes, flags)
   end function hipHostRegister_c4_5_c_size_t
 
@@ -1790,13 +2336,21 @@ contains
     integer(c_int), intent(in) :: flags
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0 .or. length6 < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
-    nbytes = nbytes * int(length6, c_size_t)
+    nbytes = register_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length5, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length6, c_size_t))
+    if (nbytes < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipHostRegister_(c_loc(hostPtr(1,1,1,1,1,1)), nbytes, flags)
   end function hipHostRegister_c4_6
 
@@ -1807,13 +2361,21 @@ contains
     integer(c_int), intent(in) :: flags
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0 .or. length6 < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
-    nbytes = nbytes * int(length6, c_size_t)
+    nbytes = register_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length5, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length6, c_size_t))
+    if (nbytes < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipHostRegister_(c_loc(hostPtr(1,1,1,1,1,1)), nbytes, flags)
   end function hipHostRegister_c4_6_c_size_t
 
@@ -1832,14 +2394,22 @@ contains
     integer(c_int), intent(in) :: flags
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0 .or. length6 < 0 .or. length7 < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
-    nbytes = nbytes * int(length6, c_size_t)
-    nbytes = nbytes * int(length7, c_size_t)
+    nbytes = register_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length5, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length6, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length7, c_size_t))
+    if (nbytes < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipHostRegister_(c_loc(hostPtr(1,1,1,1,1,1,1)), nbytes, flags)
   end function hipHostRegister_c4_7
 
@@ -1850,14 +2420,22 @@ contains
     integer(c_int), intent(in) :: flags
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0 .or. length6 < 0 .or. length7 < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 8_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
-    nbytes = nbytes * int(length6, c_size_t)
-    nbytes = nbytes * int(length7, c_size_t)
+    nbytes = register_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length5, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length6, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length7, c_size_t))
+    if (nbytes < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipHostRegister_(c_loc(hostPtr(1,1,1,1,1,1,1)), nbytes, flags)
   end function hipHostRegister_c4_7_c_size_t
 
@@ -1884,8 +2462,16 @@ contains
     integer(c_int), intent(in) :: flags
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
+    if (length1 < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 16_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
+    nbytes = register_byte_count(nbytes, int(length1, c_size_t))
+    if (nbytes < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipHostRegister_(c_loc(hostPtr(1)), nbytes, flags)
   end function hipHostRegister_c8_1
 
@@ -1896,8 +2482,16 @@ contains
     integer(c_int), intent(in) :: flags
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
+    if (length1 < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 16_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
+    nbytes = register_byte_count(nbytes, int(length1, c_size_t))
+    if (nbytes < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipHostRegister_(c_loc(hostPtr(1)), nbytes, flags)
   end function hipHostRegister_c8_1_c_size_t
 
@@ -1916,9 +2510,17 @@ contains
     integer(c_int), intent(in) :: flags
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
+    if (length1 < 0 .or. length2 < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 16_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
+    nbytes = register_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length2, c_size_t))
+    if (nbytes < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipHostRegister_(c_loc(hostPtr(1,1)), nbytes, flags)
   end function hipHostRegister_c8_2
 
@@ -1929,9 +2531,17 @@ contains
     integer(c_int), intent(in) :: flags
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
+    if (length1 < 0 .or. length2 < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 16_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
+    nbytes = register_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length2, c_size_t))
+    if (nbytes < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipHostRegister_(c_loc(hostPtr(1,1)), nbytes, flags)
   end function hipHostRegister_c8_2_c_size_t
 
@@ -1950,10 +2560,18 @@ contains
     integer(c_int), intent(in) :: flags
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 16_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
+    nbytes = register_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length3, c_size_t))
+    if (nbytes < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipHostRegister_(c_loc(hostPtr(1,1,1)), nbytes, flags)
   end function hipHostRegister_c8_3
 
@@ -1964,10 +2582,18 @@ contains
     integer(c_int), intent(in) :: flags
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 16_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
+    nbytes = register_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length3, c_size_t))
+    if (nbytes < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipHostRegister_(c_loc(hostPtr(1,1,1)), nbytes, flags)
   end function hipHostRegister_c8_3_c_size_t
 
@@ -1986,11 +2612,19 @@ contains
     integer(c_int), intent(in) :: flags
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 16_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
+    nbytes = register_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length4, c_size_t))
+    if (nbytes < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipHostRegister_(c_loc(hostPtr(1,1,1,1)), nbytes, flags)
   end function hipHostRegister_c8_4
 
@@ -2001,11 +2635,19 @@ contains
     integer(c_int), intent(in) :: flags
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 16_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
+    nbytes = register_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length4, c_size_t))
+    if (nbytes < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipHostRegister_(c_loc(hostPtr(1,1,1,1)), nbytes, flags)
   end function hipHostRegister_c8_4_c_size_t
 
@@ -2024,12 +2666,20 @@ contains
     integer(c_int), intent(in) :: flags
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 16_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
+    nbytes = register_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length5, c_size_t))
+    if (nbytes < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipHostRegister_(c_loc(hostPtr(1,1,1,1,1)), nbytes, flags)
   end function hipHostRegister_c8_5
 
@@ -2040,12 +2690,20 @@ contains
     integer(c_int), intent(in) :: flags
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 16_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
+    nbytes = register_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length5, c_size_t))
+    if (nbytes < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipHostRegister_(c_loc(hostPtr(1,1,1,1,1)), nbytes, flags)
   end function hipHostRegister_c8_5_c_size_t
 
@@ -2064,13 +2722,21 @@ contains
     integer(c_int), intent(in) :: flags
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0 .or. length6 < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 16_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
-    nbytes = nbytes * int(length6, c_size_t)
+    nbytes = register_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length5, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length6, c_size_t))
+    if (nbytes < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipHostRegister_(c_loc(hostPtr(1,1,1,1,1,1)), nbytes, flags)
   end function hipHostRegister_c8_6
 
@@ -2081,13 +2747,21 @@ contains
     integer(c_int), intent(in) :: flags
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0 .or. length6 < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 16_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
-    nbytes = nbytes * int(length6, c_size_t)
+    nbytes = register_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length5, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length6, c_size_t))
+    if (nbytes < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipHostRegister_(c_loc(hostPtr(1,1,1,1,1,1)), nbytes, flags)
   end function hipHostRegister_c8_6_c_size_t
 
@@ -2106,14 +2780,22 @@ contains
     integer(c_int), intent(in) :: flags
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0 .or. length6 < 0 .or. length7 < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 16_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
-    nbytes = nbytes * int(length6, c_size_t)
-    nbytes = nbytes * int(length7, c_size_t)
+    nbytes = register_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length5, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length6, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length7, c_size_t))
+    if (nbytes < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipHostRegister_(c_loc(hostPtr(1,1,1,1,1,1,1)), nbytes, flags)
   end function hipHostRegister_c8_7
 
@@ -2124,14 +2806,22 @@ contains
     integer(c_int), intent(in) :: flags
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0 .or. length6 < 0 .or. length7 < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 16_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
-    nbytes = nbytes * int(length6, c_size_t)
-    nbytes = nbytes * int(length7, c_size_t)
+    nbytes = register_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length5, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length6, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length7, c_size_t))
+    if (nbytes < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipHostRegister_(c_loc(hostPtr(1,1,1,1,1,1,1)), nbytes, flags)
   end function hipHostRegister_c8_7_c_size_t
 
@@ -2158,8 +2848,16 @@ contains
     integer(c_int), intent(in) :: flags
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
+    if (length1 < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 1_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
+    nbytes = register_byte_count(nbytes, int(length1, c_size_t))
+    if (nbytes < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipHostRegister_(c_loc(hostPtr(1)), nbytes, flags)
   end function hipHostRegister_l_1
 
@@ -2170,8 +2868,16 @@ contains
     integer(c_int), intent(in) :: flags
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
+    if (length1 < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 1_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
+    nbytes = register_byte_count(nbytes, int(length1, c_size_t))
+    if (nbytes < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipHostRegister_(c_loc(hostPtr(1)), nbytes, flags)
   end function hipHostRegister_l_1_c_size_t
 
@@ -2190,9 +2896,17 @@ contains
     integer(c_int), intent(in) :: flags
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
+    if (length1 < 0 .or. length2 < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 1_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
+    nbytes = register_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length2, c_size_t))
+    if (nbytes < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipHostRegister_(c_loc(hostPtr(1,1)), nbytes, flags)
   end function hipHostRegister_l_2
 
@@ -2203,9 +2917,17 @@ contains
     integer(c_int), intent(in) :: flags
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
+    if (length1 < 0 .or. length2 < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 1_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
+    nbytes = register_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length2, c_size_t))
+    if (nbytes < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipHostRegister_(c_loc(hostPtr(1,1)), nbytes, flags)
   end function hipHostRegister_l_2_c_size_t
 
@@ -2224,10 +2946,18 @@ contains
     integer(c_int), intent(in) :: flags
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 1_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
+    nbytes = register_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length3, c_size_t))
+    if (nbytes < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipHostRegister_(c_loc(hostPtr(1,1,1)), nbytes, flags)
   end function hipHostRegister_l_3
 
@@ -2238,10 +2968,18 @@ contains
     integer(c_int), intent(in) :: flags
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 1_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
+    nbytes = register_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length3, c_size_t))
+    if (nbytes < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipHostRegister_(c_loc(hostPtr(1,1,1)), nbytes, flags)
   end function hipHostRegister_l_3_c_size_t
 
@@ -2260,11 +2998,19 @@ contains
     integer(c_int), intent(in) :: flags
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 1_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
+    nbytes = register_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length4, c_size_t))
+    if (nbytes < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipHostRegister_(c_loc(hostPtr(1,1,1,1)), nbytes, flags)
   end function hipHostRegister_l_4
 
@@ -2275,11 +3021,19 @@ contains
     integer(c_int), intent(in) :: flags
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 1_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
+    nbytes = register_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length4, c_size_t))
+    if (nbytes < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipHostRegister_(c_loc(hostPtr(1,1,1,1)), nbytes, flags)
   end function hipHostRegister_l_4_c_size_t
 
@@ -2298,12 +3052,20 @@ contains
     integer(c_int), intent(in) :: flags
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 1_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
+    nbytes = register_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length5, c_size_t))
+    if (nbytes < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipHostRegister_(c_loc(hostPtr(1,1,1,1,1)), nbytes, flags)
   end function hipHostRegister_l_5
 
@@ -2314,12 +3076,20 @@ contains
     integer(c_int), intent(in) :: flags
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 1_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
+    nbytes = register_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length5, c_size_t))
+    if (nbytes < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipHostRegister_(c_loc(hostPtr(1,1,1,1,1)), nbytes, flags)
   end function hipHostRegister_l_5_c_size_t
 
@@ -2338,13 +3108,21 @@ contains
     integer(c_int), intent(in) :: flags
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0 .or. length6 < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 1_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
-    nbytes = nbytes * int(length6, c_size_t)
+    nbytes = register_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length5, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length6, c_size_t))
+    if (nbytes < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipHostRegister_(c_loc(hostPtr(1,1,1,1,1,1)), nbytes, flags)
   end function hipHostRegister_l_6
 
@@ -2355,13 +3133,21 @@ contains
     integer(c_int), intent(in) :: flags
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0 .or. length6 < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 1_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
-    nbytes = nbytes * int(length6, c_size_t)
+    nbytes = register_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length5, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length6, c_size_t))
+    if (nbytes < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipHostRegister_(c_loc(hostPtr(1,1,1,1,1,1)), nbytes, flags)
   end function hipHostRegister_l_6_c_size_t
 
@@ -2380,14 +3166,22 @@ contains
     integer(c_int), intent(in) :: flags
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0 .or. length6 < 0 .or. length7 < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 1_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
-    nbytes = nbytes * int(length6, c_size_t)
-    nbytes = nbytes * int(length7, c_size_t)
+    nbytes = register_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length5, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length6, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length7, c_size_t))
+    if (nbytes < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipHostRegister_(c_loc(hostPtr(1,1,1,1,1,1,1)), nbytes, flags)
   end function hipHostRegister_l_7
 
@@ -2398,14 +3192,22 @@ contains
     integer(c_int), intent(in) :: flags
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
+    if (length1 < 0 .or. length2 < 0 .or. length3 < 0 .or. length4 < 0 .or. length5 < 0 .or. length6 < 0 .or. length7 < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     nbytes = 1_c_size_t
-    nbytes = nbytes * int(length1, c_size_t)
-    nbytes = nbytes * int(length2, c_size_t)
-    nbytes = nbytes * int(length3, c_size_t)
-    nbytes = nbytes * int(length4, c_size_t)
-    nbytes = nbytes * int(length5, c_size_t)
-    nbytes = nbytes * int(length6, c_size_t)
-    nbytes = nbytes * int(length7, c_size_t)
+    nbytes = register_byte_count(nbytes, int(length1, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length2, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length3, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length4, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length5, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length6, c_size_t))
+    nbytes = register_byte_count(nbytes, int(length7, c_size_t))
+    if (nbytes < 0) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipHostRegister_(c_loc(hostPtr(1,1,1,1,1,1,1)), nbytes, flags)
   end function hipHostRegister_l_7_c_size_t
 

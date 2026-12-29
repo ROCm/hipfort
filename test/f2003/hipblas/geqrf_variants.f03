@@ -25,8 +25,10 @@
 
 ! Checks the QR factorization of the s/d/c/z geqrf routines and their batched
 ! and strided batched forms, with nb = 3 matrices A of 4 x 3 small integers: the
-! host info must be 0 and the R factor left in the upper triangle must satisfy
-! R**H*R = A**H*A (Q is unitary), which holds whatever signs the reflectors pick.
+! host info must be 0, and Q = H(1) H(2) H(3) rebuilt on the host from the
+! Householder vectors left below the diagonal and the returned tau
+! (H(j) = I - tau(j) v v**H, v(j) = 1) times the R factor left in the upper
+! triangle must give back A.
 program geqrf_variants
 
   use iso_c_binding
@@ -75,7 +77,7 @@ contains
     real(c_float), target :: h_tau(ns_tau*nb)
     type(c_ptr) :: d_tau = c_null_ptr, p_tau = c_null_ptr
     integer(c_int), target :: hinfo
-    complex(c_double) :: rr(n, n), aa(m, n)
+    complex(c_double) :: g_tau(ns_tau, 0:nb-1)
     character(len=48) :: label
     integer :: i, j, l, r, b
 
@@ -107,17 +109,11 @@ contains
     call hipCheck(hipDeviceSynchronize())
     if (hinfo /= 0) call fail(label)
     call hipCheck(hipMemcpy(c_loc(h_a), d_a, int(ns_a*nb, c_size_t)*4_c_size_t, hipMemcpyDeviceToHost))
+    call hipCheck(hipMemcpy(c_loc(h_tau), d_tau, int(ns_tau*nb, c_size_t)*4_c_size_t, hipMemcpyDeviceToHost))
     g_a = reshape(cmplx(h_a, kind=c_double), [ns_a, nb])
+    g_tau = reshape(cmplx(h_tau, kind=c_double), [ns_tau, nb])
     do b = 0, nb-1
-      rr = (0.0_c_double, 0.0_c_double)
-      do j = 1, n
-        do i = 1, j
-          rr(i,j) = g_a(i+(j-1)*lda,b)
-        end do
-        aa(:,j) = v_a(1+(j-1)*lda:m+(j-1)*lda,b)
-      end do
-      if (maxval(abs(matmul(conjg(transpose(rr)), rr) - matmul(conjg(transpose(aa)), aa))) > &
-          tol*maxval(abs(matmul(conjg(transpose(aa)), aa)))) call fail(label)
+      call check_qr(label, g_a(:,b), g_tau(:,b), v_a(:,b), m, n, lda, tol)
     end do
 
     label = "hipblasSgeqrfStridedBatched"
@@ -131,17 +127,11 @@ contains
     call hipCheck(hipDeviceSynchronize())
     if (hinfo /= 0) call fail(label)
     call hipCheck(hipMemcpy(c_loc(h_a), d_a, int(ns_a*nb, c_size_t)*4_c_size_t, hipMemcpyDeviceToHost))
+    call hipCheck(hipMemcpy(c_loc(h_tau), d_tau, int(ns_tau*nb, c_size_t)*4_c_size_t, hipMemcpyDeviceToHost))
     g_a = reshape(cmplx(h_a, kind=c_double), [ns_a, nb])
+    g_tau = reshape(cmplx(h_tau, kind=c_double), [ns_tau, nb])
     do b = 0, nb-1
-      rr = (0.0_c_double, 0.0_c_double)
-      do j = 1, n
-        do i = 1, j
-          rr(i,j) = g_a(i+(j-1)*lda,b)
-        end do
-        aa(:,j) = v_a(1+(j-1)*lda:m+(j-1)*lda,b)
-      end do
-      if (maxval(abs(matmul(conjg(transpose(rr)), rr) - matmul(conjg(transpose(aa)), aa))) > &
-          tol*maxval(abs(matmul(conjg(transpose(aa)), aa)))) call fail(label)
+      call check_qr(label, g_a(:,b), g_tau(:,b), v_a(:,b), m, n, lda, tol)
     end do
 
     call hipCheck(hipFree(d_a))
@@ -169,7 +159,7 @@ contains
     real(c_double), target :: h_tau(ns_tau*nb)
     type(c_ptr) :: d_tau = c_null_ptr, p_tau = c_null_ptr
     integer(c_int), target :: hinfo
-    complex(c_double) :: rr(n, n), aa(m, n)
+    complex(c_double) :: g_tau(ns_tau, 0:nb-1)
     character(len=48) :: label
     integer :: i, j, l, r, b
 
@@ -201,17 +191,11 @@ contains
     call hipCheck(hipDeviceSynchronize())
     if (hinfo /= 0) call fail(label)
     call hipCheck(hipMemcpy(c_loc(h_a), d_a, int(ns_a*nb, c_size_t)*8_c_size_t, hipMemcpyDeviceToHost))
+    call hipCheck(hipMemcpy(c_loc(h_tau), d_tau, int(ns_tau*nb, c_size_t)*8_c_size_t, hipMemcpyDeviceToHost))
     g_a = reshape(cmplx(h_a, kind=c_double), [ns_a, nb])
+    g_tau = reshape(cmplx(h_tau, kind=c_double), [ns_tau, nb])
     do b = 0, 1-1
-      rr = (0.0_c_double, 0.0_c_double)
-      do j = 1, n
-        do i = 1, j
-          rr(i,j) = g_a(i+(j-1)*lda,b)
-        end do
-        aa(:,j) = v_a(1+(j-1)*lda:m+(j-1)*lda,b)
-      end do
-      if (maxval(abs(matmul(conjg(transpose(rr)), rr) - matmul(conjg(transpose(aa)), aa))) > &
-          tol*maxval(abs(matmul(conjg(transpose(aa)), aa)))) call fail(label)
+      call check_qr(label, g_a(:,b), g_tau(:,b), v_a(:,b), m, n, lda, tol)
     end do
 
     label = "hipblasDgeqrfBatched"
@@ -224,17 +208,11 @@ contains
     call hipCheck(hipDeviceSynchronize())
     if (hinfo /= 0) call fail(label)
     call hipCheck(hipMemcpy(c_loc(h_a), d_a, int(ns_a*nb, c_size_t)*8_c_size_t, hipMemcpyDeviceToHost))
+    call hipCheck(hipMemcpy(c_loc(h_tau), d_tau, int(ns_tau*nb, c_size_t)*8_c_size_t, hipMemcpyDeviceToHost))
     g_a = reshape(cmplx(h_a, kind=c_double), [ns_a, nb])
+    g_tau = reshape(cmplx(h_tau, kind=c_double), [ns_tau, nb])
     do b = 0, nb-1
-      rr = (0.0_c_double, 0.0_c_double)
-      do j = 1, n
-        do i = 1, j
-          rr(i,j) = g_a(i+(j-1)*lda,b)
-        end do
-        aa(:,j) = v_a(1+(j-1)*lda:m+(j-1)*lda,b)
-      end do
-      if (maxval(abs(matmul(conjg(transpose(rr)), rr) - matmul(conjg(transpose(aa)), aa))) > &
-          tol*maxval(abs(matmul(conjg(transpose(aa)), aa)))) call fail(label)
+      call check_qr(label, g_a(:,b), g_tau(:,b), v_a(:,b), m, n, lda, tol)
     end do
 
     label = "hipblasDgeqrfStridedBatched"
@@ -248,17 +226,11 @@ contains
     call hipCheck(hipDeviceSynchronize())
     if (hinfo /= 0) call fail(label)
     call hipCheck(hipMemcpy(c_loc(h_a), d_a, int(ns_a*nb, c_size_t)*8_c_size_t, hipMemcpyDeviceToHost))
+    call hipCheck(hipMemcpy(c_loc(h_tau), d_tau, int(ns_tau*nb, c_size_t)*8_c_size_t, hipMemcpyDeviceToHost))
     g_a = reshape(cmplx(h_a, kind=c_double), [ns_a, nb])
+    g_tau = reshape(cmplx(h_tau, kind=c_double), [ns_tau, nb])
     do b = 0, nb-1
-      rr = (0.0_c_double, 0.0_c_double)
-      do j = 1, n
-        do i = 1, j
-          rr(i,j) = g_a(i+(j-1)*lda,b)
-        end do
-        aa(:,j) = v_a(1+(j-1)*lda:m+(j-1)*lda,b)
-      end do
-      if (maxval(abs(matmul(conjg(transpose(rr)), rr) - matmul(conjg(transpose(aa)), aa))) > &
-          tol*maxval(abs(matmul(conjg(transpose(aa)), aa)))) call fail(label)
+      call check_qr(label, g_a(:,b), g_tau(:,b), v_a(:,b), m, n, lda, tol)
     end do
 
     call hipCheck(hipFree(d_a))
@@ -286,7 +258,7 @@ contains
     complex(c_float_complex), target :: h_tau(ns_tau*nb)
     type(c_ptr) :: d_tau = c_null_ptr, p_tau = c_null_ptr
     integer(c_int), target :: hinfo
-    complex(c_double) :: rr(n, n), aa(m, n)
+    complex(c_double) :: g_tau(ns_tau, 0:nb-1)
     character(len=48) :: label
     integer :: i, j, l, r, b
 
@@ -318,17 +290,11 @@ contains
     call hipCheck(hipDeviceSynchronize())
     if (hinfo /= 0) call fail(label)
     call hipCheck(hipMemcpy(c_loc(h_a), d_a, int(ns_a*nb, c_size_t)*8_c_size_t, hipMemcpyDeviceToHost))
+    call hipCheck(hipMemcpy(c_loc(h_tau), d_tau, int(ns_tau*nb, c_size_t)*8_c_size_t, hipMemcpyDeviceToHost))
     g_a = reshape(cmplx(h_a, kind=c_double), [ns_a, nb])
+    g_tau = reshape(cmplx(h_tau, kind=c_double), [ns_tau, nb])
     do b = 0, 1-1
-      rr = (0.0_c_double, 0.0_c_double)
-      do j = 1, n
-        do i = 1, j
-          rr(i,j) = g_a(i+(j-1)*lda,b)
-        end do
-        aa(:,j) = v_a(1+(j-1)*lda:m+(j-1)*lda,b)
-      end do
-      if (maxval(abs(matmul(conjg(transpose(rr)), rr) - matmul(conjg(transpose(aa)), aa))) > &
-          tol*maxval(abs(matmul(conjg(transpose(aa)), aa)))) call fail(label)
+      call check_qr(label, g_a(:,b), g_tau(:,b), v_a(:,b), m, n, lda, tol)
     end do
 
     label = "hipblasCgeqrfBatched"
@@ -341,17 +307,11 @@ contains
     call hipCheck(hipDeviceSynchronize())
     if (hinfo /= 0) call fail(label)
     call hipCheck(hipMemcpy(c_loc(h_a), d_a, int(ns_a*nb, c_size_t)*8_c_size_t, hipMemcpyDeviceToHost))
+    call hipCheck(hipMemcpy(c_loc(h_tau), d_tau, int(ns_tau*nb, c_size_t)*8_c_size_t, hipMemcpyDeviceToHost))
     g_a = reshape(cmplx(h_a, kind=c_double), [ns_a, nb])
+    g_tau = reshape(cmplx(h_tau, kind=c_double), [ns_tau, nb])
     do b = 0, nb-1
-      rr = (0.0_c_double, 0.0_c_double)
-      do j = 1, n
-        do i = 1, j
-          rr(i,j) = g_a(i+(j-1)*lda,b)
-        end do
-        aa(:,j) = v_a(1+(j-1)*lda:m+(j-1)*lda,b)
-      end do
-      if (maxval(abs(matmul(conjg(transpose(rr)), rr) - matmul(conjg(transpose(aa)), aa))) > &
-          tol*maxval(abs(matmul(conjg(transpose(aa)), aa)))) call fail(label)
+      call check_qr(label, g_a(:,b), g_tau(:,b), v_a(:,b), m, n, lda, tol)
     end do
 
     label = "hipblasCgeqrfStridedBatched"
@@ -365,17 +325,11 @@ contains
     call hipCheck(hipDeviceSynchronize())
     if (hinfo /= 0) call fail(label)
     call hipCheck(hipMemcpy(c_loc(h_a), d_a, int(ns_a*nb, c_size_t)*8_c_size_t, hipMemcpyDeviceToHost))
+    call hipCheck(hipMemcpy(c_loc(h_tau), d_tau, int(ns_tau*nb, c_size_t)*8_c_size_t, hipMemcpyDeviceToHost))
     g_a = reshape(cmplx(h_a, kind=c_double), [ns_a, nb])
+    g_tau = reshape(cmplx(h_tau, kind=c_double), [ns_tau, nb])
     do b = 0, nb-1
-      rr = (0.0_c_double, 0.0_c_double)
-      do j = 1, n
-        do i = 1, j
-          rr(i,j) = g_a(i+(j-1)*lda,b)
-        end do
-        aa(:,j) = v_a(1+(j-1)*lda:m+(j-1)*lda,b)
-      end do
-      if (maxval(abs(matmul(conjg(transpose(rr)), rr) - matmul(conjg(transpose(aa)), aa))) > &
-          tol*maxval(abs(matmul(conjg(transpose(aa)), aa)))) call fail(label)
+      call check_qr(label, g_a(:,b), g_tau(:,b), v_a(:,b), m, n, lda, tol)
     end do
 
     call hipCheck(hipFree(d_a))
@@ -403,7 +357,7 @@ contains
     complex(c_double_complex), target :: h_tau(ns_tau*nb)
     type(c_ptr) :: d_tau = c_null_ptr, p_tau = c_null_ptr
     integer(c_int), target :: hinfo
-    complex(c_double) :: rr(n, n), aa(m, n)
+    complex(c_double) :: g_tau(ns_tau, 0:nb-1)
     character(len=48) :: label
     integer :: i, j, l, r, b
 
@@ -435,17 +389,11 @@ contains
     call hipCheck(hipDeviceSynchronize())
     if (hinfo /= 0) call fail(label)
     call hipCheck(hipMemcpy(c_loc(h_a), d_a, int(ns_a*nb, c_size_t)*16_c_size_t, hipMemcpyDeviceToHost))
+    call hipCheck(hipMemcpy(c_loc(h_tau), d_tau, int(ns_tau*nb, c_size_t)*16_c_size_t, hipMemcpyDeviceToHost))
     g_a = reshape(cmplx(h_a, kind=c_double), [ns_a, nb])
+    g_tau = reshape(cmplx(h_tau, kind=c_double), [ns_tau, nb])
     do b = 0, 1-1
-      rr = (0.0_c_double, 0.0_c_double)
-      do j = 1, n
-        do i = 1, j
-          rr(i,j) = g_a(i+(j-1)*lda,b)
-        end do
-        aa(:,j) = v_a(1+(j-1)*lda:m+(j-1)*lda,b)
-      end do
-      if (maxval(abs(matmul(conjg(transpose(rr)), rr) - matmul(conjg(transpose(aa)), aa))) > &
-          tol*maxval(abs(matmul(conjg(transpose(aa)), aa)))) call fail(label)
+      call check_qr(label, g_a(:,b), g_tau(:,b), v_a(:,b), m, n, lda, tol)
     end do
 
     label = "hipblasZgeqrfBatched"
@@ -458,17 +406,11 @@ contains
     call hipCheck(hipDeviceSynchronize())
     if (hinfo /= 0) call fail(label)
     call hipCheck(hipMemcpy(c_loc(h_a), d_a, int(ns_a*nb, c_size_t)*16_c_size_t, hipMemcpyDeviceToHost))
+    call hipCheck(hipMemcpy(c_loc(h_tau), d_tau, int(ns_tau*nb, c_size_t)*16_c_size_t, hipMemcpyDeviceToHost))
     g_a = reshape(cmplx(h_a, kind=c_double), [ns_a, nb])
+    g_tau = reshape(cmplx(h_tau, kind=c_double), [ns_tau, nb])
     do b = 0, nb-1
-      rr = (0.0_c_double, 0.0_c_double)
-      do j = 1, n
-        do i = 1, j
-          rr(i,j) = g_a(i+(j-1)*lda,b)
-        end do
-        aa(:,j) = v_a(1+(j-1)*lda:m+(j-1)*lda,b)
-      end do
-      if (maxval(abs(matmul(conjg(transpose(rr)), rr) - matmul(conjg(transpose(aa)), aa))) > &
-          tol*maxval(abs(matmul(conjg(transpose(aa)), aa)))) call fail(label)
+      call check_qr(label, g_a(:,b), g_tau(:,b), v_a(:,b), m, n, lda, tol)
     end do
 
     label = "hipblasZgeqrfStridedBatched"
@@ -482,17 +424,11 @@ contains
     call hipCheck(hipDeviceSynchronize())
     if (hinfo /= 0) call fail(label)
     call hipCheck(hipMemcpy(c_loc(h_a), d_a, int(ns_a*nb, c_size_t)*16_c_size_t, hipMemcpyDeviceToHost))
+    call hipCheck(hipMemcpy(c_loc(h_tau), d_tau, int(ns_tau*nb, c_size_t)*16_c_size_t, hipMemcpyDeviceToHost))
     g_a = reshape(cmplx(h_a, kind=c_double), [ns_a, nb])
+    g_tau = reshape(cmplx(h_tau, kind=c_double), [ns_tau, nb])
     do b = 0, nb-1
-      rr = (0.0_c_double, 0.0_c_double)
-      do j = 1, n
-        do i = 1, j
-          rr(i,j) = g_a(i+(j-1)*lda,b)
-        end do
-        aa(:,j) = v_a(1+(j-1)*lda:m+(j-1)*lda,b)
-      end do
-      if (maxval(abs(matmul(conjg(transpose(rr)), rr) - matmul(conjg(transpose(aa)), aa))) > &
-          tol*maxval(abs(matmul(conjg(transpose(aa)), aa)))) call fail(label)
+      call check_qr(label, g_a(:,b), g_tau(:,b), v_a(:,b), m, n, lda, tol)
     end do
 
     call hipCheck(hipFree(d_a))
@@ -515,6 +451,38 @@ contains
       end if
     end do
   end subroutine check
+
+  ! Rebuild Q = H(1) H(2) ... H(n) from the Householder vectors stored below the
+  ! diagonal of the factored f (v(j) = 1, H(j) = I - tau(j) v v**H) and check that
+  ! Q times the upper triangle R of f gives back the input a.
+  subroutine check_qr(label, f, tau, a, m, n, lda, tol)
+    character(len=*), intent(in) :: label
+    complex(c_double), intent(in) :: f(*), tau(*), a(*)
+    integer(c_int), intent(in) :: m, n, lda
+    real(c_double), intent(in) :: tol
+    complex(c_double) :: q(m, m), v(m), w(m), rr(m, n), aa(m, n)
+    integer :: i, j
+    q = (0.0_c_double, 0.0_c_double)
+    do i = 1, m
+      q(i,i) = (1.0_c_double, 0.0_c_double)
+    end do
+    do j = 1, n
+      v = (0.0_c_double, 0.0_c_double)
+      v(j) = (1.0_c_double, 0.0_c_double)
+      v(j+1:m) = f(j+1+(j-1)*lda:m+(j-1)*lda)
+      ! Q <- Q*H(j) = Q - tau(j)*(Q*v)*v**H
+      w = matmul(q, v)
+      do i = 1, m
+        q(:,i) = q(:,i) - tau(j)*conjg(v(i))*w
+      end do
+    end do
+    rr = (0.0_c_double, 0.0_c_double)
+    do j = 1, n
+      rr(1:j,j) = f(1+(j-1)*lda:j+(j-1)*lda)
+      aa(:,j) = a(1+(j-1)*lda:m+(j-1)*lda)
+    end do
+    if (maxval(abs(matmul(q, rr) - aa)) > tol*maxval(abs(aa))) call fail(label)
+  end subroutine check_qr
 
   subroutine fail(label)
     character(len=*), intent(in) :: label

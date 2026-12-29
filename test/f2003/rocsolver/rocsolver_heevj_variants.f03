@@ -29,6 +29,8 @@
 ! Jacobi, sorted, eigenvectors off, on two 3x3 Hermitian tridiagonal matrices
 ! (lda = 4, uplo upper). The eigenvalues are known in closed form and checked on
 ! the host. info and the eigenvalues live in device memory.
+! Every output read back is poisoned (0xFF bytes) before each call, and the
+! strictly lower triangle and padding row of A hold garbage.
 !!!!!!!!!!!!!!
 !
 program rocsolver_heevj_variants
@@ -84,7 +86,7 @@ contains
     real(c_double), parameter :: tol = 1.0e-3_c_double
 
     call make_a(Aref, evref, .true., 1.0_c_double)
-    hA = cmplx(Aref, kind=c_float_complex)
+    hA = cmplx(garbled(Aref), kind=c_float_complex)
     Abytes = int(lda, c_size_t) * int(n, c_size_t) * 8
     call hipCheck(hipMalloc(dA, Abytes * nbatch))
     call mkptrs(pA, dAarr, Abytes)
@@ -100,6 +102,8 @@ contains
 
     ! rocsolver_cheevj_batched
     call up(1, hAp, dA, pA, Abytes)
+    call poison(dW, int(n, c_size_t) * 4 * nbatch)
+    call poison(dInfo, 8_c_size_t * nbatch)
     call rocsolverCheck(rocsolver_cheevj_batched(handle, rocblas_esort_ascending, rocblas_evect_none, &
          rocblas_fill_upper, n, dAarr, lda, 0.0_c_float, dres, max_sweeps, dSweeps, dW, strideW_8, &
          dInfo, batch))
@@ -109,6 +113,8 @@ contains
 
     ! rocsolver_cheevj_strided_batched
     call up(2, hAp, dA, pA, Abytes)
+    call poison(dW, int(n, c_size_t) * 4 * nbatch)
+    call poison(dInfo, 8_c_size_t * nbatch)
     call rocsolverCheck(rocsolver_cheevj_strided_batched(handle, rocblas_esort_ascending, &
          rocblas_evect_none, rocblas_fill_upper, n, dA, lda, strideA_8, 0.0_c_float, dres, max_sweeps, &
          dSweeps, dW, strideW_8, dInfo, batch))
@@ -141,7 +147,7 @@ contains
     real(c_double), parameter :: tol = 1.0e-9_c_double
 
     call make_a(Aref, evref, .true., 1.0_c_double)
-    hA = cmplx(Aref, kind=c_double_complex)
+    hA = cmplx(garbled(Aref), kind=c_double_complex)
     Abytes = int(lda, c_size_t) * int(n, c_size_t) * 16
     call hipCheck(hipMalloc(dA, Abytes * nbatch))
     call mkptrs(pA, dAarr, Abytes)
@@ -157,6 +163,8 @@ contains
 
     ! rocsolver_zheevj_batched
     call up(1, hAp, dA, pA, Abytes)
+    call poison(dW, int(n, c_size_t) * 8 * nbatch)
+    call poison(dInfo, 8_c_size_t * nbatch)
     call rocsolverCheck(rocsolver_zheevj_batched(handle, rocblas_esort_ascending, rocblas_evect_none, &
          rocblas_fill_upper, n, dAarr, lda, 0.0_c_double, dres, max_sweeps, dSweeps, dW, strideW_8, &
          dInfo, batch))
@@ -166,6 +174,8 @@ contains
 
     ! rocsolver_zheevj_strided_batched
     call up(2, hAp, dA, pA, Abytes)
+    call poison(dW, int(n, c_size_t) * 8 * nbatch)
+    call poison(dInfo, 8_c_size_t * nbatch)
     call rocsolverCheck(rocsolver_zheevj_strided_batched(handle, rocblas_esort_ascending, &
          rocblas_evect_none, rocblas_fill_upper, n, dA, lda, strideA_8, 0.0_c_double, dres, max_sweeps, &
          dSweeps, dW, strideW_8, dInfo, batch))
@@ -297,7 +307,8 @@ contains
     integer :: i
     scale = max(1.0_c_double, maxval(abs(ref)))
     do i = 1, cnt
-      if (abs(got(i) - ref(i)) > tol * scale) then
+      ! written so that a NaN also fails
+      if (.not. (abs(got(i) - ref(i)) <= tol * scale)) then
         write(*,*) "FAILED! ", what, " entry ", i, " got ", got(i), " expected ", ref(i)
         call exit(1)
       end if
@@ -349,5 +360,28 @@ contains
       call expect(cmplx(ev(:,k), kind=c_double), cmplx(evref(:,k), kind=c_double), n, tol, what)
     end do
   end subroutine check_ev
+
+  ! Fill bytes bytes of device memory with 0xFF: NaN for the floating point
+  ! outputs and -1 for the integer ones, so an output the routine did not write
+  ! (or a stale one from the previous variant) fails the checks
+  subroutine poison(d, bytes)
+    type(c_ptr), intent(in) :: d
+    integer(c_size_t), intent(in) :: bytes
+    call hipCheck(hipMemset(d, 255, bytes))
+  end subroutine poison
+
+
+  ! The matrix as uploaded: the strictly lower triangle (not referenced with
+  ! uplo upper) and the padding rows n+1:lda hold garbage, so a binding passing
+  ! the wrong uplo or leading dimension gives a wrong answer
+  function garbled(A) result(G)
+    complex(c_double), intent(in) :: A(lda,n,nbatch)
+    complex(c_double) :: G(lda,n,nbatch)
+    integer :: j
+    G = A
+    do j = 1, n
+      G(j+1:lda,j,:) = (99.0_c_double, -7.0_c_double)
+    end do
+  end function garbled
 
 end program rocsolver_heevj_variants

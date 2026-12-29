@@ -43,7 +43,8 @@ program pointer_attributes
   implicit none
 
   integer(c_int), parameter :: n = 256
-  real(c_double), pointer :: dp(:), mp(:), hp(:)
+  real(c_double), pointer :: dp(:) => null(), mp(:) => null(), hp(:) => null()
+  integer(c_int) :: managed
   type(hipPointerAttribute_t) :: attr
 
   write(*,"(a)",advance="no") "-- Running test 'hip pointer_attributes' (Fortran 2008 interfaces) - "
@@ -62,12 +63,15 @@ program pointer_attributes
      call exit(1)
   end if
 
-  call hipCheck(hipMallocManaged(mp, int(n,c_size_t), hipMemAttachGlobal))
-  call hipCheck(hipPointerGetAttributes(attr, c_loc(mp(1))))
-  call expect_type(attr%type, hipMemoryTypeManaged, "hipMallocManaged")
-  if (attr%isManaged /= 1) then
-     write(*,*) "FAILED! hipMallocManaged isManaged = ", attr%isManaged, " (expected 1)"
-     call exit(1)
+  call hipCheck(hipDeviceGetAttribute(managed, hipDeviceAttributeManagedMemory, 0))
+  if (managed /= 0) then
+     call hipCheck(hipMallocManaged(mp, int(n,c_size_t), hipMemAttachGlobal))
+     call hipCheck(hipPointerGetAttributes(attr, c_loc(mp(1))))
+     call expect_type(attr%type, hipMemoryTypeManaged, "hipMallocManaged")
+     if (attr%isManaged /= 1) then
+        write(*,*) "FAILED! hipMallocManaged isManaged = ", attr%isManaged, " (expected 1)"
+        call exit(1)
+     end if
   end if
 
   call hipCheck(hipHostMalloc(hp, int(n,c_size_t), hipHostMallocDefault))
@@ -79,7 +83,7 @@ program pointer_attributes
   end if
 
   call hipCheck(hipFree(dp))
-  call hipCheck(hipFree(mp))
+  call hipCheck(hipFree(mp, only_if_allocated=.true.))   ! unallocated without managed memory
   call hipCheck(hipHostFree(hp))
 
   write(*,*) "PASSED!"

@@ -25,8 +25,8 @@
 
 ! Checks y := alpha*A*x + beta*y (no transpose) for the s/d/c/z gbmv routines,
 ! their ILP64 _64 forms and the batched and strided batched forms, with nb = 3
-! problems of a 4 x 3 band matrix (kl = ku = 1) in LAPACK band storage. The unused
-! corners of the band array hold 99 and must be ignored.
+! problems of a 4 x 3 band matrix (kl = 2, ku = 1) in LAPACK band storage. The
+! unused corners of the band array hold 99 and must be ignored.
 program gbmv_variants
 
   use iso_c_binding
@@ -59,9 +59,9 @@ contains
   subroutine run_s()
     integer(c_int), parameter :: m = 4
     integer(c_int), parameter :: n = 3
-    integer(c_int), parameter :: kl = 1
+    integer(c_int), parameter :: kl = 2
     integer(c_int), parameter :: ku = 1
-    integer(c_int), parameter :: lda = 3
+    integer(c_int), parameter :: lda = 4
     integer(c_int), parameter :: inc = 1
     integer(c_int64_t), parameter :: m_64 = m, n_64 = n, kl_64 = kl, ku_64 = ku, lda_64 = lda, inc_64 = inc
     integer, parameter :: ns_a = 16
@@ -224,9 +224,9 @@ contains
   subroutine run_d()
     integer(c_int), parameter :: m = 4
     integer(c_int), parameter :: n = 3
-    integer(c_int), parameter :: kl = 1
+    integer(c_int), parameter :: kl = 2
     integer(c_int), parameter :: ku = 1
-    integer(c_int), parameter :: lda = 3
+    integer(c_int), parameter :: lda = 4
     integer(c_int), parameter :: inc = 1
     integer(c_int64_t), parameter :: m_64 = m, n_64 = n, kl_64 = kl, ku_64 = ku, lda_64 = lda, inc_64 = inc
     integer, parameter :: ns_a = 16
@@ -389,9 +389,9 @@ contains
   subroutine run_c()
     integer(c_int), parameter :: m = 4
     integer(c_int), parameter :: n = 3
-    integer(c_int), parameter :: kl = 1
+    integer(c_int), parameter :: kl = 2
     integer(c_int), parameter :: ku = 1
-    integer(c_int), parameter :: lda = 3
+    integer(c_int), parameter :: lda = 4
     integer(c_int), parameter :: inc = 1
     integer(c_int64_t), parameter :: m_64 = m, n_64 = n, kl_64 = kl, ku_64 = ku, lda_64 = lda, inc_64 = inc
     integer, parameter :: ns_a = 16
@@ -554,9 +554,9 @@ contains
   subroutine run_z()
     integer(c_int), parameter :: m = 4
     integer(c_int), parameter :: n = 3
-    integer(c_int), parameter :: kl = 1
+    integer(c_int), parameter :: kl = 2
     integer(c_int), parameter :: ku = 1
-    integer(c_int), parameter :: lda = 3
+    integer(c_int), parameter :: lda = 4
     integer(c_int), parameter :: inc = 1
     integer(c_int64_t), parameter :: m_64 = m, n_64 = n, kl_64 = kl, ku_64 = ku, lda_64 = lda, inc_64 = inc
     integer, parameter :: ns_a = 16

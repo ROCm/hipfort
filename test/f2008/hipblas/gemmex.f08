@@ -36,7 +36,7 @@ program hip_gemmex
   ! with all buffers f32 and an f32 compute type. A is m x k and B is k x n with
   ! m, n, k distinct, so swapping A and B or the dimensions changes the result.
   integer, parameter :: m = 2, n = 3, k = 4
-  real(c_float), target :: alpha = 1.0, beta = 0.0
+  real(c_float), target :: alpha = 1.5, beta = 0.5
 
   real(c_float) :: hA(m,k) = reshape([1.0, -1.0, 2.0, 0.0, 3.0, 1.0, -2.0, 4.0], [m,k])
   real(c_float) :: hB(k,n) = reshape([1.0, 2.0, 0.0, -1.0, 3.0, -2.0, 1.0, 0.0, 0.0, 1.0, 2.0, -3.0], [k,n])
@@ -52,8 +52,13 @@ program hip_gemmex
 
   call hipblasCheck(hipblasCreate(handle))
 
-  hC = 0.0
-  expected = alpha*matmul(hA, hB)
+  ! Nonzero C, so that beta is exercised
+  do j = 1, n
+    do i = 1, m
+      hC(i,j) = real(i - 2*j, c_float) / 4
+    end do
+  end do
+  expected = alpha*matmul(hA, hB) + beta*hC
 
   call hipCheck(hipMalloc(dA, shape(hA)))
   call hipCheck(hipMemcpy(dA, hA, hipMemcpyHostToDevice))

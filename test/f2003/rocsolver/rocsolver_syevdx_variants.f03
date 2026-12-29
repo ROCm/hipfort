@@ -29,6 +29,11 @@
 ! eigenvectors on, eigenvalues 1 to n by index, on two 3x3 symmetric tridiagonal matrices
 ! (lda = 4, uplo upper). The eigenvalues are known in closed form and checked on
 ! the host. info, nev and the eigenvalues live in device memory.
+! Every output read back is poisoned (0xFF bytes) before every call and the strictly lower
+! triangle of the uploaded matrices holds garbage, so a call that does not write its
+! outputs or reads the wrong triangle fails.
+! The eigenvectors are read back and checked through A Z = Z diag(W) and
+! Z^T Z = I (ldz = 5).
 !!!!!!!!!!!!!!
 !
 program rocsolver_syevdx_variants
@@ -50,8 +55,8 @@ program rocsolver_syevdx_variants
   integer(c_int), parameter :: strideE = 3
   integer(c_int), parameter :: strideW = 3
   integer(c_int), parameter :: batch = 2
-  integer(c_int), parameter :: ldz = 4
-  integer(c_int), parameter :: strideZ = 12
+  integer(c_int), parameter :: ldz = 5
+  integer(c_int), parameter :: strideZ = 15
   integer(c_int), parameter :: il = 1
   integer(c_int), parameter :: iu = 3
   integer(c_int64_t), parameter :: strideA_8 = strideA
@@ -91,7 +96,7 @@ contains
     real(c_double), parameter :: tol = 1.0e-3_c_double
 
     call make_a(Aref, evref, .false., 1.0_c_double)
-    hA = real(Aref, c_float)
+    hA = real(upper_only(Aref), c_float)
     Abytes = int(lda, c_size_t) * int(n, c_size_t) * 4
     call hipCheck(hipMalloc(dA, Abytes * nbatch))
     call mkptrs(pA, dAarr, Abytes)
@@ -115,6 +120,10 @@ contains
 
     ! rocsolver_ssyevdx_batched
     call up(1, hAp, dA, pA, Abytes)
+    call poison(dW, c_sizeof(hW))
+    call poison(dInfo, 8_c_size_t * nbatch)
+    call poison(dNev, 8_c_size_t * nbatch)
+    call poison_mat(dZ, pZ, Zbytes)
     call rocsolverCheck(rocsolver_ssyevdx_batched(handle, rocblas_evect_original, rocblas_erange_index, &
          rocblas_fill_upper, n, dAarr, lda, 0.0_c_float, 0.0_c_float, il, iu, dNev, dW, strideW_8, &
          dZarr, ldz, dInfo, batch))
@@ -126,9 +135,16 @@ contains
     end if
     call hipCheck(hipMemcpy(c_loc(hW(1,1)), dW, int(n, c_size_t) * 4 * nbatch, hipMemcpyDeviceToHost))
     call check_ev(evref, real(hW, c_double), nbatch, tol, "rocsolver_ssyevdx_batched")
+    call down(1, hZop, dZ, pZ, Zbytes)
+    call check_evec(Aref, real(hW, c_double), real(hZo, c_double), nbatch, tol, &
+         "rocsolver_ssyevdx_batched")
 
     ! rocsolver_ssyevdx_strided_batched
     call up(2, hAp, dA, pA, Abytes)
+    call poison(dW, c_sizeof(hW))
+    call poison(dInfo, 8_c_size_t * nbatch)
+    call poison(dNev, 8_c_size_t * nbatch)
+    call poison_mat(dZ, pZ, Zbytes)
     call rocsolverCheck(rocsolver_ssyevdx_strided_batched(handle, rocblas_evect_original, &
          rocblas_erange_index, rocblas_fill_upper, n, dA, lda, strideA_8, 0.0_c_float, 0.0_c_float, il, &
          iu, dNev, dW, strideW_8, dZ, ldz, strideZ_8, dInfo, batch))
@@ -140,6 +156,9 @@ contains
     end if
     call hipCheck(hipMemcpy(c_loc(hW(1,1)), dW, int(n, c_size_t) * 4 * nbatch, hipMemcpyDeviceToHost))
     call check_ev(evref, real(hW, c_double), nbatch, tol, "rocsolver_ssyevdx_strided_batched")
+    call down(2, hZop, dZ, pZ, Zbytes)
+    call check_evec(Aref, real(hW, c_double), real(hZo, c_double), nbatch, tol, &
+         "rocsolver_ssyevdx_strided_batched")
 
     call hipCheck(hipFree(dA))
     call freeptrs(pA, dAarr)
@@ -170,7 +189,7 @@ contains
     real(c_double), parameter :: tol = 1.0e-9_c_double
 
     call make_a(Aref, evref, .false., 1.0_c_double)
-    hA = real(Aref, c_double)
+    hA = real(upper_only(Aref), c_double)
     Abytes = int(lda, c_size_t) * int(n, c_size_t) * 8
     call hipCheck(hipMalloc(dA, Abytes * nbatch))
     call mkptrs(pA, dAarr, Abytes)
@@ -194,6 +213,10 @@ contains
 
     ! rocsolver_dsyevdx_batched
     call up(1, hAp, dA, pA, Abytes)
+    call poison(dW, c_sizeof(hW))
+    call poison(dInfo, 8_c_size_t * nbatch)
+    call poison(dNev, 8_c_size_t * nbatch)
+    call poison_mat(dZ, pZ, Zbytes)
     call rocsolverCheck(rocsolver_dsyevdx_batched(handle, rocblas_evect_original, rocblas_erange_index, &
          rocblas_fill_upper, n, dAarr, lda, 0.0_c_double, 0.0_c_double, il, iu, dNev, dW, strideW_8, &
          dZarr, ldz, dInfo, batch))
@@ -205,9 +228,16 @@ contains
     end if
     call hipCheck(hipMemcpy(c_loc(hW(1,1)), dW, int(n, c_size_t) * 8 * nbatch, hipMemcpyDeviceToHost))
     call check_ev(evref, real(hW, c_double), nbatch, tol, "rocsolver_dsyevdx_batched")
+    call down(1, hZop, dZ, pZ, Zbytes)
+    call check_evec(Aref, real(hW, c_double), real(hZo, c_double), nbatch, tol, &
+         "rocsolver_dsyevdx_batched")
 
     ! rocsolver_dsyevdx_strided_batched
     call up(2, hAp, dA, pA, Abytes)
+    call poison(dW, c_sizeof(hW))
+    call poison(dInfo, 8_c_size_t * nbatch)
+    call poison(dNev, 8_c_size_t * nbatch)
+    call poison_mat(dZ, pZ, Zbytes)
     call rocsolverCheck(rocsolver_dsyevdx_strided_batched(handle, rocblas_evect_original, &
          rocblas_erange_index, rocblas_fill_upper, n, dA, lda, strideA_8, 0.0_c_double, 0.0_c_double, &
          il, iu, dNev, dW, strideW_8, dZ, ldz, strideZ_8, dInfo, batch))
@@ -219,6 +249,9 @@ contains
     end if
     call hipCheck(hipMemcpy(c_loc(hW(1,1)), dW, int(n, c_size_t) * 8 * nbatch, hipMemcpyDeviceToHost))
     call check_ev(evref, real(hW, c_double), nbatch, tol, "rocsolver_dsyevdx_strided_batched")
+    call down(2, hZop, dZ, pZ, Zbytes)
+    call check_evec(Aref, real(hW, c_double), real(hZo, c_double), nbatch, tol, &
+         "rocsolver_dsyevdx_strided_batched")
 
     call hipCheck(hipFree(dA))
     call freeptrs(pA, dAarr)
@@ -345,7 +378,7 @@ contains
     integer :: i
     scale = max(1.0_c_double, maxval(abs(ref)))
     do i = 1, cnt
-      if (abs(got(i) - ref(i)) > tol * scale) then
+      if (.not. (abs(got(i) - ref(i)) <= tol * scale)) then
         write(*,*) "FAILED! ", what, " entry ", i, " got ", got(i), " expected ", ref(i)
         call exit(1)
       end if
@@ -385,6 +418,78 @@ contains
     evref(:,2) = evref(:,1) + 2.0_c_double
     evref = evref * scale
   end subroutine make_a
+
+  ! Fill bytes of device memory with 0xFF bytes: NaN for the floating point
+  ! outputs and -1 for the integer ones, so an output the routine did not write
+  ! fails its check
+  subroutine poison(d, bytes)
+    type(c_ptr), intent(in) :: d
+    integer(c_size_t), intent(in) :: bytes
+    call hipCheck(hipMemset(d, 255, bytes))
+  end subroutine poison
+
+  ! Poison both the strided allocation dS and every batched allocation dP(k)
+  subroutine poison_mat(dS, dP, bytes)
+    type(c_ptr), intent(in) :: dS, dP(nbatch)
+    integer(c_size_t), intent(in) :: bytes
+    integer :: k
+    call poison(dS, bytes * nbatch)
+    do k = 1, nbatch
+      call poison(dP(k), bytes)
+    end do
+  end subroutine poison_mat
+
+  ! The copy of a symmetric matrix that is uploaded with uplo upper: its
+  ! strictly lower triangle holds garbage, so reading the wrong triangle fails
+  function upper_only(Mref) result(Mg)
+    complex(c_double), intent(in) :: Mref(:,:,:)
+    complex(c_double) :: Mg(size(Mref,1),size(Mref,2),size(Mref,3))
+    integer :: i, j
+    Mg = Mref
+    do j = 1, n
+      do i = j + 1, n
+        Mg(i,j,:) = (7.0_c_double, 0.0_c_double)
+      end do
+    end do
+  end function upper_only
+
+  ! The eigenvectors Z of the first cnt entries: A Z = B Z diag(ev) and
+  ! Z^T B Z = I (B = I when Bref is absent), relative to the norms of A and B.
+  ! The norms are sums, so a NaN left by the poison fails the check.
+  subroutine check_evec(Aref, ev, Z, cnt, tol, what, Bref)
+    complex(c_double), intent(in) :: Aref(:,:,:)
+    real(c_double), intent(in) :: ev(n,nbatch), Z(:,:,:)
+    integer, intent(in) :: cnt
+    real(c_double), intent(in) :: tol
+    character(len=*), intent(in) :: what
+    complex(c_double), intent(in), optional :: Bref(:,:,:)
+    real(c_double) :: A(n,n), B(n,n), V(n,n), R(n,n), G(n,n), res, orth
+    integer :: i, k
+    do k = 1, cnt
+      A = real(Aref(1:n,1:n,k), c_double)
+      B = 0
+      do i = 1, n
+        B(i,i) = 1
+      end do
+      if (present(Bref)) B = real(Bref(1:n,1:n,k), c_double)
+      V = Z(1:n,1:n,k)
+      G = matmul(B, V)
+      R = matmul(A, V)
+      do i = 1, n
+        R(:,i) = R(:,i) - ev(i,k) * G(:,i)
+      end do
+      G = matmul(transpose(V), G)
+      do i = 1, n
+        G(i,i) = G(i,i) - 1
+      end do
+      res = sqrt(sum(R**2)) / (sqrt(sum(A**2)) + sqrt(sum(ev(:,k)**2)) * sqrt(sum(B**2)))
+      orth = sqrt(sum(G**2))
+      if (.not. (res <= tol .and. orth <= tol)) then
+        write(*,*) "FAILED! ", what, " entry ", k, " eigenvector residual ", res, " orthonormality ", orth
+        call exit(1)
+      end if
+    end do
+  end subroutine check_evec
 
   ! The eigenvalues of every entry, in ascending order
   subroutine check_ev(evref, ev, cnt, tol, what)

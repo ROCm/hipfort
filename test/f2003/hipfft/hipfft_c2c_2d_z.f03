@@ -46,6 +46,13 @@ program hipfft_c2c_2d_z
   integer :: i
   double precision :: error
   double precision, parameter :: error_max = 1.0d-8
+  ! Harmonic (kx,ky) for the forward check. kx /= ky and Nx /= Ny, so a plan made
+  ! with the dimensions swapped puts the peak in another bin.
+  integer, parameter :: kx = 1, ky = 3
+  double precision, parameter :: two_pi = 2.0d0 * acos(-1.0d0)
+  complex(c_double_complex), allocatable, target :: hh(:,:)
+  complex(c_double_complex) :: expected
+  integer :: ix, iy
 
   write(*,"(a)",advance="no") "-- Running test 'hipFFT C2C 2D double (z)' (Fortran 2003 interfaces) - "
 
@@ -58,11 +65,39 @@ program hipfft_c2c_2d_z
   hx_input(:) = hx(:)
 
   call hipCheck(hipMalloc(dx, Nbytes))
-  call hipCheck(hipMemcpy(dx, c_loc(hx(1)), Nbytes, hipMemcpyHostToDevice))
 
-  ! In-place 2D C2C plan over an Nx*Ny complex double grid. The direction is
+  ! In-place 2D C2C plan over a Fortran hx(Nx,Ny) grid (x fastest). hipFFT takes
+  ! the dimensions in C order, slowest first: (Ny, Nx). The direction is
   ! supplied at exec time rather than at plan creation.
-  call hipfftCheck(hipfftPlan2d(plan, Nx, Ny, HIPFFT_Z2Z))
+  call hipfftCheck(hipfftPlan2d(plan, Ny, Nx, HIPFFT_Z2Z))
+
+  ! Forward check on the harmonic exp(2*pi*i*(kx*ix/Nx + ky*iy/Ny)): the result
+  ! is Ntot in bin (kx,ky) and zero elsewhere, which checks the dimension order.
+  allocate(hh(0:Nx-1, 0:Ny-1))
+  do iy = 0, Ny - 1
+     do ix = 0, Nx - 1
+        hh(ix, iy) = exp(cmplx(0.0d0, two_pi * (dble(kx * ix) / Nx + dble(ky * iy) / Ny), &
+                               kind=c_double_complex))
+     end do
+  end do
+  call hipCheck(hipMemcpy(dx, c_loc(hh), Nbytes, hipMemcpyHostToDevice))
+  call hipfftCheck(hipfftExecZ2Z(plan, dx, dx, HIPFFT_FORWARD))
+  call hipCheck(hipDeviceSynchronize())
+  call hipCheck(hipMemcpy(c_loc(hh), dx, Nbytes, hipMemcpyDeviceToHost))
+  do iy = 0, Ny - 1
+     do ix = 0, Nx - 1
+        expected = (0.0d0, 0.0d0)
+        if (ix == kx .and. iy == ky) expected = cmplx(dble(Ntot), 0.0d0, kind=c_double_complex)
+        if (abs(hh(ix, iy) - expected) > error_max * Ntot) then
+           write(*,*) "FAILED! forward bin (", ix, ",", iy, ") = ", hh(ix, iy), " expected ", expected
+           STOP 1
+        end if
+     end do
+  end do
+  deallocate(hh)
+
+  ! Round trip on a non-symmetric input.
+  call hipCheck(hipMemcpy(dx, c_loc(hx(1)), Nbytes, hipMemcpyHostToDevice))
 
   call hipfftCheck(hipfftExecZ2Z(plan, dx, dx, HIPFFT_FORWARD))
   call hipCheck(hipDeviceSynchronize())

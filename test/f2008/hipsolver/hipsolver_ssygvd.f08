@@ -24,14 +24,18 @@
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 
 !!!!!!!!!!!!!!
-! ssygvd example (generalized symmetric-definite eigensolver, Fortran 2008)
+! ssygvd example (Fortran 2008 interfaces)
 ! see: https://rocm.docs.amd.com/projects/hipSOLVER/en/latest/
 !
-! sygvd solves A*x = lambda*B*x (itype=1) for symmetric A and
-! positive-definite B. jobz=vector overwrites A with the
-! eigenvectors. Native-array f2008 form; workspace via bufferSize.
-! Self-verifying: A0*v_k = lambda_k * B0*v_k.
-! Also checks devInfo = 0 and the B-normalisation v_k**T * B0 * v_k = 1.
+! sygvd solves A*x = lambda*B*x (itype=1) for all eigenpairs.
+! A0 = tridiag(-1,2,-1) and B0 = tridiag(1,4,1) (SPD, non-diagonal), known spectrum
+! lambda_k = (2-2c_k)/(4+2c_k), c_k = cos(k*pi/(N+1)) (the two share their
+! eigenvectors).
+! Only the upper triangle is referenced (uplo = upper): the strict lower triangle
+! of the uploads is filled with junk. Before each call A/B are re-uploaded, W is
+! poisoned with NaN and devInfo with -1. Checks devInfo = 0, nev (a HOST integer),
+! the selected eigenvalues against the reference, the residuals
+! ||A0*z_k - lambda_k*B0*z_k|| and Z**T*B0*Z = I for the returned eigenvectors.
 !!!!!!!!!!!!!!
 !
 program hipsolver_ssygvd
@@ -41,75 +45,116 @@ program hipsolver_ssygvd
   use hipfort_hipsolver
   use hipfort_hipsolver_enums
   implicit none
-  integer :: i, k
 
-  integer(c_int), parameter :: N = 3, lda = 3, ldb = 3
+  integer, parameter :: wp = c_float
+  integer(c_int), parameter :: N = 4, lda = N, ldb = N
+  integer(c_size_t), parameter :: es = 4, rs = 4
 
-  real(c_float) :: hA(3,3) = reshape((/2, -1, 0, -1, 2, -1, 0, -1, 2/), (/3, 3/))
-  real(c_float) :: hB(3,3) = reshape((/2, 0, 0, 0, 2, 0, 0, 0, 2/), (/3, 3/))
-  real(c_float) :: hA0(3,3), hB0(3,3)
-  real(c_float) :: hW(3)
-  real(c_float) :: lhs(3), rhs(3)
-
-  real(c_float), pointer :: dA(:,:), dB(:,:)
-  real(c_float), pointer :: dW(:)
-  integer(c_int), pointer :: dInfo
-  type(c_ptr) :: dWork, handle = c_null_ptr
-  integer(c_int) :: lwork
-  integer(c_int) :: hInfo
-
-  real(c_float) :: error, vBv
-  real(c_float), parameter :: error_max = 1.0e-5
+  real(wp) :: hA(N,N), hB(N,N)
+  real(wp) :: hA0(N,N), hB0(N,N)
+  real(wp) :: hW(N)
+  real(wp) :: ref(N), pi, cth, tol
+  real(wp), pointer :: dA(:,:), dB(:,:)
+  real(wp), pointer :: dW(:)
+  integer(c_int), pointer :: dInfo(:)
+  integer(c_int) :: hInfo(1)
+  type(c_ptr) :: handle = c_null_ptr
+  integer :: i
 
   write(*,"(a)",advance="no") "-- Running test 'hipsolver_ssygvd' (Fortran 2008 interfaces) - "
 
-  hA0 = hA
-  hB0 = hB
-
-  call hipCheck(hipMalloc(dA, source=hA))
-  call hipCheck(hipMalloc(dB, source=hB))
-  call hipCheck(hipMalloc(dW, mold=hW))
-  call hipCheck(hipMalloc(dInfo))
-
-  call hipsolverCheck(hipsolverCreate(handle))
-
-  call hipsolverCheck(hipsolverSsygvd_bufferSize(handle, HIPSOLVER_EIG_TYPE_1, &
-       HIPSOLVER_EIG_MODE_VECTOR, HIPSOLVER_FILL_MODE_UPPER, N, dA, lda, dB, ldb, dW, lwork))
-  call hipCheck(hipMalloc(dWork, max(int(lwork,c_size_t) * 4, 1_c_size_t)))
-
-  call hipsolverCheck(hipsolverSsygvd(handle, HIPSOLVER_EIG_TYPE_1, HIPSOLVER_EIG_MODE_VECTOR, &
-       HIPSOLVER_FILL_MODE_UPPER, N, dA, lda, dB, ldb, dW, dWork, lwork, c_loc(dInfo)))
-
-  call hipCheck(hipMemcpy(hA, dA, hipMemcpyDeviceToHost))
-  call hipCheck(hipMemcpy(hW, dW, hipMemcpyDeviceToHost))
-  call hipCheck(hipMemcpy(hInfo, dInfo, hipMemcpyDeviceToHost))
-
-  if(hInfo /= 0) then
-    write(*,*) "FAILED! info = ", hInfo, " (expected 0)"; call exit(1)
-  end if
-
-  do k = 1,N
-    lhs = matmul(hA0, hA(:,k))
-    rhs = hW(k) * matmul(hB0, hA(:,k))
-    do i = 1,N
-        error = abs(lhs(i) - rhs(i))
-        if(error .gt. error_max) then
-            write(*,*) "FAILED! Error bigger than max! Error = ", error, " eigenpair ", k; call exit(1)
-        end if
-    end do
-    ! B-normalisation (itype 1): v_k**T * B0 * v_k = 1
-    vBv = real(dot_product(hA(:,k), matmul(hB0, hA(:,k))), kind(vBv))
-    error = abs(vBv - 1)
-    if(error .gt. error_max) then
-        write(*,*) "FAILED! Eigenvector not B-normalised! v**T*B*v = ", vBv, " eigenpair ", k; call exit(1)
+  pi = acos(-1.0_wp)
+  tol = 1000 * N * epsilon(1.0_wp)
+  hA0 = 0; hB0 = 0
+  do i = 1, N
+    hA0(i,i) = 2; hB0(i,i) = 4
+    if (i < N) then
+      hA0(i,i+1) = -1; hA0(i+1,i) = -1
+      hB0(i,i+1) = 1; hB0(i+1,i) = 1
     end if
+    cth = cos(i * pi / (N + 1))
+    ref(i) = (2 - 2*cth) / (4 + 2*cth)
   end do
 
+  call hipsolverCheck(hipsolverCreate(handle))
+  call hipCheck(hipMalloc(dA, source=hA0))
+  call hipCheck(hipMalloc(dB, source=hB0))
+  call hipCheck(hipMalloc(dW, mold=hW))
+  call hipCheck(hipMalloc(dInfo, 1))
+
+  call run()
+
   call hipCheck(hipFree(dA)); call hipCheck(hipFree(dB)); call hipCheck(hipFree(dW))
-  call hipCheck(hipFree(dInfo)); call hipCheck(hipFree(dWork))
+  call hipCheck(hipFree(dInfo))
   call hipsolverCheck(hipsolverDestroy(handle))
   call hipCheck(hipDeviceReset())
 
   write(*,*) "PASSED!"
+
+contains
+
+  ! Fresh upload of A/B (junk in the unreferenced strict lower triangle) and
+  ! poisoned outputs: 0xFF bytes are NaN for W and -1 for devInfo.
+  subroutine upload()
+    integer :: j
+    hA = hA0; hB = hB0
+    do j = 1, N - 1
+      hA(j+1:N,j) = 99; hB(j+1:N,j) = -77
+    end do
+    call hipCheck(hipMemcpy(dA, hA, hipMemcpyHostToDevice))
+    call hipCheck(hipMemcpy(dB, hB, hipMemcpyHostToDevice))
+    call hipCheck(hipMemset(c_loc(dW(1)), 255, N * rs))
+    call hipCheck(hipMemset(c_loc(dInfo(1)), 255, 4_c_size_t))
+  end subroutine upload
+
+  subroutine run()
+    integer(c_int) :: lwork
+    type(c_ptr) :: dWork
+
+    call upload()
+    call hipsolverCheck(hipsolverSsygvd_bufferSize(handle, HIPSOLVER_EIG_TYPE_1, &
+         HIPSOLVER_EIG_MODE_VECTOR, HIPSOLVER_FILL_MODE_UPPER, N, c_loc(dA(1,1)), lda, c_loc(dB(1,1)), ldb, c_loc(dW(1)), lwork))
+    call hipCheck(hipMalloc(dWork, max(int(lwork,c_size_t) * es, 1_c_size_t)))
+    call hipsolverCheck(hipsolverSsygvd(handle, HIPSOLVER_EIG_TYPE_1, HIPSOLVER_EIG_MODE_VECTOR, &
+         HIPSOLVER_FILL_MODE_UPPER, N, c_loc(dA(1,1)), lda, c_loc(dB(1,1)), ldb, c_loc(dW(1)), dWork, lwork, c_loc(dInfo(1))))
+    call check(N, 1, "sygvd")
+    call hipCheck(hipFree(dWork))
+  end subroutine run
+
+  ! Checks devInfo, the nev selected eigenvalues (ref(first:first+nev-1)), the
+  ! residuals and the B-orthonormality of the returned eigenvectors (NaN-safe).
+  subroutine check(nev, first, what)
+    integer(c_int), intent(in) :: nev, first
+    character(*), intent(in) :: what
+    real(wp) :: G(N,N)
+    real(wp) :: err
+    integer :: j
+
+    call hipCheck(hipMemcpy(hA, dA, hipMemcpyDeviceToHost))
+    call hipCheck(hipMemcpy(hW, dW, hipMemcpyDeviceToHost))
+    call hipCheck(hipMemcpy(hInfo, dInfo, hipMemcpyDeviceToHost))
+    if (hInfo(1) /= 0) then
+      write(*,*) "FAILED! ", what, ": info = ", hInfo(1), " (expected 0)"; call exit(1)
+    end if
+    do j = 1, nev
+      err = abs(hW(j) - ref(first + j - 1))
+      if (.not. err <= tol) then
+        write(*,*) "FAILED! ", what, ": lambda(", j, ") = ", hW(j), " expected ", ref(first + j - 1)
+        call exit(1)
+      end if
+      err = sum(abs(matmul(hA0, hA(:,j)) - hW(j) * matmul(hB0, hA(:,j))))
+      if (.not. err <= tol) then
+        write(*,*) "FAILED! ", what, ": residual = ", err, " eigenpair ", j; call exit(1)
+      end if
+    end do
+    G(1:nev,1:nev) = matmul(transpose(hA(:,1:nev)), matmul(hB0, hA(:,1:nev)))
+    do j = 1, nev
+      G(j,j) = G(j,j) - 1
+    end do
+    err = sum(abs(G(1:nev,1:nev)))
+    if (.not. err <= tol) then
+      write(*,*) "FAILED! ", what, ": Z**T*B*Z /= I, error = ", err; call exit(1)
+    end if
+  end subroutine check
 
 end program hipsolver_ssygvd

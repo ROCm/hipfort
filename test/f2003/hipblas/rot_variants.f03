@@ -163,6 +163,21 @@ contains
     g_y = reshape(cmplx(h_y, kind=c_double), [ns_y, nb])
     call check(label, g_y, e_y, ns_y*nb, tol)
 
+    label = "hipblasSrotStridedBatched"
+    h_x = real(reshape(v_x, [ns_x*nb]), c_float)
+    call hipCheck(hipMemcpy(d_x, c_loc(h_x), int(ns_x*nb, c_size_t)*4_c_size_t, hipMemcpyHostToDevice))
+    h_y = real(reshape(v_y, [ns_y*nb]), c_float)
+    call hipCheck(hipMemcpy(d_y, c_loc(h_y), int(ns_y*nb, c_size_t)*4_c_size_t, hipMemcpyHostToDevice))
+    call hipblasCheck(hipblasSrotStridedBatched(handle, n, d_x, inc, st_x, d_y, inc, st_y, c_loc(s_c), &
+        c_loc(s_s), nb))
+    call hipCheck(hipDeviceSynchronize())
+    call hipCheck(hipMemcpy(c_loc(h_x), d_x, int(ns_x*nb, c_size_t)*4_c_size_t, hipMemcpyDeviceToHost))
+    g_x = reshape(cmplx(h_x, kind=c_double), [ns_x, nb])
+    call check(label, g_x, e_x, ns_x*nb, tol)
+    call hipCheck(hipMemcpy(c_loc(h_y), d_y, int(ns_y*nb, c_size_t)*4_c_size_t, hipMemcpyDeviceToHost))
+    g_y = reshape(cmplx(h_y, kind=c_double), [ns_y, nb])
+    call check(label, g_y, e_y, ns_y*nb, tol)
+
     label = "hipblasSrotStridedBatched_64"
     h_x = real(reshape(v_x, [ns_x*nb]), c_float)
     call hipCheck(hipMemcpy(d_x, c_loc(h_x), int(ns_x*nb, c_size_t)*4_c_size_t, hipMemcpyHostToDevice))

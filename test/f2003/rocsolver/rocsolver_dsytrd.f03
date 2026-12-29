@@ -45,13 +45,29 @@ program dsytrd
 
   integer(c_int), parameter :: n = 4, lda = 4
 
-  ! Symmetric 4x4 matrix (column-major); its trace is 10+11+12+13 = 46.
-  real(c_double), target :: hA(n,n) = reshape([ &
+  ! Symmetric 4x4 matrix A0 (column-major) used for the checks
+  real(c_double), parameter :: hA0(n,n) = reshape([ &
       10.0d0,  2.0d0,  3.0d0,  6.0d0, &
        2.0d0, 11.0d0,  1.0d0,  0.0d0, &
        3.0d0,  1.0d0, 12.0d0,  2.0d0, &
        6.0d0,  0.0d0,  2.0d0, 13.0d0], [n,n])
+  ! Device input: lower triangle of A0; with uplo=lower the strictly upper
+  ! triangle is not referenced, so it holds garbage.
+  real(c_double), target :: hA(n,n) = reshape([ &
+      10.0d0,  2.0d0,  3.0d0,  6.0d0, &
+      91.0d0, 11.0d0,  1.0d0,  0.0d0, &
+     -92.0d0, 93.0d0, 12.0d0,  2.0d0, &
+      94.0d0,-95.0d0, 96.0d0, 13.0d0], [n,n])
+
+  ! Host reference tridiagonal form T = Q**T*A0*Q (LAPACK dsytd2, uplo=L, computed
+  ! in numpy; eigenvalues of T match those of A0). Since Q*e1 = e1, D and |E|
+  ! are unique (implicit Q theorem), whatever the reflector sign convention.
+  real(c_double), parameter :: D_ref(n)   = [10.0d0, 14.367346938775512d0, &
+                                             10.170925425196202d0, 11.461727636028282d0]
+  real(c_double), parameter :: E_ref(n-1) = [-7.0d0, 1.1639811617631983d0, 0.15923762680602577d0]
   real(c_double), target :: hD(n) = 0.0d0
+  real(c_double), target :: hE(n-1) = 0.0d0
+  real(c_double), target :: htau(n-1) = 0.0d0
 
   integer(c_size_t) :: size_A   = n*n
   integer(c_size_t) :: size_D   = n
@@ -61,12 +77,12 @@ program dsytrd
   type(c_ptr) :: dA, dD, dE, dtau
   type(c_ptr) :: handle ! rocblas_handle
 
-  real(c_double) :: trace_A, error
+  real(c_double) :: error
+  real(c_double) :: Q(n,n), H(n,n), v(n), T(n,n), Tref(n,n)
+  integer :: i, j
   real(c_double), parameter :: rtol = 1.0d-9
 
   write(*,"(a)",advance="no") "-- Running test 'rocsolver_dsytrd' (Fortran 2003 interfaces) - "
-
-  trace_A = hA(1,1) + hA(2,2) + hA(3,3) + hA(4,4)   ! = 46
 
   call hipCheck(hipMalloc(dA,   size_A   * 8))
   call hipCheck(hipMalloc(dD,   size_D   * 8))
@@ -82,14 +98,69 @@ program dsytrd
 
   call hipCheck(hipDeviceSynchronize())
   call hipCheck(hipMemcpy(c_loc(hD(1)), dD, size_D * 8, hipMemcpyDeviceToHost))
+  call hipCheck(hipMemcpy(c_loc(hE(1)), dE, size_E * 8, hipMemcpyDeviceToHost))
+  call hipCheck(hipMemcpy(c_loc(htau(1)), dtau, size_tau * 8, hipMemcpyDeviceToHost))
+  call hipCheck(hipMemcpy(c_loc(hA(1,1)), dA, size_A * 8, hipMemcpyDeviceToHost))
 
-  ! The reduction is an orthogonal similarity, so trace(T) = trace(A), i.e.
-  ! sum(D) = trace(A). This is convention-independent.
-  error = abs(sum(hD) - trace_A) / abs(trace_A)
-  if (error > rtol) then
-     write(*,*) "FAILED! sum(D) = ", sum(hD), " expected trace(A) = ", trace_A
-     call exit(1)
-  end if
+  ! D and |E| against the host reference (NaN-safe comparisons throughout)
+  do i = 1, n
+     error = abs(hD(i) - D_ref(i))
+     if (.not. (error <= rtol * max(1.0d0, abs(D_ref(i))))) then
+        write(*,*) "FAILED! D(", i, ") = ", hD(i), " expected ", D_ref(i)
+        call exit(1)
+     end if
+  end do
+  do i = 1, n-1
+     error = abs(abs(hE(i)) - abs(E_ref(i)))
+     if (.not. (error <= rtol * max(1.0d0, abs(E_ref(i))))) then
+        write(*,*) "FAILED! |E(", i, ")| = ", abs(hE(i)), " expected ", abs(E_ref(i))
+        call exit(1)
+     end if
+  end do
+
+  ! Real Householder scalars satisfy tau = 0 or 1 <= tau <= 2
+  do i = 1, n-1
+     if (.not. (htau(i) == 0.0d0 .or. (htau(i) >= 1.0d0 .and. htau(i) <= 2.0d0))) then
+        write(*,*) "FAILED! tau(", i, ") = ", htau(i), " out of range"
+        call exit(1)
+     end if
+  end do
+
+  ! Rebuild Q = H(1)*...*H(n-1) from the reflectors stored below the subdiagonal,
+  ! H(i) = I - tau(i)*v*v**T with v(1:i) = 0, v(i+1) = 1, v(i+2:n) = A(i+2:n,i),
+  ! and check Q**T*A0*Q = tridiag(D, E) with the device D and E.
+  Q = 0.0d0
+  do i = 1, n
+     Q(i,i) = 1.0d0
+  end do
+  do i = 1, n-1
+     v = 0.0d0
+     v(i+1) = 1.0d0
+     v(i+2:n) = hA(i+2:n,i)
+     H = -htau(i) * spread(v, 2, n) * spread(v, 1, n)
+     do j = 1, n
+        H(j,j) = H(j,j) + 1.0d0
+     end do
+     Q = matmul(Q, H)
+  end do
+  T = matmul(transpose(Q), matmul(hA0, Q))
+  Tref = 0.0d0
+  do i = 1, n
+     Tref(i,i) = hD(i)
+     if (i < n) then
+        Tref(i+1,i) = hE(i)
+        Tref(i,i+1) = hE(i)
+     end if
+  end do
+  do j = 1, n
+     do i = 1, n
+        error = abs(T(i,j) - Tref(i,j))
+        if (.not. (error <= rtol * 100.0d0)) then
+           write(*,*) "FAILED! (Q**T*A*Q - T)(", i, ",", j, ") = ", error
+           call exit(1)
+        end if
+     end do
+  end do
 
   call hipCheck(hipFree(dA))
   call hipCheck(hipFree(dD))

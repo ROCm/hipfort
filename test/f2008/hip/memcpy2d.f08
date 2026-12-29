@@ -27,8 +27,12 @@
 ! HIP runtime hipMemcpy2D (Fortran 2008 interfaces)
 ! see: https://rocm.docs.amd.com/projects/HIP/en/latest/
 !
-! Copies a contiguous MxN matrix host -> device -> host with the native-array
-! hipMemcpy2D overload (pitch/width in ELEMENTS) and verifies the round trip.
+! Copies the leading M x N block of three arrays with different leading
+! dimensions, host (LDS) -> device (LDD) -> host (LDH), with the native-array
+! hipMemcpy2D overload (pitch/width in ELEMENTS). Every pitch differs from the
+! width and the two pitches of each copy differ, so a pitch taken as a width,
+! or the destination and source pitches swapped, scatters the data. The rows
+! past M of the destination must keep their sentinel.
 !!!!!!!!!!!!!!
 !
 program memcpy2d
@@ -39,36 +43,38 @@ program memcpy2d
 
   implicit none
 
-  integer(c_int), parameter :: M = 4, N = 3
-  real(c_double), target :: hsrc(M,N), hdst(M,N)
+  integer(c_int), parameter :: M = 4, N = 3, LDS = 6, LDD = 5, LDH = 7
+  real(c_double), target :: hsrc(LDS,N), hdst(LDH,N)
   real(c_double), pointer :: dDev(:,:)
-  integer(c_size_t) :: pitch, width, height
   integer :: i, j
 
   write(*,"(a)",advance="no") "-- Running test 'hip memcpy2d' (Fortran 2008 interfaces) - "
 
   do j = 1, N
-     do i = 1, M
-        hsrc(i,j) = real((j-1)*M + i, c_double)
+     do i = 1, LDS
+        hsrc(i,j) = real((j-1)*LDS + i, c_double)
      end do
   end do
-  hdst = 0.0d0
-
-  ! With the native overload, pitch/width are counts of elements, height rows.
-  pitch  = int(M, c_size_t)
-  width  = int(M, c_size_t)
-  height = int(N, c_size_t)
+  hdst = -1.0d0
 
   call hipCheck(hipSetDevice(0))
-  call hipCheck(hipMalloc(dDev, int(M,c_size_t), int(N,c_size_t)))
+  call hipCheck(hipMalloc(dDev, int(LDD,c_size_t), int(N,c_size_t)))
 
-  call hipCheck(hipMemcpy2D(dDev, pitch, hsrc, pitch, width, height, hipMemcpyHostToDevice))
-  call hipCheck(hipMemcpy2D(hdst, pitch, dDev, pitch, width, height, hipMemcpyDeviceToHost))
+  ! dpitch, spitch and width in elements, height in rows (columns here).
+  call hipCheck(hipMemcpy2D(dDev, int(LDD,c_size_t), hsrc, int(LDS,c_size_t), int(M,c_size_t), &
+                            int(N,c_size_t), hipMemcpyHostToDevice))
+  call hipCheck(hipMemcpy2D(hdst, int(LDH,c_size_t), dDev, int(LDD,c_size_t), int(M,c_size_t), &
+                            int(N,c_size_t), hipMemcpyDeviceToHost))
 
   do j = 1, N
-     do i = 1, M
-        if (hdst(i,j) /= hsrc(i,j)) then
-           write(*,*) "FAILED! hdst(", i, ",", j, ") = ", hdst(i,j), " expected ", hsrc(i,j)
+     do i = 1, LDH
+        if (i <= M) then
+           if (hdst(i,j) /= hsrc(i,j)) then
+              write(*,*) "FAILED! hdst(", i, ",", j, ") = ", hdst(i,j), " expected ", hsrc(i,j)
+              call exit(1)
+           end if
+        else if (hdst(i,j) /= -1.0d0) then
+           write(*,*) "FAILED! hdst(", i, ",", j, ") = ", hdst(i,j), " past the copied rows (expected -1)"
            call exit(1)
         end if
      end do

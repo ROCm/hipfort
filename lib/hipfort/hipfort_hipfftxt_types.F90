@@ -28,20 +28,20 @@ module hipfort_hipfftxt_types
   implicit none
 
   type, bind(c) :: hipXtDesc
-    integer(c_int) :: version
-    integer(c_int) :: nGPUs
-    integer(c_int) :: GPUs(64)
-    type(c_ptr) :: data(64)
-    integer(c_size_t) :: size(64)
-    type(c_ptr) :: hipXtState
+    integer(c_int) :: version = 0
+    integer(c_int) :: nGPUs = 0
+    integer(c_int) :: GPUs(64) = 0
+    type(c_ptr) :: data(64) = c_null_ptr
+    integer(c_size_t) :: size(64) = 0
+    type(c_ptr) :: hipXtState = c_null_ptr
   end type hipXtDesc
 
   type, bind(c) :: hipLibXtDesc
-    integer(c_int) :: version
-    type(c_ptr) :: descriptor
-    integer(c_int) :: library
-    integer(c_int) :: subFormat
-    type(c_ptr) :: libDescriptor
+    integer(c_int) :: version = 0
+    type(c_ptr) :: descriptor = c_null_ptr
+    integer(c_int) :: library = 0
+    integer(c_int) :: subFormat = 0
+    type(c_ptr) :: libDescriptor = c_null_ptr
   end type hipLibXtDesc
 
 end module hipfort_hipfftxt_types

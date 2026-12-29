@@ -29,6 +29,7 @@
 !
 ! Allocates unified (managed) memory, writes it from the host, overwrites it
 ! from the device (hipMemset), and checks the host sees the device's write.
+! Exits 77 (skipped) on a device without managed memory.
 !!!!!!!!!!!!!!
 !
 program malloc_managed
@@ -43,6 +44,7 @@ program malloc_managed
   type(c_ptr) :: mptr = c_null_ptr
   real(c_double), pointer :: p(:)
   integer(c_size_t) :: nbytes
+  integer(c_int) :: supported
   integer :: i
 
   write(*,"(a)",advance="no") "-- Running test 'hip malloc_managed' (Fortran 2003 interfaces) - "
@@ -50,6 +52,11 @@ program malloc_managed
   nbytes = int(n, c_size_t) * 8
 
   call hipCheck(hipSetDevice(0))
+  call hipCheck(hipDeviceGetAttribute(supported, hipDeviceAttributeManagedMemory, 0))
+  if (supported == 0) then
+     write(*,*) "SKIPPED (no managed memory on this device)"
+     stop 77
+  end if
   call hipCheck(hipMallocManaged(mptr, nbytes, hipMemAttachGlobal))
   call c_f_pointer(mptr, p, [n])
 

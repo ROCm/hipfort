@@ -32,37 +32,48 @@ program hip_dgemm
 
   implicit none
 
-  integer(kind(HIPBLAS_OP_N)), parameter :: transa = HIPBLAS_OP_N, transb = HIPBLAS_OP_N;
-  double precision, target :: alpha = 1.1d0, beta = 0.9d0;
+  ! C := alpha*A*B + beta*C with A m x k, B k x n and m, n, k distinct, varying
+  ! entries and padded leading dimensions, so that swapped dimensions, operands or
+  ! leading dimensions change the result. The padding rows of C must stay untouched.
+  integer(kind(HIPBLAS_OP_N)), parameter :: transa = HIPBLAS_OP_N, transb = HIPBLAS_OP_N
+  real(c_double), target :: alpha = 1.5_c_double, beta = 0.5_c_double
 
-  integer, parameter ::  m = 1024, n = 1024, k = 1024;
+  integer, parameter :: m = 67, n = 45, k = 29
+  integer, parameter :: lda = m + 3, ldb = k + 2, ldc = m + 1
 
-  double precision, allocatable, dimension(:,:) :: ha, hb, hc, hc_exact
+  real(c_double), allocatable, target, dimension(:,:) :: ha, hb, hc
+  real(c_double), allocatable, dimension(:,:) :: hc_exact
 
-  double precision, pointer, dimension(:,:) :: da, db, dc
+  real(c_double), pointer, dimension(:,:) :: da, db, dc
   type(c_ptr) :: handle = c_null_ptr
 
-  integer :: i,j
-  double precision :: error
-  double precision, parameter :: error_max = 10*epsilon(error)
+  integer :: i, j
+  real(c_double) :: error, error_max
 
   write(*,"(a)",advance="no") "-- Running test 'DGEMM' (Fortran 2008 interfaces) - "
 
   call hipblasCheck(hipblasCreate(handle))
 
-  allocate(ha(m,k))
-  allocate(hb(k,n))
-  allocate(hc(m,n))
-  allocate(hc_exact(m,n))
+  allocate(ha(lda,k), hb(ldb,n), hc(ldc,n), hc_exact(ldc,n))
+  do j = 1, k
+    do i = 1, lda
+      ha(i,j) = fill(i, j, 1)
+    end do
+  end do
+  do j = 1, n
+    do i = 1, ldb
+      hb(i,j) = fill(i, j, 2)
+    end do
+    do i = 1, ldc
+      hc(i,j) = fill(i, j, 3)
+    end do
+  end do
 
-  ! Use these constant matrices so the exact answer is also a
-  ! constant matrix and therefore easy to check
-  ha(:,:) = 1.d0
-  hb(:,:) = 2.d0
-  hc(:,:) = 3.d0
-  hc_exact = alpha*k*2.d0 + beta*3.d0
+  ! Host reference; the padding rows of C keep their initial values
+  hc_exact = hc
+  hc_exact(1:m,1:n) = alpha*matmul(ha(1:m,1:k), hb(1:k,1:n)) + beta*hc(1:m,1:n)
+  error_max = 100*epsilon(error)*(abs(alpha)*k + abs(beta))
 
-  ! Allocate device memory
   call hipCheck(hipMalloc(da,source=ha)) ! implies (blocking) memcpy
   call hipCheck(hipMalloc(db,source=hb))
   call hipCheck(hipMalloc(dc,source=hc))
@@ -71,18 +82,13 @@ program hip_dgemm
 
   call hipCheck(hipDeviceSynchronize())
 
-  ! Transfer data back to host memory
   call hipCheck(hipMemcpy(hc, dc, hipMemcpyDeviceToHost))
 
-  do j = 1,n
-    do i = 1,m
-       error = abs((hc_exact(i,j) - hc(i,j))/hc_exact(i,j))
-       if( error > error_max )then
-          write(*,*) "FAILED! Error bigger than max! Error = ", error
-          call exit(1)
-       end if
-    end do
-  end do
+  error = maxval(abs(hc - hc_exact))
+  if (error > error_max) then
+    write(*,*) "FAILED! Error bigger than max! Error = ", error
+    call exit(1)
+  end if
 
   call hipCheck(hipFree(da))
   call hipCheck(hipFree(db))
@@ -90,8 +96,16 @@ program hip_dgemm
 
   call hipblasCheck(hipblasDestroy(handle))
 
-  deallocate(ha,hb,hc,hc_exact)
+  deallocate(ha, hb, hc, hc_exact)
 
   write(*,*) "PASSED!"
+
+contains
+
+  ! Varying small multiples of 1/8; s tells the operands and batch entries apart.
+  real(c_double) function fill(i, j, s)
+    integer, intent(in) :: i, j, s
+    fill = real(mod(7*i + 3*j + s, 13) - 6, c_double) / 8
+  end function fill
 
 end program hip_dgemm

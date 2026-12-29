@@ -26,7 +26,8 @@
 ! Calls every precision and form of hipblasXher2k (c, z; plain, _64, batched,
 ! batched_64, strided batched, strided batched_64) with n = 3, k = 2:
 ! C := alpha*A*B**H + conj(alpha)*B*A**H + beta*C (beta real),
-! upper triangle of C, no transpose. Checks all of C on the host (the strict
+! upper triangle of C, no transpose. C enters with a complex diagonal, whose
+! imaginary part must come back zero. Checks all of C on the host (the strict
 ! lower triangle must be left untouched).
 
 program her2k_variants
@@ -101,7 +102,7 @@ contains
           if (i < j) then
             h_C(i+(j-1)*3,b) = cmplx(i+2*j-b, b-i, wp)
           else if (i == j) then
-            h_C(i+(j-1)*3,b) = cmplx(j+b, 0, wp)
+            h_C(i+(j-1)*3,b) = cmplx(j+b, 4-j, wp)
           else
             h_C(i+(j-1)*3,b) = cmplx(99, -99, wp)
           end if
@@ -120,6 +121,8 @@ contains
         do i = 1, j
           e_C(i+(j-1)*3,b) = W2(i,j) + beta*h_C(i+(j-1)*3,b)
         end do
+        ! Hermitian update: the imaginary part of the diagonal is set to zero
+        e_C(j+(j-1)*3,b) = cmplx(real(e_C(j+(j-1)*3,b)), 0, wp)
       end do
     end do
 
@@ -278,7 +281,7 @@ contains
           if (i < j) then
             h_C(i+(j-1)*3,b) = cmplx(i+2*j-b, b-i, wp)
           else if (i == j) then
-            h_C(i+(j-1)*3,b) = cmplx(j+b, 0, wp)
+            h_C(i+(j-1)*3,b) = cmplx(j+b, 4-j, wp)
           else
             h_C(i+(j-1)*3,b) = cmplx(99, -99, wp)
           end if
@@ -297,6 +300,8 @@ contains
         do i = 1, j
           e_C(i+(j-1)*3,b) = W2(i,j) + beta*h_C(i+(j-1)*3,b)
         end do
+        ! Hermitian update: the imaginary part of the diagonal is set to zero
+        e_C(j+(j-1)*3,b) = cmplx(real(e_C(j+(j-1)*3,b)), 0, wp)
       end do
     end do
 

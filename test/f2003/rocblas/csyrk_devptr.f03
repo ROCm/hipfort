@@ -23,7 +23,6 @@
 !
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 
-
 program rocblas_csyrk_test
 
   use iso_c_binding
@@ -33,32 +32,35 @@ program rocblas_csyrk_test
 
   implicit none
 
-  ! C := alpha*A*A**T + beta*C, upper triangle, with alpha = 1, beta = 0.
-  ! A has non-zero imaginary parts, so A*A**T differs from A*A**H and a binding
-  ! that called the Hermitian 'herk' form instead would be caught. The expected
-  ! upper triangle is computed on the host.
-  integer, parameter :: n = 2, k = 2
-  complex(c_float_complex), target :: alpha = 1.0, beta = 0.0
-  
+  ! C := alpha*op(A)*op(A)**T + beta*C with alpha = 2 - i, beta = -3 + i, for both triangles
+  ! and for op(A) = A and op(A) = A**T. n /= k, A and C are
+  ! padded (lda > rows of A, ldc > n) and C starts non-zero, so a swapped dimension, a
+  ! wrong leading dimension, a lost beta or a wrong fill/operation constant all change
+  ! the result. The other triangle and the padding rows of C must come back untouched.
+  ! The expected triangle is computed on the host.
+  integer, parameter :: n = 3, k = 2, ldc = n + 2
+  integer(kind(rocblas_fill_upper)), parameter :: uplos(2) = [rocblas_fill_upper, rocblas_fill_lower]
+  integer(kind(rocblas_operation_none)), parameter :: ops(2) = [rocblas_operation_none, &
+      rocblas_operation_transpose]
+  complex(c_float_complex), target :: alpha = (2.0_c_float, -1.0_c_float), beta = (-3.0_c_float, 1.0_c_float)
   ! Device-resident copies of the dual-mode scalars; the library reads them
   ! from device memory because the handle is in device pointer mode.
   type(c_ptr) :: d_alpha = c_null_ptr
   type(c_ptr) :: d_beta = c_null_ptr
 
-  complex(c_float_complex), target :: hA(n,k) = reshape([(1.0, 1.0), (2.0, -1.0), (0.0, 2.0), (3.0, 1.0)], [n,k])
-  complex(c_float_complex), target :: hC(n,n)
-  complex(c_float_complex) :: expected(n,n)
-
-  type(c_ptr) :: dA, dC
+  complex(c_float_complex), allocatable, target :: hA(:,:)
+  complex(c_float_complex), target :: hC(ldc,n), hC0(ldc,n)
+  type(c_ptr) :: dA = c_null_ptr, dC = c_null_ptr
+  complex(c_float_complex) :: opA(n,k), expected(n,n)
   type(c_ptr) :: handle = c_null_ptr
-  integer :: i, j
+  integer :: iu, io, i, j, lda, rows_a, cols_a
+  logical :: inside
   real(c_float) :: error
   real(c_float), parameter :: error_max = 10 * epsilon(error)
 
   write(*,"(a)",advance="no") "-- Running test 'csyrk_devptr' (Fortran 2003 interfaces) - "
 
   call rocblasCheck(rocblas_create_handle(handle))
-  
   ! Stage the scalars in device memory for device pointer mode
   call hipCheck(hipMalloc(d_alpha, c_sizeof(alpha)))
   call hipCheck(hipMalloc(d_beta, c_sizeof(beta)))
@@ -66,36 +68,91 @@ program rocblas_csyrk_test
   call hipCheck(hipMemcpy(d_beta, c_loc(beta), c_sizeof(beta), hipMemcpyHostToDevice))
   call rocblasCheck(rocblas_set_pointer_mode(handle, rocblas_pointer_mode_device)) ! device pointer mode
 
-  hC = (0.0, 0.0)
-  expected = alpha * matmul(hA, transpose(hA)) + beta * hC
-
-  call hipCheck(hipMalloc(dA, int(n*k,c_size_t) * 8))
-  call hipCheck(hipMalloc(dC, int(n*n,c_size_t) * 8))
-  call hipCheck(hipMemcpy(dA, c_loc(hA(1,1)), int(n*k,c_size_t) * 8, hipMemcpyHostToDevice))
-  call hipCheck(hipMemcpy(dC, c_loc(hC(1,1)), int(n*n,c_size_t) * 8, hipMemcpyHostToDevice))
-
-  call rocblasCheck(rocblas_csyrk(handle, rocblas_fill_upper, rocblas_operation_none, &
-       n, k, d_alpha, dA, n, d_beta, dC, n))
-  call hipCheck(hipDeviceSynchronize())
-  call hipCheck(hipMemcpy(c_loc(hC(1,1)), dC, int(n*n,c_size_t) * 8, hipMemcpyDeviceToHost))
-
-  ! only the upper triangle is referenced/written
   do j = 1, n
-    do i = 1, j
-      error = abs(expected(i,j) - hC(i,j))
-      if (error .gt. error_max) then
-        write(*,*) "FAILED! Error bigger than max! Error = ", error, " at ", i, j
-        call exit(1)
-      end if
+    do i = 1, ldc
+      hC0(i,j) = fill_c(i, j)
     end do
   end do
 
-  call hipCheck(hipFree(dA))
-  call hipCheck(hipFree(dC))
-  call rocblasCheck(rocblas_destroy_handle(handle))
+  do iu = 1, 2
+    do io = 1, 2
+      ! op(A) is n x k
+      if (ops(io) == rocblas_operation_none) then
+        rows_a = n; cols_a = k
+      else
+        rows_a = k; cols_a = n
+      end if
+      lda = rows_a + 1
+      allocate(hA(lda, cols_a))
+      do j = 1, cols_a
+        do i = 1, lda
+          hA(i,j) = fill_a(i, j)
+        end do
+      end do
+      if (ops(io) == rocblas_operation_none) then
+        opA = hA(1:n, 1:k)
+      else
+        opA = transpose(hA(1:k, 1:n))
+      end if
+      expected = alpha * matmul(opA, transpose(opA)) + beta * hC0(1:n, 1:n)
+      hC = hC0
 
+      call hipCheck(hipMalloc(dA, size(hA, kind=c_size_t) * 8))
+      call hipCheck(hipMalloc(dC, size(hC, kind=c_size_t) * 8))
+      call hipCheck(hipMemcpy(dA, c_loc(hA(1,1)), size(hA, kind=c_size_t) * 8, hipMemcpyHostToDevice))
+      call hipCheck(hipMemcpy(dC, c_loc(hC(1,1)), size(hC, kind=c_size_t) * 8, hipMemcpyHostToDevice))
+
+      call rocblasCheck(rocblas_csyrk(handle, uplos(iu), ops(io), n, k, d_alpha, dA, lda, &
+           d_beta, dC, ldc))
+      call hipCheck(hipDeviceSynchronize())
+      call hipCheck(hipMemcpy(c_loc(hC(1,1)), dC, size(hC, kind=c_size_t) * 8, hipMemcpyDeviceToHost))
+
+      do j = 1, n
+        do i = 1, ldc
+          inside = .false.
+          if (i <= n) then
+            if (uplos(iu) == rocblas_fill_upper) then
+              inside = i <= j
+            else
+              inside = i >= j
+            end if
+          end if
+          if (inside) then
+            error = abs(expected(i,j) - hC(i,j))
+            if (error .gt. error_max) then
+              write(*,*) "FAILED! Error bigger than max! Error = ", error, " at ", i, j, " case ", iu, io
+              call exit(1)
+            end if
+          else if (hC(i,j) /= hC0(i,j)) then
+            write(*,*) "FAILED! wrote outside the referenced triangle at ", i, j, " case ", iu, io
+            call exit(1)
+          end if
+        end do
+      end do
+
+      call hipCheck(hipFree(dA))
+      call hipCheck(hipFree(dC))
+      deallocate(hA)
+    end do
+  end do
+
+  call rocblasCheck(rocblas_destroy_handle(handle))
   call hipCheck(hipFree(d_alpha))
   call hipCheck(hipFree(d_beta))
+
   write(*,*) "PASSED!"
+
+contains
+
+  ! Small integers, so every product and sum is exact
+  complex(c_float_complex) function fill_a(i, j)
+    integer, intent(in) :: i, j
+    fill_a = cmplx(mod(i + 2*j, 5) - 2, mod(2*i + j, 3) - 1, c_float)
+  end function fill_a
+
+  complex(c_float_complex) function fill_c(i, j)
+    integer, intent(in) :: i, j
+    fill_c = cmplx(mod(3*i + j, 4) - 1, mod(i + j, 3) - 1, c_float)
+  end function fill_c
 
 end program rocblas_csyrk_test

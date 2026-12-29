@@ -28,18 +28,18 @@ module hipfort_rocrand_types
   implicit none
 
   type, bind(c) :: uint4
-    integer(c_int) :: x
-    integer(c_int) :: y
-    integer(c_int) :: z
-    integer(c_int) :: w
+    integer(c_int) :: x = 0
+    integer(c_int) :: y = 0
+    integer(c_int) :: z = 0
+    integer(c_int) :: w = 0
   end type uint4
 
   type, bind(c) :: rocrand_discrete_distribution_st
-    integer(c_int) :: size !< Number of entries in the probability table
-    integer(c_int) :: offset !< The distribution can be offset
-    type(c_ptr) :: alias !< Alias table
-    type(c_ptr) :: probability !< Probability data for the alias table
-    type(c_ptr) :: cdf !< Cumulative distribution function
+    integer(c_int) :: size = 0 !< Number of entries in the probability table
+    integer(c_int) :: offset = 0 !< The distribution can be offset
+    type(c_ptr) :: alias = c_null_ptr !< Alias table
+    type(c_ptr) :: probability = c_null_ptr !< Probability data for the alias table
+    type(c_ptr) :: cdf = c_null_ptr !< Cumulative distribution function
   end type rocrand_discrete_distribution_st
 
 end module hipfort_rocrand_types

@@ -43,6 +43,10 @@ program rocrand_xorwow_uniform_test
     type(c_ptr) :: dx = c_null_ptr
 
     real(c_float), allocatable, target, dimension(:) :: hx
+
+    real(c_float), allocatable, target, dimension(:) :: hy
+
+    type(c_ptr) :: gen2 = c_null_ptr
     real(c_float) :: sample_mean, sample_std
 
     write(*,"(a)",advance="no") "-- Running test 'XORWOW_UNIFORM' (Fortran 2003 interfaces) - "
@@ -77,6 +81,31 @@ program rocrand_xorwow_uniform_test
         write(*,*) "FAILED! stddev out of tolerance: ", sample_std
         call exit(1)
     end if
+
+    ! The seed must drive the output: a new generator given the same seed
+    ! reproduces the values, one given another seed does not.
+    allocate(hy(N))
+    call rocrandCheck(rocrand_create_generator(gen2, ROCRAND_RNG_PSEUDO_XORWOW))
+    call rocrandCheck(rocrand_set_seed(gen2, seed))
+    call rocrandCheck(rocrand_generate_uniform(gen2, dx, N))
+    call hipCheck(hipDeviceSynchronize())
+    call hipCheck(hipMemcpy(c_loc(hy(1)), dx, Nbytes, hipMemcpyDeviceToHost))
+    call rocrandCheck(rocrand_destroy_generator(gen2))
+    if (any(hy /= hx)) then
+        write(*,*) "FAILED! the same seed did not reproduce the values"
+        call exit(1)
+    end if
+    call rocrandCheck(rocrand_create_generator(gen2, ROCRAND_RNG_PSEUDO_XORWOW))
+    call rocrandCheck(rocrand_set_seed(gen2, seed + 1))
+    call rocrandCheck(rocrand_generate_uniform(gen2, dx, N))
+    call hipCheck(hipDeviceSynchronize())
+    call hipCheck(hipMemcpy(c_loc(hy(1)), dx, Nbytes, hipMemcpyDeviceToHost))
+    call rocrandCheck(rocrand_destroy_generator(gen2))
+    if (count(hy == hx) > N / 100) then
+        write(*,*) "FAILED! another seed gave the same values"
+        call exit(1)
+    end if
+    deallocate(hy)
 
     ! Cleanup
     call hipCheck(hipFree(dx))

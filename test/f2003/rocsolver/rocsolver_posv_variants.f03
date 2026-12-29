@@ -114,6 +114,7 @@ contains
     ! rocsolver_sposv
     call up(0, hAp, dA, pA, Abytes)
     call up(0, hBp, dB, pB, Bbytes)
+    call poison(dInfo, 8_c_size_t * nbatch)
     call rocsolverCheck(rocsolver_sposv(handle, rocblas_fill_upper, n, nrhs, dA, lda, dB, ldb, dInfo))
     call check_info(dInfo, 1, .false., "rocsolver_sposv")
     call down(0, hBop, dB, pB, Bbytes)
@@ -122,6 +123,7 @@ contains
     ! rocsolver_sposv_batched
     call up(1, hAp, dA, pA, Abytes)
     call up(1, hBp, dB, pB, Bbytes)
+    call poison(dInfo, 8_c_size_t * nbatch)
     call rocsolverCheck(rocsolver_sposv_batched(handle, rocblas_fill_upper, n, nrhs, dAarr, lda, dBarr, &
          ldb, dInfo, batch))
     call check_info(dInfo, nbatch, .false., "rocsolver_sposv_batched")
@@ -131,6 +133,7 @@ contains
     ! rocsolver_sposv_strided_batched
     call up(2, hAp, dA, pA, Abytes)
     call up(2, hBp, dB, pB, Bbytes)
+    call poison(dInfo, 8_c_size_t * nbatch)
     call rocsolverCheck(rocsolver_sposv_strided_batched(handle, rocblas_fill_upper, n, nrhs, dA, lda, &
          strideA_8, dB, ldb, strideB_8, dInfo, batch))
     call check_info(dInfo, nbatch, .false., "rocsolver_sposv_strided_batched")
@@ -188,6 +191,7 @@ contains
     ! rocsolver_dposv_batched
     call up(1, hAp, dA, pA, Abytes)
     call up(1, hBp, dB, pB, Bbytes)
+    call poison(dInfo, 8_c_size_t * nbatch)
     call rocsolverCheck(rocsolver_dposv_batched(handle, rocblas_fill_upper, n, nrhs, dAarr, lda, dBarr, &
          ldb, dInfo, batch))
     call check_info(dInfo, nbatch, .false., "rocsolver_dposv_batched")
@@ -197,6 +201,7 @@ contains
     ! rocsolver_dposv_strided_batched
     call up(2, hAp, dA, pA, Abytes)
     call up(2, hBp, dB, pB, Bbytes)
+    call poison(dInfo, 8_c_size_t * nbatch)
     call rocsolverCheck(rocsolver_dposv_strided_batched(handle, rocblas_fill_upper, n, nrhs, dA, lda, &
          strideA_8, dB, ldb, strideB_8, dInfo, batch))
     call check_info(dInfo, nbatch, .false., "rocsolver_dposv_strided_batched")
@@ -254,6 +259,7 @@ contains
     ! rocsolver_cposv
     call up(0, hAp, dA, pA, Abytes)
     call up(0, hBp, dB, pB, Bbytes)
+    call poison(dInfo, 8_c_size_t * nbatch)
     call rocsolverCheck(rocsolver_cposv(handle, rocblas_fill_upper, n, nrhs, dA, lda, dB, ldb, dInfo))
     call check_info(dInfo, 1, .false., "rocsolver_cposv")
     call down(0, hBop, dB, pB, Bbytes)
@@ -262,6 +268,7 @@ contains
     ! rocsolver_cposv_batched
     call up(1, hAp, dA, pA, Abytes)
     call up(1, hBp, dB, pB, Bbytes)
+    call poison(dInfo, 8_c_size_t * nbatch)
     call rocsolverCheck(rocsolver_cposv_batched(handle, rocblas_fill_upper, n, nrhs, dAarr, lda, dBarr, &
          ldb, dInfo, batch))
     call check_info(dInfo, nbatch, .false., "rocsolver_cposv_batched")
@@ -271,6 +278,7 @@ contains
     ! rocsolver_cposv_strided_batched
     call up(2, hAp, dA, pA, Abytes)
     call up(2, hBp, dB, pB, Bbytes)
+    call poison(dInfo, 8_c_size_t * nbatch)
     call rocsolverCheck(rocsolver_cposv_strided_batched(handle, rocblas_fill_upper, n, nrhs, dA, lda, &
          strideA_8, dB, ldb, strideB_8, dInfo, batch))
     call check_info(dInfo, nbatch, .false., "rocsolver_cposv_strided_batched")
@@ -328,6 +336,7 @@ contains
     ! rocsolver_zposv
     call up(0, hAp, dA, pA, Abytes)
     call up(0, hBp, dB, pB, Bbytes)
+    call poison(dInfo, 8_c_size_t * nbatch)
     call rocsolverCheck(rocsolver_zposv(handle, rocblas_fill_upper, n, nrhs, dA, lda, dB, ldb, dInfo))
     call check_info(dInfo, 1, .false., "rocsolver_zposv")
     call down(0, hBop, dB, pB, Bbytes)
@@ -336,6 +345,7 @@ contains
     ! rocsolver_zposv_batched
     call up(1, hAp, dA, pA, Abytes)
     call up(1, hBp, dB, pB, Bbytes)
+    call poison(dInfo, 8_c_size_t * nbatch)
     call rocsolverCheck(rocsolver_zposv_batched(handle, rocblas_fill_upper, n, nrhs, dAarr, lda, dBarr, &
          ldb, dInfo, batch))
     call check_info(dInfo, nbatch, .false., "rocsolver_zposv_batched")
@@ -345,6 +355,7 @@ contains
     ! rocsolver_zposv_strided_batched
     call up(2, hAp, dA, pA, Abytes)
     call up(2, hBp, dB, pB, Bbytes)
+    call poison(dInfo, 8_c_size_t * nbatch)
     call rocsolverCheck(rocsolver_zposv_strided_batched(handle, rocblas_fill_upper, n, nrhs, dA, lda, &
          strideA_8, dB, ldb, strideB_8, dInfo, batch))
     call check_info(dInfo, nbatch, .false., "rocsolver_zposv_strided_batched")
@@ -416,6 +427,14 @@ contains
     call hipCheck(hipFree(dArr))
   end subroutine freeptrs
 
+  ! Fill an output buffer with 0xFF bytes before a call (NaN for floats, -1 for
+  ! integers), so a call that does not write it cannot pass on stale results
+  subroutine poison(d, bytes)
+    type(c_ptr), intent(in) :: d
+    integer(c_size_t), intent(in) :: bytes
+    call hipCheck(hipMemset(d, 255, bytes))
+  end subroutine poison
+
   ! Read cnt integers (int32, or int64 for the _64 routines) from the device
   subroutine get_ints(d, cnt, is64, vals)
     type(c_ptr), intent(in) :: d
@@ -474,7 +493,7 @@ contains
     integer :: i
     scale = max(1.0_c_double, maxval(abs(ref)))
     do i = 1, cnt
-      if (abs(got(i) - ref(i)) > tol * scale) then
+      if (.not. (abs(got(i) - ref(i)) <= tol * scale)) then
         write(*,*) "FAILED! ", what, " entry ", i, " got ", got(i), " expected ", ref(i)
         call exit(1)
       end if

@@ -41,7 +41,7 @@ program dsterf
   real(c_double), target :: hD(3) = (/ 2, 2, 2 /)
   real(c_double), target :: hE(2) = (/ -1, -1 /)
   real(c_double), target :: hResult(3) = (/ 0.58578643762690485d0, 2.0d0, 3.41421356237309515d0 /)
-  integer(c_int), target :: hInfo = -1
+  integer(c_int), target :: hInfo = 12345   ! uploaded as a sentinel: an unwritten info fails
 
   integer(c_int), parameter :: n = 3
 
@@ -71,6 +71,7 @@ program dsterf
   ! Copy memory from host to device
   call hipCheck(hipMemcpy(dD, c_loc(hD(1)), size_D * 8, hipMemcpyHostToDevice))
   call hipCheck(hipMemcpy(dE, c_loc(hE(1)), size_E * 8, hipMemcpyHostToDevice))
+  call hipCheck(hipMemcpy(dInfo, c_loc(hInfo), size_Info * 4, hipMemcpyHostToDevice))
 
   ! Compute eigenvalues
   call rocsolverCheck(rocsolver_dsterf(handle, n, dD, dE, dInfo))
@@ -80,13 +81,13 @@ program dsterf
   call hipCheck(hipMemcpy(c_loc(hInfo), dInfo, size_Info * 4, hipMemcpyDeviceToHost))
 
   ! Check and output results
-  if(hInfo .gt. 0) then
-    write(*,*) "FAILED! ", hInfo, " elements of E did not converge to 0."
+  if(hInfo /= 0) then
+    write(*,*) "FAILED! info = ", hInfo, " (expected 0)"
     call exit(1)
   else
     do i = 1,n
       error = abs(hD(i) - hResult(i)) / abs(hResult(i))
-        if(error .gt. error_max) then
+        if(.not. (error <= error_max)) then   ! NaN-safe
             write(*,*) "FAILED! Error bigger than max! Error = ", error, " hD(", i, ") = ", hD(i)
             call exit(1)
         end if

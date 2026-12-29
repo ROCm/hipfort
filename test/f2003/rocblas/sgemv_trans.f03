@@ -26,9 +26,10 @@
 program rocblas_sgemv_trans_test
 
   ! rocblas_sgemv with every trans value. A is rectangular and padded (lda > m), x and y
-  ! use different non-unit increments and the values vary, so that a
-  ! swapped dimension or increment, a wrong leading dimension, a wrong operation
-  ! constant or a missed conjugation all change the result. The entries of y
+  ! use different non-unit increments, incx negative (x(1) is the last stored
+  ! element), and the values vary, so that a swapped dimension or increment, a lost
+  ! sign, a wrong leading dimension, a wrong operation constant or a missed
+  ! conjugation all change the result. The entries of y
   ! between the strided ones must come back untouched.
 
   use iso_c_binding
@@ -41,7 +42,7 @@ program rocblas_sgemv_trans_test
   integer(kind(rocblas_operation_none)), parameter :: ops(3) = [rocblas_operation_none, &
       rocblas_operation_transpose, rocblas_operation_conjugate_transpose]
   character(len=1), parameter :: op_names(3) = ['N', 'T', 'C']
-  integer, parameter :: m = 37, n = 23, pad = 3, incx = 2, incy = 3
+  integer, parameter :: m = 37, n = 23, pad = 3, incx = -2, incy = 3
   integer, parameter :: lda = m + pad
   real(c_float), target :: alpha = 1.5_c_float, beta = 0.5_c_float
 
@@ -76,7 +77,7 @@ program rocblas_sgemv_trans_test
       lx = m; ly = n
     end if
 
-    allocate(hx(1 + (lx-1)*incx), hy(1 + (ly-1)*incy))
+    allocate(hx(1 + (lx-1)*abs(incx)), hy(1 + (ly-1)*incy))
     do i = 1, size(hx)
       hx(i) = fill(i, 1, 2)
     end do
@@ -104,7 +105,7 @@ program rocblas_sgemv_trans_test
       opA = transpose(hA(1:m, 1:n))
     end if
     allocate(y_ref(ly))
-    y_ref = alpha * matmul(opA, hx(1::incx)) + beta * hy0(1::incy)
+    y_ref = alpha * matmul(opA, hx(size(hx):1:incx)) + beta * hy0(1::incy)
 
     error = maxval(abs(hy(1::incy) - y_ref))
     if (error > error_max) then

@@ -24,10 +24,12 @@
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 
 ! Checks the LU factorization of the s/d/c/z getrf routines and their batched
-! and strided batched forms, with nb = 3 matrices A = L*U of order 3, where L is
-! unit lower triangular with 0.5 below the diagonal and U upper triangular with
-! small integers: partial pivoting keeps every row in place, so the factors come
-! back exactly, ipiv must be 1, 2, 3 and info (on the device) 0.
+! and strided batched forms, with nb = 3 matrices A = P**T*L*U of order 3, where
+! L is unit lower triangular with 0.5 below the diagonal, U upper triangular with
+! small integers and P the row interchanges ipiv = 3, 3, 3 / 2, 2, 3 / 1, 2, 3
+! (applied in reverse order on the host). As every multiplier is below 1 in
+! magnitude, partial pivoting must pick exactly these rows: the factors come
+! back exactly, ipiv must match and info (on the device) must be 0.
 program getrf_variants
 
   use iso_c_binding
@@ -103,7 +105,7 @@ contains
           end if
         end do
       end do
-      v_a(1:lda*n,b) = reshape(matmul(lm, um), [lda*n])
+      v_a(1:lda*n,b) = reshape(unpivot(matmul(lm, um), b), [lda*n])
       do i = 1, n
         v_ipiv(i,b) = 0
       end do
@@ -123,7 +125,7 @@ contains
             e_a(i+(j-1)*lda,b) = cmplx(i + j - 1, 0, c_double)
           end if
         end do
-        e_ipiv(j,b) = j
+        e_ipiv(j,b) = max(j, 3-b)
       end do
       e_info(1,b) = 0
     end do
@@ -223,7 +225,7 @@ contains
           end if
         end do
       end do
-      v_a(1:lda*n,b) = reshape(matmul(lm, um), [lda*n])
+      v_a(1:lda*n,b) = reshape(unpivot(matmul(lm, um), b), [lda*n])
       do i = 1, n
         v_ipiv(i,b) = 0
       end do
@@ -243,7 +245,7 @@ contains
             e_a(i+(j-1)*lda,b) = cmplx(i + j - 1, 0, c_double)
           end if
         end do
-        e_ipiv(j,b) = j
+        e_ipiv(j,b) = max(j, 3-b)
       end do
       e_info(1,b) = 0
     end do
@@ -362,7 +364,7 @@ contains
           end if
         end do
       end do
-      v_a(1:lda*n,b) = reshape(matmul(lm, um), [lda*n])
+      v_a(1:lda*n,b) = reshape(unpivot(matmul(lm, um), b), [lda*n])
       do i = 1, n
         v_ipiv(i,b) = 0
       end do
@@ -382,7 +384,7 @@ contains
             e_a(i+(j-1)*lda,b) = cmplx(i + j - 1, 0, c_double)
           end if
         end do
-        e_ipiv(j,b) = j
+        e_ipiv(j,b) = max(j, 3-b)
       end do
       e_info(1,b) = 0
     end do
@@ -501,7 +503,7 @@ contains
           end if
         end do
       end do
-      v_a(1:lda*n,b) = reshape(matmul(lm, um), [lda*n])
+      v_a(1:lda*n,b) = reshape(unpivot(matmul(lm, um), b), [lda*n])
       do i = 1, n
         v_ipiv(i,b) = 0
       end do
@@ -521,7 +523,7 @@ contains
             e_a(i+(j-1)*lda,b) = cmplx(i + j - 1, 0, c_double)
           end if
         end do
-        e_ipiv(j,b) = j
+        e_ipiv(j,b) = max(j, 3-b)
       end do
       e_info(1,b) = 0
     end do
@@ -608,6 +610,20 @@ contains
       end if
     end do
   end subroutine check
+
+  ! P**T*x for the row interchanges ipiv(k) = max(k, 3-b) of batch entry b: the
+  ! interchanges are undone in reverse order, so getrf must find them again.
+  function unpivot(x, b) result(y)
+    complex(c_double), intent(in) :: x(:,:)
+    integer, intent(in) :: b
+    complex(c_double) :: y(size(x,1), size(x,2))
+    integer :: k, l
+    y = x
+    do k = size(x,1), 1, -1
+      l = max(k, 3-b)
+      if (l /= k) y([k,l],:) = y([l,k],:)
+    end do
+  end function unpivot
 
   subroutine fail(label)
     character(len=*), intent(in) :: label

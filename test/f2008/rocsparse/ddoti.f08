@@ -34,7 +34,7 @@ program rocsparse_ddoti_test
 
     integer :: h_xind(3)
     real(8) :: h_xval(3), h_y(9)
-    real(8) :: h_dot
+    real(8) :: h_dot = 0d0
     
     integer, pointer :: d_xind(:)
     real(8), pointer :: d_xval(:), d_y(:)

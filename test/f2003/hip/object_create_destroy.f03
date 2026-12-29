@@ -35,6 +35,10 @@
 ! written to a DOT file (removed afterwards), then the node is destroyed and the
 ! node count must drop from 1 to 0. The user object is created with one
 ! reference and released with hipUserObjectRelease.
+!
+! The DOT file name carries HSA_XNACK, so the HSA_XNACK=0 and =1 runs of the
+! XNACK test matrix, which CTest may run at once in the same directory, do not
+! write and delete each other's file. The pool part needs memory pool support.
 !!!!!!!!!!!!!!
 !
 program object_create_destroy
@@ -55,8 +59,9 @@ program object_create_destroy
     end subroutine
   end interface
 
-  character(len=*), parameter :: dotfile = "hipfort_object_create_destroy.dot"
-  character(kind=c_char), target :: cpath(len(dotfile)+1)
+  character(len=64) :: dotfile
+  character(len=8) :: xnack
+  character(kind=c_char), target :: cpath(65)
   type(hipChannelFormatDesc) :: chdesc
   type(hipMemPoolProps) :: props
   type(hipMemLocation) :: location
@@ -67,7 +72,7 @@ program object_create_destroy
   type(c_ptr) :: uobj = c_null_ptr
   integer(c_size_t), target :: numnodes
   integer(c_int), target :: counter = 0
-  integer(c_int) :: dotsize
+  integer(c_int) :: dotsize, pools, ios
   logical :: dotexists
   integer :: i
 
@@ -86,27 +91,31 @@ program object_create_destroy
   end if
 
   ! 2. An explicit pinned pool on device 0, with no export handle.
-  props%allocType = hipMemAllocationTypePinned
-  props%handleTypes = hipMemHandleTypeNone
-  props%location%type = hipMemLocationTypeDevice
-  props%location%id = 0
-  props%win32SecurityAttributes = c_null_ptr
-  props%maxSize = 0_c_size_t
-  props%reserved = c_null_char
-  call hipCheck(hipMemPoolCreate(pool, props))
-  if (.not. c_associated(pool)) then
-     write(*,*) "FAILED! hipMemPoolCreate returned a null pool"
-     call exit(1)
+  pools = 0
+  call hipCheck(hipDeviceGetAttribute(pools, hipDeviceAttributeMemoryPoolsSupported, 0))
+  if (pools /= 0) then
+     props%allocType = hipMemAllocationTypePinned
+     props%handleTypes = hipMemHandleTypeNone
+     props%location%type = hipMemLocationTypeDevice
+     props%location%id = 0
+     props%win32SecurityAttributes = c_null_ptr
+     props%maxSize = 0_c_size_t
+     props%reserved = c_null_char
+     call hipCheck(hipMemPoolCreate(pool, props))
+     if (.not. c_associated(pool)) then
+        write(*,*) "FAILED! hipMemPoolCreate returned a null pool"
+        call exit(1)
+     end if
+     location%type = hipMemLocationTypeDevice
+     location%id = 0
+     flags = -1
+     call hipCheck(hipMemPoolGetAccess(flags, pool, location))
+     if (flags /= hipMemAccessFlagsProtReadWrite) then
+        write(*,*) "FAILED! hipMemPoolGetAccess on the new pool reported ", flags
+        call exit(1)
+     end if
+     call hipCheck(hipMemPoolDestroy(pool))
   end if
-  location%type = hipMemLocationTypeDevice
-  location%id = 0
-  flags = -1
-  call hipCheck(hipMemPoolGetAccess(flags, pool, location))
-  if (flags /= hipMemAccessFlagsProtReadWrite) then
-     write(*,*) "FAILED! hipMemPoolGetAccess on the new pool reported ", flags
-     call exit(1)
-  end if
-  call hipCheck(hipMemPoolDestroy(pool))
 
   ! 3. A graph with one empty node, printed to a DOT file.
   call hipCheck(hipGraphCreate(graph, 0))
@@ -116,18 +125,25 @@ program object_create_destroy
      call exit(1)
   end if
 
-  do i = 1, len(dotfile)
+  xnack = ""
+  call get_environment_variable("HSA_XNACK", xnack)
+  dotfile = "hipfort_object_create_destroy_xnack" // trim(xnack) // ".dot"
+  do i = 1, len_trim(dotfile)
      cpath(i) = dotfile(i:i)
   end do
-  cpath(len(dotfile)+1) = c_null_char
+  cpath(len_trim(dotfile)+1) = c_null_char
   call hipCheck(hipGraphDebugDotPrint(graph, c_loc(cpath(1)), hipGraphDebugDotFlagsVerbose))
-  inquire(file=dotfile, exist=dotexists, size=dotsize)
+  inquire(file=trim(dotfile), exist=dotexists, size=dotsize)
   if (.not. dotexists .or. dotsize == 0) then
      write(*,*) "FAILED! hipGraphDebugDotPrint wrote no file (size ", dotsize, ")"
      call exit(1)
   end if
-  open(unit=42, file=dotfile, status="old")
-  close(42, status="delete")
+  open(newunit=i, file=trim(dotfile), status="old", iostat=ios)
+  if (ios /= 0) then
+     write(*,*) "FAILED! cannot reopen ", trim(dotfile), " to delete it"
+     call exit(1)
+  end if
+  close(i, status="delete")
 
   ! 4. Destroying the node leaves the graph empty.
   numnodes = 0

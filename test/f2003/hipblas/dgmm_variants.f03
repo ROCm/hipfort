@@ -25,7 +25,8 @@
 
 ! Checks C := A*diag(x) (side right) for the s/d/c/z dgmm routines, their ILP64
 ! _64 forms and the batched and strided batched forms, with nb = 3 problems of a
-! 3 x 2 matrix of small integers.
+! 3 x 2 matrix of small integers with lda = 4, ldc = 5 (the padding rows of C
+! must be left untouched).
 program dgmm_variants
 
   use iso_c_binding
@@ -58,8 +59,8 @@ contains
   subroutine run_s()
     integer(c_int), parameter :: m = 3
     integer(c_int), parameter :: n = 2
-    integer(c_int), parameter :: lda = 3
-    integer(c_int), parameter :: ldc = 3
+    integer(c_int), parameter :: lda = 4
+    integer(c_int), parameter :: ldc = 5
     integer(c_int), parameter :: inc = 1
     integer(c_int64_t), parameter :: m_64 = m, n_64 = n, lda_64 = lda, ldc_64 = ldc, inc_64 = inc
     integer, parameter :: ns_a = 8
@@ -204,8 +205,8 @@ contains
   subroutine run_d()
     integer(c_int), parameter :: m = 3
     integer(c_int), parameter :: n = 2
-    integer(c_int), parameter :: lda = 3
-    integer(c_int), parameter :: ldc = 3
+    integer(c_int), parameter :: lda = 4
+    integer(c_int), parameter :: ldc = 5
     integer(c_int), parameter :: inc = 1
     integer(c_int64_t), parameter :: m_64 = m, n_64 = n, lda_64 = lda, ldc_64 = ldc, inc_64 = inc
     integer, parameter :: ns_a = 8
@@ -350,8 +351,8 @@ contains
   subroutine run_c()
     integer(c_int), parameter :: m = 3
     integer(c_int), parameter :: n = 2
-    integer(c_int), parameter :: lda = 3
-    integer(c_int), parameter :: ldc = 3
+    integer(c_int), parameter :: lda = 4
+    integer(c_int), parameter :: ldc = 5
     integer(c_int), parameter :: inc = 1
     integer(c_int64_t), parameter :: m_64 = m, n_64 = n, lda_64 = lda, ldc_64 = ldc, inc_64 = inc
     integer, parameter :: ns_a = 8
@@ -496,8 +497,8 @@ contains
   subroutine run_z()
     integer(c_int), parameter :: m = 3
     integer(c_int), parameter :: n = 2
-    integer(c_int), parameter :: lda = 3
-    integer(c_int), parameter :: ldc = 3
+    integer(c_int), parameter :: lda = 4
+    integer(c_int), parameter :: ldc = 5
     integer(c_int), parameter :: inc = 1
     integer(c_int64_t), parameter :: m_64 = m, n_64 = n, lda_64 = lda, ldc_64 = ldc, inc_64 = inc
     integer, parameter :: ns_a = 8

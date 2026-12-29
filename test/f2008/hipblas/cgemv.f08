@@ -31,8 +31,8 @@ program hipblas_cgemv_test
 
   implicit none
 
-  complex(kind=4), target :: alpha = (1.1, 0.0), beta = (0.9, 0.0)
-  integer, parameter :: m = 512, n = 512
+  complex(kind=4), target :: alpha = (1.5, -0.5), beta = (0.5, 0.25)
+  integer, parameter :: m = 512, n = 384
 
   complex(kind=4), allocatable, target, dimension(:,:) :: hA
   complex(kind=4), allocatable, target, dimension(:) :: hx, hy
@@ -40,18 +40,29 @@ program hipblas_cgemv_test
   complex(kind=4), pointer, dimension(:)   :: dx, dy
   type(c_ptr) :: handle = c_null_ptr
 
-  complex(kind=4) :: y_exact
+  complex(kind=4), allocatable :: y_exact(:)
   double precision :: error
-  double precision, parameter :: error_max = 10*epsilon(real(1.0,kind=4))
-  integer :: i
+  double precision :: error_max
+  integer :: i, j
 
   write(*,"(a)",advance="no") "-- Running test 'CGEMV' (Fortran 2008 interfaces) - "
 
   call hipblasCheck(hipblasCreate(handle))
 
   allocate(hA(m,n), hx(n), hy(m))
-  hA = (1.0, 0.0);  hx = (1.0, 0.0);  hy = (1.0, 0.0)
-  y_exact = alpha * n + beta
+  ! Varying complex entries (small multiples of 1/8), so a swapped dimension, a lost
+  ! imaginary part or a wrong alpha/beta changes the result; reference on the host
+  do j = 1, n
+    do i = 1, m
+      hA(i,j) = cmplx(mod(7*i + 3*j, 13) - 6, mod(5*i + 11*j, 17) - 8, kind=4) / 8
+    end do
+    hx(j) = cmplx(mod(3*j, 11) - 5, mod(7*j, 13) - 6, kind=4) / 8
+  end do
+  do i = 1, m
+    hy(i) = cmplx(mod(5*i, 7) - 3, mod(2*i, 9) - 4, kind=4) / 8
+  end do
+  y_exact = alpha * matmul(hA, hx) + beta * hy
+  error_max = 100 * epsilon(real(1.0,kind=4)) * (abs(alpha) * n + abs(beta))
 
   call hipCheck(hipMalloc(dA, source=hA))
   call hipCheck(hipMalloc(dx, source=hx))
@@ -62,7 +73,7 @@ program hipblas_cgemv_test
   call hipCheck(hipMemcpy(hy, dy, hipMemcpyDeviceToHost))
 
   do i = 1, m
-    error = abs((y_exact - hy(i)) / y_exact)
+    error = abs(y_exact(i) - hy(i))
     if (error > error_max) then
       write(*,*) "FAILED! Error bigger than max! Error = ", error
       call exit(1)

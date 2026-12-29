@@ -32,79 +32,71 @@ program hip_sgemm
 
   implicit none
 
-  integer(kind(HIPBLAS_OP_N)), parameter :: transa = HIPBLAS_OP_N, transb = HIPBLAS_OP_N;
-  real(c_float), target :: alpha = 1.1, beta = 0.9;
+  ! C := alpha*A*B + beta*C with A m x k, B k x n and m, n, k distinct, varying
+  ! entries and padded leading dimensions, so that swapped dimensions, operands or
+  ! leading dimensions change the result. The padding rows of C must stay untouched.
+  integer(kind(HIPBLAS_OP_N)), parameter :: transa = HIPBLAS_OP_N, transb = HIPBLAS_OP_N
+  real(c_float), target :: alpha = 1.5_c_float, beta = 0.5_c_float
 
-  integer, parameter ::  m = 1024, n = 1024, k = 1024;
-  integer :: lda, ldb, ldc, size_a, size_b, size_c;
+  integer, parameter :: m = 67, n = 45, k = 29
+  integer, parameter :: lda = m + 3, ldb = k + 2, ldc = m + 1
+  integer(c_size_t), parameter :: elem = 4
+  integer(c_size_t), parameter :: Nabytes = int(lda,c_size_t)*k*elem, &
+                                  Nbbytes = int(ldb,c_size_t)*n*elem, &
+                                  Ncbytes = int(ldc,c_size_t)*n*elem
 
-  real(c_float), allocatable, target, dimension(:) :: ha, hb, hc
-  real(c_float), allocatable, dimension(:) :: hc_exact
+  real(c_float), allocatable, target, dimension(:,:) :: ha, hb, hc
+  real(c_float), allocatable, dimension(:,:) :: hc_exact
 
   type(c_ptr) :: da = c_null_ptr, db = c_null_ptr, dc = c_null_ptr
   type(c_ptr) :: handle = c_null_ptr
 
-  integer, parameter :: bytes_per_element = 4 ! single precision
-  integer(c_size_t) :: Nabytes, Nbbytes, Ncbytes
-
-  integer :: i
-  real :: error
-  real, parameter :: error_max = 10*epsilon(error)
+  integer :: i, j
+  real(c_float) :: error, error_max
 
   write(*,"(a)",advance="no") "-- Running test 'SGEMM' (Fortran 2003 interfaces) - "
 
   call hipblasCheck(hipblasCreate(handle))
 
-  lda        = m;
-  size_a     = k * lda;
-  Nabytes = size_a*bytes_per_element
+  allocate(ha(lda,k), hb(ldb,n), hc(ldc,n), hc_exact(ldc,n))
+  do j = 1, k
+    do i = 1, lda
+      ha(i,j) = fill(i, j, 1)
+    end do
+  end do
+  do j = 1, n
+    do i = 1, ldb
+      hb(i,j) = fill(i, j, 2)
+    end do
+    do i = 1, ldc
+      hc(i,j) = fill(i, j, 3)
+    end do
+  end do
 
-  ldb        = k;
-  size_b     = n * ldb;
-  Nbbytes = size_b*bytes_per_element
+  ! Host reference; the padding rows of C keep their initial values
+  hc_exact = hc
+  hc_exact(1:m,1:n) = alpha*matmul(ha(1:m,1:k), hb(1:k,1:n)) + beta*hc(1:m,1:n)
+  error_max = 100*epsilon(error)*(abs(alpha)*k + abs(beta))
 
-  ldc    = m;
-  size_c = n * ldc;
-  Ncbytes = size_c*bytes_per_element
-
-  allocate(ha(size_a))
-  allocate(hb(size_b))
-  allocate(hc(size_c))
-  allocate(hc_exact(size_c))
-
-  ! Use these constant matrices so the exact answer is also a
-  ! constant matrix and therefore easy to check
-  ha(:) = 1.0
-  hb(:) = 2.0
-  hc(:) = 3.0
-  hc_exact = alpha*k*2.0 + beta*3.0
-
-  ! Allocate device memory
   call hipCheck(hipMalloc(da,Nabytes))
   call hipCheck(hipMalloc(db,Nbbytes))
   call hipCheck(hipMalloc(dc,Ncbytes))
 
-  ! Transfer from host to device
-  call hipCheck(hipMemcpy(da, c_loc(ha(1)), Nabytes, hipMemcpyHostToDevice))
-  call hipCheck(hipMemcpy(db, c_loc(hb(1)), Nbbytes, hipMemcpyHostToDevice))
-  call hipCheck(hipMemcpy(dc, c_loc(hc(1)), Ncbytes, hipMemcpyHostToDevice))
-
+  call hipCheck(hipMemcpy(da, c_loc(ha(1,1)), Nabytes, hipMemcpyHostToDevice))
+  call hipCheck(hipMemcpy(db, c_loc(hb(1,1)), Nbbytes, hipMemcpyHostToDevice))
+  call hipCheck(hipMemcpy(dc, c_loc(hc(1,1)), Ncbytes, hipMemcpyHostToDevice))
 
   call hipblasCheck(hipblasSgemm(handle,transa,transb,m,n,k,c_loc(alpha),da,lda,db,ldb,c_loc(beta),dc,ldc))
 
   call hipCheck(hipDeviceSynchronize())
 
-  ! Transfer data back to host memory
-  call hipCheck(hipMemcpy(c_loc(hc(1)), dc, Ncbytes, hipMemcpyDeviceToHost))
+  call hipCheck(hipMemcpy(c_loc(hc(1,1)), dc, Ncbytes, hipMemcpyDeviceToHost))
 
-
-  do i = 1,size_c
-     error = abs((hc_exact(i) - hc(i))/hc_exact(i))
-     if( error > error_max )then
-        write(*,*) "FAILED! Error bigger than max! Error = ", error
-        call exit(1)
-     end if
-  end do
+  error = maxval(abs(hc - hc_exact))
+  if (error > error_max) then
+    write(*,*) "FAILED! Error bigger than max! Error = ", error
+    call exit(1)
+  end if
 
   call hipCheck(hipFree(da))
   call hipCheck(hipFree(db))
@@ -112,11 +104,16 @@ program hip_sgemm
 
   call hipblasCheck(hipblasDestroy(handle))
 
-  deallocate(ha)
-  deallocate(hb)
-  deallocate(hc)
-  deallocate(hc_exact)
+  deallocate(ha, hb, hc, hc_exact)
 
   write(*,*) "PASSED!"
+
+contains
+
+  ! Varying small multiples of 1/8; s tells the operands and batch entries apart.
+  real(c_float) function fill(i, j, s)
+    integer, intent(in) :: i, j, s
+    fill = real(mod(7*i + 3*j + s, 13) - 6, c_float) / 8
+  end function fill
 
 end program hip_sgemm

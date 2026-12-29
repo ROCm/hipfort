@@ -28,9 +28,10 @@
 ! Fortran 2003 interfaces)
 ! see: https://rocm.docs.amd.com/projects/rocSOLVER/en/latest/reference/lapack.html
 !
-! Self-verifying: factorize A with geqrf to obtain Q (as Householder vectors),
-! then apply Q and Q**T successively to a matrix C. Since Q**T * Q = I, the
-! result must recover the original C, so no reference matrix is needed.
+! Factorize A0 with geqrf to obtain Q (as Householder reflectors), then check
+! C <- Q*C against a host reference Q*C0, where Q is rebuilt on the host from the
+! reflectors and tau read back from the device (and validated by Q*R = A0).
+! Finally C <- Q**T*C must give back the original C0.
 !
 ! f2003 style: device buffers are type(c_ptr) allocated by byte count; host
 ! data is moved with hipMemcpy + c_loc.
@@ -57,6 +58,9 @@ program dormqr
   real(c_double), target :: hA(3,3) = reshape((/1, 4, 7, 2, 5, 8, 3, 6, 10/), (/3, 3/))
   real(c_double), target :: hC(3,2) = reshape((/1, 2, 3, 4, 5, 6/), (/3, 2/))
   real(c_double) :: hC0(3,2)   ! original C kept for verification
+  real(c_double) :: hA0(3,3)    ! original A kept for verification
+  real(c_double) :: hQ(3,3), hH(3,3), hR(3,3), v(3), hRef(3,2)
+  integer :: l
   real(c_double), target :: hIpiv(3)
 
   integer(c_size_t) :: sza = 9
@@ -66,12 +70,12 @@ program dormqr
   type(c_ptr) :: dA, dC, dIpiv
   type(c_ptr) :: handle ! rocblas_handle
 
-  real(c_double) :: error
   real(c_double), parameter :: error_max = 1.0d-9
   !
   write(*,"(a)",advance="no") "-- Running test 'rocsolver_dormqr' (Fortran 2003 interfaces) - "
 
   hC0 = hC ! keep original C for the round-trip check
+  hA0 = hA ! keep original A for the Q*R check
 
   ! Allocate device-side memory
   call hipCheck(hipMalloc(dA, sza * 8))
@@ -85,26 +89,47 @@ program dormqr
   call hipCheck(hipMemcpy(dA, c_loc(hA(1,1)), sza * 8, hipMemcpyHostToDevice))
   call hipCheck(hipMemcpy(dC, c_loc(hC(1,1)), szc * 8, hipMemcpyHostToDevice))
 
-  ! Factorize to get Q, then apply C <- Q*C followed by C <- Q**T*C
+  ! Factorize A0 = Q*R (Q stored as K Householder reflectors below the diagonal)
   call rocsolverCheck(rocsolver_dgeqrf(handle, M, K, dA, lda, dIpiv))
+
+  ! Host reference: rebuild Q = H(1)*...*H(K) from the reflectors and tau read
+  ! back from the device, H(l) = I - tau(l)*v*v**T with v(1:l-1) = 0, v(l) = 1,
+  ! v(l+1:M) = A(l+1:M,l).
+  call hipCheck(hipMemcpy(c_loc(hA(1,1)), dA, sza * 8, hipMemcpyDeviceToHost))
+  call hipCheck(hipMemcpy(c_loc(hIpiv(1)), dIpiv, szp * 8, hipMemcpyDeviceToHost))
+  hQ = 0
+  do l = 1, M
+    hQ(l,l) = 1
+  end do
+  do l = 1, K
+    v = 0
+    v(l) = 1
+    v(l+1:M) = hA(l+1:M,l)
+    hH = -hIpiv(l) * spread(v, 2, M) * spread(v, 1, M)
+    do i = 1, M
+      hH(i,i) = hH(i,i) + 1
+    end do
+    hQ = matmul(hQ, hH)
+  end do
+  ! Validate the rebuilt Q: Q*R must reproduce A0 (R = upper triangle of A)
+  hR = 0
+  do j = 1, K
+    hR(1:j,j) = hA(1:j,j)
+  end do
+  call check("Q*R vs A0", matmul(hQ, hR), hA0)
+  hRef = matmul(hQ, hC0)
+
+  ! C <- Q*C, compared with the host reference Q*C0
   call rocsolverCheck(rocsolver_dormqr(handle, rocblas_side_left, rocblas_operation_none, &
        M, N, K, dA, lda, dIpiv, dC, ldc))
+  call hipCheck(hipMemcpy(c_loc(hC(1,1)), dC, szc * 8, hipMemcpyDeviceToHost))
+  call check("Q*C", hC, hRef)
+
+  ! C <- Q**T*C must give back the original C0
   call rocsolverCheck(rocsolver_dormqr(handle, rocblas_side_left, rocblas_operation_transpose, &
        M, N, K, dA, lda, dIpiv, dC, ldc))
-
-  ! Copy result back to host
   call hipCheck(hipMemcpy(c_loc(hC(1,1)), dC, szc * 8, hipMemcpyDeviceToHost))
-
-  ! Verify Q**T * Q * C = C
-  do j = 1,N
-    do i = 1,M
-      error = abs(hC(i,j) - hC0(i,j))
-      if(error .gt. error_max) then
-          write(*,*) "FAILED! Round trip mismatch! Error = ", error, " (", i, ",", j, ")"
-          call exit(1)
-      end if
-    end do
-  end do
+  call check("Q**T*Q*C", hC, hC0)
 
   ! Clean up
   call hipCheck(hipFree(dA))
@@ -114,5 +139,24 @@ program dormqr
   call hipCheck(hipDeviceReset())
 
   write(*,*) "PASSED!"
+
+contains
+
+  ! NaN-safe element-wise comparison
+  subroutine check(what, got, ref)
+    character(*), intent(in) :: what
+    real(c_double), intent(in) :: got(:,:), ref(:,:)
+    integer :: ii, jj
+    real(c_double) :: err
+    do jj = 1, size(ref,2)
+      do ii = 1, size(ref,1)
+        err = abs(got(ii,jj) - ref(ii,jj))
+        if (.not. (err <= error_max)) then
+          write(*,*) "FAILED! ", what, " mismatch! Error = ", err, " (", ii, ",", jj, ")"
+          call exit(1)
+        end if
+      end do
+    end do
+  end subroutine check
 
 end program dormqr

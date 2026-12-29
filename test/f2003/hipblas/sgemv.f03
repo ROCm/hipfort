@@ -35,8 +35,8 @@ program hip_sgemv
   integer :: n = 5
   integer :: i, j
 
-  real, target :: alpha = 1.0
-  real, target :: beta = 0.0
+  real, target :: alpha = 1.5
+  real, target :: beta = 0.5
 
   type(c_ptr) :: handle = c_null_ptr
 
@@ -76,10 +76,13 @@ program hip_sgemv
 
   call hipblasCheck(hipblasSgemv(handle,HIPBLAS_OP_N,m,n,c_loc(alpha),da,m,dx,1,c_loc(beta),dy,1))
 
+  call hipCheck(hipDeviceSynchronize())
+
   call hipCheck(hipMemcpy(c_loc(y(1)), dy, Nybytes, hipMemcpyDeviceToHost))
 
   do i = 1,m
-    error = abs(5.0 - y(i))
+    ! A, x and y are all ones: y = alpha*n + beta
+    error = abs((alpha*n + beta) - y(i))
       if( error > 10*epsilon(error) )then
         write(*,*) "FAILED! Error bigger than max! Error = ", error, " y(i) = ", y(i)
         call exit(1)

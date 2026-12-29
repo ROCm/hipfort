@@ -24,9 +24,10 @@
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 
 ! Calls hipblasXgetriBatched in every precision (s, d, c, z): C := inv(A) out of
-! place, where A holds the LU factors of a 3 x 3 upper triangular matrix
-! (L = I, ipiv = 1, 2, 3). Checks all of C against a host back substitution
-! and the device info array.
+! place, where A holds the LU factors (L = I, U upper triangular) of P**T*U with
+! the row interchanges ipiv = 3, 3, 3 and 2, 2, 3 for the two batch entries.
+! Checks all of C against inv(U)*P, a host back substitution followed by the
+! column interchanges in reverse order, and the device info array.
 
 program getri_variants
 
@@ -95,7 +96,7 @@ contains
         end do
       end do
       do i = 1, 3
-        h_ipiv(i,b) = i
+        h_ipiv(i,b) = max(i, 4-b)
       end do
       h_C(:,b) = real(0, wp)
       h_info(1,b) = -1
@@ -118,6 +119,15 @@ contains
           z(i) = t/S2(i,i)
         end do
         e_C(1+(j-1)*3:3+(j-1)*3,b) = z
+      end do
+      ! inv(P**T*U) = inv(U)*P: interchange the columns in reverse order
+      do i = 3, 1, -1
+        l = h_ipiv(i,b)
+        if (l /= i) then
+          z = e_C(3*i-2:3*i,b)
+          e_C(3*i-2:3*i,b) = e_C(3*l-2:3*l,b)
+          e_C(3*l-2:3*l,b) = z
+        end if
       end do
       e_info(1,b) = 0
     end do
@@ -251,7 +261,7 @@ contains
         end do
       end do
       do i = 1, 3
-        h_ipiv(i,b) = i
+        h_ipiv(i,b) = max(i, 4-b)
       end do
       h_C(:,b) = real(0, wp)
       h_info(1,b) = -1
@@ -274,6 +284,15 @@ contains
           z(i) = t/S2(i,i)
         end do
         e_C(1+(j-1)*3:3+(j-1)*3,b) = z
+      end do
+      ! inv(P**T*U) = inv(U)*P: interchange the columns in reverse order
+      do i = 3, 1, -1
+        l = h_ipiv(i,b)
+        if (l /= i) then
+          z = e_C(3*i-2:3*i,b)
+          e_C(3*i-2:3*i,b) = e_C(3*l-2:3*l,b)
+          e_C(3*l-2:3*l,b) = z
+        end if
       end do
       e_info(1,b) = 0
     end do
@@ -407,7 +426,7 @@ contains
         end do
       end do
       do i = 1, 3
-        h_ipiv(i,b) = i
+        h_ipiv(i,b) = max(i, 4-b)
       end do
       h_C(:,b) = cmplx(0, 0, wp)
       h_info(1,b) = -1
@@ -430,6 +449,15 @@ contains
           z(i) = t/S2(i,i)
         end do
         e_C(1+(j-1)*3:3+(j-1)*3,b) = z
+      end do
+      ! inv(P**T*U) = inv(U)*P: interchange the columns in reverse order
+      do i = 3, 1, -1
+        l = h_ipiv(i,b)
+        if (l /= i) then
+          z = e_C(3*i-2:3*i,b)
+          e_C(3*i-2:3*i,b) = e_C(3*l-2:3*l,b)
+          e_C(3*l-2:3*l,b) = z
+        end if
       end do
       e_info(1,b) = 0
     end do
@@ -563,7 +591,7 @@ contains
         end do
       end do
       do i = 1, 3
-        h_ipiv(i,b) = i
+        h_ipiv(i,b) = max(i, 4-b)
       end do
       h_C(:,b) = cmplx(0, 0, wp)
       h_info(1,b) = -1
@@ -586,6 +614,15 @@ contains
           z(i) = t/S2(i,i)
         end do
         e_C(1+(j-1)*3:3+(j-1)*3,b) = z
+      end do
+      ! inv(P**T*U) = inv(U)*P: interchange the columns in reverse order
+      do i = 3, 1, -1
+        l = h_ipiv(i,b)
+        if (l /= i) then
+          z = e_C(3*i-2:3*i,b)
+          e_C(3*i-2:3*i,b) = e_C(3*l-2:3*l,b)
+          e_C(3*l-2:3*l,b) = z
+        end if
       end do
       e_info(1,b) = 0
     end do

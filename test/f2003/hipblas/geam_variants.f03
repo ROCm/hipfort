@@ -25,7 +25,8 @@
 
 ! Checks C := alpha*A + beta*B (no transpose) for the s/d/c/z geam routines,
 ! their ILP64 _64 forms and the batched and strided batched forms, with nb = 3
-! problems of 3 x 2 matrices of small integers.
+! problems of 3 x 2 matrices of small integers with lda = 4, ldb = 3, ldc = 5
+! (the padding rows of C must be left untouched).
 program geam_variants
 
   use iso_c_binding
@@ -58,9 +59,9 @@ contains
   subroutine run_s()
     integer(c_int), parameter :: m = 3
     integer(c_int), parameter :: n = 2
-    integer(c_int), parameter :: lda = 3
+    integer(c_int), parameter :: lda = 4
     integer(c_int), parameter :: ldb = 3
-    integer(c_int), parameter :: ldc = 3
+    integer(c_int), parameter :: ldc = 5
     integer(c_int64_t), parameter :: m_64 = m, n_64 = n, lda_64 = lda, ldb_64 = ldb, ldc_64 = ldc
     integer, parameter :: ns_a = 8
     integer(c_int64_t), parameter :: st_a = ns_a
@@ -106,7 +107,13 @@ contains
     s_beta = real(va_beta, c_float)
     va_beta = cmplx(s_beta, kind=c_double)
     e_c = v_c
-    e_c = va_alpha*v_a + va_beta*v_bb
+    do b = 0, nb-1
+      do j = 1, n
+        do i = 1, m
+          e_c(i+(j-1)*ldc,b) = va_alpha*v_a(i+(j-1)*lda,b) + va_beta*v_bb(i+(j-1)*ldb,b)
+        end do
+      end do
+    end do
 
     call hipCheck(hipMalloc(d_a, int(ns_a*nb, c_size_t)*4_c_size_t))
     call hipCheck(hipMalloc(d_bb, int(ns_bb*nb, c_size_t)*4_c_size_t))
@@ -196,9 +203,9 @@ contains
   subroutine run_d()
     integer(c_int), parameter :: m = 3
     integer(c_int), parameter :: n = 2
-    integer(c_int), parameter :: lda = 3
+    integer(c_int), parameter :: lda = 4
     integer(c_int), parameter :: ldb = 3
-    integer(c_int), parameter :: ldc = 3
+    integer(c_int), parameter :: ldc = 5
     integer(c_int64_t), parameter :: m_64 = m, n_64 = n, lda_64 = lda, ldb_64 = ldb, ldc_64 = ldc
     integer, parameter :: ns_a = 8
     integer(c_int64_t), parameter :: st_a = ns_a
@@ -244,7 +251,13 @@ contains
     s_beta = real(va_beta, c_double)
     va_beta = cmplx(s_beta, kind=c_double)
     e_c = v_c
-    e_c = va_alpha*v_a + va_beta*v_bb
+    do b = 0, nb-1
+      do j = 1, n
+        do i = 1, m
+          e_c(i+(j-1)*ldc,b) = va_alpha*v_a(i+(j-1)*lda,b) + va_beta*v_bb(i+(j-1)*ldb,b)
+        end do
+      end do
+    end do
 
     call hipCheck(hipMalloc(d_a, int(ns_a*nb, c_size_t)*8_c_size_t))
     call hipCheck(hipMalloc(d_bb, int(ns_bb*nb, c_size_t)*8_c_size_t))
@@ -334,9 +347,9 @@ contains
   subroutine run_c()
     integer(c_int), parameter :: m = 3
     integer(c_int), parameter :: n = 2
-    integer(c_int), parameter :: lda = 3
+    integer(c_int), parameter :: lda = 4
     integer(c_int), parameter :: ldb = 3
-    integer(c_int), parameter :: ldc = 3
+    integer(c_int), parameter :: ldc = 5
     integer(c_int64_t), parameter :: m_64 = m, n_64 = n, lda_64 = lda, ldb_64 = ldb, ldc_64 = ldc
     integer, parameter :: ns_a = 8
     integer(c_int64_t), parameter :: st_a = ns_a
@@ -382,7 +395,13 @@ contains
     s_beta = cmplx(va_beta, kind=c_float)
     va_beta = cmplx(s_beta, kind=c_double)
     e_c = v_c
-    e_c = va_alpha*v_a + va_beta*v_bb
+    do b = 0, nb-1
+      do j = 1, n
+        do i = 1, m
+          e_c(i+(j-1)*ldc,b) = va_alpha*v_a(i+(j-1)*lda,b) + va_beta*v_bb(i+(j-1)*ldb,b)
+        end do
+      end do
+    end do
 
     call hipCheck(hipMalloc(d_a, int(ns_a*nb, c_size_t)*8_c_size_t))
     call hipCheck(hipMalloc(d_bb, int(ns_bb*nb, c_size_t)*8_c_size_t))
@@ -472,9 +491,9 @@ contains
   subroutine run_z()
     integer(c_int), parameter :: m = 3
     integer(c_int), parameter :: n = 2
-    integer(c_int), parameter :: lda = 3
+    integer(c_int), parameter :: lda = 4
     integer(c_int), parameter :: ldb = 3
-    integer(c_int), parameter :: ldc = 3
+    integer(c_int), parameter :: ldc = 5
     integer(c_int64_t), parameter :: m_64 = m, n_64 = n, lda_64 = lda, ldb_64 = ldb, ldc_64 = ldc
     integer, parameter :: ns_a = 8
     integer(c_int64_t), parameter :: st_a = ns_a
@@ -520,7 +539,13 @@ contains
     s_beta = cmplx(va_beta, kind=c_double)
     va_beta = cmplx(s_beta, kind=c_double)
     e_c = v_c
-    e_c = va_alpha*v_a + va_beta*v_bb
+    do b = 0, nb-1
+      do j = 1, n
+        do i = 1, m
+          e_c(i+(j-1)*ldc,b) = va_alpha*v_a(i+(j-1)*lda,b) + va_beta*v_bb(i+(j-1)*ldb,b)
+        end do
+      end do
+    end do
 
     call hipCheck(hipMalloc(d_a, int(ns_a*nb, c_size_t)*16_c_size_t))
     call hipCheck(hipMalloc(d_bb, int(ns_bb*nb, c_size_t)*16_c_size_t))

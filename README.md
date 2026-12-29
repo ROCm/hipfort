@@ -1,16 +1,16 @@
 # hipfort: Fortran interfaces to HIP and the ROCm libraries
 
-hipfort provides Fortran interfaces to the HIP runtime and the ROCm libraries:
+hipfort provides Fortran interfaces to the HIP runtime and the ROCm libraries.
 
-* **HIP runtime and tooling:** HIP runtime, ROCTx
-* **HIP math libraries (`hip*`):** hipBLAS, hipFFT, hipFFTXt, hipRAND, hipSOLVER, hipSPARSE
-* **FFTW3-compatible interface:** hipFFTW
-* **ROCm math libraries (`roc*`):** rocBLAS, rocFFT, rocRAND, rocSOLVER, rocSPARSE
-* **Communication:** RCCL
+* HIP runtime and tooling: HIP runtime, ROCTx
+* HIP math libraries (`hip*`): hipBLAS, hipFFT, hipFFTXt, hipRAND, hipSOLVER, hipSPARSE
+* FFTW3-compatible interface: hipFFTW
+* ROCm math libraries (`roc*`): rocBLAS, rocFFT, rocRAND, rocSOLVER, rocSPARSE
+* Communication: RCCL
 
-The interfaces are derived from ROCm 10.2.0. They take `type(c_ptr)` arguments, and
-with a Fortran 2008 compiler, hipfort also provides interfaces that take Fortran
-arrays directly.
+The interfaces are derived from ROCm 10.3.0. They take `type(c_ptr)` arguments.
+With a Fortran 2008 compiler, hipfort also provides interfaces that take Fortran
+arrays.
 
 ## Documentation
 
@@ -19,10 +19,10 @@ arrays directly.
 
 The main pages:
 
-* [Installing hipfort](https://rocm.docs.amd.com/projects/hipfort/en/develop/install/install.html), including the CMake options, the toolchain files and the tests
-* [Using hipfort](https://rocm.docs.amd.com/projects/hipfort/en/develop/how-to/using-hipfort.html): linking with and without CMake, and the supported API of each library
-* [The Fortran interfaces](https://rocm.docs.amd.com/projects/hipfort/en/develop/how-to/fortran-interfaces.html): Fortran 2003, Fortran 2008 and the experimental assumed-rank interfaces
-* [Using hipfort with OpenMP offload](https://rocm.docs.amd.com/projects/hipfort/en/develop/how-to/openmp-offload.html)
+* [Installing hipfort](https://rocm.docs.amd.com/projects/hipfort/en/latest/install/install.html), including the CMake options, the toolchain files and the tests
+* [Using hipfort](https://rocm.docs.amd.com/projects/hipfort/en/latest/how-to/using-hipfort.html): linking with and without CMake, and the supported API of each library
+* [The Fortran interfaces](https://rocm.docs.amd.com/projects/hipfort/en/latest/how-to/fortran-interfaces.html): Fortran 2003, Fortran 2008 and the experimental assumed-rank interfaces
+* [Using hipfort with OpenMP offload](https://rocm.docs.amd.com/projects/hipfort/en/latest/how-to/openmp-offload.html)
 
 ## Build and test hipfort from source
 
@@ -48,8 +48,8 @@ hipfort exports one CMake target per library, such as `hipfort::hip`, `hipfort::
 and `hipfort::hipblas`:
 
 ```cmake
-# C is required by the CMake package of HIP, which finds Threads.
-project(my_app LANGUAGES Fortran C)
+# find_package(hipfort) enables C, which the CMake package of HIP needs.
+project(my_app LANGUAGES Fortran)
 
 find_package(hipfort REQUIRED COMPONENTS hip hipblas)
 add_executable(my_app main.f08)
@@ -58,7 +58,7 @@ target_link_libraries(my_app PRIVATE hipfort::hipblas hipfort::hip)
 
 List each library you use as a `COMPONENTS` entry. On Linux, also link with
 `-Wl,--gc-sections` to keep only the wrappers you call. See
-[Using hipfort](https://rocm.docs.amd.com/projects/hipfort/en/develop/how-to/using-hipfort.html) for the details and for building without CMake.
+[Using hipfort](https://rocm.docs.amd.com/projects/hipfort/en/latest/how-to/using-hipfort.html) for the details and for building without CMake.
 
 If you run into problems, [open an issue](https://github.com/ROCm/hipfort/issues).
 

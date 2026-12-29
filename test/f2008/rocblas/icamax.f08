@@ -49,10 +49,13 @@ program rocblas_icamax_test
     call rocblasCheck(rocblas_create_handle(rocblas_handle))
     call rocblasCheck(rocblas_set_pointer_mode(rocblas_handle, rocblas_pointer_mode_host)) ! host pointer mode
 
-    ! Allocate and initialize host memory so that the largest |x| is at index 5
+    ! Allocate and initialize host memory so that the largest |Re x| + |Im x| is at
+    ! index 5, while the largest |x| and the largest |Re x| are at index 7, so a
+    ! modulus or a real-part comparison picks the wrong index
     allocate(hx(N))
-    hx = (1.0, 0.0)
-    hx(5) = (10.0, 0.0)
+    hx = (3.0, -3.0)
+    hx(5) = (1.0, -6.0)
+    hx(7) = (6.5, 0.0)
 
     ! Allocate device-side memory and transfer the input
     call hipCheck(hipMalloc(dx, source=hx))

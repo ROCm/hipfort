@@ -45,11 +45,13 @@ program dlarft
 
   integer(c_int), parameter :: order = 4, k = 3, ldv = 4, ldt = 3
 
-  ! V holds the Householder vectors column-wise (unit diagonal implicit).
+  ! V holds the Householder vectors column-wise. Only its strictly lower part is
+  ! read (unit diagonal implicit): the entries above the diagonal are garbage
+  ! that must be ignored.
   real(c_double) :: hV(order,k) = reshape([ &
       1.0d0,  0.3d0,  0.2d0,  0.1d0, &
-      0.0d0,  1.0d0,  0.4d0,  0.2d0, &
-      0.0d0,  0.0d0,  1.0d0,  0.5d0], [order,k])
+     77.0d0,  1.0d0,  0.4d0,  0.2d0, &
+    -55.0d0, 33.0d0,  1.0d0,  0.5d0], [order,k])
   real(c_double) :: htau(k) = [1.5d0, 1.2d0, 1.8d0]
   real(c_double) :: hT(k,k) = 0.0d0
 
@@ -59,9 +61,12 @@ program dlarft
 
   type(c_ptr) :: handle ! rocblas_handle
 
-  integer :: i
+  integer :: i, j
+  real(c_double) :: hVu(order,k)   ! unit lower triangular V seen by larft
+  real(c_double) :: hTref(k,k)     ! host reference for T
+  real(c_double) :: w(k)
   real(c_double) :: error
-  real(c_double), parameter :: rtol = 1.0d-12
+  real(c_double), parameter :: rtol = 1.0d-11
 
   write(*,"(a)",advance="no") "-- Running test 'rocsolver_dlarft' (Fortran 2008 interfaces) - "
 
@@ -78,13 +83,32 @@ program dlarft
   call hipCheck(hipDeviceSynchronize())
   call hipCheck(hipMemcpy(hT, dT, hipMemcpyDeviceToHost))
 
-  ! For the forward, column-wise variant T is upper triangular with T(i,i)=tau(i).
+  ! Host reference for the forward, column-wise variant: T is upper triangular
+  ! with T(i,i) = tau(i) and T(1:i-1,i) = -tau(i) * T(1:i-1,1:i-1) * V(:,1:i-1)**T * V(:,i).
+  hVu = 0.0d0
+  do j = 1, k
+     hVu(j,j) = 1.0d0
+     hVu(j+1:order,j) = hV(j+1:order,j)
+  end do
+  hTref = 0.0d0
   do i = 1, k
-     error = abs(hT(i,i) - htau(i))
-     if (error > rtol) then
-        write(*,*) "FAILED! T(", i, ",", i, ") = ", hT(i,i), " expected tau(", i, ") = ", htau(i)
-        call exit(1)
+     hTref(i,i) = htau(i)
+     if (i > 1) then
+        w(1:i-1) = matmul(transpose(hVu(:,1:i-1)), hVu(:,i))
+        hTref(1:i-1,i) = -htau(i) * matmul(hTref(1:i-1,1:i-1), w(1:i-1))
      end if
+  end do
+
+  ! Compare the whole upper triangle (the strictly lower part of T is not
+  ! referenced). NaN-safe: a NaN error fails the test.
+  do j = 1, k
+     do i = 1, j
+        error = abs(hT(i,j) - hTref(i,j))
+        if (.not. (error <= rtol)) then
+           write(*,*) "FAILED! T(", i, ",", j, ") = ", hT(i,j), " expected ", hTref(i,j)
+           call exit(1)
+        end if
+     end do
   end do
 
   call hipCheck(hipFree(dV))

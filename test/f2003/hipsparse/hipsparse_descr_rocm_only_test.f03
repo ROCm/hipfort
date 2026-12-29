@@ -45,6 +45,7 @@ program hipsparse_descr_rocm_only_test
   implicit none
   integer(c_int64_t), parameter :: n = 4, nnz = 4, bs = 2
   integer(c_int), parameter :: aos(8) = (/0, 0, 1, 1, 2, 2, 3, 3/), ind(4) = (/0, 1, 2, 3/)
+  integer(c_int), parameter :: rowptr(n+1) = (/0, 1, 2, 3, 4/)
   complex(c_double), parameter :: vals(8) = (/1, 0, 0, 2, 3, 0, 0, 4/)
   ! Host scalars (alpha, beta, results) of each precision, see hs and rs.
   real(c_float), target :: hs_s(8)
@@ -52,12 +53,13 @@ program hipsparse_descr_rocm_only_test
   complex(c_float_complex), target :: hs_c(8)
   complex(c_double_complex), target :: hs_z(8)
   type(c_ptr) :: src = c_null_ptr, dst = c_null_ptr, A = c_null_ptr
-  type(c_ptr) :: dAos, dInd, dVal, dInd2, dVal2, p1, p2
+  type(c_ptr) :: dAos, dPtr, dInd, dVal, dInd2, dVal2, p1, p2
   integer(c_int64_t), target :: rows, cols, nz, ld
   integer(c_int), target :: t1, base, vt, cnt
 
   write(*,"(a)",advance="no") "-- Running test 'hipsparse_descr_rocm_only_test' (Fortran 2003 interfaces) - "
   call puti(aos, dAos)
+  call puti(rowptr, dPtr)
   call puti(ind, dInd)
   call puti(ind, dInd2)
   call put(2, vals, dVal)
@@ -115,8 +117,8 @@ program hipsparse_descr_rocm_only_test
   call same("hipsparseBlockedEllSetPointers values", p2, dVal2)
   call hipsparseCheck(hipsparseDestroySpMat(A))
 
-  ! SpMatSetStridedBatch on a CSR matrix (ind doubles as its row offsets prefix)
-  call hipsparseCheck(hipsparseCreateCsr(A, n, n, nnz, dAos, dInd, dVal, &
+  ! SpMatSetStridedBatch on a CSR matrix: the diagonal, row offsets (0,1,2,3,4)
+  call hipsparseCheck(hipsparseCreateCsr(A, n, n, nnz, dPtr, dInd, dVal, &
        HIPSPARSE_INDEX_32I, HIPSPARSE_INDEX_32I, HIPSPARSE_INDEX_BASE_ZERO, HIP_R_64F))
   call hipsparseCheck(hipsparseSpMatSetStridedBatch(A, 3))
   cnt = -1
@@ -128,6 +130,7 @@ program hipsparse_descr_rocm_only_test
   call hipsparseCheck(hipsparseDestroySpMat(A))
 
   call hipCheck(hipFree(dAos))
+  call hipCheck(hipFree(dPtr))
   call hipCheck(hipFree(dInd))
   call hipCheck(hipFree(dInd2))
   call hipCheck(hipFree(dVal))

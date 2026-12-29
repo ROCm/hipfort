@@ -113,6 +113,8 @@ contains
 
     ! rocsolver_sgesvdj_batched
     call up(1, hAp, dA, pA, Abytes)
+    call poison(dS, int(n, c_size_t) * 4 * nbatch)
+    call poison(dInfo, 8_c_size_t * nbatch)
     call rocsolverCheck(rocsolver_sgesvdj_batched(handle, rocblas_svect_none, rocblas_svect_none, m, n, &
          dAarr, lda, 0.0_c_float, dres, max_sweeps, dSweeps, dS, strideS_8, dU, ldu, strideU_8, dV, &
          ldv, strideV_8, dInfo, batch))
@@ -124,6 +126,8 @@ contains
 
     ! rocsolver_sgesvdj_strided_batched
     call up(2, hAp, dA, pA, Abytes)
+    call poison(dS, int(n, c_size_t) * 4 * nbatch)
+    call poison(dInfo, 8_c_size_t * nbatch)
     call rocsolverCheck(rocsolver_sgesvdj_strided_batched(handle, rocblas_svect_none, &
          rocblas_svect_none, m, n, dA, lda, strideA_8, 0.0_c_float, dres, max_sweeps, dSweeps, dS, &
          strideS_8, dU, ldu, strideU_8, dV, ldv, strideV_8, dInfo, batch))
@@ -181,6 +185,8 @@ contains
 
     ! rocsolver_dgesvdj_batched
     call up(1, hAp, dA, pA, Abytes)
+    call poison(dS, int(n, c_size_t) * 8 * nbatch)
+    call poison(dInfo, 8_c_size_t * nbatch)
     call rocsolverCheck(rocsolver_dgesvdj_batched(handle, rocblas_svect_none, rocblas_svect_none, m, n, &
          dAarr, lda, 0.0_c_double, dres, max_sweeps, dSweeps, dS, strideS_8, dU, ldu, strideU_8, dV, &
          ldv, strideV_8, dInfo, batch))
@@ -192,6 +198,8 @@ contains
 
     ! rocsolver_dgesvdj_strided_batched
     call up(2, hAp, dA, pA, Abytes)
+    call poison(dS, int(n, c_size_t) * 8 * nbatch)
+    call poison(dInfo, 8_c_size_t * nbatch)
     call rocsolverCheck(rocsolver_dgesvdj_strided_batched(handle, rocblas_svect_none, &
          rocblas_svect_none, m, n, dA, lda, strideA_8, 0.0_c_double, dres, max_sweeps, dSweeps, dS, &
          strideS_8, dU, ldu, strideU_8, dV, ldv, strideV_8, dInfo, batch))
@@ -249,6 +257,8 @@ contains
 
     ! rocsolver_cgesvdj_batched
     call up(1, hAp, dA, pA, Abytes)
+    call poison(dS, int(n, c_size_t) * 4 * nbatch)
+    call poison(dInfo, 8_c_size_t * nbatch)
     call rocsolverCheck(rocsolver_cgesvdj_batched(handle, rocblas_svect_none, rocblas_svect_none, m, n, &
          dAarr, lda, 0.0_c_float, dres, max_sweeps, dSweeps, dS, strideS_8, dU, ldu, strideU_8, dV, &
          ldv, strideV_8, dInfo, batch))
@@ -260,6 +270,8 @@ contains
 
     ! rocsolver_cgesvdj_strided_batched
     call up(2, hAp, dA, pA, Abytes)
+    call poison(dS, int(n, c_size_t) * 4 * nbatch)
+    call poison(dInfo, 8_c_size_t * nbatch)
     call rocsolverCheck(rocsolver_cgesvdj_strided_batched(handle, rocblas_svect_none, &
          rocblas_svect_none, m, n, dA, lda, strideA_8, 0.0_c_float, dres, max_sweeps, dSweeps, dS, &
          strideS_8, dU, ldu, strideU_8, dV, ldv, strideV_8, dInfo, batch))
@@ -317,6 +329,8 @@ contains
 
     ! rocsolver_zgesvdj_batched
     call up(1, hAp, dA, pA, Abytes)
+    call poison(dS, int(n, c_size_t) * 8 * nbatch)
+    call poison(dInfo, 8_c_size_t * nbatch)
     call rocsolverCheck(rocsolver_zgesvdj_batched(handle, rocblas_svect_none, rocblas_svect_none, m, n, &
          dAarr, lda, 0.0_c_double, dres, max_sweeps, dSweeps, dS, strideS_8, dU, ldu, strideU_8, dV, &
          ldv, strideV_8, dInfo, batch))
@@ -328,6 +342,8 @@ contains
 
     ! rocsolver_zgesvdj_strided_batched
     call up(2, hAp, dA, pA, Abytes)
+    call poison(dS, int(n, c_size_t) * 8 * nbatch)
+    call poison(dInfo, 8_c_size_t * nbatch)
     call rocsolverCheck(rocsolver_zgesvdj_strided_batched(handle, rocblas_svect_none, &
          rocblas_svect_none, m, n, dA, lda, strideA_8, 0.0_c_double, dres, max_sweeps, dSweeps, dS, &
          strideS_8, dU, ldu, strideU_8, dV, ldv, strideV_8, dInfo, batch))
@@ -405,6 +421,14 @@ contains
     call hipCheck(hipFree(dArr))
   end subroutine freeptrs
 
+  ! Fill a device buffer with 0xFF bytes before a call: NaN for the floating point
+  ! outputs and -1 for the integer ones, so a variant that writes nothing fails
+  subroutine poison(d, bytes)
+    type(c_ptr), intent(in) :: d
+    integer(c_size_t), intent(in) :: bytes
+    call hipCheck(hipMemset(d, -1, bytes))
+  end subroutine poison
+
   ! Read cnt integers (int32, or int64 for the _64 routines) from the device
   subroutine get_ints(d, cnt, is64, vals)
     type(c_ptr), intent(in) :: d
@@ -453,7 +477,8 @@ contains
     end if
   end subroutine check_info
 
-  ! got must match ref within tol times the largest entry of ref (at least 1)
+  ! got must match ref within tol times the largest entry of ref (at least 1).
+  ! Written so that a NaN also fails.
   subroutine expect(got, ref, cnt, tol, what)
     integer, intent(in) :: cnt
     complex(c_double), intent(in) :: got(cnt), ref(cnt)
@@ -463,14 +488,16 @@ contains
     integer :: i
     scale = max(1.0_c_double, maxval(abs(ref)))
     do i = 1, cnt
-      if (abs(got(i) - ref(i)) > tol * scale) then
+      if (.not. (abs(got(i) - ref(i)) <= tol * scale)) then
         write(*,*) "FAILED! ", what, " entry ", i, " got ", got(i), " expected ", ref(i)
         call exit(1)
       end if
     end do
   end subroutine expect
 
-  ! A = Q * diag(3, 2, 1) with Q orthogonal, so its singular values are 3, 2, 1.
+  ! A = Q * diag(3, 2, 1) * W with Q and W orthogonal (products of plane rotations
+  ! by 3-4-5 angles), so its singular values are 3, 2, 1 while its columns are not
+  ! orthogonal and Jacobi has rotations to do.
   ! The complex precisions use (1 + i) * A (singular values times sqrt(2)) and
   ! entry 2 is twice entry 1.
   subroutine make_svd(Aref, sref, cplx)
@@ -479,8 +506,8 @@ contains
     logical, intent(in) :: cplx
     Aref = (0.0_c_double, 0.0_c_double)
     Aref(1:3,1:3,1) = reshape([ &
-        1.8_c_double, -2.4_c_double, 0.0_c_double, 1.6_c_double, 1.2_c_double, 0.0_c_double, &
-        0.0_c_double, 0.0_c_double, 1.0_c_double &
+        2.104_c_double, -0.672_c_double, -0.48_c_double, 0.96_c_double, 0.72_c_double, 0.8_c_double, &
+        0.672_c_double, -2.496_c_double, 0.36_c_double &
         ], [3,3])
     sref(:,1) = [3.0_c_double, 2.0_c_double, 1.0_c_double]
     if (cplx) then

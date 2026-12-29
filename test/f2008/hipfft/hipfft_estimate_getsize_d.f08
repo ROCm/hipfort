@@ -52,6 +52,9 @@ program hipfft_estimate_getsize_d
   integer(c_size_t) :: estSz, mkSz, gsSz
   integer :: i
   double precision :: dc_sum, dc_expected
+  double precision, parameter :: two_pi = 8.0d0 * atan(1.0d0)
+  complex(8) :: expected
+  integer :: j, k
 
   write(*,"(a)",advance="no") &
     "-- Running test 'hipFFT Estimate/GetSize double (d)' (Fortran 2008 interfaces) - "
@@ -108,7 +111,8 @@ program hipfft_estimate_getsize_d
   end if
 
   ! -----------------------------------------------------------------------
-  ! Functional check: 1-D D2Z, N=32. DC bin must equal sum(input).
+  ! Functional check: 1-D D2Z, N=32. DC bin must equal sum(input), and the
+  ! other bins a direct DFT.
   ! -----------------------------------------------------------------------
   allocate(hr(N1))
   allocate(hc(Ncomplex))
@@ -120,7 +124,7 @@ program hipfft_estimate_getsize_d
   dc_expected = sum(hr)
 
   call hipCheck(hipMalloc(dr, source=hr))
-  call hipCheck(hipMalloc(dc, source=hc))
+  call hipCheck(hipMalloc(dc, mold=hc))
 
   call hipfftCheck(hipfftPlan1d(plan, N1, HIPFFT_D2Z, 1))
   call hipfftCheck(hipfftExecD2Z(plan, dr, dc))
@@ -141,6 +145,18 @@ program hipfft_estimate_getsize_d
      write(*,*) "FAILED! DC imaginary part non-zero:", aimag(hc(1))
      STOP 1
   end if
+
+  ! Every other bin against a direct DFT on the host: X[k] = sum_j x[j]*exp(-2*pi*i*j*k/N).
+  do k = 1, Ncomplex - 1
+     expected = (0.0d0, 0.0d0)
+     do j = 0, N1 - 1
+        expected = expected + hr(j + 1) * exp(cmplx(0.0d0, -two_pi * dble(mod(j * k, N1)) / dble(N1), kind=8))
+     end do
+     if (abs(hc(k + 1) - expected) > tol * N1 * abs(dc_expected)) then
+        write(*,*) "FAILED! bin", k, " =", hc(k + 1), " expected =", expected
+        STOP 1
+     end if
+  end do
 
   deallocate(hr)
   deallocate(hc)

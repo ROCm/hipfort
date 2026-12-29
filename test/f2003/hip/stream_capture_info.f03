@@ -67,6 +67,7 @@ program stream_capture_info
   integer(kind(hipGraphNodeTypeKernel)) :: nodetype
   integer(c_long_long), target :: capid, capid_v2
   integer(c_size_t), target :: ndeps, numnodes
+  integer :: i, nmemset
 
   write(*,"(a)",advance="no") &
     "-- Running test 'hip stream_capture_info' (Fortran 2003 interfaces) - "
@@ -147,11 +148,22 @@ program stream_capture_info
      call exit(1)
   end if
 
-  nodetype = -1
-  call hipCheck(hipGraphNodeGetType(nodes_out(1), nodetype))
-  if (nodetype /= hipGraphNodeTypeMemset) then
-     write(*,*) "FAILED! hipGraphNodeGetType on the captured memset returned ", nodetype, &
-                " (expected hipGraphNodeTypeMemset = ", hipGraphNodeTypeMemset, ")"
+  ! hipGraphGetNodes promises no order: the captured memset is the node that is
+  ! not the empty node, and it must be the graph's only memset node.
+  nmemset = 0
+  do i = 1, int(numnodes)
+     if (c_associated(nodes_out(i), emptynode)) cycle
+     nodetype = -1
+     call hipCheck(hipGraphNodeGetType(nodes_out(i), nodetype))
+     if (nodetype /= hipGraphNodeTypeMemset) then
+        write(*,*) "FAILED! hipGraphNodeGetType on the captured memset returned ", nodetype, &
+                   " (expected hipGraphNodeTypeMemset = ", hipGraphNodeTypeMemset, ")"
+        call exit(1)
+     end if
+     nmemset = nmemset + 1
+  end do
+  if (nmemset /= 1) then
+     write(*,*) "FAILED! hipGraphGetNodes listed ", nmemset, " nodes besides the empty node (expected 1)"
      call exit(1)
   end if
 

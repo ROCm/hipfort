@@ -345,7 +345,9 @@ if(BUILD_TESTING)
   # no architecture given, as on a login node, these tests are skipped: built
   # for the compiler's default architecture, they would fail on the GPU they
   # later run on.
-  if(NOT DEFINED HIPFORT_OFFLOAD_ARCH)
+  # Detection runs again while the value is empty: an empty result is not cached,
+  # so a build directory configured once without a GPU picks the GPU up later.
+  if(NOT HIPFORT_OFFLOAD_ARCH)
     set(_hipfort_arch "")
     if(CMAKE_HIP_ARCHITECTURES)
       list(GET CMAKE_HIP_ARCHITECTURES 0 _hipfort_arch)
@@ -363,9 +365,18 @@ if(BUILD_TESTING)
         endif()
       endif()
     endif()
-    set(HIPFORT_OFFLOAD_ARCH "${_hipfort_arch}" CACHE STRING
-      "XNACK-agnostic AMD GPU architecture of the tests that build GPU code")
+    # A feature suffix (gfx942:xnack+, gfx90a:sramecc-:xnack-) is dropped.
+    string(REGEX REPLACE ":.*$" "" _hipfort_arch "${_hipfort_arch}")
+    if(_hipfort_arch)
+      set(HIPFORT_OFFLOAD_ARCH "${_hipfort_arch}" CACHE STRING
+        "XNACK-agnostic AMD GPU architecture of the tests that build GPU code" FORCE)
+    else()
+      unset(HIPFORT_OFFLOAD_ARCH CACHE)
+      set(HIPFORT_OFFLOAD_ARCH "")
+    endif()
   endif()
+  # An explicit value keeps its cache entry, but the tests use it without suffix.
+  string(REGEX REPLACE ":.*$" "" HIPFORT_OFFLOAD_ARCH "${HIPFORT_OFFLOAD_ARCH}")
   if(HIPFORT_OFFLOAD_ARCH AND NOT CMAKE_HIP_ARCHITECTURES)
     set(CMAKE_HIP_ARCHITECTURES "${HIPFORT_OFFLOAD_ARCH}")
   endif()
@@ -713,6 +724,11 @@ if(BUILD_TESTING)
     hipfort_add_test(hipblas srot_strided_batched_cs f2008)
     hipfort_add_test(hipblas sgeqrf_info_host f2008)
     hipfort_add_test(hipblas sgetrf_strided_batched_info f2008)
+    # the rank-2 Set/Get Matrix overloads on submatrices. The assumed-rank tier has
+    # no such overload because its Set/Get Matrix forms take lda and ldb.
+    if(NOT HIPFORT_ASSUMED_RANK)
+      hipfort_add_test(hipblas set_get_matrix_section f2008)
+    endif()
     # every transa/transb (gemm) and trans (gemv) value, on rectangular padded data
     foreach(std IN ITEMS f2003 f2008)
       foreach(prec IN ITEMS s d c z)
@@ -1508,6 +1524,9 @@ if(BUILD_TESTING)
     hipfort_add_test(rocblas rocblas_axpy_ex_test f2003)
     hipfort_add_test(rocblas rocblas_scal_ex_test f2003)
     hipfort_add_test(rocblas rocblas_set_vector_matrix_test f2003)
+    if(NOT HIPFORT_ASSUMED_RANK)
+      hipfort_add_test(rocblas set_get_matrix_section f2008)
+    endif()
     hipfort_add_test(rocblas rocblas_workspace_test f2003)
     # Untested rocBLAS families (second half): every precision, _64, batched and strided
     # batched form on one small exact problem, plus the _ex, utility and query routines
@@ -1927,6 +1946,13 @@ if(BUILD_TESTING)
     hipfort_add_test(rocsolver rocsolver_getrs_variants f2003)
     hipfort_add_test(rocsolver rocsolver_potrs_variants f2003)
     hipfort_add_test(rocsolver rocsolver_sytrs_variants f2003)
+    # Before rocSOLVER 3.39 (ROCm 10.3), sytrs gives a wrong solution on its data
+    # and the test exits with 77
+    foreach(_t hipfort_test_f2003_rocsolver_rocsolver_sytrs_variants hipfort_test_f2003_rocsolver_rocsolver_sytrs_variants_xnack)
+      if(TEST ${_t})
+        set_tests_properties(${_t} PROPERTIES SKIP_RETURN_CODE 77)
+      endif()
+    endforeach()
     hipfort_add_test(rocsolver rocsolver_gesv_variants f2003)
     hipfort_add_test(rocsolver rocsolver_posv_variants f2003)
     hipfort_add_test(rocsolver rocsolver_getri_variants f2003)
@@ -2287,11 +2313,21 @@ if(BUILD_TESTING)
     hipfort_add_test(hip memcpy2d f2008)
     hipfort_add_test(hip malloc_managed f2003)
     hipfort_add_test(hip malloc_managed f2008)
+    hipfort_add_test(hip malloc_negative f2008)
+    hipfort_add_test(hip size_overflow f2008)
     hipfort_add_test(hip host_malloc f2003)
     hipfort_add_test(hip host_malloc f2008)
     hipfort_add_test(hip malloc_lbounds f2008)
+    hipfort_add_test(hip malloc_source_lbounds f2008)
     hipfort_add_test(hip malloc_failure f2008)
     hipfort_add_test(hip host_register f2003)
+    # Allocates 4 GiB on the device, and exits 77 (skipped) when it cannot.
+    hipfort_add_test(hip malloc_mold_large f2008)
+    foreach(_t hipfort_test_f2008_hip_malloc_mold_large hipfort_test_f2008_hip_malloc_mold_large_xnack)
+      if(TEST ${_t})
+        set_tests_properties(${_t} PROPERTIES SKIP_RETURN_CODE 77)
+      endif()
+    endforeach()
     hipfort_add_test(hip graph f2003)
     hipfort_add_test(hip graph_nodes f2003)
     hipfort_add_test(hip graph_memset_node f2003)
@@ -2308,6 +2344,7 @@ if(BUILD_TESTING)
     hipfort_add_test(hip memory_ops f2003)
     hipfort_add_test(hip device_properties f2003)
     hipfort_add_test(hip error_version f2003)
+    hipfort_add_test(hip types_default f2003)
     # hipblasCheck on a failing status: it must name the status, then stop. The
     # nvptx build reports CUDA statuses, which the HIP names do not describe, so
     # it prints the code alone, and HIPBLAS_STATUS_INVALID_VALUE there carries
@@ -2330,6 +2367,12 @@ if(BUILD_TESTING)
     hipfort_add_test(hip virtual_memory f2003)
     hipfort_add_test(hip cache_config f2003)
     hipfort_add_test(hip mem_pool f2003)
+    # Exit 77 (skipped) without memory pools, or without managed memory.
+    foreach(_t f2003_hip_mem_pool f2003_hip_malloc_managed f2008_hip_malloc_managed)
+      if(TEST hipfort_test_${_t})
+        set_tests_properties(hipfort_test_${_t} PROPERTIES SKIP_RETURN_CODE 77)
+      endif()
+    endforeach()
     hipfort_add_test(hip stream_capture_info f2003)
     # The _spt forms take their base routine's optional arguments
     hipfort_add_test(hip stream_capture_info_spt_opt f2003)
@@ -2538,11 +2581,15 @@ if(BUILD_TESTING)
     hipfort_add_test(rccl rccl_comm_single f2003)
     hipfort_add_test(rccl rccl_window_single f2003)
     hipfort_add_test(rccl rccl_param f2003)
+    hipfort_add_test(rccl rccl_config_default f2003)
+    # Exits 77 (skipped) when RCCL has no RMA support.
+    hipfort_add_test(rccl rccl_signal_single f2003)
     # Needs two GPUs, else exits 77 (skipped).
     hipfort_add_test(rccl rccl_allreduce_multi f2003)
     hipfort_add_test(rccl rccl_allreduce_multi f2008)
     foreach(_t f2003_rccl_rccl_allreduce_multi f2003_rccl_rccl_allreduce_multi_xnack
-               f2008_rccl_rccl_allreduce_multi f2008_rccl_rccl_allreduce_multi_xnack)
+               f2008_rccl_rccl_allreduce_multi f2008_rccl_rccl_allreduce_multi_xnack
+               f2003_rccl_rccl_signal_single f2003_rccl_rccl_signal_single_xnack)
       if(TEST hipfort_test_${_t})
         set_tests_properties(hipfort_test_${_t} PROPERTIES SKIP_RETURN_CODE 77)
       endif()
@@ -2560,6 +2607,8 @@ if(BUILD_TESTING)
       -DWORK_DIR=${CMAKE_CURRENT_BINARY_DIR}/find_package_work
       -DFORTRAN_COMPILER=${CMAKE_Fortran_COMPILER}
       -DPLATFORM_LIBDIR=${HIPFORT_PLATFORM_LIBDIR}
+      "-DROCM_PREFIX=$<$<TARGET_EXISTS:hipfort-hip>:${ROCM_PATH}>"
+      "-DWITH_ROCBLAS=$<TARGET_EXISTS:hipfort-rocblas>"
       -P ${CMAKE_CURRENT_SOURCE_DIR}/find_package/run_find_package_test.cmake)
 
   # test/openmp needs offload (LLVM Flang) and a host LAPACK for the reference.

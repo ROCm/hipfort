@@ -27,8 +27,10 @@
 ! rocSOLVER latrd: every precision and variant that no other test calls
 ! (plain, _64, batched, strided_batched and their _64 forms where they exist).
 ! Reduction of the first k = 2 columns of a 4x4 Hermitian matrix (symmetric for s,
-! lda = 4, uplo lower). The first reflector maps A(2:n,1) onto E(1) e_1, so
-! |E(1)| = ||A(2:n,1)||_2 whatever the sign convention. E lives in device memory.
+! lda = 4, uplo lower, garbage in the strictly upper triangle). E, tau and W are
+! poisoned before the call, then E(1:k), tau(1:k), W and the reflectors left in A
+! are checked on the host against the true A by invariants that hold whatever the
+! sign convention of the reflectors (see check_latrd).
 !!!!!!!!!!!!!!
 !
 program rocsolver_latrd_variants
@@ -75,12 +77,11 @@ contains
     real(c_float), target :: hW(ldw*kk,nbatch)
     type(c_ptr) :: dW
     complex(c_double) :: Aref(lda,n,nbatch)
-    real(c_double) :: ref
     integer :: k
     real(c_double), parameter :: tol = 1.0e-3_c_double
 
     call make_a(Aref, .false.)
-    hA = real(Aref, c_float)
+    hA = real(garbled(Aref), c_float)
     Abytes = int(lda, c_size_t) * int(n, c_size_t) * 4
     call hipCheck(hipMalloc(dA, Abytes * nbatch))
     call mkptrs(pA, dAarr, Abytes)
@@ -92,13 +93,20 @@ contains
     call hipCheck(hipMalloc(dE, int(n, c_size_t) * 4 * nbatch))
     call hipCheck(hipMalloc(dtau, int(n, c_size_t) * 4 * nbatch))
     call hipCheck(hipMalloc(dW, int(ldw*kk, c_size_t) * 4 * nbatch))
-    ref = sqrt(sum(abs(Aref(2:n,1,1))**2))
 
     ! rocsolver_slatrd
     call up(0, hAp, dA, pA, Abytes)
+    call poison(dE, int(n, c_size_t) * 4 * nbatch)
+    call poison(dtau, int(n, c_size_t) * 4 * nbatch)
+    call poison(dW, int(ldw*kk, c_size_t) * 4 * nbatch)
     call rocsolverCheck(rocsolver_slatrd(handle, rocblas_fill_lower, n, kk, dA, lda, dE, dtau, dW, ldw))
     call hipCheck(hipMemcpy(c_loc(hE(1,1)), dE, int(n, c_size_t) * 4 * nbatch, hipMemcpyDeviceToHost))
-    call expect([cmplx(abs(hE(1,1)), kind=c_double)], [cmplx(ref, kind=c_double)], 1, tol, "rocsolver_slatrd")
+    call hipCheck(hipMemcpy(c_loc(htau(1,1)), dtau, int(n, c_size_t) * 4 * nbatch, hipMemcpyDeviceToHost))
+    call hipCheck(hipMemcpy(c_loc(hW(1,1)), dW, int(ldw*kk, c_size_t) * 4 * nbatch, hipMemcpyDeviceToHost))
+    call down(0, hAop, dA, pA, Abytes)
+    call check_latrd(Aref(:,:,1), cmplx(hAo(:,:,1), kind=c_double), real(hE(:,1), c_double), &
+         cmplx(htau(:,1), kind=c_double), reshape(cmplx(hW(:,1), kind=c_double), [ldw,kk]), tol, &
+         "rocsolver_slatrd")
 
     call hipCheck(hipFree(dA))
     call freeptrs(pA, dAarr)
@@ -119,12 +127,11 @@ contains
     complex(c_float_complex), target :: hW(ldw*kk,nbatch)
     type(c_ptr) :: dW
     complex(c_double) :: Aref(lda,n,nbatch)
-    real(c_double) :: ref
     integer :: k
     real(c_double), parameter :: tol = 1.0e-3_c_double
 
     call make_a(Aref, .true.)
-    hA = cmplx(Aref, kind=c_float_complex)
+    hA = cmplx(garbled(Aref), kind=c_float_complex)
     Abytes = int(lda, c_size_t) * int(n, c_size_t) * 8
     call hipCheck(hipMalloc(dA, Abytes * nbatch))
     call mkptrs(pA, dAarr, Abytes)
@@ -136,13 +143,20 @@ contains
     call hipCheck(hipMalloc(dE, int(n, c_size_t) * 4 * nbatch))
     call hipCheck(hipMalloc(dtau, int(n, c_size_t) * 8 * nbatch))
     call hipCheck(hipMalloc(dW, int(ldw*kk, c_size_t) * 8 * nbatch))
-    ref = sqrt(sum(abs(Aref(2:n,1,1))**2))
 
     ! rocsolver_clatrd
     call up(0, hAp, dA, pA, Abytes)
+    call poison(dE, int(n, c_size_t) * 4 * nbatch)
+    call poison(dtau, int(n, c_size_t) * 8 * nbatch)
+    call poison(dW, int(ldw*kk, c_size_t) * 8 * nbatch)
     call rocsolverCheck(rocsolver_clatrd(handle, rocblas_fill_lower, n, kk, dA, lda, dE, dtau, dW, ldw))
     call hipCheck(hipMemcpy(c_loc(hE(1,1)), dE, int(n, c_size_t) * 4 * nbatch, hipMemcpyDeviceToHost))
-    call expect([cmplx(abs(hE(1,1)), kind=c_double)], [cmplx(ref, kind=c_double)], 1, tol, "rocsolver_clatrd")
+    call hipCheck(hipMemcpy(c_loc(htau(1,1)), dtau, int(n, c_size_t) * 8 * nbatch, hipMemcpyDeviceToHost))
+    call hipCheck(hipMemcpy(c_loc(hW(1,1)), dW, int(ldw*kk, c_size_t) * 8 * nbatch, hipMemcpyDeviceToHost))
+    call down(0, hAop, dA, pA, Abytes)
+    call check_latrd(Aref(:,:,1), cmplx(hAo(:,:,1), kind=c_double), real(hE(:,1), c_double), &
+         cmplx(htau(:,1), kind=c_double), reshape(cmplx(hW(:,1), kind=c_double), [ldw,kk]), tol, &
+         "rocsolver_clatrd")
 
     call hipCheck(hipFree(dA))
     call freeptrs(pA, dAarr)
@@ -163,12 +177,11 @@ contains
     complex(c_double_complex), target :: hW(ldw*kk,nbatch)
     type(c_ptr) :: dW
     complex(c_double) :: Aref(lda,n,nbatch)
-    real(c_double) :: ref
     integer :: k
     real(c_double), parameter :: tol = 1.0e-9_c_double
 
     call make_a(Aref, .true.)
-    hA = cmplx(Aref, kind=c_double_complex)
+    hA = cmplx(garbled(Aref), kind=c_double_complex)
     Abytes = int(lda, c_size_t) * int(n, c_size_t) * 16
     call hipCheck(hipMalloc(dA, Abytes * nbatch))
     call mkptrs(pA, dAarr, Abytes)
@@ -180,13 +193,20 @@ contains
     call hipCheck(hipMalloc(dE, int(n, c_size_t) * 8 * nbatch))
     call hipCheck(hipMalloc(dtau, int(n, c_size_t) * 16 * nbatch))
     call hipCheck(hipMalloc(dW, int(ldw*kk, c_size_t) * 16 * nbatch))
-    ref = sqrt(sum(abs(Aref(2:n,1,1))**2))
 
     ! rocsolver_zlatrd
     call up(0, hAp, dA, pA, Abytes)
+    call poison(dE, int(n, c_size_t) * 8 * nbatch)
+    call poison(dtau, int(n, c_size_t) * 16 * nbatch)
+    call poison(dW, int(ldw*kk, c_size_t) * 16 * nbatch)
     call rocsolverCheck(rocsolver_zlatrd(handle, rocblas_fill_lower, n, kk, dA, lda, dE, dtau, dW, ldw))
     call hipCheck(hipMemcpy(c_loc(hE(1,1)), dE, int(n, c_size_t) * 8 * nbatch, hipMemcpyDeviceToHost))
-    call expect([cmplx(abs(hE(1,1)), kind=c_double)], [cmplx(ref, kind=c_double)], 1, tol, "rocsolver_zlatrd")
+    call hipCheck(hipMemcpy(c_loc(htau(1,1)), dtau, int(n, c_size_t) * 16 * nbatch, hipMemcpyDeviceToHost))
+    call hipCheck(hipMemcpy(c_loc(hW(1,1)), dW, int(ldw*kk, c_size_t) * 16 * nbatch, hipMemcpyDeviceToHost))
+    call down(0, hAop, dA, pA, Abytes)
+    call check_latrd(Aref(:,:,1), cmplx(hAo(:,:,1), kind=c_double), real(hE(:,1), c_double), &
+         cmplx(htau(:,1), kind=c_double), reshape(cmplx(hW(:,1), kind=c_double), [ldw,kk]), tol, &
+         "rocsolver_zlatrd")
 
     call hipCheck(hipFree(dA))
     call freeptrs(pA, dAarr)
@@ -311,7 +331,8 @@ contains
     integer :: i
     scale = max(1.0_c_double, maxval(abs(ref)))
     do i = 1, cnt
-      if (abs(got(i) - ref(i)) > tol * scale) then
+      ! written so that a NaN also fails
+      if (.not. (abs(got(i) - ref(i)) <= tol * scale)) then
         write(*,*) "FAILED! ", what, " entry ", i, " got ", got(i), " expected ", ref(i)
         call exit(1)
       end if
@@ -342,5 +363,75 @@ contains
       Aref(i,i,2) = Aref(i,i,2) + 2.0_c_double
     end do
   end subroutine make_a
+
+  ! Fill bytes bytes of device memory with 0xFF (NaN), so an output the routine
+  ! did not write fails the checks
+  subroutine poison(d, bytes)
+    type(c_ptr), intent(in) :: d
+    integer(c_size_t), intent(in) :: bytes
+    call hipCheck(hipMemset(d, 255, bytes))
+  end subroutine poison
+
+  ! The matrix as uploaded: the strictly upper triangle (not referenced with
+  ! uplo lower) holds garbage, so a binding passing the wrong uplo fails
+  function garbled(A) result(G)
+    complex(c_double), intent(in) :: A(lda,n,nbatch)
+    complex(c_double) :: G(lda,n,nbatch)
+    integer :: j
+    G = A
+    do j = 2, n
+      G(1:j-1,j,:) = (99.0_c_double, -7.0_c_double)
+    end do
+  end function garbled
+
+  ! err (relative to scale) must be at most tol; any NaN in d fails
+  subroutine check_res(d, scale, tol, what)
+    complex(c_double), intent(in) :: d(:,:)
+    real(c_double), intent(in) :: scale, tol
+    character(len=*), intent(in) :: what
+    if (.not. all(abs(d) <= tol * scale)) then
+      write(*,*) "FAILED! ", what, " error = ", maxval(abs(d)) / scale, " tolerance = ", tol
+      call exit(1)
+    end if
+  end subroutine check_res
+
+  ! Check latrd (uplo lower) against the true Hermitian A whatever the sign
+  ! convention of the reflectors: with v_i = (0, .., 0, 1, Aout(i+2:n,i)) and
+  ! H(i) = I - tau(i) v_i v_i^H, Q = H(1) ... H(kk) must be unitary, T = Q^H A Q
+  ! must be tridiagonal in its first kk columns with the diagonal of Aout and
+  ! the subdiagonal E(1:kk), and the trailing block of T must be the update
+  ! A22 - V2 W2^H - W2 V2^H that W is returned for (rows kk+1:n of V and W).
+  subroutine check_latrd(Aref, Aout, E, tau, W, tol, what)
+    complex(c_double), intent(in) :: Aref(lda,n), Aout(lda,n), tau(n), W(ldw,kk)
+    real(c_double), intent(in) :: E(n), tol
+    character(len=*), intent(in) :: what
+    complex(c_double) :: Id(n,n), Q(n,n), T(n,n), R(n,n), V(n,kk)
+    real(c_double) :: scale
+    integer :: i
+    Id = (0.0_c_double, 0.0_c_double)
+    do i = 1, n
+      Id(i,i) = (1.0_c_double, 0.0_c_double)
+    end do
+    V = (0.0_c_double, 0.0_c_double)
+    Q = Id
+    do i = 1, kk
+      V(i+1,i) = (1.0_c_double, 0.0_c_double)
+      V(i+2:n,i) = Aout(i+2:n,i)
+      Q = matmul(Q, Id - tau(i) * matmul(reshape(V(:,i), [n,1]), reshape(conjg(V(:,i)), [1,n])))
+    end do
+    scale = max(1.0_c_double, maxval(abs(Aref(1:n,1:n))))
+    call check_res(matmul(conjg(transpose(Q)), Q) - Id, 1.0_c_double, tol, what // " Q^H Q - I")
+    T = matmul(conjg(transpose(Q)), matmul(Aref(1:n,1:n), Q))
+    R = (0.0_c_double, 0.0_c_double)
+    do i = 1, kk
+      R(i,i) = T(i,i) - Aout(i,i)
+      R(i+1,i) = T(i+1,i) - E(i)
+      R(i+2:n,i) = T(i+2:n,i)
+    end do
+    call check_res(R, scale, tol, what // " tridiagonal block (diagonal, E, zeros)")
+    call check_res(T(kk+1:n,kk+1:n) - (Aref(kk+1:n,kk+1:n) &
+         - matmul(V(kk+1:n,:), conjg(transpose(W(kk+1:n,:)))) &
+         - matmul(W(kk+1:n,:), conjg(transpose(V(kk+1:n,:))))), scale, tol, what // " trailing update (W)")
+  end subroutine check_latrd
 
 end program rocsolver_latrd_variants

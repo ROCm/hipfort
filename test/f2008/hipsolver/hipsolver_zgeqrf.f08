@@ -24,12 +24,15 @@
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 
 !!!!!!!!!!!!!/
-! hipsolverZgeqrf example (double-complex QR factorization)
+! hipsolverZgeqrf example (double-complex QR factorization
+! (Fortran 2008 interfaces)
 ! see: https://rocm.docs.amd.com/projects/hipSOLVER/en/latest/
 !
-! Self-verifying: geqrf overwrites the upper triangle of A with R. Because
-! A = Q*R with Q unitary, A**H * A = R**H * R, so we recover R from the output,
-! form R**H * R, and compare against A0**H * A0 computed on the host.
+! Self-verifying: geqrf overwrites the M x N matrix A (stored with lda > M) with
+! R on and above the diagonal and the Householder vectors below it, and writes
+! tau. The host rebuilds Q = H(1)*...*H(k), H(i) = I - tau(i)*v(i)*v(i)**H,
+! from the returned reflectors and tau, then checks Q**H*Q = I and Q*R = A.
+! This pins both the factor and tau, independently of the sign convention.
 !
 ! hipSOLVER uses an explicit workspace sized by the matching _bufferSize query,
 ! and devInfo lives in device memory.
@@ -42,20 +45,16 @@ program zgeqrf
   use hipfort_hipsolver
 
   implicit none
-  integer :: i, j, l ! indices for iterating over results
+  integer :: i
 
-  integer(c_int), parameter :: M = 3
+  integer(c_int), parameter :: M = 4
   integer(c_int), parameter :: N = 3
-  integer(c_int), parameter :: lda = 3
+  integer(c_int), parameter :: lda = 5   ! lda > M exercises the leading dimension
 
-  ! Input matrix (column-major)
-  complex(c_double_complex) :: hA(3,3) = reshape((/ &
-    (1.0d0,1.0d0), (4.0d0,0.0d0), (7.0d0,0.0d0), &
-    (2.0d0,0.0d0), (5.0d0,1.0d0), (8.0d0,0.0d0), &
-    (3.0d0,0.0d0), (6.0d0,0.0d0), (10.0d0,1.0d0)/), (/3, 3/))
-  complex(c_double_complex) :: hA0(3,3)      ! original kept for verification
-  complex(c_double_complex) :: hTau(3)
-  complex(c_double_complex) :: R(3,3), lhs, rhs
+  complex(c_double_complex), target :: hA(lda,N)
+  complex(c_double_complex) :: hA0(M,N)      ! original kept for verification
+  complex(c_double_complex), target :: hTau(N)
+  complex(c_double_complex) :: Q(M,M), R(M,N), eye(M,M)
 
   type(c_ptr) :: handle = c_null_ptr
   complex(c_double_complex), pointer :: dA(:,:)
@@ -65,12 +64,16 @@ program zgeqrf
   type(c_ptr) :: dWork
   integer(c_int) :: lwork
 
-  real(c_double) :: error
-  real(c_double), parameter :: error_max = 1.0d-9
+  real(c_double) :: tol
+  real(c_double), parameter :: eps = epsilon(1.0_c_double)
   !
   write(*,"(a)",advance="no") "-- Running test 'hipsolverZgeqrf' (Fortran 2008 interfaces) - "
 
-  hA0 = hA ! keep original for the A**H*A = R**H*R check
+  ! Full-rank 4 x 3 input; the padding row lda > M holds a sentinel
+  hA0 = cmplx(reshape((/2, 1, -1, 3,  1, 4, 2, -2,  -3, 1, 5, 1/), (/M,N/)), &
+        reshape((/1, 0, 2, -1,  0, -1, 1, 3,  2, 1, 0, -2/), (/M,N/)), kind=c_double)
+  hA = cmplx(-777, 555, kind=c_double)
+  hA(1:M,:) = hA0
 
   call hipsolverCheck(hipsolverCreate(handle))
 
@@ -91,33 +94,35 @@ program zgeqrf
     call exit(1)
   end if
 
-  ! Copy the factorized matrix back to host
+  ! Copy the factorized matrix and tau back to host
   call hipCheck(hipMemcpy(hA, dA, hipMemcpyDeviceToHost))
+  call hipCheck(hipMemcpy(hTau, dTau, hipMemcpyDeviceToHost))
 
-  ! Extract R (upper triangle of the geqrf output)
-  R = (0.0d0, 0.0d0)
-  do j = 1,N
-    do i = 1,j
-      R(i,j) = hA(i,j)
-    end do
+  ! R is the upper triangle of the output; Q is rebuilt from reflectors and tau
+  R = 0
+  do i = 1, N
+    R(1:i,i) = hA(1:i,i)
   end do
+  eye = 0
+  do i = 1, M
+    eye(i,i) = 1
+  end do
+  Q = eye
+  call apply_q(hA(1:M,1:N), hTau, Q)
 
-  ! Verify A0**H * A0 = R**H * R
-  do j = 1,N
-    do i = 1,N
-      lhs = (0.0d0, 0.0d0)
-      rhs = (0.0d0, 0.0d0)
-      do l = 1,M
-        lhs = lhs + conjg(hA0(l,i)) * hA0(l,j)
-        rhs = rhs + conjg(R(l,i)) * R(l,j)
-      end do
-      error = abs(lhs - rhs)
-      if(error .gt. error_max) then
-          write(*,*) "FAILED! Error bigger than max! Error = ", error, " (", i, ",", j, ")"
-          call exit(1)
-      end if
-    end do
-  end do
+  ! Verify Q**H*Q = I (NaN-safe comparisons)
+  tol = 100 * eps * M
+  if(any(.not. (abs(matmul(conjg(transpose(Q)), Q) - eye) <= tol))) then
+    write(*,*) "FAILED! Q**H*Q /= I, max error = ", maxval(abs(matmul(conjg(transpose(Q)), Q) - eye))
+    call exit(1)
+  end if
+
+  ! Verify Q*R = A0
+  tol = 100 * eps * M * maxval(abs(hA0))
+  if(any(.not. (abs(matmul(Q, R) - hA0) <= tol))) then
+    write(*,*) "FAILED! Q*R /= A, max error = ", maxval(abs(matmul(Q, R) - hA0))
+    call exit(1)
+  end if
 
   ! Clean up
   call hipCheck(hipFree(dWork))
@@ -128,5 +133,26 @@ program zgeqrf
   call hipCheck(hipDeviceReset())
 
   write(*,*) "PASSED!"
+
+contains
+
+  ! X <- Q*X with Q = H(1)*H(2)*...*H(k), H(i) = I - tau(i)*v*v**H, where
+  ! v(1:i-1) = 0, v(i) = 1 and v(i+1:m) = F(i+1:m,i) (geqrf storage of the
+  ! reflectors). dot_product conjugates its first argument for complex types.
+  subroutine apply_q(F, tau, X)
+    complex(c_double_complex), intent(in) :: F(:,:), tau(:)
+    complex(c_double_complex), intent(inout) :: X(:,:)
+    complex(c_double_complex) :: v(size(X,1))
+    integer :: i, j, m
+    m = size(X,1)
+    do i = size(tau), 1, -1
+      v = 0
+      v(i) = 1
+      v(i+1:m) = F(i+1:m,i)
+      do j = 1, size(X,2)
+        X(:,j) = X(:,j) - tau(i) * dot_product(v, X(:,j)) * v
+      end do
+    end do
+  end subroutine apply_q
 
 end program zgeqrf

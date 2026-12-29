@@ -51,9 +51,12 @@ rocRAND                                           hipRAND
 
 Everything else works as in rocRAND. Numbers are generated in device memory.
 The programs pass ``c_loc(dx(1))``. An overload that takes the array itself
-also exists. Counts are numbers of elements of type ``integer(c_size_t)``. As with rocRAND, the host generators
-are not covered here. The four output distributions are described in
-:ref:`rocrand-output-distributions`.
+also exists. Counts are ``integer(c_size_t)`` numbers of elements, not bytes.
+As with rocRAND, the host generators are not covered here. The four output
+distributions are described in :ref:`rocrand-output-distributions`. As there,
+each generator has ``_uniform``, ``_uniform_double``, ``_normal`` and
+``_normal_double`` programs in ``test/f2008/hiprand``, and this page shows one
+of them.
 
 Pseudo-random generators
 ========================
@@ -71,9 +74,6 @@ deviation.
    :language: fortran
    :start-at: program hiprand_xorwow_uniform_test
 
-``test/f2008/hiprand/xorwow_uniform_double.f08``, ``xorwow_normal.f08`` and
-``xorwow_normal_double.f08`` cover the other distributions.
-
 Philox
 ------
 
@@ -85,9 +85,7 @@ count.
    :language: fortran
    :start-at: program hiprand_philox_normal_test
 
-``test/f2008/hiprand/philox_uniform.f08``, ``philox_uniform_double.f08`` and
-``philox_normal_double.f08`` cover the other distributions. The Poisson and
-log-normal programs below also use Philox.
+The Poisson and log-normal programs below also use Philox.
 
 MRG32K3A
 --------
@@ -98,9 +96,6 @@ The enumerator for MRG32k3a is ``HIPRAND_RNG_PSEUDO_MRG32K3A``.
    :language: fortran
    :start-at: program hiprand_mrg32k3a_uniform_test
 
-``test/f2008/hiprand/mrg32k3a_uniform_double.f08``, ``mrg32k3a_normal.f08``
-and ``mrg32k3a_normal_double.f08`` cover the other distributions.
-
 MTGP32
 ------
 
@@ -110,9 +105,6 @@ processors, ``HIPRAND_RNG_PSEUDO_MTGP32``.
 .. literalinclude:: ../../test/f2008/hiprand/mtgp32_normal.f08
    :language: fortran
    :start-at: program hiprand_mtgp32_normal_test
-
-``test/f2008/hiprand/mtgp32_uniform.f08``, ``mtgp32_uniform_double.f08`` and
-``mtgp32_normal_double.f08`` cover the other distributions.
 
 Quasi-random generators
 =======================
@@ -128,9 +120,6 @@ of dimensions instead of a seed, set with
    :language: fortran
    :start-at: program hiprand_sobol32_uniform_test
 
-``test/f2008/hiprand/sobol32_uniform_double.f08``, ``sobol32_normal.f08`` and
-``sobol32_normal_double.f08`` cover the other distributions.
-
 Poisson and log-normal distributions
 ====================================
 
@@ -139,7 +128,7 @@ As in the rocRAND tests, both distributions are only tested with Philox.
 Poisson
 -------
 
-``hiprandGeneratePoisson`` produces **unsigned 32-bit integers**, so the
+``hiprandGeneratePoisson`` produces unsigned 32-bit integers, so the
 buffers are ``integer(c_int)``. Its parameter ``lambda`` is ``real(c_double)``.
 The program checks that the sample mean and variance are both close to
 ``lambda``.

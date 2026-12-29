@@ -37,14 +37,19 @@ program rocrand_philox_log_normal_test
     integer(c_size_t), parameter :: N = 65536
     integer(c_int64_t), parameter :: seed = 12345_c_int64_t
     ! Not the standard normal, so a binding that drops mean or stddev cannot pass.
-    real(c_float), parameter :: mean = 2.0, stddev = 0.5, delta = 0.05
+    real(c_float), parameter :: mean = 2.0, stddev = 0.5
+    ! Six standard errors of the sample mean (stddev/sqrt(N)) and of the sample
+    ! standard deviation (stddev/sqrt(2N)): tight enough to catch a wrong
+    ! parameter, loose enough that a correct generator does not fail.
+    real(c_double), parameter :: delta_mean = 6 * stddev / sqrt(real(N, c_double))
+    real(c_double), parameter :: delta_std = 6 * stddev / sqrt(2 * real(N, c_double))
 
     type(c_ptr) :: gen = c_null_ptr
 
     real(c_float), allocatable, target, dimension(:) :: hx
     real(c_float), pointer, dimension(:) :: dx
-    real(c_float) :: sample_mean
-    real(c_float) :: sample_std
+    real(c_double) :: sample_mean
+    real(c_double) :: sample_std
 
     write(*,"(a)",advance="no") "-- Running test 'PHILOX_LOG_NORMAL' (Fortran 2008 interfaces) - "
 
@@ -65,13 +70,13 @@ program rocrand_philox_log_normal_test
         write(*,*) "FAILED! log-normal sample was not positive"
         call exit(1)
     end if
-    sample_mean = sum(log(hx)) / real(N, kind(sample_mean))
-    sample_std = sqrt(sum((log(hx) - sample_mean)**2) / real(N, kind(sample_mean)))
-    if (abs(sample_mean - mean) > delta) then
+    sample_mean = sum(log(real(hx, c_double))) / real(N, c_double)
+    sample_std = sqrt(sum((log(real(hx, c_double)) - sample_mean)**2) / real(N, c_double))
+    if (abs(sample_mean - mean) > delta_mean) then
         write(*,*) "FAILED! mean of log(x) out of tolerance: ", sample_mean
         call exit(1)
     end if
-    if (abs(sample_std - stddev) > delta) then
+    if (abs(sample_std - stddev) > delta_std) then
         write(*,*) "FAILED! stddev of log(x) out of tolerance: ", sample_std
         call exit(1)
     end if

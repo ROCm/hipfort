@@ -29,7 +29,9 @@
 !
 ! Transforms 5 random complex signals of length 16 with one fftw_plan_many_dft
 ! plan, then each one with its own fftw_plan_dft_1d plan, and checks that the
-! two give the same result.
+! two give the same result, and that both match a direct O(N^2) DFT computed on
+! the host. The output buffers are primed with a sentinel first, so a transform
+! that writes nothing cannot pass.
 ! =============================================================================
 program hipfftw_many_vs_individual_test
   use iso_c_binding
@@ -91,10 +93,16 @@ contains
     integer :: j
     double precision :: max_err, err
     real(c_double) :: rr(N*howmany), ri(N*howmany)
-    integer :: b
+    integer :: b, k
+    complex(c_double_complex), allocatable, target :: sentinel(:), href(:)
+    double precision, parameter :: two_pi = 2.0d0 * acos(-1.0d0)
+    ! The host reference carries its own rounding error, of order N*eps*|x|.
+    double precision, parameter :: tol_ref = 1.0d-10
 
     write(*,'(a)',advance="no") "  1D C2C many vs individual:     "
     allocate(hx(N*howmany), hout_many(N*howmany), hout_ind(N*howmany))
+    allocate(sentinel(N*howmany), href(N*howmany))
+    sentinel = cmplx(-7.0d0, -7.0d0, kind=c_double_complex)
 
     call random_number(rr)
     call random_number(ri)
@@ -105,6 +113,7 @@ contains
     call hipCheck(hipMalloc(dx, total_bytes))
     call hipCheck(hipMalloc(dy, total_bytes))
     call hipCheck(hipMemcpy(dx, c_loc(hx(1)), total_bytes, hipMemcpyHostToDevice))
+    call hipCheck(hipMemcpy(dy, c_loc(sentinel(1)), total_bytes, hipMemcpyHostToDevice))
 
     n_arr = [N]; ie = [N]; oe = [N]
     plan = fftw_plan_many_dft(1, c_loc(n_arr), howmany, &
@@ -120,6 +129,7 @@ contains
 
     do b = 0, howmany-1
       call hipCheck(hipMemcpy(d_sin, c_loc(hx(b*N+1)), slice_bytes, hipMemcpyHostToDevice))
+      call hipCheck(hipMemcpy(d_sout, c_loc(sentinel(1)), slice_bytes, hipMemcpyHostToDevice))
       plan = fftw_plan_dft_1d(N, d_sin, d_sout, FFTW_FORWARD, FFTW_ESTIMATE)
       call fftw_execute_dft(plan, d_sin, d_sout)
       call fftw_destroy_plan(plan)
@@ -135,7 +145,25 @@ contains
     end do
 
     call report(max_err, tol, nfail)
-    deallocate(hx, hout_many, hout_ind)
+
+    ! Direct DFT on the host: X[k] = sum_j x[j] * exp(-2*pi*i*j*k/N).
+    write(*,'(a)',advance="no") "  1D C2C many vs direct DFT:     "
+    do b = 0, howmany-1
+      do k = 0, N-1
+        href(b*N + k + 1) = (0.0d0, 0.0d0)
+        do j = 0, N-1
+          href(b*N + k + 1) = href(b*N + k + 1) + hx(b*N + j + 1) * &
+              exp(cmplx(0.0d0, -two_pi * dble(mod(j*k, N)) / dble(N), kind=c_double_complex))
+        end do
+      end do
+    end do
+    max_err = 0d0
+    do j = 1, N*howmany
+      max_err = max(max_err, abs(hout_many(j) - href(j)), abs(hout_ind(j) - href(j)))
+    end do
+    call report(max_err, tol_ref, nfail)
+
+    deallocate(hx, hout_many, hout_ind, sentinel, href)
   end subroutine
 
 end program hipfftw_many_vs_individual_test

@@ -46,7 +46,8 @@
 !   hipCtxGetSharedMemConfig, hipCtxSetSharedMemConfig, hipCtxGetFlags,
 !   hipCtxSynchronize, hipDevicePrimaryCtxSetFlags, hipProfilerStart and
 !   hipProfilerStop may return hipErrorNotSupported (or, for SetFlags,
-!   hipErrorContextAlreadyInUse) in HIP; any other error fails.
+!   hipErrorContextAlreadyInUse) in HIP; any other error fails. A getter that
+!   succeeds must have overwritten its -1 sentinel with a legal value.
 ! - The graph memory pool uses no memory (hipDeviceGetGraphMemAttribute), its
 !   high-water mark resets to 0 (hipDeviceSetGraphMemAttribute) and
 !   hipDeviceGraphMemTrim succeeds.
@@ -174,13 +175,42 @@ program hip_device_variants
   end if
 
   ! Deprecated context calls, not supported by HIP.
-  call ok_or(hipCtxGetApiVersion(pctx, api_version), hipErrorNotSupported, "hipCtxGetApiVersion")
-  call ok_or(hipCtxGetCacheConfig(cache_config), hipErrorNotSupported, "hipCtxGetCacheConfig")
+  ! The getters are primed with -1: when one succeeds it must have written a
+  ! legal value through its by-reference output.
+  api_version = -1
+  stat = hipCtxGetApiVersion(pctx, api_version)
+  call ok_or(stat, hipErrorNotSupported, "hipCtxGetApiVersion")
+  if (stat == hipSuccess .and. api_version <= 0) then
+     write(*,*) "FAILED! hipCtxGetApiVersion succeeded with version ", api_version
+     call exit(1)
+  end if
+  cache_config = -1
+  stat = hipCtxGetCacheConfig(cache_config)
+  call ok_or(stat, hipErrorNotSupported, "hipCtxGetCacheConfig")
+  if (stat == hipSuccess .and. cache_config /= hipFuncCachePreferNone .and. &
+      cache_config /= hipFuncCachePreferShared .and. cache_config /= hipFuncCachePreferL1 .and. &
+      cache_config /= hipFuncCachePreferEqual) then
+     write(*,*) "FAILED! hipCtxGetCacheConfig succeeded with ", cache_config, ", not a hipFuncCache_t"
+     call exit(1)
+  end if
   call ok_or(hipCtxSetCacheConfig(hipFuncCachePreferNone), hipErrorNotSupported, "hipCtxSetCacheConfig")
-  call ok_or(hipCtxGetSharedMemConfig(shmem_config), hipErrorNotSupported, "hipCtxGetSharedMemConfig")
+  shmem_config = -1
+  stat = hipCtxGetSharedMemConfig(shmem_config)
+  call ok_or(stat, hipErrorNotSupported, "hipCtxGetSharedMemConfig")
+  if (stat == hipSuccess .and. shmem_config /= hipSharedMemBankSizeDefault .and. &
+      shmem_config /= hipSharedMemBankSizeFourByte .and. shmem_config /= hipSharedMemBankSizeEightByte) then
+     write(*,*) "FAILED! hipCtxGetSharedMemConfig succeeded with ", shmem_config, ", not a hipSharedMemConfig"
+     call exit(1)
+  end if
   call ok_or(hipCtxSetSharedMemConfig(hipSharedMemBankSizeFourByte), hipErrorNotSupported, &
              "hipCtxSetSharedMemConfig")
-  call ok_or(hipCtxGetFlags(ctx_flags), hipErrorNotSupported, "hipCtxGetFlags")
+  ctx_flags = -1
+  stat = hipCtxGetFlags(ctx_flags)
+  call ok_or(stat, hipErrorNotSupported, "hipCtxGetFlags")
+  if (stat == hipSuccess .and. ctx_flags < 0) then
+     write(*,*) "FAILED! hipCtxGetFlags succeeded without writing the flags (", ctx_flags, ")"
+     call exit(1)
+  end if
   call ok_or(hipCtxSynchronize(), hipErrorNotSupported, "hipCtxSynchronize")
   call ok_or(hipDevicePrimaryCtxSetFlags(0, 0), hipErrorContextAlreadyInUse, "hipDevicePrimaryCtxSetFlags")
   call ok_or(hipProfilerStart(), hipErrorNotSupported, "hipProfilerStart")

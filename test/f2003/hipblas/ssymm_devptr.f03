@@ -37,7 +37,7 @@ program hip_ssymm
   ! or the triangle changes the result.
   integer, parameter :: m = 2, n = 3
   integer(c_size_t) :: Nbytes
-  real(c_float), target :: alpha = 1.0, beta = 0.0
+  real(c_float), target :: alpha = 1.5, beta = 0.5
   
   ! Device-resident copies of the dual-mode scalars; the library reads them
   ! from device memory because the handle is in device pointer mode.
@@ -65,7 +65,12 @@ program hip_ssymm
   call hipCheck(hipMemcpy(d_alpha, c_loc(alpha), c_sizeof(alpha), hipMemcpyHostToDevice))
   call hipCheck(hipMemcpy(d_beta, c_loc(beta), c_sizeof(beta), hipMemcpyHostToDevice))
 
-  hC = 0.0
+  ! Nonzero C, so that beta is exercised
+  do j = 1, n
+    do i = 1, m
+      hC(i,j) = real(i - 2*j, c_float) / 4
+    end do
+  end do
 
   ! Host reference built from the upper triangle only, A(2,1) is junk
   do j = 1, m
@@ -73,7 +78,7 @@ program hip_ssymm
       Aref(i,j) = hA(min(i,j), max(i,j))
     end do
   end do
-  expected = alpha*matmul(Aref, hB)
+  expected = alpha*matmul(Aref, hB) + beta*hC
 
   Nbytes = int(m*m, c_size_t) * 4
   call hipCheck(hipMalloc(dA, Nbytes))

@@ -29,7 +29,9 @@
 ! Calls the buffer size query and the check of every precision (s, d, c, z)
 ! for GEBSR and GEBSC, and the precision-free HYB check, on valid matrices,
 ! and checks that each query returns a positive size and each check reports
-! rocsparse_data_status_success (data_status is a host variable).
+! rocsparse_data_status_success (data_status is a host variable). The GEBSR
+! and GEBSC checks then run again with one block index out of range and must
+! report rocsparse_data_status_invalid_index.
 !
 ! GEBSR/GEBSC: a 4x6 matrix of 2x3 blocks, 2 block rows and 2 block columns,
 ! with blocks (0,0), (0,1) and (1,1), all entries one:
@@ -52,6 +54,8 @@ program rocsparse_check_matrix_block_variants
   integer(c_int), target :: hBsrInd(3) = (/0, 1, 1/)
   integer(c_int), target :: hBscPtr(3) = (/0, 1, 3/)
   integer(c_int), target :: hBscInd(3) = (/0, 0, 1/)
+  integer(c_int), target :: hBsrIndBad(3) = (/0, 1, 2/)
+  integer(c_int), target :: hBscIndBad(3) = (/0, 0, 2/)
   integer(c_int), target :: hRowPtr(4) = (/0, 2, 5, 7/)
   integer(c_int), target :: hColInd(7) = (/0, 1, 0, 1, 2, 1, 2/)
   real(c_double), target :: hCsrVal(7) = (/4.0d0, 1.0d0, 1.0d0, 4.0d0, 1.0d0, 1.0d0, 4.0d0/)
@@ -63,6 +67,7 @@ program rocsparse_check_matrix_block_variants
   type(c_ptr) :: dBsrPtr, dBsrInd, dBscPtr, dBscInd, dV, dRowPtr, dColInd, dCsrVal
   integer(c_size_t), target :: bsz
   integer(c_int), target :: dstat
+  integer(c_int) :: expect
   integer(c_int), parameter :: dir = rocsparse_direction_row
   integer(c_int), parameter :: base = rocsparse_index_base_zero, mtype = rocsparse_matrix_type_general
   integer(c_int), parameter :: uplo = rocsparse_fill_mode_lower, stor = rocsparse_storage_mode_sorted
@@ -92,6 +97,49 @@ program rocsparse_check_matrix_block_variants
 
   call rocsparseCheck(rocsparse_create_handle(handle))
 
+  ! Pass 1: the valid GEBSR/GEBSC matrices must be reported as success.
+  expect = rocsparse_data_status_success
+  call run_all()
+
+  ! Pass 2: one out-of-range block index (block column 2 in the GEBSR arrays,
+  ! block row 2 in the GEBSC arrays, with mb = nb = 2) must be reported as
+  ! rocsparse_data_status_invalid_index by every GEBSR/GEBSC check.
+  call hipCheck(hipMemcpy(dBsrInd, c_loc(hBsrIndBad(1)), int(3*4, c_size_t), hipMemcpyHostToDevice))
+  call hipCheck(hipMemcpy(dBscInd, c_loc(hBscIndBad(1)), int(3*4, c_size_t), hipMemcpyHostToDevice))
+  expect = rocsparse_data_status_invalid_index
+  call run_all()
+
+  ! The HYB check only runs on the valid matrix: csr2hyb cannot build an invalid one.
+  expect = rocsparse_data_status_success
+
+  ! ---- HYB, filled from the tridiagonal CSR matrix -------------------------
+  call rocsparseCheck(rocsparse_create_mat_descr(descr))
+  call rocsparseCheck(rocsparse_create_hyb_mat(hyb))
+  call rocsparseCheck(rocsparse_dcsr2hyb(handle, m, m, descr, dCsrVal, dRowPtr, dColInd, hyb, &
+       0, rocsparse_hyb_partition_auto))
+  call hipCheck(hipDeviceSynchronize())
+  bsz = 0
+  call rocsparseCheck(rocsparse_check_matrix_hyb_buffer_size(handle, hyb, base, mtype, uplo, stor, c_loc(bsz)))
+  call run_check("rocsparse_check_matrix_hyb", 9)
+
+  call rocsparseCheck(rocsparse_destroy_hyb_mat(hyb))
+  call rocsparseCheck(rocsparse_destroy_mat_descr(descr))
+  call rocsparseCheck(rocsparse_destroy_handle(handle))
+  call hipCheck(hipFree(dBsrPtr))
+  call hipCheck(hipFree(dBsrInd))
+  call hipCheck(hipFree(dBscPtr))
+  call hipCheck(hipFree(dBscInd))
+  call hipCheck(hipFree(dV))
+  call hipCheck(hipFree(dRowPtr))
+  call hipCheck(hipFree(dColInd))
+  call hipCheck(hipFree(dCsrVal))
+  write(*,*) "PASSED!"
+
+contains
+
+  ! Runs the GEBSR and GEBSC buffer size queries and checks of every precision
+  ! on the arrays currently on the device; run_check compares against expect.
+  subroutine run_all()
   ! ---- single precision ----------------------------------------------------
   call hipCheck(hipMemcpy(dV, c_loc(sVal(1)), int(nv*4, c_size_t), hipMemcpyHostToDevice))
   bsz = 0
@@ -135,31 +183,7 @@ program rocsparse_check_matrix_block_variants
   call rocsparseCheck(rocsparse_zcheck_matrix_gebsc_buffer_size(handle, dir, mb, nb, nnzb, rbd, cbd, dV, &
        dBscPtr, dBscInd, base, mtype, uplo, stor, c_loc(bsz)))
   call run_check("rocsparse_zcheck_matrix_gebsc", 8)
-
-  ! ---- HYB, filled from the tridiagonal CSR matrix -------------------------
-  call rocsparseCheck(rocsparse_create_mat_descr(descr))
-  call rocsparseCheck(rocsparse_create_hyb_mat(hyb))
-  call rocsparseCheck(rocsparse_dcsr2hyb(handle, m, m, descr, dCsrVal, dRowPtr, dColInd, hyb, &
-       0, rocsparse_hyb_partition_auto))
-  call hipCheck(hipDeviceSynchronize())
-  bsz = 0
-  call rocsparseCheck(rocsparse_check_matrix_hyb_buffer_size(handle, hyb, base, mtype, uplo, stor, c_loc(bsz)))
-  call run_check("rocsparse_check_matrix_hyb", 9)
-
-  call rocsparseCheck(rocsparse_destroy_hyb_mat(hyb))
-  call rocsparseCheck(rocsparse_destroy_mat_descr(descr))
-  call rocsparseCheck(rocsparse_destroy_handle(handle))
-  call hipCheck(hipFree(dBsrPtr))
-  call hipCheck(hipFree(dBsrInd))
-  call hipCheck(hipFree(dBscPtr))
-  call hipCheck(hipFree(dBscInd))
-  call hipCheck(hipFree(dV))
-  call hipCheck(hipFree(dRowPtr))
-  call hipCheck(hipFree(dColInd))
-  call hipCheck(hipFree(dCsrVal))
-  write(*,*) "PASSED!"
-
-contains
+  end subroutine run_all
 
   ! Checks the size from the buffer size query, allocates the workspace, runs
   ! the check selected by which and checks the data status.
@@ -205,8 +229,8 @@ contains
     end select
     call hipCheck(hipDeviceSynchronize())
     call hipCheck(hipFree(dBuf))
-    if (dstat /= rocsparse_data_status_success) then
-      write(*,*) "FAILED! ", what, " data status ", dstat, " expected ", rocsparse_data_status_success
+    if (dstat /= expect) then
+      write(*,*) "FAILED! ", what, " data status ", dstat, " expected ", expect
       call exit(1)
     end if
   end subroutine run_check

@@ -1,8 +1,9 @@
-<head>
-  <meta charset="UTF-8">
-  <meta name="description" content="hipFORT API reference">
-  <meta name="keywords" content="API reference, hipFORT, AMD, ROCm">
-</head>
+---
+myst:
+    html_meta:
+        "description": "hipFORT API reference"
+        "keywords": "API reference, hipFORT, AMD, ROCm"
+---
 
 # API reference
 

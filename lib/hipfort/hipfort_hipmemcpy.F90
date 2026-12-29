@@ -279,9 +279,11 @@ module hipfort_hipmemcpy
   !>  copy
   !>  will still work, but will perform the copy using a staging buffer on the host.
   !>
-  !>   @note If host or dst are not pinned, the memory copy will be performed synchronously. For
-  !>  best performance, use hipHostMalloc to allocate host memory that is transferred
-  !>  asynchronously.
+  !>   @note For transfers between device memory and pageable (not pinned) host memory, the function
+  !>  might be synchronous with respect to the host. If pageable memory must first be staged to
+  !>  pinned
+  !>  memory, the runtime may synchronize with the stream and stage the copy into pinned memory. For
+  !>  asynchronous transfers, use hipHostMalloc to allocate the host memory.
   !>
   !>   @param[out] dest Data being copy to
   !>   @param[in]  src Data being copy from
@@ -900,7 +902,12 @@ contains
     integer(c_int), value :: myKind
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 4_c_size_t
+    nbytes = 4_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpy_(c_loc(dest), c_loc(src), nbytes, myKind)
   end function hipMemcpy_i4_assumed_rank_c_size_t
 
@@ -912,7 +919,12 @@ contains
     integer(c_int), value :: myKind
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 4_c_size_t
+    nbytes = 4_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpy_(c_loc(dest), c_loc(src), nbytes, myKind)
   end function hipMemcpy_i4_assumed_rank_c_int
 
@@ -935,7 +947,12 @@ contains
     integer(c_int), value :: myKind
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 8_c_size_t
+    nbytes = 8_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpy_(c_loc(dest), c_loc(src), nbytes, myKind)
   end function hipMemcpy_i8_assumed_rank_c_size_t
 
@@ -947,7 +964,12 @@ contains
     integer(c_int), value :: myKind
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 8_c_size_t
+    nbytes = 8_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpy_(c_loc(dest), c_loc(src), nbytes, myKind)
   end function hipMemcpy_i8_assumed_rank_c_int
 
@@ -970,7 +992,12 @@ contains
     integer(c_int), value :: myKind
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 4_c_size_t
+    nbytes = 4_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpy_(c_loc(dest), c_loc(src), nbytes, myKind)
   end function hipMemcpy_r4_assumed_rank_c_size_t
 
@@ -982,7 +1009,12 @@ contains
     integer(c_int), value :: myKind
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 4_c_size_t
+    nbytes = 4_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpy_(c_loc(dest), c_loc(src), nbytes, myKind)
   end function hipMemcpy_r4_assumed_rank_c_int
 
@@ -1005,7 +1037,12 @@ contains
     integer(c_int), value :: myKind
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 8_c_size_t
+    nbytes = 8_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpy_(c_loc(dest), c_loc(src), nbytes, myKind)
   end function hipMemcpy_r8_assumed_rank_c_size_t
 
@@ -1017,7 +1054,12 @@ contains
     integer(c_int), value :: myKind
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 8_c_size_t
+    nbytes = 8_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpy_(c_loc(dest), c_loc(src), nbytes, myKind)
   end function hipMemcpy_r8_assumed_rank_c_int
 
@@ -1040,7 +1082,12 @@ contains
     integer(c_int), value :: myKind
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 8_c_size_t
+    nbytes = 8_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpy_(c_loc(dest), c_loc(src), nbytes, myKind)
   end function hipMemcpy_c4_assumed_rank_c_size_t
 
@@ -1052,7 +1099,12 @@ contains
     integer(c_int), value :: myKind
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 8_c_size_t
+    nbytes = 8_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpy_(c_loc(dest), c_loc(src), nbytes, myKind)
   end function hipMemcpy_c4_assumed_rank_c_int
 
@@ -1075,7 +1127,12 @@ contains
     integer(c_int), value :: myKind
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 16_c_size_t
+    nbytes = 16_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpy_(c_loc(dest), c_loc(src), nbytes, myKind)
   end function hipMemcpy_c8_assumed_rank_c_size_t
 
@@ -1087,7 +1144,12 @@ contains
     integer(c_int), value :: myKind
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 16_c_size_t
+    nbytes = 16_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpy_(c_loc(dest), c_loc(src), nbytes, myKind)
   end function hipMemcpy_c8_assumed_rank_c_int
 
@@ -1110,7 +1172,12 @@ contains
     integer(c_int), value :: myKind
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 1_c_size_t
+    nbytes = 1_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpy_(c_loc(dest), c_loc(src), nbytes, myKind)
   end function hipMemcpy_l_assumed_rank_c_size_t
 
@@ -1122,7 +1189,12 @@ contains
     integer(c_int), value :: myKind
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 1_c_size_t
+    nbytes = 1_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpy_(c_loc(dest), c_loc(src), nbytes, myKind)
   end function hipMemcpy_l_assumed_rank_c_int
 
@@ -1146,7 +1218,12 @@ contains
     type(c_ptr), value :: stream
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 4_c_size_t
+    nbytes = 4_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpyAsync_(c_loc(dest), c_loc(src), nbytes, myKind, stream)
   end function hipMemcpyAsync_i4_assumed_rank_c_size_t
 
@@ -1159,7 +1236,12 @@ contains
     type(c_ptr), value :: stream
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 4_c_size_t
+    nbytes = 4_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpyAsync_(c_loc(dest), c_loc(src), nbytes, myKind, stream)
   end function hipMemcpyAsync_i4_assumed_rank_c_int
 
@@ -1184,7 +1266,12 @@ contains
     type(c_ptr), value :: stream
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 8_c_size_t
+    nbytes = 8_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpyAsync_(c_loc(dest), c_loc(src), nbytes, myKind, stream)
   end function hipMemcpyAsync_i8_assumed_rank_c_size_t
 
@@ -1197,7 +1284,12 @@ contains
     type(c_ptr), value :: stream
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 8_c_size_t
+    nbytes = 8_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpyAsync_(c_loc(dest), c_loc(src), nbytes, myKind, stream)
   end function hipMemcpyAsync_i8_assumed_rank_c_int
 
@@ -1222,7 +1314,12 @@ contains
     type(c_ptr), value :: stream
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 4_c_size_t
+    nbytes = 4_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpyAsync_(c_loc(dest), c_loc(src), nbytes, myKind, stream)
   end function hipMemcpyAsync_r4_assumed_rank_c_size_t
 
@@ -1235,7 +1332,12 @@ contains
     type(c_ptr), value :: stream
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 4_c_size_t
+    nbytes = 4_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpyAsync_(c_loc(dest), c_loc(src), nbytes, myKind, stream)
   end function hipMemcpyAsync_r4_assumed_rank_c_int
 
@@ -1260,7 +1362,12 @@ contains
     type(c_ptr), value :: stream
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 8_c_size_t
+    nbytes = 8_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpyAsync_(c_loc(dest), c_loc(src), nbytes, myKind, stream)
   end function hipMemcpyAsync_r8_assumed_rank_c_size_t
 
@@ -1273,7 +1380,12 @@ contains
     type(c_ptr), value :: stream
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 8_c_size_t
+    nbytes = 8_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpyAsync_(c_loc(dest), c_loc(src), nbytes, myKind, stream)
   end function hipMemcpyAsync_r8_assumed_rank_c_int
 
@@ -1298,7 +1410,12 @@ contains
     type(c_ptr), value :: stream
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 8_c_size_t
+    nbytes = 8_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpyAsync_(c_loc(dest), c_loc(src), nbytes, myKind, stream)
   end function hipMemcpyAsync_c4_assumed_rank_c_size_t
 
@@ -1311,7 +1428,12 @@ contains
     type(c_ptr), value :: stream
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 8_c_size_t
+    nbytes = 8_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpyAsync_(c_loc(dest), c_loc(src), nbytes, myKind, stream)
   end function hipMemcpyAsync_c4_assumed_rank_c_int
 
@@ -1336,7 +1458,12 @@ contains
     type(c_ptr), value :: stream
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 16_c_size_t
+    nbytes = 16_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpyAsync_(c_loc(dest), c_loc(src), nbytes, myKind, stream)
   end function hipMemcpyAsync_c8_assumed_rank_c_size_t
 
@@ -1349,7 +1476,12 @@ contains
     type(c_ptr), value :: stream
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 16_c_size_t
+    nbytes = 16_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpyAsync_(c_loc(dest), c_loc(src), nbytes, myKind, stream)
   end function hipMemcpyAsync_c8_assumed_rank_c_int
 
@@ -1374,7 +1506,12 @@ contains
     type(c_ptr), value :: stream
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 1_c_size_t
+    nbytes = 1_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpyAsync_(c_loc(dest), c_loc(src), nbytes, myKind, stream)
   end function hipMemcpyAsync_l_assumed_rank_c_size_t
 
@@ -1387,7 +1524,12 @@ contains
     type(c_ptr), value :: stream
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 1_c_size_t
+    nbytes = 1_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpyAsync_(c_loc(dest), c_loc(src), nbytes, myKind, stream)
   end function hipMemcpyAsync_l_assumed_rank_c_int
 
@@ -1412,6 +1554,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 4_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2D_(c_loc(dest), b*int(dpitch,c_size_t), &
       c_loc(src), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind)
@@ -1426,6 +1573,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 4_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2D_(c_loc(dest), b*int(dpitch,c_size_t), &
       c_loc(src), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind)
@@ -1440,6 +1592,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 8_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2D_(c_loc(dest), b*int(dpitch,c_size_t), &
       c_loc(src), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind)
@@ -1454,6 +1611,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 8_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2D_(c_loc(dest), b*int(dpitch,c_size_t), &
       c_loc(src), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind)
@@ -1468,6 +1630,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 4_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2D_(c_loc(dest), b*int(dpitch,c_size_t), &
       c_loc(src), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind)
@@ -1482,6 +1649,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 4_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2D_(c_loc(dest), b*int(dpitch,c_size_t), &
       c_loc(src), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind)
@@ -1496,6 +1668,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 8_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2D_(c_loc(dest), b*int(dpitch,c_size_t), &
       c_loc(src), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind)
@@ -1510,6 +1687,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 8_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2D_(c_loc(dest), b*int(dpitch,c_size_t), &
       c_loc(src), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind)
@@ -1524,6 +1706,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 8_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2D_(c_loc(dest), b*int(dpitch,c_size_t), &
       c_loc(src), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind)
@@ -1538,6 +1725,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 8_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2D_(c_loc(dest), b*int(dpitch,c_size_t), &
       c_loc(src), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind)
@@ -1552,6 +1744,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 16_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2D_(c_loc(dest), b*int(dpitch,c_size_t), &
       c_loc(src), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind)
@@ -1566,6 +1763,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 16_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2D_(c_loc(dest), b*int(dpitch,c_size_t), &
       c_loc(src), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind)
@@ -1580,6 +1782,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 1_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2D_(c_loc(dest), b*int(dpitch,c_size_t), &
       c_loc(src), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind)
@@ -1594,6 +1801,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 1_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2D_(c_loc(dest), b*int(dpitch,c_size_t), &
       c_loc(src), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind)
@@ -1609,6 +1821,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 4_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2DAsync_(c_loc(dest), b*int(dpitch,c_size_t), &
       c_loc(src), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind, stream)
@@ -1624,6 +1841,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 4_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2DAsync_(c_loc(dest), b*int(dpitch,c_size_t), &
       c_loc(src), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind, stream)
@@ -1639,6 +1861,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 8_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2DAsync_(c_loc(dest), b*int(dpitch,c_size_t), &
       c_loc(src), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind, stream)
@@ -1654,6 +1881,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 8_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2DAsync_(c_loc(dest), b*int(dpitch,c_size_t), &
       c_loc(src), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind, stream)
@@ -1669,6 +1901,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 4_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2DAsync_(c_loc(dest), b*int(dpitch,c_size_t), &
       c_loc(src), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind, stream)
@@ -1684,6 +1921,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 4_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2DAsync_(c_loc(dest), b*int(dpitch,c_size_t), &
       c_loc(src), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind, stream)
@@ -1699,6 +1941,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 8_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2DAsync_(c_loc(dest), b*int(dpitch,c_size_t), &
       c_loc(src), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind, stream)
@@ -1714,6 +1961,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 8_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2DAsync_(c_loc(dest), b*int(dpitch,c_size_t), &
       c_loc(src), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind, stream)
@@ -1729,6 +1981,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 8_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2DAsync_(c_loc(dest), b*int(dpitch,c_size_t), &
       c_loc(src), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind, stream)
@@ -1744,6 +2001,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 8_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2DAsync_(c_loc(dest), b*int(dpitch,c_size_t), &
       c_loc(src), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind, stream)
@@ -1759,6 +2021,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 16_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2DAsync_(c_loc(dest), b*int(dpitch,c_size_t), &
       c_loc(src), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind, stream)
@@ -1774,6 +2041,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 16_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2DAsync_(c_loc(dest), b*int(dpitch,c_size_t), &
       c_loc(src), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind, stream)
@@ -1789,6 +2061,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 1_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2DAsync_(c_loc(dest), b*int(dpitch,c_size_t), &
       c_loc(src), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind, stream)
@@ -1804,6 +2081,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 1_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2DAsync_(c_loc(dest), b*int(dpitch,c_size_t), &
       c_loc(src), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind, stream)
@@ -1818,7 +2100,12 @@ contains
     integer(c_int), value :: myKind
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 4_c_size_t
+    nbytes = 4_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpy_(c_loc(dest), c_loc(src), nbytes, myKind)
   end function hipMemcpy_i4_0_c_size_t
 
@@ -1830,7 +2117,12 @@ contains
     integer(c_int), value :: myKind
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 4_c_size_t
+    nbytes = 4_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpy_(c_loc(dest), c_loc(src), nbytes, myKind)
   end function hipMemcpy_i4_0_c_int
 
@@ -1853,7 +2145,12 @@ contains
     integer(c_int), value :: myKind
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 4_c_size_t
+    nbytes = 4_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpy_(c_loc(dest(1)), c_loc(src(1)), nbytes, myKind)
   end function hipMemcpy_i4_1_c_size_t
 
@@ -1865,7 +2162,12 @@ contains
     integer(c_int), value :: myKind
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 4_c_size_t
+    nbytes = 4_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpy_(c_loc(dest(1)), c_loc(src(1)), nbytes, myKind)
   end function hipMemcpy_i4_1_c_int
 
@@ -1888,7 +2190,12 @@ contains
     integer(c_int), value :: myKind
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 4_c_size_t
+    nbytes = 4_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpy_(c_loc(dest(1,1)), c_loc(src(1,1)), nbytes, myKind)
   end function hipMemcpy_i4_2_c_size_t
 
@@ -1900,7 +2207,12 @@ contains
     integer(c_int), value :: myKind
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 4_c_size_t
+    nbytes = 4_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpy_(c_loc(dest(1,1)), c_loc(src(1,1)), nbytes, myKind)
   end function hipMemcpy_i4_2_c_int
 
@@ -1923,7 +2235,12 @@ contains
     integer(c_int), value :: myKind
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 4_c_size_t
+    nbytes = 4_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpy_(c_loc(dest(1,1,1)), c_loc(src(1,1,1)), nbytes, myKind)
   end function hipMemcpy_i4_3_c_size_t
 
@@ -1935,7 +2252,12 @@ contains
     integer(c_int), value :: myKind
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 4_c_size_t
+    nbytes = 4_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpy_(c_loc(dest(1,1,1)), c_loc(src(1,1,1)), nbytes, myKind)
   end function hipMemcpy_i4_3_c_int
 
@@ -1958,7 +2280,12 @@ contains
     integer(c_int), value :: myKind
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 4_c_size_t
+    nbytes = 4_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpy_(c_loc(dest(1,1,1,1)), c_loc(src(1,1,1,1)), nbytes, myKind)
   end function hipMemcpy_i4_4_c_size_t
 
@@ -1970,7 +2297,12 @@ contains
     integer(c_int), value :: myKind
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 4_c_size_t
+    nbytes = 4_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpy_(c_loc(dest(1,1,1,1)), c_loc(src(1,1,1,1)), nbytes, myKind)
   end function hipMemcpy_i4_4_c_int
 
@@ -1993,7 +2325,12 @@ contains
     integer(c_int), value :: myKind
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 4_c_size_t
+    nbytes = 4_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpy_(c_loc(dest(1,1,1,1,1)), c_loc(src(1,1,1,1,1)), nbytes, myKind)
   end function hipMemcpy_i4_5_c_size_t
 
@@ -2005,7 +2342,12 @@ contains
     integer(c_int), value :: myKind
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 4_c_size_t
+    nbytes = 4_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpy_(c_loc(dest(1,1,1,1,1)), c_loc(src(1,1,1,1,1)), nbytes, myKind)
   end function hipMemcpy_i4_5_c_int
 
@@ -2028,7 +2370,12 @@ contains
     integer(c_int), value :: myKind
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 4_c_size_t
+    nbytes = 4_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpy_(c_loc(dest(1,1,1,1,1,1)), c_loc(src(1,1,1,1,1,1)), nbytes, myKind)
   end function hipMemcpy_i4_6_c_size_t
 
@@ -2040,7 +2387,12 @@ contains
     integer(c_int), value :: myKind
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 4_c_size_t
+    nbytes = 4_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpy_(c_loc(dest(1,1,1,1,1,1)), c_loc(src(1,1,1,1,1,1)), nbytes, myKind)
   end function hipMemcpy_i4_6_c_int
 
@@ -2063,7 +2415,12 @@ contains
     integer(c_int), value :: myKind
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 4_c_size_t
+    nbytes = 4_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpy_(c_loc(dest(1,1,1,1,1,1,1)), c_loc(src(1,1,1,1,1,1,1)), nbytes, myKind)
   end function hipMemcpy_i4_7_c_size_t
 
@@ -2075,7 +2432,12 @@ contains
     integer(c_int), value :: myKind
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 4_c_size_t
+    nbytes = 4_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpy_(c_loc(dest(1,1,1,1,1,1,1)), c_loc(src(1,1,1,1,1,1,1)), nbytes, myKind)
   end function hipMemcpy_i4_7_c_int
 
@@ -2098,7 +2460,12 @@ contains
     integer(c_int), value :: myKind
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 8_c_size_t
+    nbytes = 8_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpy_(c_loc(dest), c_loc(src), nbytes, myKind)
   end function hipMemcpy_i8_0_c_size_t
 
@@ -2110,7 +2477,12 @@ contains
     integer(c_int), value :: myKind
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 8_c_size_t
+    nbytes = 8_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpy_(c_loc(dest), c_loc(src), nbytes, myKind)
   end function hipMemcpy_i8_0_c_int
 
@@ -2133,7 +2505,12 @@ contains
     integer(c_int), value :: myKind
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 8_c_size_t
+    nbytes = 8_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpy_(c_loc(dest(1)), c_loc(src(1)), nbytes, myKind)
   end function hipMemcpy_i8_1_c_size_t
 
@@ -2145,7 +2522,12 @@ contains
     integer(c_int), value :: myKind
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 8_c_size_t
+    nbytes = 8_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpy_(c_loc(dest(1)), c_loc(src(1)), nbytes, myKind)
   end function hipMemcpy_i8_1_c_int
 
@@ -2168,7 +2550,12 @@ contains
     integer(c_int), value :: myKind
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 8_c_size_t
+    nbytes = 8_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpy_(c_loc(dest(1,1)), c_loc(src(1,1)), nbytes, myKind)
   end function hipMemcpy_i8_2_c_size_t
 
@@ -2180,7 +2567,12 @@ contains
     integer(c_int), value :: myKind
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 8_c_size_t
+    nbytes = 8_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpy_(c_loc(dest(1,1)), c_loc(src(1,1)), nbytes, myKind)
   end function hipMemcpy_i8_2_c_int
 
@@ -2203,7 +2595,12 @@ contains
     integer(c_int), value :: myKind
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 8_c_size_t
+    nbytes = 8_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpy_(c_loc(dest(1,1,1)), c_loc(src(1,1,1)), nbytes, myKind)
   end function hipMemcpy_i8_3_c_size_t
 
@@ -2215,7 +2612,12 @@ contains
     integer(c_int), value :: myKind
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 8_c_size_t
+    nbytes = 8_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpy_(c_loc(dest(1,1,1)), c_loc(src(1,1,1)), nbytes, myKind)
   end function hipMemcpy_i8_3_c_int
 
@@ -2238,7 +2640,12 @@ contains
     integer(c_int), value :: myKind
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 8_c_size_t
+    nbytes = 8_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpy_(c_loc(dest(1,1,1,1)), c_loc(src(1,1,1,1)), nbytes, myKind)
   end function hipMemcpy_i8_4_c_size_t
 
@@ -2250,7 +2657,12 @@ contains
     integer(c_int), value :: myKind
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 8_c_size_t
+    nbytes = 8_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpy_(c_loc(dest(1,1,1,1)), c_loc(src(1,1,1,1)), nbytes, myKind)
   end function hipMemcpy_i8_4_c_int
 
@@ -2273,7 +2685,12 @@ contains
     integer(c_int), value :: myKind
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 8_c_size_t
+    nbytes = 8_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpy_(c_loc(dest(1,1,1,1,1)), c_loc(src(1,1,1,1,1)), nbytes, myKind)
   end function hipMemcpy_i8_5_c_size_t
 
@@ -2285,7 +2702,12 @@ contains
     integer(c_int), value :: myKind
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 8_c_size_t
+    nbytes = 8_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpy_(c_loc(dest(1,1,1,1,1)), c_loc(src(1,1,1,1,1)), nbytes, myKind)
   end function hipMemcpy_i8_5_c_int
 
@@ -2308,7 +2730,12 @@ contains
     integer(c_int), value :: myKind
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 8_c_size_t
+    nbytes = 8_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpy_(c_loc(dest(1,1,1,1,1,1)), c_loc(src(1,1,1,1,1,1)), nbytes, myKind)
   end function hipMemcpy_i8_6_c_size_t
 
@@ -2320,7 +2747,12 @@ contains
     integer(c_int), value :: myKind
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 8_c_size_t
+    nbytes = 8_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpy_(c_loc(dest(1,1,1,1,1,1)), c_loc(src(1,1,1,1,1,1)), nbytes, myKind)
   end function hipMemcpy_i8_6_c_int
 
@@ -2343,7 +2775,12 @@ contains
     integer(c_int), value :: myKind
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 8_c_size_t
+    nbytes = 8_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpy_(c_loc(dest(1,1,1,1,1,1,1)), c_loc(src(1,1,1,1,1,1,1)), nbytes, myKind)
   end function hipMemcpy_i8_7_c_size_t
 
@@ -2355,7 +2792,12 @@ contains
     integer(c_int), value :: myKind
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 8_c_size_t
+    nbytes = 8_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpy_(c_loc(dest(1,1,1,1,1,1,1)), c_loc(src(1,1,1,1,1,1,1)), nbytes, myKind)
   end function hipMemcpy_i8_7_c_int
 
@@ -2378,7 +2820,12 @@ contains
     integer(c_int), value :: myKind
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 4_c_size_t
+    nbytes = 4_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpy_(c_loc(dest), c_loc(src), nbytes, myKind)
   end function hipMemcpy_r4_0_c_size_t
 
@@ -2390,7 +2837,12 @@ contains
     integer(c_int), value :: myKind
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 4_c_size_t
+    nbytes = 4_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpy_(c_loc(dest), c_loc(src), nbytes, myKind)
   end function hipMemcpy_r4_0_c_int
 
@@ -2413,7 +2865,12 @@ contains
     integer(c_int), value :: myKind
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 4_c_size_t
+    nbytes = 4_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpy_(c_loc(dest(1)), c_loc(src(1)), nbytes, myKind)
   end function hipMemcpy_r4_1_c_size_t
 
@@ -2425,7 +2882,12 @@ contains
     integer(c_int), value :: myKind
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 4_c_size_t
+    nbytes = 4_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpy_(c_loc(dest(1)), c_loc(src(1)), nbytes, myKind)
   end function hipMemcpy_r4_1_c_int
 
@@ -2448,7 +2910,12 @@ contains
     integer(c_int), value :: myKind
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 4_c_size_t
+    nbytes = 4_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpy_(c_loc(dest(1,1)), c_loc(src(1,1)), nbytes, myKind)
   end function hipMemcpy_r4_2_c_size_t
 
@@ -2460,7 +2927,12 @@ contains
     integer(c_int), value :: myKind
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 4_c_size_t
+    nbytes = 4_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpy_(c_loc(dest(1,1)), c_loc(src(1,1)), nbytes, myKind)
   end function hipMemcpy_r4_2_c_int
 
@@ -2483,7 +2955,12 @@ contains
     integer(c_int), value :: myKind
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 4_c_size_t
+    nbytes = 4_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpy_(c_loc(dest(1,1,1)), c_loc(src(1,1,1)), nbytes, myKind)
   end function hipMemcpy_r4_3_c_size_t
 
@@ -2495,7 +2972,12 @@ contains
     integer(c_int), value :: myKind
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 4_c_size_t
+    nbytes = 4_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpy_(c_loc(dest(1,1,1)), c_loc(src(1,1,1)), nbytes, myKind)
   end function hipMemcpy_r4_3_c_int
 
@@ -2518,7 +3000,12 @@ contains
     integer(c_int), value :: myKind
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 4_c_size_t
+    nbytes = 4_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpy_(c_loc(dest(1,1,1,1)), c_loc(src(1,1,1,1)), nbytes, myKind)
   end function hipMemcpy_r4_4_c_size_t
 
@@ -2530,7 +3017,12 @@ contains
     integer(c_int), value :: myKind
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 4_c_size_t
+    nbytes = 4_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpy_(c_loc(dest(1,1,1,1)), c_loc(src(1,1,1,1)), nbytes, myKind)
   end function hipMemcpy_r4_4_c_int
 
@@ -2553,7 +3045,12 @@ contains
     integer(c_int), value :: myKind
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 4_c_size_t
+    nbytes = 4_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpy_(c_loc(dest(1,1,1,1,1)), c_loc(src(1,1,1,1,1)), nbytes, myKind)
   end function hipMemcpy_r4_5_c_size_t
 
@@ -2565,7 +3062,12 @@ contains
     integer(c_int), value :: myKind
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 4_c_size_t
+    nbytes = 4_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpy_(c_loc(dest(1,1,1,1,1)), c_loc(src(1,1,1,1,1)), nbytes, myKind)
   end function hipMemcpy_r4_5_c_int
 
@@ -2588,7 +3090,12 @@ contains
     integer(c_int), value :: myKind
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 4_c_size_t
+    nbytes = 4_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpy_(c_loc(dest(1,1,1,1,1,1)), c_loc(src(1,1,1,1,1,1)), nbytes, myKind)
   end function hipMemcpy_r4_6_c_size_t
 
@@ -2600,7 +3107,12 @@ contains
     integer(c_int), value :: myKind
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 4_c_size_t
+    nbytes = 4_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpy_(c_loc(dest(1,1,1,1,1,1)), c_loc(src(1,1,1,1,1,1)), nbytes, myKind)
   end function hipMemcpy_r4_6_c_int
 
@@ -2623,7 +3135,12 @@ contains
     integer(c_int), value :: myKind
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 4_c_size_t
+    nbytes = 4_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpy_(c_loc(dest(1,1,1,1,1,1,1)), c_loc(src(1,1,1,1,1,1,1)), nbytes, myKind)
   end function hipMemcpy_r4_7_c_size_t
 
@@ -2635,7 +3152,12 @@ contains
     integer(c_int), value :: myKind
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 4_c_size_t
+    nbytes = 4_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpy_(c_loc(dest(1,1,1,1,1,1,1)), c_loc(src(1,1,1,1,1,1,1)), nbytes, myKind)
   end function hipMemcpy_r4_7_c_int
 
@@ -2658,7 +3180,12 @@ contains
     integer(c_int), value :: myKind
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 8_c_size_t
+    nbytes = 8_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpy_(c_loc(dest), c_loc(src), nbytes, myKind)
   end function hipMemcpy_r8_0_c_size_t
 
@@ -2670,7 +3197,12 @@ contains
     integer(c_int), value :: myKind
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 8_c_size_t
+    nbytes = 8_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpy_(c_loc(dest), c_loc(src), nbytes, myKind)
   end function hipMemcpy_r8_0_c_int
 
@@ -2693,7 +3225,12 @@ contains
     integer(c_int), value :: myKind
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 8_c_size_t
+    nbytes = 8_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpy_(c_loc(dest(1)), c_loc(src(1)), nbytes, myKind)
   end function hipMemcpy_r8_1_c_size_t
 
@@ -2705,7 +3242,12 @@ contains
     integer(c_int), value :: myKind
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 8_c_size_t
+    nbytes = 8_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpy_(c_loc(dest(1)), c_loc(src(1)), nbytes, myKind)
   end function hipMemcpy_r8_1_c_int
 
@@ -2728,7 +3270,12 @@ contains
     integer(c_int), value :: myKind
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 8_c_size_t
+    nbytes = 8_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpy_(c_loc(dest(1,1)), c_loc(src(1,1)), nbytes, myKind)
   end function hipMemcpy_r8_2_c_size_t
 
@@ -2740,7 +3287,12 @@ contains
     integer(c_int), value :: myKind
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 8_c_size_t
+    nbytes = 8_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpy_(c_loc(dest(1,1)), c_loc(src(1,1)), nbytes, myKind)
   end function hipMemcpy_r8_2_c_int
 
@@ -2763,7 +3315,12 @@ contains
     integer(c_int), value :: myKind
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 8_c_size_t
+    nbytes = 8_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpy_(c_loc(dest(1,1,1)), c_loc(src(1,1,1)), nbytes, myKind)
   end function hipMemcpy_r8_3_c_size_t
 
@@ -2775,7 +3332,12 @@ contains
     integer(c_int), value :: myKind
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 8_c_size_t
+    nbytes = 8_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpy_(c_loc(dest(1,1,1)), c_loc(src(1,1,1)), nbytes, myKind)
   end function hipMemcpy_r8_3_c_int
 
@@ -2798,7 +3360,12 @@ contains
     integer(c_int), value :: myKind
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 8_c_size_t
+    nbytes = 8_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpy_(c_loc(dest(1,1,1,1)), c_loc(src(1,1,1,1)), nbytes, myKind)
   end function hipMemcpy_r8_4_c_size_t
 
@@ -2810,7 +3377,12 @@ contains
     integer(c_int), value :: myKind
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 8_c_size_t
+    nbytes = 8_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpy_(c_loc(dest(1,1,1,1)), c_loc(src(1,1,1,1)), nbytes, myKind)
   end function hipMemcpy_r8_4_c_int
 
@@ -2833,7 +3405,12 @@ contains
     integer(c_int), value :: myKind
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 8_c_size_t
+    nbytes = 8_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpy_(c_loc(dest(1,1,1,1,1)), c_loc(src(1,1,1,1,1)), nbytes, myKind)
   end function hipMemcpy_r8_5_c_size_t
 
@@ -2845,7 +3422,12 @@ contains
     integer(c_int), value :: myKind
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 8_c_size_t
+    nbytes = 8_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpy_(c_loc(dest(1,1,1,1,1)), c_loc(src(1,1,1,1,1)), nbytes, myKind)
   end function hipMemcpy_r8_5_c_int
 
@@ -2868,7 +3450,12 @@ contains
     integer(c_int), value :: myKind
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 8_c_size_t
+    nbytes = 8_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpy_(c_loc(dest(1,1,1,1,1,1)), c_loc(src(1,1,1,1,1,1)), nbytes, myKind)
   end function hipMemcpy_r8_6_c_size_t
 
@@ -2880,7 +3467,12 @@ contains
     integer(c_int), value :: myKind
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 8_c_size_t
+    nbytes = 8_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpy_(c_loc(dest(1,1,1,1,1,1)), c_loc(src(1,1,1,1,1,1)), nbytes, myKind)
   end function hipMemcpy_r8_6_c_int
 
@@ -2903,7 +3495,12 @@ contains
     integer(c_int), value :: myKind
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 8_c_size_t
+    nbytes = 8_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpy_(c_loc(dest(1,1,1,1,1,1,1)), c_loc(src(1,1,1,1,1,1,1)), nbytes, myKind)
   end function hipMemcpy_r8_7_c_size_t
 
@@ -2915,7 +3512,12 @@ contains
     integer(c_int), value :: myKind
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 8_c_size_t
+    nbytes = 8_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpy_(c_loc(dest(1,1,1,1,1,1,1)), c_loc(src(1,1,1,1,1,1,1)), nbytes, myKind)
   end function hipMemcpy_r8_7_c_int
 
@@ -2938,7 +3540,12 @@ contains
     integer(c_int), value :: myKind
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 8_c_size_t
+    nbytes = 8_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpy_(c_loc(dest), c_loc(src), nbytes, myKind)
   end function hipMemcpy_c4_0_c_size_t
 
@@ -2950,7 +3557,12 @@ contains
     integer(c_int), value :: myKind
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 8_c_size_t
+    nbytes = 8_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpy_(c_loc(dest), c_loc(src), nbytes, myKind)
   end function hipMemcpy_c4_0_c_int
 
@@ -2973,7 +3585,12 @@ contains
     integer(c_int), value :: myKind
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 8_c_size_t
+    nbytes = 8_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpy_(c_loc(dest(1)), c_loc(src(1)), nbytes, myKind)
   end function hipMemcpy_c4_1_c_size_t
 
@@ -2985,7 +3602,12 @@ contains
     integer(c_int), value :: myKind
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 8_c_size_t
+    nbytes = 8_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpy_(c_loc(dest(1)), c_loc(src(1)), nbytes, myKind)
   end function hipMemcpy_c4_1_c_int
 
@@ -3008,7 +3630,12 @@ contains
     integer(c_int), value :: myKind
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 8_c_size_t
+    nbytes = 8_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpy_(c_loc(dest(1,1)), c_loc(src(1,1)), nbytes, myKind)
   end function hipMemcpy_c4_2_c_size_t
 
@@ -3020,7 +3647,12 @@ contains
     integer(c_int), value :: myKind
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 8_c_size_t
+    nbytes = 8_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpy_(c_loc(dest(1,1)), c_loc(src(1,1)), nbytes, myKind)
   end function hipMemcpy_c4_2_c_int
 
@@ -3043,7 +3675,12 @@ contains
     integer(c_int), value :: myKind
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 8_c_size_t
+    nbytes = 8_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpy_(c_loc(dest(1,1,1)), c_loc(src(1,1,1)), nbytes, myKind)
   end function hipMemcpy_c4_3_c_size_t
 
@@ -3055,7 +3692,12 @@ contains
     integer(c_int), value :: myKind
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 8_c_size_t
+    nbytes = 8_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpy_(c_loc(dest(1,1,1)), c_loc(src(1,1,1)), nbytes, myKind)
   end function hipMemcpy_c4_3_c_int
 
@@ -3078,7 +3720,12 @@ contains
     integer(c_int), value :: myKind
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 8_c_size_t
+    nbytes = 8_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpy_(c_loc(dest(1,1,1,1)), c_loc(src(1,1,1,1)), nbytes, myKind)
   end function hipMemcpy_c4_4_c_size_t
 
@@ -3090,7 +3737,12 @@ contains
     integer(c_int), value :: myKind
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 8_c_size_t
+    nbytes = 8_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpy_(c_loc(dest(1,1,1,1)), c_loc(src(1,1,1,1)), nbytes, myKind)
   end function hipMemcpy_c4_4_c_int
 
@@ -3113,7 +3765,12 @@ contains
     integer(c_int), value :: myKind
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 8_c_size_t
+    nbytes = 8_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpy_(c_loc(dest(1,1,1,1,1)), c_loc(src(1,1,1,1,1)), nbytes, myKind)
   end function hipMemcpy_c4_5_c_size_t
 
@@ -3125,7 +3782,12 @@ contains
     integer(c_int), value :: myKind
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 8_c_size_t
+    nbytes = 8_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpy_(c_loc(dest(1,1,1,1,1)), c_loc(src(1,1,1,1,1)), nbytes, myKind)
   end function hipMemcpy_c4_5_c_int
 
@@ -3148,7 +3810,12 @@ contains
     integer(c_int), value :: myKind
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 8_c_size_t
+    nbytes = 8_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpy_(c_loc(dest(1,1,1,1,1,1)), c_loc(src(1,1,1,1,1,1)), nbytes, myKind)
   end function hipMemcpy_c4_6_c_size_t
 
@@ -3160,7 +3827,12 @@ contains
     integer(c_int), value :: myKind
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 8_c_size_t
+    nbytes = 8_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpy_(c_loc(dest(1,1,1,1,1,1)), c_loc(src(1,1,1,1,1,1)), nbytes, myKind)
   end function hipMemcpy_c4_6_c_int
 
@@ -3183,7 +3855,12 @@ contains
     integer(c_int), value :: myKind
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 8_c_size_t
+    nbytes = 8_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpy_(c_loc(dest(1,1,1,1,1,1,1)), c_loc(src(1,1,1,1,1,1,1)), nbytes, myKind)
   end function hipMemcpy_c4_7_c_size_t
 
@@ -3195,7 +3872,12 @@ contains
     integer(c_int), value :: myKind
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 8_c_size_t
+    nbytes = 8_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpy_(c_loc(dest(1,1,1,1,1,1,1)), c_loc(src(1,1,1,1,1,1,1)), nbytes, myKind)
   end function hipMemcpy_c4_7_c_int
 
@@ -3218,7 +3900,12 @@ contains
     integer(c_int), value :: myKind
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 16_c_size_t
+    nbytes = 16_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpy_(c_loc(dest), c_loc(src), nbytes, myKind)
   end function hipMemcpy_c8_0_c_size_t
 
@@ -3230,7 +3917,12 @@ contains
     integer(c_int), value :: myKind
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 16_c_size_t
+    nbytes = 16_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpy_(c_loc(dest), c_loc(src), nbytes, myKind)
   end function hipMemcpy_c8_0_c_int
 
@@ -3253,7 +3945,12 @@ contains
     integer(c_int), value :: myKind
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 16_c_size_t
+    nbytes = 16_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpy_(c_loc(dest(1)), c_loc(src(1)), nbytes, myKind)
   end function hipMemcpy_c8_1_c_size_t
 
@@ -3265,7 +3962,12 @@ contains
     integer(c_int), value :: myKind
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 16_c_size_t
+    nbytes = 16_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpy_(c_loc(dest(1)), c_loc(src(1)), nbytes, myKind)
   end function hipMemcpy_c8_1_c_int
 
@@ -3288,7 +3990,12 @@ contains
     integer(c_int), value :: myKind
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 16_c_size_t
+    nbytes = 16_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpy_(c_loc(dest(1,1)), c_loc(src(1,1)), nbytes, myKind)
   end function hipMemcpy_c8_2_c_size_t
 
@@ -3300,7 +4007,12 @@ contains
     integer(c_int), value :: myKind
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 16_c_size_t
+    nbytes = 16_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpy_(c_loc(dest(1,1)), c_loc(src(1,1)), nbytes, myKind)
   end function hipMemcpy_c8_2_c_int
 
@@ -3323,7 +4035,12 @@ contains
     integer(c_int), value :: myKind
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 16_c_size_t
+    nbytes = 16_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpy_(c_loc(dest(1,1,1)), c_loc(src(1,1,1)), nbytes, myKind)
   end function hipMemcpy_c8_3_c_size_t
 
@@ -3335,7 +4052,12 @@ contains
     integer(c_int), value :: myKind
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 16_c_size_t
+    nbytes = 16_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpy_(c_loc(dest(1,1,1)), c_loc(src(1,1,1)), nbytes, myKind)
   end function hipMemcpy_c8_3_c_int
 
@@ -3358,7 +4080,12 @@ contains
     integer(c_int), value :: myKind
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 16_c_size_t
+    nbytes = 16_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpy_(c_loc(dest(1,1,1,1)), c_loc(src(1,1,1,1)), nbytes, myKind)
   end function hipMemcpy_c8_4_c_size_t
 
@@ -3370,7 +4097,12 @@ contains
     integer(c_int), value :: myKind
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 16_c_size_t
+    nbytes = 16_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpy_(c_loc(dest(1,1,1,1)), c_loc(src(1,1,1,1)), nbytes, myKind)
   end function hipMemcpy_c8_4_c_int
 
@@ -3393,7 +4125,12 @@ contains
     integer(c_int), value :: myKind
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 16_c_size_t
+    nbytes = 16_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpy_(c_loc(dest(1,1,1,1,1)), c_loc(src(1,1,1,1,1)), nbytes, myKind)
   end function hipMemcpy_c8_5_c_size_t
 
@@ -3405,7 +4142,12 @@ contains
     integer(c_int), value :: myKind
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 16_c_size_t
+    nbytes = 16_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpy_(c_loc(dest(1,1,1,1,1)), c_loc(src(1,1,1,1,1)), nbytes, myKind)
   end function hipMemcpy_c8_5_c_int
 
@@ -3428,7 +4170,12 @@ contains
     integer(c_int), value :: myKind
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 16_c_size_t
+    nbytes = 16_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpy_(c_loc(dest(1,1,1,1,1,1)), c_loc(src(1,1,1,1,1,1)), nbytes, myKind)
   end function hipMemcpy_c8_6_c_size_t
 
@@ -3440,7 +4187,12 @@ contains
     integer(c_int), value :: myKind
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 16_c_size_t
+    nbytes = 16_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpy_(c_loc(dest(1,1,1,1,1,1)), c_loc(src(1,1,1,1,1,1)), nbytes, myKind)
   end function hipMemcpy_c8_6_c_int
 
@@ -3463,7 +4215,12 @@ contains
     integer(c_int), value :: myKind
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 16_c_size_t
+    nbytes = 16_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpy_(c_loc(dest(1,1,1,1,1,1,1)), c_loc(src(1,1,1,1,1,1,1)), nbytes, myKind)
   end function hipMemcpy_c8_7_c_size_t
 
@@ -3475,7 +4232,12 @@ contains
     integer(c_int), value :: myKind
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 16_c_size_t
+    nbytes = 16_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpy_(c_loc(dest(1,1,1,1,1,1,1)), c_loc(src(1,1,1,1,1,1,1)), nbytes, myKind)
   end function hipMemcpy_c8_7_c_int
 
@@ -3498,7 +4260,12 @@ contains
     integer(c_int), value :: myKind
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 1_c_size_t
+    nbytes = 1_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpy_(c_loc(dest), c_loc(src), nbytes, myKind)
   end function hipMemcpy_l_0_c_size_t
 
@@ -3510,7 +4277,12 @@ contains
     integer(c_int), value :: myKind
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 1_c_size_t
+    nbytes = 1_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpy_(c_loc(dest), c_loc(src), nbytes, myKind)
   end function hipMemcpy_l_0_c_int
 
@@ -3533,7 +4305,12 @@ contains
     integer(c_int), value :: myKind
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 1_c_size_t
+    nbytes = 1_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpy_(c_loc(dest(1)), c_loc(src(1)), nbytes, myKind)
   end function hipMemcpy_l_1_c_size_t
 
@@ -3545,7 +4322,12 @@ contains
     integer(c_int), value :: myKind
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 1_c_size_t
+    nbytes = 1_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpy_(c_loc(dest(1)), c_loc(src(1)), nbytes, myKind)
   end function hipMemcpy_l_1_c_int
 
@@ -3568,7 +4350,12 @@ contains
     integer(c_int), value :: myKind
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 1_c_size_t
+    nbytes = 1_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpy_(c_loc(dest(1,1)), c_loc(src(1,1)), nbytes, myKind)
   end function hipMemcpy_l_2_c_size_t
 
@@ -3580,7 +4367,12 @@ contains
     integer(c_int), value :: myKind
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 1_c_size_t
+    nbytes = 1_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpy_(c_loc(dest(1,1)), c_loc(src(1,1)), nbytes, myKind)
   end function hipMemcpy_l_2_c_int
 
@@ -3603,7 +4395,12 @@ contains
     integer(c_int), value :: myKind
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 1_c_size_t
+    nbytes = 1_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpy_(c_loc(dest(1,1,1)), c_loc(src(1,1,1)), nbytes, myKind)
   end function hipMemcpy_l_3_c_size_t
 
@@ -3615,7 +4412,12 @@ contains
     integer(c_int), value :: myKind
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 1_c_size_t
+    nbytes = 1_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpy_(c_loc(dest(1,1,1)), c_loc(src(1,1,1)), nbytes, myKind)
   end function hipMemcpy_l_3_c_int
 
@@ -3638,7 +4440,12 @@ contains
     integer(c_int), value :: myKind
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 1_c_size_t
+    nbytes = 1_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpy_(c_loc(dest(1,1,1,1)), c_loc(src(1,1,1,1)), nbytes, myKind)
   end function hipMemcpy_l_4_c_size_t
 
@@ -3650,7 +4457,12 @@ contains
     integer(c_int), value :: myKind
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 1_c_size_t
+    nbytes = 1_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpy_(c_loc(dest(1,1,1,1)), c_loc(src(1,1,1,1)), nbytes, myKind)
   end function hipMemcpy_l_4_c_int
 
@@ -3673,7 +4485,12 @@ contains
     integer(c_int), value :: myKind
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 1_c_size_t
+    nbytes = 1_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpy_(c_loc(dest(1,1,1,1,1)), c_loc(src(1,1,1,1,1)), nbytes, myKind)
   end function hipMemcpy_l_5_c_size_t
 
@@ -3685,7 +4502,12 @@ contains
     integer(c_int), value :: myKind
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 1_c_size_t
+    nbytes = 1_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpy_(c_loc(dest(1,1,1,1,1)), c_loc(src(1,1,1,1,1)), nbytes, myKind)
   end function hipMemcpy_l_5_c_int
 
@@ -3708,7 +4530,12 @@ contains
     integer(c_int), value :: myKind
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 1_c_size_t
+    nbytes = 1_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpy_(c_loc(dest(1,1,1,1,1,1)), c_loc(src(1,1,1,1,1,1)), nbytes, myKind)
   end function hipMemcpy_l_6_c_size_t
 
@@ -3720,7 +4547,12 @@ contains
     integer(c_int), value :: myKind
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 1_c_size_t
+    nbytes = 1_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpy_(c_loc(dest(1,1,1,1,1,1)), c_loc(src(1,1,1,1,1,1)), nbytes, myKind)
   end function hipMemcpy_l_6_c_int
 
@@ -3743,7 +4575,12 @@ contains
     integer(c_int), value :: myKind
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 1_c_size_t
+    nbytes = 1_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpy_(c_loc(dest(1,1,1,1,1,1,1)), c_loc(src(1,1,1,1,1,1,1)), nbytes, myKind)
   end function hipMemcpy_l_7_c_size_t
 
@@ -3755,7 +4592,12 @@ contains
     integer(c_int), value :: myKind
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 1_c_size_t
+    nbytes = 1_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpy_(c_loc(dest(1,1,1,1,1,1,1)), c_loc(src(1,1,1,1,1,1,1)), nbytes, myKind)
   end function hipMemcpy_l_7_c_int
 
@@ -3779,7 +4621,12 @@ contains
     type(c_ptr), value :: stream
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 4_c_size_t
+    nbytes = 4_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpyAsync_(c_loc(dest), c_loc(src), nbytes, myKind, stream)
   end function hipMemcpyAsync_i4_0_c_size_t
 
@@ -3792,7 +4639,12 @@ contains
     type(c_ptr), value :: stream
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 4_c_size_t
+    nbytes = 4_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpyAsync_(c_loc(dest), c_loc(src), nbytes, myKind, stream)
   end function hipMemcpyAsync_i4_0_c_int
 
@@ -3817,7 +4669,12 @@ contains
     type(c_ptr), value :: stream
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 4_c_size_t
+    nbytes = 4_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpyAsync_(c_loc(dest(1)), c_loc(src(1)), nbytes, myKind, stream)
   end function hipMemcpyAsync_i4_1_c_size_t
 
@@ -3830,7 +4687,12 @@ contains
     type(c_ptr), value :: stream
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 4_c_size_t
+    nbytes = 4_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpyAsync_(c_loc(dest(1)), c_loc(src(1)), nbytes, myKind, stream)
   end function hipMemcpyAsync_i4_1_c_int
 
@@ -3855,7 +4717,12 @@ contains
     type(c_ptr), value :: stream
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 4_c_size_t
+    nbytes = 4_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpyAsync_(c_loc(dest(1,1)), c_loc(src(1,1)), nbytes, myKind, stream)
   end function hipMemcpyAsync_i4_2_c_size_t
 
@@ -3868,7 +4735,12 @@ contains
     type(c_ptr), value :: stream
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 4_c_size_t
+    nbytes = 4_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpyAsync_(c_loc(dest(1,1)), c_loc(src(1,1)), nbytes, myKind, stream)
   end function hipMemcpyAsync_i4_2_c_int
 
@@ -3893,7 +4765,12 @@ contains
     type(c_ptr), value :: stream
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 4_c_size_t
+    nbytes = 4_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpyAsync_(c_loc(dest(1,1,1)), c_loc(src(1,1,1)), nbytes, myKind, stream)
   end function hipMemcpyAsync_i4_3_c_size_t
 
@@ -3906,7 +4783,12 @@ contains
     type(c_ptr), value :: stream
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 4_c_size_t
+    nbytes = 4_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpyAsync_(c_loc(dest(1,1,1)), c_loc(src(1,1,1)), nbytes, myKind, stream)
   end function hipMemcpyAsync_i4_3_c_int
 
@@ -3931,7 +4813,12 @@ contains
     type(c_ptr), value :: stream
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 4_c_size_t
+    nbytes = 4_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpyAsync_(c_loc(dest(1,1,1,1)), c_loc(src(1,1,1,1)), nbytes, myKind, stream)
   end function hipMemcpyAsync_i4_4_c_size_t
 
@@ -3944,7 +4831,12 @@ contains
     type(c_ptr), value :: stream
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 4_c_size_t
+    nbytes = 4_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpyAsync_(c_loc(dest(1,1,1,1)), c_loc(src(1,1,1,1)), nbytes, myKind, stream)
   end function hipMemcpyAsync_i4_4_c_int
 
@@ -3969,7 +4861,12 @@ contains
     type(c_ptr), value :: stream
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 4_c_size_t
+    nbytes = 4_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpyAsync_(c_loc(dest(1,1,1,1,1)), c_loc(src(1,1,1,1,1)), nbytes, myKind, stream)
   end function hipMemcpyAsync_i4_5_c_size_t
 
@@ -3982,7 +4879,12 @@ contains
     type(c_ptr), value :: stream
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 4_c_size_t
+    nbytes = 4_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpyAsync_(c_loc(dest(1,1,1,1,1)), c_loc(src(1,1,1,1,1)), nbytes, myKind, stream)
   end function hipMemcpyAsync_i4_5_c_int
 
@@ -4007,7 +4909,12 @@ contains
     type(c_ptr), value :: stream
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 4_c_size_t
+    nbytes = 4_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpyAsync_(c_loc(dest(1,1,1,1,1,1)), c_loc(src(1,1,1,1,1,1)), nbytes, myKind, stream)
   end function hipMemcpyAsync_i4_6_c_size_t
 
@@ -4020,7 +4927,12 @@ contains
     type(c_ptr), value :: stream
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 4_c_size_t
+    nbytes = 4_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpyAsync_(c_loc(dest(1,1,1,1,1,1)), c_loc(src(1,1,1,1,1,1)), nbytes, myKind, stream)
   end function hipMemcpyAsync_i4_6_c_int
 
@@ -4045,7 +4957,12 @@ contains
     type(c_ptr), value :: stream
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 4_c_size_t
+    nbytes = 4_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpyAsync_(c_loc(dest(1,1,1,1,1,1,1)), c_loc(src(1,1,1,1,1,1,1)), nbytes, myKind, stream)
   end function hipMemcpyAsync_i4_7_c_size_t
 
@@ -4058,7 +4975,12 @@ contains
     type(c_ptr), value :: stream
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 4_c_size_t
+    nbytes = 4_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpyAsync_(c_loc(dest(1,1,1,1,1,1,1)), c_loc(src(1,1,1,1,1,1,1)), nbytes, myKind, stream)
   end function hipMemcpyAsync_i4_7_c_int
 
@@ -4083,7 +5005,12 @@ contains
     type(c_ptr), value :: stream
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 8_c_size_t
+    nbytes = 8_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpyAsync_(c_loc(dest), c_loc(src), nbytes, myKind, stream)
   end function hipMemcpyAsync_i8_0_c_size_t
 
@@ -4096,7 +5023,12 @@ contains
     type(c_ptr), value :: stream
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 8_c_size_t
+    nbytes = 8_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpyAsync_(c_loc(dest), c_loc(src), nbytes, myKind, stream)
   end function hipMemcpyAsync_i8_0_c_int
 
@@ -4121,7 +5053,12 @@ contains
     type(c_ptr), value :: stream
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 8_c_size_t
+    nbytes = 8_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpyAsync_(c_loc(dest(1)), c_loc(src(1)), nbytes, myKind, stream)
   end function hipMemcpyAsync_i8_1_c_size_t
 
@@ -4134,7 +5071,12 @@ contains
     type(c_ptr), value :: stream
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 8_c_size_t
+    nbytes = 8_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpyAsync_(c_loc(dest(1)), c_loc(src(1)), nbytes, myKind, stream)
   end function hipMemcpyAsync_i8_1_c_int
 
@@ -4159,7 +5101,12 @@ contains
     type(c_ptr), value :: stream
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 8_c_size_t
+    nbytes = 8_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpyAsync_(c_loc(dest(1,1)), c_loc(src(1,1)), nbytes, myKind, stream)
   end function hipMemcpyAsync_i8_2_c_size_t
 
@@ -4172,7 +5119,12 @@ contains
     type(c_ptr), value :: stream
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 8_c_size_t
+    nbytes = 8_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpyAsync_(c_loc(dest(1,1)), c_loc(src(1,1)), nbytes, myKind, stream)
   end function hipMemcpyAsync_i8_2_c_int
 
@@ -4197,7 +5149,12 @@ contains
     type(c_ptr), value :: stream
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 8_c_size_t
+    nbytes = 8_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpyAsync_(c_loc(dest(1,1,1)), c_loc(src(1,1,1)), nbytes, myKind, stream)
   end function hipMemcpyAsync_i8_3_c_size_t
 
@@ -4210,7 +5167,12 @@ contains
     type(c_ptr), value :: stream
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 8_c_size_t
+    nbytes = 8_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpyAsync_(c_loc(dest(1,1,1)), c_loc(src(1,1,1)), nbytes, myKind, stream)
   end function hipMemcpyAsync_i8_3_c_int
 
@@ -4235,7 +5197,12 @@ contains
     type(c_ptr), value :: stream
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 8_c_size_t
+    nbytes = 8_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpyAsync_(c_loc(dest(1,1,1,1)), c_loc(src(1,1,1,1)), nbytes, myKind, stream)
   end function hipMemcpyAsync_i8_4_c_size_t
 
@@ -4248,7 +5215,12 @@ contains
     type(c_ptr), value :: stream
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 8_c_size_t
+    nbytes = 8_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpyAsync_(c_loc(dest(1,1,1,1)), c_loc(src(1,1,1,1)), nbytes, myKind, stream)
   end function hipMemcpyAsync_i8_4_c_int
 
@@ -4273,7 +5245,12 @@ contains
     type(c_ptr), value :: stream
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 8_c_size_t
+    nbytes = 8_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpyAsync_(c_loc(dest(1,1,1,1,1)), c_loc(src(1,1,1,1,1)), nbytes, myKind, stream)
   end function hipMemcpyAsync_i8_5_c_size_t
 
@@ -4286,7 +5263,12 @@ contains
     type(c_ptr), value :: stream
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 8_c_size_t
+    nbytes = 8_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpyAsync_(c_loc(dest(1,1,1,1,1)), c_loc(src(1,1,1,1,1)), nbytes, myKind, stream)
   end function hipMemcpyAsync_i8_5_c_int
 
@@ -4311,7 +5293,12 @@ contains
     type(c_ptr), value :: stream
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 8_c_size_t
+    nbytes = 8_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpyAsync_(c_loc(dest(1,1,1,1,1,1)), c_loc(src(1,1,1,1,1,1)), nbytes, myKind, stream)
   end function hipMemcpyAsync_i8_6_c_size_t
 
@@ -4324,7 +5311,12 @@ contains
     type(c_ptr), value :: stream
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 8_c_size_t
+    nbytes = 8_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpyAsync_(c_loc(dest(1,1,1,1,1,1)), c_loc(src(1,1,1,1,1,1)), nbytes, myKind, stream)
   end function hipMemcpyAsync_i8_6_c_int
 
@@ -4349,7 +5341,12 @@ contains
     type(c_ptr), value :: stream
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 8_c_size_t
+    nbytes = 8_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpyAsync_(c_loc(dest(1,1,1,1,1,1,1)), c_loc(src(1,1,1,1,1,1,1)), nbytes, myKind, stream)
   end function hipMemcpyAsync_i8_7_c_size_t
 
@@ -4362,7 +5359,12 @@ contains
     type(c_ptr), value :: stream
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 8_c_size_t
+    nbytes = 8_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpyAsync_(c_loc(dest(1,1,1,1,1,1,1)), c_loc(src(1,1,1,1,1,1,1)), nbytes, myKind, stream)
   end function hipMemcpyAsync_i8_7_c_int
 
@@ -4387,7 +5389,12 @@ contains
     type(c_ptr), value :: stream
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 4_c_size_t
+    nbytes = 4_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpyAsync_(c_loc(dest), c_loc(src), nbytes, myKind, stream)
   end function hipMemcpyAsync_r4_0_c_size_t
 
@@ -4400,7 +5407,12 @@ contains
     type(c_ptr), value :: stream
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 4_c_size_t
+    nbytes = 4_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpyAsync_(c_loc(dest), c_loc(src), nbytes, myKind, stream)
   end function hipMemcpyAsync_r4_0_c_int
 
@@ -4425,7 +5437,12 @@ contains
     type(c_ptr), value :: stream
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 4_c_size_t
+    nbytes = 4_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpyAsync_(c_loc(dest(1)), c_loc(src(1)), nbytes, myKind, stream)
   end function hipMemcpyAsync_r4_1_c_size_t
 
@@ -4438,7 +5455,12 @@ contains
     type(c_ptr), value :: stream
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 4_c_size_t
+    nbytes = 4_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpyAsync_(c_loc(dest(1)), c_loc(src(1)), nbytes, myKind, stream)
   end function hipMemcpyAsync_r4_1_c_int
 
@@ -4463,7 +5485,12 @@ contains
     type(c_ptr), value :: stream
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 4_c_size_t
+    nbytes = 4_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpyAsync_(c_loc(dest(1,1)), c_loc(src(1,1)), nbytes, myKind, stream)
   end function hipMemcpyAsync_r4_2_c_size_t
 
@@ -4476,7 +5503,12 @@ contains
     type(c_ptr), value :: stream
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 4_c_size_t
+    nbytes = 4_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpyAsync_(c_loc(dest(1,1)), c_loc(src(1,1)), nbytes, myKind, stream)
   end function hipMemcpyAsync_r4_2_c_int
 
@@ -4501,7 +5533,12 @@ contains
     type(c_ptr), value :: stream
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 4_c_size_t
+    nbytes = 4_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpyAsync_(c_loc(dest(1,1,1)), c_loc(src(1,1,1)), nbytes, myKind, stream)
   end function hipMemcpyAsync_r4_3_c_size_t
 
@@ -4514,7 +5551,12 @@ contains
     type(c_ptr), value :: stream
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 4_c_size_t
+    nbytes = 4_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpyAsync_(c_loc(dest(1,1,1)), c_loc(src(1,1,1)), nbytes, myKind, stream)
   end function hipMemcpyAsync_r4_3_c_int
 
@@ -4539,7 +5581,12 @@ contains
     type(c_ptr), value :: stream
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 4_c_size_t
+    nbytes = 4_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpyAsync_(c_loc(dest(1,1,1,1)), c_loc(src(1,1,1,1)), nbytes, myKind, stream)
   end function hipMemcpyAsync_r4_4_c_size_t
 
@@ -4552,7 +5599,12 @@ contains
     type(c_ptr), value :: stream
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 4_c_size_t
+    nbytes = 4_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpyAsync_(c_loc(dest(1,1,1,1)), c_loc(src(1,1,1,1)), nbytes, myKind, stream)
   end function hipMemcpyAsync_r4_4_c_int
 
@@ -4577,7 +5629,12 @@ contains
     type(c_ptr), value :: stream
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 4_c_size_t
+    nbytes = 4_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpyAsync_(c_loc(dest(1,1,1,1,1)), c_loc(src(1,1,1,1,1)), nbytes, myKind, stream)
   end function hipMemcpyAsync_r4_5_c_size_t
 
@@ -4590,7 +5647,12 @@ contains
     type(c_ptr), value :: stream
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 4_c_size_t
+    nbytes = 4_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpyAsync_(c_loc(dest(1,1,1,1,1)), c_loc(src(1,1,1,1,1)), nbytes, myKind, stream)
   end function hipMemcpyAsync_r4_5_c_int
 
@@ -4615,7 +5677,12 @@ contains
     type(c_ptr), value :: stream
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 4_c_size_t
+    nbytes = 4_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpyAsync_(c_loc(dest(1,1,1,1,1,1)), c_loc(src(1,1,1,1,1,1)), nbytes, myKind, stream)
   end function hipMemcpyAsync_r4_6_c_size_t
 
@@ -4628,7 +5695,12 @@ contains
     type(c_ptr), value :: stream
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 4_c_size_t
+    nbytes = 4_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpyAsync_(c_loc(dest(1,1,1,1,1,1)), c_loc(src(1,1,1,1,1,1)), nbytes, myKind, stream)
   end function hipMemcpyAsync_r4_6_c_int
 
@@ -4653,7 +5725,12 @@ contains
     type(c_ptr), value :: stream
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 4_c_size_t
+    nbytes = 4_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpyAsync_(c_loc(dest(1,1,1,1,1,1,1)), c_loc(src(1,1,1,1,1,1,1)), nbytes, myKind, stream)
   end function hipMemcpyAsync_r4_7_c_size_t
 
@@ -4666,7 +5743,12 @@ contains
     type(c_ptr), value :: stream
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 4_c_size_t
+    nbytes = 4_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpyAsync_(c_loc(dest(1,1,1,1,1,1,1)), c_loc(src(1,1,1,1,1,1,1)), nbytes, myKind, stream)
   end function hipMemcpyAsync_r4_7_c_int
 
@@ -4691,7 +5773,12 @@ contains
     type(c_ptr), value :: stream
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 8_c_size_t
+    nbytes = 8_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpyAsync_(c_loc(dest), c_loc(src), nbytes, myKind, stream)
   end function hipMemcpyAsync_r8_0_c_size_t
 
@@ -4704,7 +5791,12 @@ contains
     type(c_ptr), value :: stream
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 8_c_size_t
+    nbytes = 8_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpyAsync_(c_loc(dest), c_loc(src), nbytes, myKind, stream)
   end function hipMemcpyAsync_r8_0_c_int
 
@@ -4729,7 +5821,12 @@ contains
     type(c_ptr), value :: stream
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 8_c_size_t
+    nbytes = 8_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpyAsync_(c_loc(dest(1)), c_loc(src(1)), nbytes, myKind, stream)
   end function hipMemcpyAsync_r8_1_c_size_t
 
@@ -4742,7 +5839,12 @@ contains
     type(c_ptr), value :: stream
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 8_c_size_t
+    nbytes = 8_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpyAsync_(c_loc(dest(1)), c_loc(src(1)), nbytes, myKind, stream)
   end function hipMemcpyAsync_r8_1_c_int
 
@@ -4767,7 +5869,12 @@ contains
     type(c_ptr), value :: stream
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 8_c_size_t
+    nbytes = 8_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpyAsync_(c_loc(dest(1,1)), c_loc(src(1,1)), nbytes, myKind, stream)
   end function hipMemcpyAsync_r8_2_c_size_t
 
@@ -4780,7 +5887,12 @@ contains
     type(c_ptr), value :: stream
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 8_c_size_t
+    nbytes = 8_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpyAsync_(c_loc(dest(1,1)), c_loc(src(1,1)), nbytes, myKind, stream)
   end function hipMemcpyAsync_r8_2_c_int
 
@@ -4805,7 +5917,12 @@ contains
     type(c_ptr), value :: stream
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 8_c_size_t
+    nbytes = 8_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpyAsync_(c_loc(dest(1,1,1)), c_loc(src(1,1,1)), nbytes, myKind, stream)
   end function hipMemcpyAsync_r8_3_c_size_t
 
@@ -4818,7 +5935,12 @@ contains
     type(c_ptr), value :: stream
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 8_c_size_t
+    nbytes = 8_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpyAsync_(c_loc(dest(1,1,1)), c_loc(src(1,1,1)), nbytes, myKind, stream)
   end function hipMemcpyAsync_r8_3_c_int
 
@@ -4843,7 +5965,12 @@ contains
     type(c_ptr), value :: stream
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 8_c_size_t
+    nbytes = 8_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpyAsync_(c_loc(dest(1,1,1,1)), c_loc(src(1,1,1,1)), nbytes, myKind, stream)
   end function hipMemcpyAsync_r8_4_c_size_t
 
@@ -4856,7 +5983,12 @@ contains
     type(c_ptr), value :: stream
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 8_c_size_t
+    nbytes = 8_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpyAsync_(c_loc(dest(1,1,1,1)), c_loc(src(1,1,1,1)), nbytes, myKind, stream)
   end function hipMemcpyAsync_r8_4_c_int
 
@@ -4881,7 +6013,12 @@ contains
     type(c_ptr), value :: stream
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 8_c_size_t
+    nbytes = 8_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpyAsync_(c_loc(dest(1,1,1,1,1)), c_loc(src(1,1,1,1,1)), nbytes, myKind, stream)
   end function hipMemcpyAsync_r8_5_c_size_t
 
@@ -4894,7 +6031,12 @@ contains
     type(c_ptr), value :: stream
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 8_c_size_t
+    nbytes = 8_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpyAsync_(c_loc(dest(1,1,1,1,1)), c_loc(src(1,1,1,1,1)), nbytes, myKind, stream)
   end function hipMemcpyAsync_r8_5_c_int
 
@@ -4919,7 +6061,12 @@ contains
     type(c_ptr), value :: stream
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 8_c_size_t
+    nbytes = 8_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpyAsync_(c_loc(dest(1,1,1,1,1,1)), c_loc(src(1,1,1,1,1,1)), nbytes, myKind, stream)
   end function hipMemcpyAsync_r8_6_c_size_t
 
@@ -4932,7 +6079,12 @@ contains
     type(c_ptr), value :: stream
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 8_c_size_t
+    nbytes = 8_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpyAsync_(c_loc(dest(1,1,1,1,1,1)), c_loc(src(1,1,1,1,1,1)), nbytes, myKind, stream)
   end function hipMemcpyAsync_r8_6_c_int
 
@@ -4957,7 +6109,12 @@ contains
     type(c_ptr), value :: stream
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 8_c_size_t
+    nbytes = 8_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpyAsync_(c_loc(dest(1,1,1,1,1,1,1)), c_loc(src(1,1,1,1,1,1,1)), nbytes, myKind, stream)
   end function hipMemcpyAsync_r8_7_c_size_t
 
@@ -4970,7 +6127,12 @@ contains
     type(c_ptr), value :: stream
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 8_c_size_t
+    nbytes = 8_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpyAsync_(c_loc(dest(1,1,1,1,1,1,1)), c_loc(src(1,1,1,1,1,1,1)), nbytes, myKind, stream)
   end function hipMemcpyAsync_r8_7_c_int
 
@@ -4995,7 +6157,12 @@ contains
     type(c_ptr), value :: stream
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 8_c_size_t
+    nbytes = 8_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpyAsync_(c_loc(dest), c_loc(src), nbytes, myKind, stream)
   end function hipMemcpyAsync_c4_0_c_size_t
 
@@ -5008,7 +6175,12 @@ contains
     type(c_ptr), value :: stream
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 8_c_size_t
+    nbytes = 8_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpyAsync_(c_loc(dest), c_loc(src), nbytes, myKind, stream)
   end function hipMemcpyAsync_c4_0_c_int
 
@@ -5033,7 +6205,12 @@ contains
     type(c_ptr), value :: stream
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 8_c_size_t
+    nbytes = 8_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpyAsync_(c_loc(dest(1)), c_loc(src(1)), nbytes, myKind, stream)
   end function hipMemcpyAsync_c4_1_c_size_t
 
@@ -5046,7 +6223,12 @@ contains
     type(c_ptr), value :: stream
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 8_c_size_t
+    nbytes = 8_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpyAsync_(c_loc(dest(1)), c_loc(src(1)), nbytes, myKind, stream)
   end function hipMemcpyAsync_c4_1_c_int
 
@@ -5071,7 +6253,12 @@ contains
     type(c_ptr), value :: stream
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 8_c_size_t
+    nbytes = 8_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpyAsync_(c_loc(dest(1,1)), c_loc(src(1,1)), nbytes, myKind, stream)
   end function hipMemcpyAsync_c4_2_c_size_t
 
@@ -5084,7 +6271,12 @@ contains
     type(c_ptr), value :: stream
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 8_c_size_t
+    nbytes = 8_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpyAsync_(c_loc(dest(1,1)), c_loc(src(1,1)), nbytes, myKind, stream)
   end function hipMemcpyAsync_c4_2_c_int
 
@@ -5109,7 +6301,12 @@ contains
     type(c_ptr), value :: stream
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 8_c_size_t
+    nbytes = 8_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpyAsync_(c_loc(dest(1,1,1)), c_loc(src(1,1,1)), nbytes, myKind, stream)
   end function hipMemcpyAsync_c4_3_c_size_t
 
@@ -5122,7 +6319,12 @@ contains
     type(c_ptr), value :: stream
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 8_c_size_t
+    nbytes = 8_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpyAsync_(c_loc(dest(1,1,1)), c_loc(src(1,1,1)), nbytes, myKind, stream)
   end function hipMemcpyAsync_c4_3_c_int
 
@@ -5147,7 +6349,12 @@ contains
     type(c_ptr), value :: stream
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 8_c_size_t
+    nbytes = 8_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpyAsync_(c_loc(dest(1,1,1,1)), c_loc(src(1,1,1,1)), nbytes, myKind, stream)
   end function hipMemcpyAsync_c4_4_c_size_t
 
@@ -5160,7 +6367,12 @@ contains
     type(c_ptr), value :: stream
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 8_c_size_t
+    nbytes = 8_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpyAsync_(c_loc(dest(1,1,1,1)), c_loc(src(1,1,1,1)), nbytes, myKind, stream)
   end function hipMemcpyAsync_c4_4_c_int
 
@@ -5185,7 +6397,12 @@ contains
     type(c_ptr), value :: stream
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 8_c_size_t
+    nbytes = 8_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpyAsync_(c_loc(dest(1,1,1,1,1)), c_loc(src(1,1,1,1,1)), nbytes, myKind, stream)
   end function hipMemcpyAsync_c4_5_c_size_t
 
@@ -5198,7 +6415,12 @@ contains
     type(c_ptr), value :: stream
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 8_c_size_t
+    nbytes = 8_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpyAsync_(c_loc(dest(1,1,1,1,1)), c_loc(src(1,1,1,1,1)), nbytes, myKind, stream)
   end function hipMemcpyAsync_c4_5_c_int
 
@@ -5223,7 +6445,12 @@ contains
     type(c_ptr), value :: stream
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 8_c_size_t
+    nbytes = 8_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpyAsync_(c_loc(dest(1,1,1,1,1,1)), c_loc(src(1,1,1,1,1,1)), nbytes, myKind, stream)
   end function hipMemcpyAsync_c4_6_c_size_t
 
@@ -5236,7 +6463,12 @@ contains
     type(c_ptr), value :: stream
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 8_c_size_t
+    nbytes = 8_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpyAsync_(c_loc(dest(1,1,1,1,1,1)), c_loc(src(1,1,1,1,1,1)), nbytes, myKind, stream)
   end function hipMemcpyAsync_c4_6_c_int
 
@@ -5261,7 +6493,12 @@ contains
     type(c_ptr), value :: stream
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 8_c_size_t
+    nbytes = 8_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpyAsync_(c_loc(dest(1,1,1,1,1,1,1)), c_loc(src(1,1,1,1,1,1,1)), nbytes, myKind, stream)
   end function hipMemcpyAsync_c4_7_c_size_t
 
@@ -5274,7 +6511,12 @@ contains
     type(c_ptr), value :: stream
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 8_c_size_t
+    nbytes = 8_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpyAsync_(c_loc(dest(1,1,1,1,1,1,1)), c_loc(src(1,1,1,1,1,1,1)), nbytes, myKind, stream)
   end function hipMemcpyAsync_c4_7_c_int
 
@@ -5299,7 +6541,12 @@ contains
     type(c_ptr), value :: stream
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 16_c_size_t
+    nbytes = 16_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpyAsync_(c_loc(dest), c_loc(src), nbytes, myKind, stream)
   end function hipMemcpyAsync_c8_0_c_size_t
 
@@ -5312,7 +6559,12 @@ contains
     type(c_ptr), value :: stream
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 16_c_size_t
+    nbytes = 16_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpyAsync_(c_loc(dest), c_loc(src), nbytes, myKind, stream)
   end function hipMemcpyAsync_c8_0_c_int
 
@@ -5337,7 +6589,12 @@ contains
     type(c_ptr), value :: stream
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 16_c_size_t
+    nbytes = 16_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpyAsync_(c_loc(dest(1)), c_loc(src(1)), nbytes, myKind, stream)
   end function hipMemcpyAsync_c8_1_c_size_t
 
@@ -5350,7 +6607,12 @@ contains
     type(c_ptr), value :: stream
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 16_c_size_t
+    nbytes = 16_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpyAsync_(c_loc(dest(1)), c_loc(src(1)), nbytes, myKind, stream)
   end function hipMemcpyAsync_c8_1_c_int
 
@@ -5375,7 +6637,12 @@ contains
     type(c_ptr), value :: stream
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 16_c_size_t
+    nbytes = 16_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpyAsync_(c_loc(dest(1,1)), c_loc(src(1,1)), nbytes, myKind, stream)
   end function hipMemcpyAsync_c8_2_c_size_t
 
@@ -5388,7 +6655,12 @@ contains
     type(c_ptr), value :: stream
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 16_c_size_t
+    nbytes = 16_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpyAsync_(c_loc(dest(1,1)), c_loc(src(1,1)), nbytes, myKind, stream)
   end function hipMemcpyAsync_c8_2_c_int
 
@@ -5413,7 +6685,12 @@ contains
     type(c_ptr), value :: stream
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 16_c_size_t
+    nbytes = 16_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpyAsync_(c_loc(dest(1,1,1)), c_loc(src(1,1,1)), nbytes, myKind, stream)
   end function hipMemcpyAsync_c8_3_c_size_t
 
@@ -5426,7 +6703,12 @@ contains
     type(c_ptr), value :: stream
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 16_c_size_t
+    nbytes = 16_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpyAsync_(c_loc(dest(1,1,1)), c_loc(src(1,1,1)), nbytes, myKind, stream)
   end function hipMemcpyAsync_c8_3_c_int
 
@@ -5451,7 +6733,12 @@ contains
     type(c_ptr), value :: stream
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 16_c_size_t
+    nbytes = 16_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpyAsync_(c_loc(dest(1,1,1,1)), c_loc(src(1,1,1,1)), nbytes, myKind, stream)
   end function hipMemcpyAsync_c8_4_c_size_t
 
@@ -5464,7 +6751,12 @@ contains
     type(c_ptr), value :: stream
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 16_c_size_t
+    nbytes = 16_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpyAsync_(c_loc(dest(1,1,1,1)), c_loc(src(1,1,1,1)), nbytes, myKind, stream)
   end function hipMemcpyAsync_c8_4_c_int
 
@@ -5489,7 +6781,12 @@ contains
     type(c_ptr), value :: stream
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 16_c_size_t
+    nbytes = 16_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpyAsync_(c_loc(dest(1,1,1,1,1)), c_loc(src(1,1,1,1,1)), nbytes, myKind, stream)
   end function hipMemcpyAsync_c8_5_c_size_t
 
@@ -5502,7 +6799,12 @@ contains
     type(c_ptr), value :: stream
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 16_c_size_t
+    nbytes = 16_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpyAsync_(c_loc(dest(1,1,1,1,1)), c_loc(src(1,1,1,1,1)), nbytes, myKind, stream)
   end function hipMemcpyAsync_c8_5_c_int
 
@@ -5527,7 +6829,12 @@ contains
     type(c_ptr), value :: stream
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 16_c_size_t
+    nbytes = 16_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpyAsync_(c_loc(dest(1,1,1,1,1,1)), c_loc(src(1,1,1,1,1,1)), nbytes, myKind, stream)
   end function hipMemcpyAsync_c8_6_c_size_t
 
@@ -5540,7 +6847,12 @@ contains
     type(c_ptr), value :: stream
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 16_c_size_t
+    nbytes = 16_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpyAsync_(c_loc(dest(1,1,1,1,1,1)), c_loc(src(1,1,1,1,1,1)), nbytes, myKind, stream)
   end function hipMemcpyAsync_c8_6_c_int
 
@@ -5565,7 +6877,12 @@ contains
     type(c_ptr), value :: stream
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 16_c_size_t
+    nbytes = 16_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpyAsync_(c_loc(dest(1,1,1,1,1,1,1)), c_loc(src(1,1,1,1,1,1,1)), nbytes, myKind, stream)
   end function hipMemcpyAsync_c8_7_c_size_t
 
@@ -5578,7 +6895,12 @@ contains
     type(c_ptr), value :: stream
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 16_c_size_t
+    nbytes = 16_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpyAsync_(c_loc(dest(1,1,1,1,1,1,1)), c_loc(src(1,1,1,1,1,1,1)), nbytes, myKind, stream)
   end function hipMemcpyAsync_c8_7_c_int
 
@@ -5603,7 +6925,12 @@ contains
     type(c_ptr), value :: stream
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 1_c_size_t
+    nbytes = 1_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpyAsync_(c_loc(dest), c_loc(src), nbytes, myKind, stream)
   end function hipMemcpyAsync_l_0_c_size_t
 
@@ -5616,7 +6943,12 @@ contains
     type(c_ptr), value :: stream
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 1_c_size_t
+    nbytes = 1_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpyAsync_(c_loc(dest), c_loc(src), nbytes, myKind, stream)
   end function hipMemcpyAsync_l_0_c_int
 
@@ -5641,7 +6973,12 @@ contains
     type(c_ptr), value :: stream
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 1_c_size_t
+    nbytes = 1_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpyAsync_(c_loc(dest(1)), c_loc(src(1)), nbytes, myKind, stream)
   end function hipMemcpyAsync_l_1_c_size_t
 
@@ -5654,7 +6991,12 @@ contains
     type(c_ptr), value :: stream
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 1_c_size_t
+    nbytes = 1_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpyAsync_(c_loc(dest(1)), c_loc(src(1)), nbytes, myKind, stream)
   end function hipMemcpyAsync_l_1_c_int
 
@@ -5679,7 +7021,12 @@ contains
     type(c_ptr), value :: stream
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 1_c_size_t
+    nbytes = 1_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpyAsync_(c_loc(dest(1,1)), c_loc(src(1,1)), nbytes, myKind, stream)
   end function hipMemcpyAsync_l_2_c_size_t
 
@@ -5692,7 +7039,12 @@ contains
     type(c_ptr), value :: stream
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 1_c_size_t
+    nbytes = 1_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpyAsync_(c_loc(dest(1,1)), c_loc(src(1,1)), nbytes, myKind, stream)
   end function hipMemcpyAsync_l_2_c_int
 
@@ -5717,7 +7069,12 @@ contains
     type(c_ptr), value :: stream
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 1_c_size_t
+    nbytes = 1_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpyAsync_(c_loc(dest(1,1,1)), c_loc(src(1,1,1)), nbytes, myKind, stream)
   end function hipMemcpyAsync_l_3_c_size_t
 
@@ -5730,7 +7087,12 @@ contains
     type(c_ptr), value :: stream
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 1_c_size_t
+    nbytes = 1_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpyAsync_(c_loc(dest(1,1,1)), c_loc(src(1,1,1)), nbytes, myKind, stream)
   end function hipMemcpyAsync_l_3_c_int
 
@@ -5755,7 +7117,12 @@ contains
     type(c_ptr), value :: stream
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 1_c_size_t
+    nbytes = 1_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpyAsync_(c_loc(dest(1,1,1,1)), c_loc(src(1,1,1,1)), nbytes, myKind, stream)
   end function hipMemcpyAsync_l_4_c_size_t
 
@@ -5768,7 +7135,12 @@ contains
     type(c_ptr), value :: stream
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 1_c_size_t
+    nbytes = 1_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpyAsync_(c_loc(dest(1,1,1,1)), c_loc(src(1,1,1,1)), nbytes, myKind, stream)
   end function hipMemcpyAsync_l_4_c_int
 
@@ -5793,7 +7165,12 @@ contains
     type(c_ptr), value :: stream
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 1_c_size_t
+    nbytes = 1_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpyAsync_(c_loc(dest(1,1,1,1,1)), c_loc(src(1,1,1,1,1)), nbytes, myKind, stream)
   end function hipMemcpyAsync_l_5_c_size_t
 
@@ -5806,7 +7183,12 @@ contains
     type(c_ptr), value :: stream
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 1_c_size_t
+    nbytes = 1_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpyAsync_(c_loc(dest(1,1,1,1,1)), c_loc(src(1,1,1,1,1)), nbytes, myKind, stream)
   end function hipMemcpyAsync_l_5_c_int
 
@@ -5831,7 +7213,12 @@ contains
     type(c_ptr), value :: stream
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 1_c_size_t
+    nbytes = 1_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpyAsync_(c_loc(dest(1,1,1,1,1,1)), c_loc(src(1,1,1,1,1,1)), nbytes, myKind, stream)
   end function hipMemcpyAsync_l_6_c_size_t
 
@@ -5844,7 +7231,12 @@ contains
     type(c_ptr), value :: stream
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 1_c_size_t
+    nbytes = 1_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpyAsync_(c_loc(dest(1,1,1,1,1,1)), c_loc(src(1,1,1,1,1,1)), nbytes, myKind, stream)
   end function hipMemcpyAsync_l_6_c_int
 
@@ -5869,7 +7261,12 @@ contains
     type(c_ptr), value :: stream
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 1_c_size_t
+    nbytes = 1_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpyAsync_(c_loc(dest(1,1,1,1,1,1,1)), c_loc(src(1,1,1,1,1,1,1)), nbytes, myKind, stream)
   end function hipMemcpyAsync_l_7_c_size_t
 
@@ -5882,7 +7279,12 @@ contains
     type(c_ptr), value :: stream
     integer(c_int) :: res
     integer(c_size_t) :: nbytes
-    nbytes = int(length, c_size_t) * 1_c_size_t
+    nbytes = 1_c_size_t
+    if (length < 0 .or. int(length, c_size_t) > huge(nbytes) / nbytes) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
+    nbytes = nbytes * int(length, c_size_t)
     res = hipMemcpyAsync_(c_loc(dest(1,1,1,1,1,1,1)), c_loc(src(1,1,1,1,1,1,1)), nbytes, myKind, stream)
   end function hipMemcpyAsync_l_7_c_int
 
@@ -5907,6 +7309,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 4_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2D_(c_loc(dest), b*int(dpitch,c_size_t), &
       c_loc(src), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind)
@@ -5921,6 +7328,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 4_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2D_(c_loc(dest), b*int(dpitch,c_size_t), &
       c_loc(src), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind)
@@ -5935,6 +7347,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 4_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2D_(c_loc(dest(1)), b*int(dpitch,c_size_t), &
       c_loc(src(1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind)
@@ -5949,6 +7366,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 4_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2D_(c_loc(dest(1)), b*int(dpitch,c_size_t), &
       c_loc(src(1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind)
@@ -5963,6 +7385,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 4_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2D_(c_loc(dest(1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind)
@@ -5977,6 +7404,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 4_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2D_(c_loc(dest(1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind)
@@ -5991,6 +7423,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 4_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2D_(c_loc(dest(1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind)
@@ -6005,6 +7442,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 4_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2D_(c_loc(dest(1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind)
@@ -6019,6 +7461,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 4_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2D_(c_loc(dest(1,1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind)
@@ -6033,6 +7480,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 4_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2D_(c_loc(dest(1,1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind)
@@ -6047,6 +7499,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 4_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2D_(c_loc(dest(1,1,1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind)
@@ -6061,6 +7518,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 4_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2D_(c_loc(dest(1,1,1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind)
@@ -6075,6 +7537,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 4_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2D_(c_loc(dest(1,1,1,1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1,1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind)
@@ -6089,6 +7556,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 4_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2D_(c_loc(dest(1,1,1,1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1,1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind)
@@ -6103,6 +7575,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 4_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2D_(c_loc(dest(1,1,1,1,1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1,1,1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind)
@@ -6117,6 +7594,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 4_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2D_(c_loc(dest(1,1,1,1,1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1,1,1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind)
@@ -6131,6 +7613,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 8_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2D_(c_loc(dest), b*int(dpitch,c_size_t), &
       c_loc(src), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind)
@@ -6145,6 +7632,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 8_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2D_(c_loc(dest), b*int(dpitch,c_size_t), &
       c_loc(src), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind)
@@ -6159,6 +7651,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 8_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2D_(c_loc(dest(1)), b*int(dpitch,c_size_t), &
       c_loc(src(1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind)
@@ -6173,6 +7670,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 8_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2D_(c_loc(dest(1)), b*int(dpitch,c_size_t), &
       c_loc(src(1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind)
@@ -6187,6 +7689,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 8_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2D_(c_loc(dest(1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind)
@@ -6201,6 +7708,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 8_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2D_(c_loc(dest(1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind)
@@ -6215,6 +7727,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 8_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2D_(c_loc(dest(1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind)
@@ -6229,6 +7746,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 8_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2D_(c_loc(dest(1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind)
@@ -6243,6 +7765,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 8_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2D_(c_loc(dest(1,1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind)
@@ -6257,6 +7784,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 8_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2D_(c_loc(dest(1,1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind)
@@ -6271,6 +7803,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 8_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2D_(c_loc(dest(1,1,1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind)
@@ -6285,6 +7822,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 8_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2D_(c_loc(dest(1,1,1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind)
@@ -6299,6 +7841,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 8_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2D_(c_loc(dest(1,1,1,1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1,1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind)
@@ -6313,6 +7860,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 8_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2D_(c_loc(dest(1,1,1,1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1,1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind)
@@ -6327,6 +7879,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 8_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2D_(c_loc(dest(1,1,1,1,1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1,1,1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind)
@@ -6341,6 +7898,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 8_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2D_(c_loc(dest(1,1,1,1,1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1,1,1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind)
@@ -6355,6 +7917,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 4_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2D_(c_loc(dest), b*int(dpitch,c_size_t), &
       c_loc(src), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind)
@@ -6369,6 +7936,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 4_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2D_(c_loc(dest), b*int(dpitch,c_size_t), &
       c_loc(src), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind)
@@ -6383,6 +7955,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 4_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2D_(c_loc(dest(1)), b*int(dpitch,c_size_t), &
       c_loc(src(1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind)
@@ -6397,6 +7974,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 4_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2D_(c_loc(dest(1)), b*int(dpitch,c_size_t), &
       c_loc(src(1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind)
@@ -6411,6 +7993,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 4_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2D_(c_loc(dest(1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind)
@@ -6425,6 +8012,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 4_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2D_(c_loc(dest(1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind)
@@ -6439,6 +8031,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 4_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2D_(c_loc(dest(1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind)
@@ -6453,6 +8050,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 4_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2D_(c_loc(dest(1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind)
@@ -6467,6 +8069,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 4_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2D_(c_loc(dest(1,1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind)
@@ -6481,6 +8088,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 4_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2D_(c_loc(dest(1,1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind)
@@ -6495,6 +8107,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 4_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2D_(c_loc(dest(1,1,1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind)
@@ -6509,6 +8126,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 4_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2D_(c_loc(dest(1,1,1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind)
@@ -6523,6 +8145,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 4_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2D_(c_loc(dest(1,1,1,1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1,1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind)
@@ -6537,6 +8164,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 4_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2D_(c_loc(dest(1,1,1,1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1,1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind)
@@ -6551,6 +8183,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 4_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2D_(c_loc(dest(1,1,1,1,1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1,1,1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind)
@@ -6565,6 +8202,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 4_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2D_(c_loc(dest(1,1,1,1,1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1,1,1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind)
@@ -6579,6 +8221,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 8_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2D_(c_loc(dest), b*int(dpitch,c_size_t), &
       c_loc(src), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind)
@@ -6593,6 +8240,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 8_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2D_(c_loc(dest), b*int(dpitch,c_size_t), &
       c_loc(src), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind)
@@ -6607,6 +8259,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 8_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2D_(c_loc(dest(1)), b*int(dpitch,c_size_t), &
       c_loc(src(1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind)
@@ -6621,6 +8278,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 8_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2D_(c_loc(dest(1)), b*int(dpitch,c_size_t), &
       c_loc(src(1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind)
@@ -6635,6 +8297,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 8_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2D_(c_loc(dest(1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind)
@@ -6649,6 +8316,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 8_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2D_(c_loc(dest(1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind)
@@ -6663,6 +8335,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 8_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2D_(c_loc(dest(1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind)
@@ -6677,6 +8354,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 8_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2D_(c_loc(dest(1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind)
@@ -6691,6 +8373,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 8_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2D_(c_loc(dest(1,1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind)
@@ -6705,6 +8392,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 8_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2D_(c_loc(dest(1,1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind)
@@ -6719,6 +8411,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 8_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2D_(c_loc(dest(1,1,1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind)
@@ -6733,6 +8430,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 8_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2D_(c_loc(dest(1,1,1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind)
@@ -6747,6 +8449,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 8_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2D_(c_loc(dest(1,1,1,1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1,1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind)
@@ -6761,6 +8468,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 8_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2D_(c_loc(dest(1,1,1,1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1,1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind)
@@ -6775,6 +8487,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 8_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2D_(c_loc(dest(1,1,1,1,1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1,1,1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind)
@@ -6789,6 +8506,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 8_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2D_(c_loc(dest(1,1,1,1,1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1,1,1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind)
@@ -6803,6 +8525,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 8_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2D_(c_loc(dest), b*int(dpitch,c_size_t), &
       c_loc(src), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind)
@@ -6817,6 +8544,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 8_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2D_(c_loc(dest), b*int(dpitch,c_size_t), &
       c_loc(src), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind)
@@ -6831,6 +8563,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 8_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2D_(c_loc(dest(1)), b*int(dpitch,c_size_t), &
       c_loc(src(1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind)
@@ -6845,6 +8582,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 8_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2D_(c_loc(dest(1)), b*int(dpitch,c_size_t), &
       c_loc(src(1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind)
@@ -6859,6 +8601,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 8_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2D_(c_loc(dest(1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind)
@@ -6873,6 +8620,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 8_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2D_(c_loc(dest(1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind)
@@ -6887,6 +8639,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 8_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2D_(c_loc(dest(1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind)
@@ -6901,6 +8658,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 8_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2D_(c_loc(dest(1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind)
@@ -6915,6 +8677,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 8_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2D_(c_loc(dest(1,1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind)
@@ -6929,6 +8696,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 8_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2D_(c_loc(dest(1,1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind)
@@ -6943,6 +8715,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 8_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2D_(c_loc(dest(1,1,1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind)
@@ -6957,6 +8734,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 8_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2D_(c_loc(dest(1,1,1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind)
@@ -6971,6 +8753,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 8_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2D_(c_loc(dest(1,1,1,1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1,1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind)
@@ -6985,6 +8772,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 8_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2D_(c_loc(dest(1,1,1,1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1,1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind)
@@ -6999,6 +8791,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 8_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2D_(c_loc(dest(1,1,1,1,1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1,1,1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind)
@@ -7013,6 +8810,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 8_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2D_(c_loc(dest(1,1,1,1,1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1,1,1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind)
@@ -7027,6 +8829,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 16_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2D_(c_loc(dest), b*int(dpitch,c_size_t), &
       c_loc(src), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind)
@@ -7041,6 +8848,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 16_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2D_(c_loc(dest), b*int(dpitch,c_size_t), &
       c_loc(src), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind)
@@ -7055,6 +8867,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 16_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2D_(c_loc(dest(1)), b*int(dpitch,c_size_t), &
       c_loc(src(1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind)
@@ -7069,6 +8886,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 16_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2D_(c_loc(dest(1)), b*int(dpitch,c_size_t), &
       c_loc(src(1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind)
@@ -7083,6 +8905,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 16_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2D_(c_loc(dest(1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind)
@@ -7097,6 +8924,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 16_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2D_(c_loc(dest(1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind)
@@ -7111,6 +8943,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 16_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2D_(c_loc(dest(1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind)
@@ -7125,6 +8962,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 16_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2D_(c_loc(dest(1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind)
@@ -7139,6 +8981,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 16_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2D_(c_loc(dest(1,1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind)
@@ -7153,6 +9000,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 16_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2D_(c_loc(dest(1,1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind)
@@ -7167,6 +9019,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 16_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2D_(c_loc(dest(1,1,1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind)
@@ -7181,6 +9038,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 16_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2D_(c_loc(dest(1,1,1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind)
@@ -7195,6 +9057,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 16_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2D_(c_loc(dest(1,1,1,1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1,1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind)
@@ -7209,6 +9076,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 16_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2D_(c_loc(dest(1,1,1,1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1,1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind)
@@ -7223,6 +9095,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 16_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2D_(c_loc(dest(1,1,1,1,1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1,1,1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind)
@@ -7237,6 +9114,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 16_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2D_(c_loc(dest(1,1,1,1,1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1,1,1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind)
@@ -7251,6 +9133,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 1_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2D_(c_loc(dest), b*int(dpitch,c_size_t), &
       c_loc(src), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind)
@@ -7265,6 +9152,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 1_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2D_(c_loc(dest), b*int(dpitch,c_size_t), &
       c_loc(src), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind)
@@ -7279,6 +9171,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 1_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2D_(c_loc(dest(1)), b*int(dpitch,c_size_t), &
       c_loc(src(1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind)
@@ -7293,6 +9190,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 1_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2D_(c_loc(dest(1)), b*int(dpitch,c_size_t), &
       c_loc(src(1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind)
@@ -7307,6 +9209,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 1_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2D_(c_loc(dest(1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind)
@@ -7321,6 +9228,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 1_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2D_(c_loc(dest(1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind)
@@ -7335,6 +9247,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 1_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2D_(c_loc(dest(1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind)
@@ -7349,6 +9266,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 1_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2D_(c_loc(dest(1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind)
@@ -7363,6 +9285,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 1_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2D_(c_loc(dest(1,1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind)
@@ -7377,6 +9304,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 1_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2D_(c_loc(dest(1,1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind)
@@ -7391,6 +9323,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 1_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2D_(c_loc(dest(1,1,1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind)
@@ -7405,6 +9342,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 1_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2D_(c_loc(dest(1,1,1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind)
@@ -7419,6 +9361,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 1_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2D_(c_loc(dest(1,1,1,1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1,1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind)
@@ -7433,6 +9380,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 1_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2D_(c_loc(dest(1,1,1,1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1,1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind)
@@ -7447,6 +9399,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 1_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2D_(c_loc(dest(1,1,1,1,1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1,1,1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind)
@@ -7461,6 +9418,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 1_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2D_(c_loc(dest(1,1,1,1,1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1,1,1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind)
@@ -7476,6 +9438,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 4_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2DAsync_(c_loc(dest), b*int(dpitch,c_size_t), &
       c_loc(src), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind, stream)
@@ -7491,6 +9458,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 4_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2DAsync_(c_loc(dest), b*int(dpitch,c_size_t), &
       c_loc(src), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind, stream)
@@ -7506,6 +9478,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 4_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2DAsync_(c_loc(dest(1)), b*int(dpitch,c_size_t), &
       c_loc(src(1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind, stream)
@@ -7521,6 +9498,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 4_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2DAsync_(c_loc(dest(1)), b*int(dpitch,c_size_t), &
       c_loc(src(1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind, stream)
@@ -7536,6 +9518,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 4_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2DAsync_(c_loc(dest(1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind, stream)
@@ -7551,6 +9538,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 4_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2DAsync_(c_loc(dest(1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind, stream)
@@ -7566,6 +9558,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 4_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2DAsync_(c_loc(dest(1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind, stream)
@@ -7581,6 +9578,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 4_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2DAsync_(c_loc(dest(1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind, stream)
@@ -7596,6 +9598,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 4_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2DAsync_(c_loc(dest(1,1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind, stream)
@@ -7611,6 +9618,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 4_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2DAsync_(c_loc(dest(1,1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind, stream)
@@ -7626,6 +9638,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 4_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2DAsync_(c_loc(dest(1,1,1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind, stream)
@@ -7641,6 +9658,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 4_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2DAsync_(c_loc(dest(1,1,1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind, stream)
@@ -7656,6 +9678,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 4_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2DAsync_(c_loc(dest(1,1,1,1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1,1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind, stream)
@@ -7671,6 +9698,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 4_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2DAsync_(c_loc(dest(1,1,1,1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1,1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind, stream)
@@ -7686,6 +9718,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 4_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2DAsync_(c_loc(dest(1,1,1,1,1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1,1,1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind, stream)
@@ -7701,6 +9738,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 4_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2DAsync_(c_loc(dest(1,1,1,1,1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1,1,1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind, stream)
@@ -7716,6 +9758,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 8_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2DAsync_(c_loc(dest), b*int(dpitch,c_size_t), &
       c_loc(src), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind, stream)
@@ -7731,6 +9778,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 8_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2DAsync_(c_loc(dest), b*int(dpitch,c_size_t), &
       c_loc(src), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind, stream)
@@ -7746,6 +9798,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 8_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2DAsync_(c_loc(dest(1)), b*int(dpitch,c_size_t), &
       c_loc(src(1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind, stream)
@@ -7761,6 +9818,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 8_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2DAsync_(c_loc(dest(1)), b*int(dpitch,c_size_t), &
       c_loc(src(1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind, stream)
@@ -7776,6 +9838,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 8_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2DAsync_(c_loc(dest(1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind, stream)
@@ -7791,6 +9858,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 8_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2DAsync_(c_loc(dest(1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind, stream)
@@ -7806,6 +9878,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 8_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2DAsync_(c_loc(dest(1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind, stream)
@@ -7821,6 +9898,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 8_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2DAsync_(c_loc(dest(1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind, stream)
@@ -7836,6 +9918,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 8_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2DAsync_(c_loc(dest(1,1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind, stream)
@@ -7851,6 +9938,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 8_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2DAsync_(c_loc(dest(1,1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind, stream)
@@ -7866,6 +9958,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 8_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2DAsync_(c_loc(dest(1,1,1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind, stream)
@@ -7881,6 +9978,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 8_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2DAsync_(c_loc(dest(1,1,1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind, stream)
@@ -7896,6 +9998,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 8_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2DAsync_(c_loc(dest(1,1,1,1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1,1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind, stream)
@@ -7911,6 +10018,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 8_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2DAsync_(c_loc(dest(1,1,1,1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1,1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind, stream)
@@ -7926,6 +10038,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 8_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2DAsync_(c_loc(dest(1,1,1,1,1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1,1,1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind, stream)
@@ -7941,6 +10058,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 8_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2DAsync_(c_loc(dest(1,1,1,1,1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1,1,1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind, stream)
@@ -7956,6 +10078,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 4_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2DAsync_(c_loc(dest), b*int(dpitch,c_size_t), &
       c_loc(src), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind, stream)
@@ -7971,6 +10098,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 4_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2DAsync_(c_loc(dest), b*int(dpitch,c_size_t), &
       c_loc(src), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind, stream)
@@ -7986,6 +10118,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 4_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2DAsync_(c_loc(dest(1)), b*int(dpitch,c_size_t), &
       c_loc(src(1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind, stream)
@@ -8001,6 +10138,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 4_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2DAsync_(c_loc(dest(1)), b*int(dpitch,c_size_t), &
       c_loc(src(1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind, stream)
@@ -8016,6 +10158,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 4_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2DAsync_(c_loc(dest(1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind, stream)
@@ -8031,6 +10178,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 4_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2DAsync_(c_loc(dest(1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind, stream)
@@ -8046,6 +10198,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 4_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2DAsync_(c_loc(dest(1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind, stream)
@@ -8061,6 +10218,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 4_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2DAsync_(c_loc(dest(1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind, stream)
@@ -8076,6 +10238,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 4_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2DAsync_(c_loc(dest(1,1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind, stream)
@@ -8091,6 +10258,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 4_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2DAsync_(c_loc(dest(1,1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind, stream)
@@ -8106,6 +10278,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 4_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2DAsync_(c_loc(dest(1,1,1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind, stream)
@@ -8121,6 +10298,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 4_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2DAsync_(c_loc(dest(1,1,1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind, stream)
@@ -8136,6 +10318,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 4_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2DAsync_(c_loc(dest(1,1,1,1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1,1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind, stream)
@@ -8151,6 +10338,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 4_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2DAsync_(c_loc(dest(1,1,1,1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1,1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind, stream)
@@ -8166,6 +10358,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 4_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2DAsync_(c_loc(dest(1,1,1,1,1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1,1,1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind, stream)
@@ -8181,6 +10378,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 4_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2DAsync_(c_loc(dest(1,1,1,1,1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1,1,1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind, stream)
@@ -8196,6 +10398,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 8_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2DAsync_(c_loc(dest), b*int(dpitch,c_size_t), &
       c_loc(src), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind, stream)
@@ -8211,6 +10418,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 8_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2DAsync_(c_loc(dest), b*int(dpitch,c_size_t), &
       c_loc(src), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind, stream)
@@ -8226,6 +10438,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 8_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2DAsync_(c_loc(dest(1)), b*int(dpitch,c_size_t), &
       c_loc(src(1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind, stream)
@@ -8241,6 +10458,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 8_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2DAsync_(c_loc(dest(1)), b*int(dpitch,c_size_t), &
       c_loc(src(1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind, stream)
@@ -8256,6 +10478,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 8_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2DAsync_(c_loc(dest(1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind, stream)
@@ -8271,6 +10498,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 8_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2DAsync_(c_loc(dest(1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind, stream)
@@ -8286,6 +10518,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 8_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2DAsync_(c_loc(dest(1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind, stream)
@@ -8301,6 +10538,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 8_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2DAsync_(c_loc(dest(1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind, stream)
@@ -8316,6 +10558,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 8_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2DAsync_(c_loc(dest(1,1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind, stream)
@@ -8331,6 +10578,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 8_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2DAsync_(c_loc(dest(1,1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind, stream)
@@ -8346,6 +10598,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 8_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2DAsync_(c_loc(dest(1,1,1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind, stream)
@@ -8361,6 +10618,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 8_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2DAsync_(c_loc(dest(1,1,1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind, stream)
@@ -8376,6 +10638,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 8_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2DAsync_(c_loc(dest(1,1,1,1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1,1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind, stream)
@@ -8391,6 +10658,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 8_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2DAsync_(c_loc(dest(1,1,1,1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1,1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind, stream)
@@ -8406,6 +10678,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 8_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2DAsync_(c_loc(dest(1,1,1,1,1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1,1,1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind, stream)
@@ -8421,6 +10698,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 8_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2DAsync_(c_loc(dest(1,1,1,1,1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1,1,1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind, stream)
@@ -8436,6 +10718,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 8_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2DAsync_(c_loc(dest), b*int(dpitch,c_size_t), &
       c_loc(src), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind, stream)
@@ -8451,6 +10738,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 8_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2DAsync_(c_loc(dest), b*int(dpitch,c_size_t), &
       c_loc(src), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind, stream)
@@ -8466,6 +10758,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 8_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2DAsync_(c_loc(dest(1)), b*int(dpitch,c_size_t), &
       c_loc(src(1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind, stream)
@@ -8481,6 +10778,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 8_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2DAsync_(c_loc(dest(1)), b*int(dpitch,c_size_t), &
       c_loc(src(1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind, stream)
@@ -8496,6 +10798,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 8_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2DAsync_(c_loc(dest(1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind, stream)
@@ -8511,6 +10818,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 8_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2DAsync_(c_loc(dest(1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind, stream)
@@ -8526,6 +10838,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 8_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2DAsync_(c_loc(dest(1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind, stream)
@@ -8541,6 +10858,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 8_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2DAsync_(c_loc(dest(1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind, stream)
@@ -8556,6 +10878,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 8_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2DAsync_(c_loc(dest(1,1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind, stream)
@@ -8571,6 +10898,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 8_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2DAsync_(c_loc(dest(1,1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind, stream)
@@ -8586,6 +10918,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 8_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2DAsync_(c_loc(dest(1,1,1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind, stream)
@@ -8601,6 +10938,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 8_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2DAsync_(c_loc(dest(1,1,1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind, stream)
@@ -8616,6 +10958,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 8_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2DAsync_(c_loc(dest(1,1,1,1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1,1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind, stream)
@@ -8631,6 +10978,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 8_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2DAsync_(c_loc(dest(1,1,1,1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1,1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind, stream)
@@ -8646,6 +10998,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 8_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2DAsync_(c_loc(dest(1,1,1,1,1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1,1,1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind, stream)
@@ -8661,6 +11018,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 8_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2DAsync_(c_loc(dest(1,1,1,1,1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1,1,1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind, stream)
@@ -8676,6 +11038,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 16_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2DAsync_(c_loc(dest), b*int(dpitch,c_size_t), &
       c_loc(src), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind, stream)
@@ -8691,6 +11058,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 16_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2DAsync_(c_loc(dest), b*int(dpitch,c_size_t), &
       c_loc(src), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind, stream)
@@ -8706,6 +11078,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 16_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2DAsync_(c_loc(dest(1)), b*int(dpitch,c_size_t), &
       c_loc(src(1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind, stream)
@@ -8721,6 +11098,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 16_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2DAsync_(c_loc(dest(1)), b*int(dpitch,c_size_t), &
       c_loc(src(1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind, stream)
@@ -8736,6 +11118,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 16_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2DAsync_(c_loc(dest(1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind, stream)
@@ -8751,6 +11138,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 16_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2DAsync_(c_loc(dest(1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind, stream)
@@ -8766,6 +11158,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 16_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2DAsync_(c_loc(dest(1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind, stream)
@@ -8781,6 +11178,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 16_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2DAsync_(c_loc(dest(1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind, stream)
@@ -8796,6 +11198,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 16_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2DAsync_(c_loc(dest(1,1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind, stream)
@@ -8811,6 +11218,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 16_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2DAsync_(c_loc(dest(1,1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind, stream)
@@ -8826,6 +11238,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 16_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2DAsync_(c_loc(dest(1,1,1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind, stream)
@@ -8841,6 +11258,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 16_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2DAsync_(c_loc(dest(1,1,1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind, stream)
@@ -8856,6 +11278,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 16_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2DAsync_(c_loc(dest(1,1,1,1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1,1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind, stream)
@@ -8871,6 +11298,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 16_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2DAsync_(c_loc(dest(1,1,1,1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1,1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind, stream)
@@ -8886,6 +11318,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 16_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2DAsync_(c_loc(dest(1,1,1,1,1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1,1,1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind, stream)
@@ -8901,6 +11338,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 16_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2DAsync_(c_loc(dest(1,1,1,1,1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1,1,1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind, stream)
@@ -8916,6 +11358,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 1_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2DAsync_(c_loc(dest), b*int(dpitch,c_size_t), &
       c_loc(src), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind, stream)
@@ -8931,6 +11378,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 1_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2DAsync_(c_loc(dest), b*int(dpitch,c_size_t), &
       c_loc(src), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind, stream)
@@ -8946,6 +11398,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 1_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2DAsync_(c_loc(dest(1)), b*int(dpitch,c_size_t), &
       c_loc(src(1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind, stream)
@@ -8961,6 +11418,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 1_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2DAsync_(c_loc(dest(1)), b*int(dpitch,c_size_t), &
       c_loc(src(1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind, stream)
@@ -8976,6 +11438,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 1_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2DAsync_(c_loc(dest(1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind, stream)
@@ -8991,6 +11458,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 1_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2DAsync_(c_loc(dest(1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind, stream)
@@ -9006,6 +11478,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 1_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2DAsync_(c_loc(dest(1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind, stream)
@@ -9021,6 +11498,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 1_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2DAsync_(c_loc(dest(1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind, stream)
@@ -9036,6 +11518,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 1_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2DAsync_(c_loc(dest(1,1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind, stream)
@@ -9051,6 +11538,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 1_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2DAsync_(c_loc(dest(1,1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind, stream)
@@ -9066,6 +11558,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 1_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2DAsync_(c_loc(dest(1,1,1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind, stream)
@@ -9081,6 +11578,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 1_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2DAsync_(c_loc(dest(1,1,1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind, stream)
@@ -9096,6 +11598,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 1_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2DAsync_(c_loc(dest(1,1,1,1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1,1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind, stream)
@@ -9111,6 +11618,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 1_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2DAsync_(c_loc(dest(1,1,1,1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1,1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind, stream)
@@ -9126,6 +11638,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 1_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2DAsync_(c_loc(dest(1,1,1,1,1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1,1,1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind, stream)
@@ -9141,6 +11658,11 @@ contains
     integer(c_int) :: res
     integer(c_size_t) :: b
     b = 1_c_size_t
+    if (min(dpitch, spitch, width, height) < 0 .or. &
+        max(int(dpitch,c_size_t), int(spitch,c_size_t), int(width,c_size_t)) > huge(b) / b) then
+      res = 1   ! hipErrorInvalidValue
+      return
+    end if
     res = hipMemcpy2DAsync_(c_loc(dest(1,1,1,1,1,1,1)), b*int(dpitch,c_size_t), &
       c_loc(src(1,1,1,1,1,1,1)), b*int(spitch,c_size_t), b*int(width,c_size_t), &
       int(height,c_size_t), myKind, stream)

@@ -57,7 +57,7 @@ program hipfft_r2c_c2r_1d_d
   ! The complex side holds N/2+1 elements due to Hermitian symmetry.
   call hipCheck(hipMalloc(dr, source=hr))
   allocate(hc(Ncomplex))
-  call hipCheck(hipMalloc(dc, source=hc))
+  call hipCheck(hipMalloc(dc, mold=hc))
 
   ! Forward real-to-complex (out-of-place): dr -> dc.
   call hipfftCheck(hipfftPlan1d(plan_fwd, N, HIPFFT_D2Z, 1))

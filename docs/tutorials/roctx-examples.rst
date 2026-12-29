@@ -38,6 +38,7 @@ string goes to C as is, so you append ``c_null_char`` yourself:
 .. code-block:: fortran
 
    character(kind=c_char, len=*), parameter :: zone = c_char_"zone"//c_null_char
+   character(kind=c_char), target :: msg(5) = ["h", "o", "s", "t", c_null_char]
 
    ret = roctxRangePush(c_loc(msg))
    ret = roctxRangePush("launch"//c_null_char)

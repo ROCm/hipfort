@@ -29,12 +29,14 @@
 ! see: https://rocm.docs.amd.com/projects/hipSPARSE/en/latest/
 !
 ! The 3x3 matrix
-!   A = [ a1  0  a2 ]
-!       [ 0   a3 0  ]   a = (1+i, 2, 3-i, 4, 5+2i) (real part for s and d)
-!       [ a4  0  a5 ]
+!   A = [ a1  a2 a3 ]
+!       [ 0   0  a4 ]   a = (1+i, 2, 3-i, 4, 5+2i) (real part for s and d)
+!       [ a5  0  0  ]
 ! is converted with csr2dense and csc2dense (to the column-major dense A) and
 ! back with dense2csr and dense2csc (from the nonzeros per row or column).
-! Every output is compared with the exact arrays.
+! The pattern is not symmetric: the counts per row (3,1,1) differ from those per
+! column (2,1,2), and the CSC arrays from the CSR ones, so a swap is caught.
+! The dense matrix, the counts and the CSC arrays are derived from the CSR arrays.
 !!!!!!!!!!!!!!
 !
 program hipsparse_dense_conversion_variants
@@ -46,35 +48,60 @@ program hipsparse_dense_conversion_variants
   integer(c_int), parameter :: m = 3, nnz = 5
   complex(c_double), parameter :: a(nnz) = (/(1.0d0, 1.0d0), (2.0d0, 0.0d0), (3.0d0, -1.0d0), &
                                             (4.0d0, 0.0d0), (5.0d0, 2.0d0)/)
-  integer(c_int), parameter :: rowptr(m+1) = (/0, 2, 3, 5/), colind(nnz) = (/0, 2, 1, 0, 2/)
-  integer(c_int), parameter :: colptr(m+1) = (/0, 2, 3, 5/), rowind(nnz) = (/0, 2, 1, 0, 2/)
-  integer(c_int), parameter :: cscorder(nnz) = (/1, 4, 3, 2, 5/)
-  integer(c_int), parameter :: perline(m) = (/2, 1, 2/)
+  integer(c_int), parameter :: rowptr(m+1) = (/0, 3, 4, 5/), colind(nnz) = (/0, 1, 2, 2, 0/)
+  ! Derived below: the CSC arrays, the CSR position of each CSC entry, the counts
+  integer(c_int) :: colptr(m+1), rowind(nnz), cscorder(nnz), perrow(m), percol(m)
   ! Host scalars (alpha, beta, results) of each precision, see hs and rs.
   real(c_float), target :: hs_s(8)
   real(c_double), target :: hs_d(8)
   complex(c_float_complex), target :: hs_c(8)
   complex(c_double_complex), target :: hs_z(8)
   type(c_ptr) :: handle = c_null_ptr, descr = c_null_ptr
-  type(c_ptr) :: dPtr, dIdx, dVal, dDense, dCount
+  type(c_ptr) :: dPtr, dIdx, dVal, dDense, dRowCount, dColCount
   complex(c_double) :: av(nnz), dense(m*m)
-  integer :: p
+  integer :: p, i, j, k, q
 
   write(*,"(a)",advance="no") "-- Running test 'hipsparse_dense_conversion_variants' (Fortran 2003 interfaces) - "
   call hipsparseCheck(hipsparseCreate(handle))
   call hipsparseCheck(hipsparseCreateMatDescr(descr))
-  call puti(perline, dCount)
+
+  ! Counts per row and per column, and the CSC arrays (columns in order, rows
+  ! in order within a column)
+  percol = 0
+  do i = 1, m
+    perrow(i) = rowptr(i+1) - rowptr(i)
+    do q = rowptr(i) + 1, rowptr(i+1)
+      percol(colind(q) + 1) = percol(colind(q) + 1) + 1
+    end do
+  end do
+  k = 0
+  colptr(1) = 0
+  do j = 0, m - 1
+    do i = 1, m
+      do q = rowptr(i) + 1, rowptr(i+1)
+        if (colind(q) == j) then
+          k = k + 1
+          rowind(k) = i - 1
+          cscorder(k) = q
+        end if
+      end do
+    end do
+    colptr(j+2) = k
+  end do
+
+  call puti(perrow, dRowCount)
+  call puti(percol, dColCount)
   call hipCheck(hipMalloc(dPtr, (m+1) * 4_c_size_t))
   call hipCheck(hipMalloc(dIdx, nnz * 4_c_size_t))
 
   do p = 1, 4
     av = cast(p, a)
     dense = (0.0d0, 0.0d0)
-    dense(1) = av(1)
-    dense(3) = av(4)
-    dense(5) = av(3)
-    dense(7) = av(2)
-    dense(9) = av(5)
+    do i = 1, m
+      do q = rowptr(i) + 1, rowptr(i+1)
+        dense(colind(q) * m + i) = av(q)
+      end do
+    end do
     call zeros(p, m*m, dDense)
 
     ! csr2dense
@@ -99,13 +126,13 @@ program hipsparse_dense_conversion_variants
     call hipCheck(hipMemset(dIdx, 0, nnz * 4_c_size_t))
     select case (p)
     case (1)
-      call hipsparseCheck(hipsparseSdense2csr(handle, m, m, descr, dDense, m, dCount, dVal, dPtr, dIdx))
+      call hipsparseCheck(hipsparseSdense2csr(handle, m, m, descr, dDense, m, dRowCount, dVal, dPtr, dIdx))
     case (2)
-      call hipsparseCheck(hipsparseDdense2csr(handle, m, m, descr, dDense, m, dCount, dVal, dPtr, dIdx))
+      call hipsparseCheck(hipsparseDdense2csr(handle, m, m, descr, dDense, m, dRowCount, dVal, dPtr, dIdx))
     case (3)
-      call hipsparseCheck(hipsparseCdense2csr(handle, m, m, descr, dDense, m, dCount, dVal, dPtr, dIdx))
+      call hipsparseCheck(hipsparseCdense2csr(handle, m, m, descr, dDense, m, dRowCount, dVal, dPtr, dIdx))
     case (4)
-      call hipsparseCheck(hipsparseZdense2csr(handle, m, m, descr, dDense, m, dCount, dVal, dPtr, dIdx))
+      call hipsparseCheck(hipsparseZdense2csr(handle, m, m, descr, dDense, m, dRowCount, dVal, dPtr, dIdx))
     end select
     call check("dense2csr values", p, get(p, dVal, nnz), av)
     call checki("dense2csr row pointer", geti(dPtr, m+1), rowptr)
@@ -134,13 +161,13 @@ program hipsparse_dense_conversion_variants
     call hipCheck(hipMemset(dIdx, 0, nnz * 4_c_size_t))
     select case (p)
     case (1)
-      call hipsparseCheck(hipsparseSdense2csc(handle, m, m, descr, dDense, m, dCount, dVal, dIdx, dPtr))
+      call hipsparseCheck(hipsparseSdense2csc(handle, m, m, descr, dDense, m, dColCount, dVal, dIdx, dPtr))
     case (2)
-      call hipsparseCheck(hipsparseDdense2csc(handle, m, m, descr, dDense, m, dCount, dVal, dIdx, dPtr))
+      call hipsparseCheck(hipsparseDdense2csc(handle, m, m, descr, dDense, m, dColCount, dVal, dIdx, dPtr))
     case (3)
-      call hipsparseCheck(hipsparseCdense2csc(handle, m, m, descr, dDense, m, dCount, dVal, dIdx, dPtr))
+      call hipsparseCheck(hipsparseCdense2csc(handle, m, m, descr, dDense, m, dColCount, dVal, dIdx, dPtr))
     case (4)
-      call hipsparseCheck(hipsparseZdense2csc(handle, m, m, descr, dDense, m, dCount, dVal, dIdx, dPtr))
+      call hipsparseCheck(hipsparseZdense2csc(handle, m, m, descr, dDense, m, dColCount, dVal, dIdx, dPtr))
     end select
     call check("dense2csc values", p, get(p, dVal, nnz), av(cscorder))
     call checki("dense2csc column pointer", geti(dPtr, m+1), colptr)
@@ -152,7 +179,8 @@ program hipsparse_dense_conversion_variants
 
   call hipCheck(hipFree(dPtr))
   call hipCheck(hipFree(dIdx))
-  call hipCheck(hipFree(dCount))
+  call hipCheck(hipFree(dRowCount))
+  call hipCheck(hipFree(dColCount))
   call hipsparseCheck(hipsparseDestroyMatDescr(descr))
   call hipsparseCheck(hipsparseDestroy(handle))
   write(*,*) "PASSED!"

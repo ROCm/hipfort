@@ -60,8 +60,9 @@ program rccl_version
   end if
 
   ! NCCL_VERSION_CODE is major*10000 + minor*100 + patch since NCCL 2.9.
+  ! Any release from then on decodes to a major of 2 or more.
   major = version / 10000
-  if (major /= 2) then
+  if (major < 2) then
      write(*,*) "FAILED! unexpected NCCL major version ", major, " (code ", version, ")"
      call exit(1)
   end if

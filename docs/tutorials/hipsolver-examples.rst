@@ -7,7 +7,7 @@ hipSOLVER examples
 ******************
 
 `hipSOLVER <https://rocm.docs.amd.com/projects/hipSOLVER/en/latest/>`_ provides
-dense linear algebra through an API that follows cuSOLVER. On AMD GPUs, it calls
+dense linear algebra through an API that follows cuSOLVER. It calls
 rocSOLVER. This page covers LU and Cholesky factorizations, QR, least squares,
 and eigenvalue and singular value problems, all in double precision. The
 :doc:`rocSOLVER examples <rocsolver-examples>` have the same programs written
@@ -33,8 +33,9 @@ cuSOLVER.
 #. Create a handle with ``hipsolverCreate``.
 #. Query the workspace size with the ``_bufferSize`` routine that goes with the
    routine, for example ``hipsolverDgetrf_bufferSize``. The query returns a
-   number of *elements*, so allocate ``lwork * sizeof(element)`` bytes on the
-   device. That is ``lwork * 8`` for a double-precision routine.
+   number of *elements*, so allocate ``lwork * c_sizeof(x)`` bytes on the
+   device, with ``x`` a variable of the element type. That is ``lwork * 8`` for a
+   double-precision routine.
 #. Call the routine with the workspace and its size.
 #. Copy the device ``info`` output back to check for success.
 #. Release the handle with ``hipsolverDestroy``.
@@ -131,8 +132,8 @@ and checks ``A * inv(A) == I``.
 
 ``hipsolver_dgetrfbatched_work.f08`` calls ``getrfBatched`` through the
 Fortran 2008 interfaces, with ``ipiv`` and ``info`` as device arrays. Its second
-call passes ``c_null_ptr`` as the workspace with ``lwork = 0``. On AMD GPUs,
-rocSOLVER then uses the workspace managed by the handle.
+call passes ``c_null_ptr`` as the workspace with ``lwork = 0``. rocSOLVER then
+uses the workspace managed by the handle.
 
 QR factorization
 ================

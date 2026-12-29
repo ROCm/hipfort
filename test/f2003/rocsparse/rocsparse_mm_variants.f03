@@ -35,8 +35,10 @@
 !       A = [1 2 0 1; 3 4 1 0; 0 0 2 0; 0 0 0 2],
 !       B = [1 1; 1 0; 1 0; 1 1], A*B = [4 2; 8 3; 2 0; 2 2].
 !   - gemmi (dense times sparse, B used transposed as the library requires):
-!     A = [1 3 5; 2 4 6], B = diag(1, 2, 3) in CSR (symmetric so B**T = B),
-!     A*B = [1 6 15; 2 8 18].
+!     A = [1 3 5; 2 4 6], B = [1 0 4; 0 2 0; 0 0 3] in CSR (not symmetric, so
+!     B**T /= B), A*B**T = [21 6 15; 26 8 18]. In the complex precisions B is
+!     multiplied by 1-i, so A*B**T = (1+i)*(1-i)*[...] = 2*[...] while A*B**H
+!     would be (1+i)*(1+i)*[...] = 2i*[...]: a conjugation slip is caught.
 ! C is checked on the host after every call.
 !!!!!!!!!!!!!!
 
@@ -52,13 +54,13 @@ program rocsparse_mm_variants
 
   integer(c_int), parameter :: m = 3, nnz = 7, nrhs = 2
   integer(c_int), parameter :: mb = 2, nnzb = 3, bdim = 2, mbsr = 4
-  integer(c_int), parameter :: gm = 2, gn = 3, gk = 3, gnnz = 3
+  integer(c_int), parameter :: gm = 2, gn = 3, gk = 3, gnnz = 4
   integer(c_int), target :: hRowPtr(4) = (/0, 2, 5, 7/)
   integer(c_int), target :: hColInd(7) = (/0, 1, 0, 1, 2, 1, 2/)
   integer(c_int), target :: hBsrRowPtr(3) = (/0, 2, 3/)
   integer(c_int), target :: hBsrColInd(3) = (/0, 1, 1/)
-  integer(c_int), target :: hDiagRowPtr(4) = (/0, 1, 2, 3/)
-  integer(c_int), target :: hDiagColInd(3) = (/0, 1, 2/)
+  integer(c_int), target :: hSpBRowPtr(4) = (/0, 2, 3, 4/)
+  integer(c_int), target :: hSpBColInd(4) = (/0, 2, 1, 2/)
   real(c_double), parameter :: rVal(7) = (/4.0d0, 1.0d0, 1.0d0, 4.0d0, 1.0d0, 1.0d0, 4.0d0/)
   real(c_double), parameter :: rB(6) = (/1.0d0, 2.0d0, 3.0d0, 1.0d0, 0.0d0, 1.0d0/)
   real(c_double), parameter :: rAB(6) = (/6.0d0, 12.0d0, 14.0d0, 4.0d0, 2.0d0, 4.0d0/)
@@ -67,10 +69,10 @@ program rocsparse_mm_variants
   real(c_double), parameter :: rBsrB(8) = (/1.0d0, 1.0d0, 1.0d0, 1.0d0, 1.0d0, 0.0d0, 0.0d0, 1.0d0/)
   real(c_double), parameter :: rBsrAB(8) = (/4.0d0, 8.0d0, 2.0d0, 2.0d0, 2.0d0, 3.0d0, 0.0d0, 2.0d0/)
   real(c_double), parameter :: rDense(6) = (/1.0d0, 2.0d0, 3.0d0, 4.0d0, 5.0d0, 6.0d0/)
-  real(c_double), parameter :: rDiag(3) = (/1.0d0, 2.0d0, 3.0d0/)
-  real(c_double), parameter :: rDenseB(6) = (/1.0d0, 2.0d0, 6.0d0, 8.0d0, 15.0d0, 18.0d0/)
+  real(c_double), parameter :: rSpB(4) = (/1.0d0, 4.0d0, 2.0d0, 3.0d0/)
+  real(c_double), parameter :: rDenseB(6) = (/21.0d0, 26.0d0, 6.0d0, 8.0d0, 15.0d0, 18.0d0/)
   type(c_ptr) :: dRowPtr = c_null_ptr, dColInd = c_null_ptr, dBsrRowPtr = c_null_ptr, dBsrColInd = c_null_ptr
-  type(c_ptr) :: dDiagRowPtr = c_null_ptr, dDiagColInd = c_null_ptr
+  type(c_ptr) :: dSpBRowPtr = c_null_ptr, dSpBColInd = c_null_ptr
   type(c_ptr) :: handle = c_null_ptr, descr = c_null_ptr
 
   write(*,"(a)",advance="no") "-- Running test 'rocsparse_mm_variants' (Fortran 2003 interfaces) - "
@@ -86,10 +88,10 @@ program rocsparse_mm_variants
   call hipCheck(hipMemcpy(dBsrRowPtr, c_loc(hBsrRowPtr(1)), int(mb+1,c_size_t) * 4, hipMemcpyHostToDevice))
   call hipCheck(hipMalloc(dBsrColInd, int(nnzb,c_size_t) * 4))
   call hipCheck(hipMemcpy(dBsrColInd, c_loc(hBsrColInd(1)), int(nnzb,c_size_t) * 4, hipMemcpyHostToDevice))
-  call hipCheck(hipMalloc(dDiagRowPtr, int(gn+1,c_size_t) * 4))
-  call hipCheck(hipMemcpy(dDiagRowPtr, c_loc(hDiagRowPtr(1)), int(gn+1,c_size_t) * 4, hipMemcpyHostToDevice))
-  call hipCheck(hipMalloc(dDiagColInd, int(gnnz,c_size_t) * 4))
-  call hipCheck(hipMemcpy(dDiagColInd, c_loc(hDiagColInd(1)), int(gnnz,c_size_t) * 4, hipMemcpyHostToDevice))
+  call hipCheck(hipMalloc(dSpBRowPtr, int(gn+1,c_size_t) * 4))
+  call hipCheck(hipMemcpy(dSpBRowPtr, c_loc(hSpBRowPtr(1)), int(gn+1,c_size_t) * 4, hipMemcpyHostToDevice))
+  call hipCheck(hipMalloc(dSpBColInd, int(gnnz,c_size_t) * 4))
+  call hipCheck(hipMemcpy(dSpBColInd, c_loc(hSpBColInd(1)), int(gnnz,c_size_t) * 4, hipMemcpyHostToDevice))
 
   call run_s()
   call run_d()
@@ -100,8 +102,8 @@ program rocsparse_mm_variants
   call hipCheck(hipFree(dColInd))
   call hipCheck(hipFree(dBsrRowPtr))
   call hipCheck(hipFree(dBsrColInd))
-  call hipCheck(hipFree(dDiagRowPtr))
-  call hipCheck(hipFree(dDiagColInd))
+  call hipCheck(hipFree(dSpBRowPtr))
+  call hipCheck(hipFree(dSpBColInd))
   call rocsparseCheck(rocsparse_destroy_mat_descr(descr))
   call rocsparseCheck(rocsparse_destroy_handle(handle))
 
@@ -111,15 +113,15 @@ contains
 
   subroutine run_s()
     real(c_float), target :: hVal(nnz), hB(m*nrhs), hC0(mbsr*nrhs), hC(mbsr*nrhs), hExp(mbsr*nrhs), alpha, beta
-    real(c_float), target :: hBsrVal(nnzb*bdim*bdim), hBsrB(mbsr*nrhs), hDense(gm*gk), hDiag(gnnz)
-    type(c_ptr) :: dVal, dB, dBsrVal, dBsrB, dDense, dDiag, dC
+    real(c_float), target :: hBsrVal(nnzb*bdim*bdim), hBsrB(mbsr*nrhs), hDense(gm*gk), hSpB(gnnz)
+    type(c_ptr) :: dVal, dB, dBsrVal, dBsrB, dDense, dSpB, dC
 
     hVal = real(rVal, kind=c_float)
     hB = real(rB, kind=c_float)
     hBsrVal = real(rBsrVal, kind=c_float)
     hBsrB = real(rBsrB, kind=c_float)
     hDense = real(rDense, kind=c_float)
-    hDiag = real(rDiag, kind=c_float)
+    hSpB = real(rSpB, kind=c_float)
     hC0 = real(1.0d0, kind=c_float)
     alpha = real(2.0d0, kind=c_float)
     beta = real(1.0d0, kind=c_float)
@@ -133,8 +135,8 @@ contains
     call hipCheck(hipMemcpy(dBsrB, c_loc(hBsrB(1)), int(mbsr*nrhs,c_size_t) * 4, hipMemcpyHostToDevice))
     call hipCheck(hipMalloc(dDense, int(gm*gk,c_size_t) * 4))
     call hipCheck(hipMemcpy(dDense, c_loc(hDense(1)), int(gm*gk,c_size_t) * 4, hipMemcpyHostToDevice))
-    call hipCheck(hipMalloc(dDiag, int(gnnz,c_size_t) * 4))
-    call hipCheck(hipMemcpy(dDiag, c_loc(hDiag(1)), int(gnnz,c_size_t) * 4, hipMemcpyHostToDevice))
+    call hipCheck(hipMalloc(dSpB, int(gnnz,c_size_t) * 4))
+    call hipCheck(hipMemcpy(dSpB, c_loc(hSpB(1)), int(gnnz,c_size_t) * 4, hipMemcpyHostToDevice))
     call hipCheck(hipMalloc(dC, int(mbsr*nrhs,c_size_t) * 4))
 
     ! csrmm: C (3x2) = alpha*A*B + beta*C0
@@ -174,11 +176,11 @@ contains
       call exit(1)
     end if
 
-    ! gemmi: C (2x3) = alpha*A*op(B) + beta*C0 with op(B) = B**T = diag(1, 2, 3)
+    ! gemmi: C (2x3) = alpha*A*op(B) + beta*C0 with op(B) = B**T, B = [1 0 4; 0 2 0; 0 0 3]
     hExp(1:gm*gn) = alpha * real(rDenseB, kind=c_float) + beta * hC0(1:gm*gn)
     call hipCheck(hipMemcpy(dC, c_loc(hC0(1)), int(gm*gn,c_size_t) * 4, hipMemcpyHostToDevice))
     call rocsparseCheck(rocsparse_sgemmi(handle, rocsparse_operation_none, rocsparse_operation_transpose, &
-         gm, gn, gk, gnnz, c_loc(alpha), dDense, gm, descr, dDiag, dDiagRowPtr, dDiagColInd, c_loc(beta), dC, gm))
+         gm, gn, gk, gnnz, c_loc(alpha), dDense, gm, descr, dSpB, dSpBRowPtr, dSpBColInd, c_loc(beta), dC, gm))
     call hipCheck(hipDeviceSynchronize())
     call hipCheck(hipMemcpy(c_loc(hC(1)), dC, int(gm*gn,c_size_t) * 4, hipMemcpyDeviceToHost))
     if (any(abs(hC(1:gm*gn) - hExp(1:gm*gn)) > 1.0e-4)) then
@@ -191,21 +193,21 @@ contains
     call hipCheck(hipFree(dBsrVal))
     call hipCheck(hipFree(dBsrB))
     call hipCheck(hipFree(dDense))
-    call hipCheck(hipFree(dDiag))
+    call hipCheck(hipFree(dSpB))
     call hipCheck(hipFree(dC))
   end subroutine run_s
 
   subroutine run_d()
     real(c_double), target :: hVal(nnz), hB(m*nrhs), hC0(mbsr*nrhs), hC(mbsr*nrhs), hExp(mbsr*nrhs), alpha, beta
-    real(c_double), target :: hBsrVal(nnzb*bdim*bdim), hBsrB(mbsr*nrhs), hDense(gm*gk), hDiag(gnnz)
-    type(c_ptr) :: dVal, dB, dBsrVal, dBsrB, dDense, dDiag, dC
+    real(c_double), target :: hBsrVal(nnzb*bdim*bdim), hBsrB(mbsr*nrhs), hDense(gm*gk), hSpB(gnnz)
+    type(c_ptr) :: dVal, dB, dBsrVal, dBsrB, dDense, dSpB, dC
 
     hVal = real(rVal, kind=c_double)
     hB = real(rB, kind=c_double)
     hBsrVal = real(rBsrVal, kind=c_double)
     hBsrB = real(rBsrB, kind=c_double)
     hDense = real(rDense, kind=c_double)
-    hDiag = real(rDiag, kind=c_double)
+    hSpB = real(rSpB, kind=c_double)
     hC0 = real(1.0d0, kind=c_double)
     alpha = real(2.0d0, kind=c_double)
     beta = real(1.0d0, kind=c_double)
@@ -219,8 +221,8 @@ contains
     call hipCheck(hipMemcpy(dBsrB, c_loc(hBsrB(1)), int(mbsr*nrhs,c_size_t) * 8, hipMemcpyHostToDevice))
     call hipCheck(hipMalloc(dDense, int(gm*gk,c_size_t) * 8))
     call hipCheck(hipMemcpy(dDense, c_loc(hDense(1)), int(gm*gk,c_size_t) * 8, hipMemcpyHostToDevice))
-    call hipCheck(hipMalloc(dDiag, int(gnnz,c_size_t) * 8))
-    call hipCheck(hipMemcpy(dDiag, c_loc(hDiag(1)), int(gnnz,c_size_t) * 8, hipMemcpyHostToDevice))
+    call hipCheck(hipMalloc(dSpB, int(gnnz,c_size_t) * 8))
+    call hipCheck(hipMemcpy(dSpB, c_loc(hSpB(1)), int(gnnz,c_size_t) * 8, hipMemcpyHostToDevice))
     call hipCheck(hipMalloc(dC, int(mbsr*nrhs,c_size_t) * 8))
 
     ! csrmm: C (3x2) = alpha*A*B + beta*C0
@@ -260,11 +262,11 @@ contains
       call exit(1)
     end if
 
-    ! gemmi: C (2x3) = alpha*A*op(B) + beta*C0 with op(B) = B**T = diag(1, 2, 3)
+    ! gemmi: C (2x3) = alpha*A*op(B) + beta*C0 with op(B) = B**T, B = [1 0 4; 0 2 0; 0 0 3]
     hExp(1:gm*gn) = alpha * real(rDenseB, kind=c_double) + beta * hC0(1:gm*gn)
     call hipCheck(hipMemcpy(dC, c_loc(hC0(1)), int(gm*gn,c_size_t) * 8, hipMemcpyHostToDevice))
     call rocsparseCheck(rocsparse_dgemmi(handle, rocsparse_operation_none, rocsparse_operation_transpose, &
-         gm, gn, gk, gnnz, c_loc(alpha), dDense, gm, descr, dDiag, dDiagRowPtr, dDiagColInd, c_loc(beta), dC, gm))
+         gm, gn, gk, gnnz, c_loc(alpha), dDense, gm, descr, dSpB, dSpBRowPtr, dSpBColInd, c_loc(beta), dC, gm))
     call hipCheck(hipDeviceSynchronize())
     call hipCheck(hipMemcpy(c_loc(hC(1)), dC, int(gm*gn,c_size_t) * 8, hipMemcpyDeviceToHost))
     if (any(abs(hC(1:gm*gn) - hExp(1:gm*gn)) > 1.0d-10)) then
@@ -277,21 +279,21 @@ contains
     call hipCheck(hipFree(dBsrVal))
     call hipCheck(hipFree(dBsrB))
     call hipCheck(hipFree(dDense))
-    call hipCheck(hipFree(dDiag))
+    call hipCheck(hipFree(dSpB))
     call hipCheck(hipFree(dC))
   end subroutine run_d
 
   subroutine run_c()
     complex(c_float_complex), target :: hVal(nnz), hB(m*nrhs), hC0(mbsr*nrhs), hC(mbsr*nrhs), hExp(mbsr*nrhs), alpha, beta
-    complex(c_float_complex), target :: hBsrVal(nnzb*bdim*bdim), hBsrB(mbsr*nrhs), hDense(gm*gk), hDiag(gnnz)
-    type(c_ptr) :: dVal, dB, dBsrVal, dBsrB, dDense, dDiag, dC
+    complex(c_float_complex), target :: hBsrVal(nnzb*bdim*bdim), hBsrB(mbsr*nrhs), hDense(gm*gk), hSpB(gnnz)
+    type(c_ptr) :: dVal, dB, dBsrVal, dBsrB, dDense, dSpB, dC
 
     hVal = cmplx(rVal, rVal, kind=c_float)
     hB = cmplx(rB, 0.0d0, kind=c_float)
     hBsrVal = cmplx(rBsrVal, rBsrVal, kind=c_float)
     hBsrB = cmplx(rBsrB, 0.0d0, kind=c_float)
     hDense = cmplx(rDense, rDense, kind=c_float)
-    hDiag = cmplx(rDiag, 0.0d0, kind=c_float)
+    hSpB = cmplx(rSpB, -rSpB, kind=c_float)
     hC0 = cmplx(1.0d0, 0.0d0, kind=c_float)
     alpha = cmplx(2.0d0, 0.0d0, kind=c_float)
     beta = cmplx(1.0d0, 0.0d0, kind=c_float)
@@ -305,8 +307,8 @@ contains
     call hipCheck(hipMemcpy(dBsrB, c_loc(hBsrB(1)), int(mbsr*nrhs,c_size_t) * 8, hipMemcpyHostToDevice))
     call hipCheck(hipMalloc(dDense, int(gm*gk,c_size_t) * 8))
     call hipCheck(hipMemcpy(dDense, c_loc(hDense(1)), int(gm*gk,c_size_t) * 8, hipMemcpyHostToDevice))
-    call hipCheck(hipMalloc(dDiag, int(gnnz,c_size_t) * 8))
-    call hipCheck(hipMemcpy(dDiag, c_loc(hDiag(1)), int(gnnz,c_size_t) * 8, hipMemcpyHostToDevice))
+    call hipCheck(hipMalloc(dSpB, int(gnnz,c_size_t) * 8))
+    call hipCheck(hipMemcpy(dSpB, c_loc(hSpB(1)), int(gnnz,c_size_t) * 8, hipMemcpyHostToDevice))
     call hipCheck(hipMalloc(dC, int(mbsr*nrhs,c_size_t) * 8))
 
     ! csrmm: C (3x2) = alpha*A*B + beta*C0
@@ -346,11 +348,11 @@ contains
       call exit(1)
     end if
 
-    ! gemmi: C (2x3) = alpha*A*op(B) + beta*C0 with op(B) = B**T = diag(1, 2, 3)
-    hExp(1:gm*gn) = alpha * cmplx(rDenseB, rDenseB, kind=c_float) + beta * hC0(1:gm*gn)
+    ! gemmi: C (2x3) = alpha*A*op(B) + beta*C0 with op(B) = B**T, B = [1 0 4; 0 2 0; 0 0 3]
+    hExp(1:gm*gn) = alpha * cmplx(2.0d0 * rDenseB, 0.0d0, kind=c_float) + beta * hC0(1:gm*gn)
     call hipCheck(hipMemcpy(dC, c_loc(hC0(1)), int(gm*gn,c_size_t) * 8, hipMemcpyHostToDevice))
     call rocsparseCheck(rocsparse_cgemmi(handle, rocsparse_operation_none, rocsparse_operation_transpose, &
-         gm, gn, gk, gnnz, c_loc(alpha), dDense, gm, descr, dDiag, dDiagRowPtr, dDiagColInd, c_loc(beta), dC, gm))
+         gm, gn, gk, gnnz, c_loc(alpha), dDense, gm, descr, dSpB, dSpBRowPtr, dSpBColInd, c_loc(beta), dC, gm))
     call hipCheck(hipDeviceSynchronize())
     call hipCheck(hipMemcpy(c_loc(hC(1)), dC, int(gm*gn,c_size_t) * 8, hipMemcpyDeviceToHost))
     if (any(abs(hC(1:gm*gn) - hExp(1:gm*gn)) > 1.0e-4)) then
@@ -363,21 +365,21 @@ contains
     call hipCheck(hipFree(dBsrVal))
     call hipCheck(hipFree(dBsrB))
     call hipCheck(hipFree(dDense))
-    call hipCheck(hipFree(dDiag))
+    call hipCheck(hipFree(dSpB))
     call hipCheck(hipFree(dC))
   end subroutine run_c
 
   subroutine run_z()
     complex(c_double_complex), target :: hVal(nnz), hB(m*nrhs), hC0(mbsr*nrhs), hC(mbsr*nrhs), hExp(mbsr*nrhs), alpha, beta
-    complex(c_double_complex), target :: hBsrVal(nnzb*bdim*bdim), hBsrB(mbsr*nrhs), hDense(gm*gk), hDiag(gnnz)
-    type(c_ptr) :: dVal, dB, dBsrVal, dBsrB, dDense, dDiag, dC
+    complex(c_double_complex), target :: hBsrVal(nnzb*bdim*bdim), hBsrB(mbsr*nrhs), hDense(gm*gk), hSpB(gnnz)
+    type(c_ptr) :: dVal, dB, dBsrVal, dBsrB, dDense, dSpB, dC
 
     hVal = cmplx(rVal, rVal, kind=c_double)
     hB = cmplx(rB, 0.0d0, kind=c_double)
     hBsrVal = cmplx(rBsrVal, rBsrVal, kind=c_double)
     hBsrB = cmplx(rBsrB, 0.0d0, kind=c_double)
     hDense = cmplx(rDense, rDense, kind=c_double)
-    hDiag = cmplx(rDiag, 0.0d0, kind=c_double)
+    hSpB = cmplx(rSpB, -rSpB, kind=c_double)
     hC0 = cmplx(1.0d0, 0.0d0, kind=c_double)
     alpha = cmplx(2.0d0, 0.0d0, kind=c_double)
     beta = cmplx(1.0d0, 0.0d0, kind=c_double)
@@ -391,8 +393,8 @@ contains
     call hipCheck(hipMemcpy(dBsrB, c_loc(hBsrB(1)), int(mbsr*nrhs,c_size_t) * 16, hipMemcpyHostToDevice))
     call hipCheck(hipMalloc(dDense, int(gm*gk,c_size_t) * 16))
     call hipCheck(hipMemcpy(dDense, c_loc(hDense(1)), int(gm*gk,c_size_t) * 16, hipMemcpyHostToDevice))
-    call hipCheck(hipMalloc(dDiag, int(gnnz,c_size_t) * 16))
-    call hipCheck(hipMemcpy(dDiag, c_loc(hDiag(1)), int(gnnz,c_size_t) * 16, hipMemcpyHostToDevice))
+    call hipCheck(hipMalloc(dSpB, int(gnnz,c_size_t) * 16))
+    call hipCheck(hipMemcpy(dSpB, c_loc(hSpB(1)), int(gnnz,c_size_t) * 16, hipMemcpyHostToDevice))
     call hipCheck(hipMalloc(dC, int(mbsr*nrhs,c_size_t) * 16))
 
     ! csrmm: C (3x2) = alpha*A*B + beta*C0
@@ -432,11 +434,11 @@ contains
       call exit(1)
     end if
 
-    ! gemmi: C (2x3) = alpha*A*op(B) + beta*C0 with op(B) = B**T = diag(1, 2, 3)
-    hExp(1:gm*gn) = alpha * cmplx(rDenseB, rDenseB, kind=c_double) + beta * hC0(1:gm*gn)
+    ! gemmi: C (2x3) = alpha*A*op(B) + beta*C0 with op(B) = B**T, B = [1 0 4; 0 2 0; 0 0 3]
+    hExp(1:gm*gn) = alpha * cmplx(2.0d0 * rDenseB, 0.0d0, kind=c_double) + beta * hC0(1:gm*gn)
     call hipCheck(hipMemcpy(dC, c_loc(hC0(1)), int(gm*gn,c_size_t) * 16, hipMemcpyHostToDevice))
     call rocsparseCheck(rocsparse_zgemmi(handle, rocsparse_operation_none, rocsparse_operation_transpose, &
-         gm, gn, gk, gnnz, c_loc(alpha), dDense, gm, descr, dDiag, dDiagRowPtr, dDiagColInd, c_loc(beta), dC, gm))
+         gm, gn, gk, gnnz, c_loc(alpha), dDense, gm, descr, dSpB, dSpBRowPtr, dSpBColInd, c_loc(beta), dC, gm))
     call hipCheck(hipDeviceSynchronize())
     call hipCheck(hipMemcpy(c_loc(hC(1)), dC, int(gm*gn,c_size_t) * 16, hipMemcpyDeviceToHost))
     if (any(abs(hC(1:gm*gn) - hExp(1:gm*gn)) > 1.0d-10)) then
@@ -449,7 +451,7 @@ contains
     call hipCheck(hipFree(dBsrVal))
     call hipCheck(hipFree(dBsrB))
     call hipCheck(hipFree(dDense))
-    call hipCheck(hipFree(dDiag))
+    call hipCheck(hipFree(dSpB))
     call hipCheck(hipFree(dC))
   end subroutine run_z
 

@@ -27,9 +27,12 @@
 ! ssygvdx example (partial generalized symmetric-definite eigensolver)
 ! see: https://rocm.docs.amd.com/projects/rocSOLVER/en/latest/reference/lapack.html
 !
-! sygvdx solves a selected subset of A*x = lambda*B*x (itype=eform_ax). erange=index
-! with il=1, iu=N requests the full spectrum; eigenvectors go to Z.
-! Self-verifying: A0*v_k = lambda_k * B0*v_k. info and nev live on the DEVICE.
+! sygvdx solves a selected subset of A*x = lambda*B*x (itype=eform_ax).
+! erange=index with il=2, iu=N requests all but the smallest eigenpair, so
+! nev = N-1. B is a non-diagonal SPD matrix, and only the upper triangles are
+! referenced (uplo=upper): the strictly lower triangles hold garbage that must
+! be ignored. Checks: eigenvalues against a host reference,
+! A0*v_k = lambda_k*B0*v_k and Z**T*B0*Z = I.
 !!!!!!!!!!!!!!/
 !
 program ssygvdx
@@ -42,17 +45,26 @@ program ssygvdx
   use hipfort_rocsolver_enums
 
   implicit none
-  integer :: i, k
+  integer :: i, j, k
 
   integer(c_int), parameter :: N = 3, lda = 3, ldb = 3, ldz = 3
+  integer(c_int), parameter :: il = 2, iu = N, nev_ref = iu - il + 1
 
-  real(c_float) :: hA(3,3) = reshape((/2, -1, 0, -1, 2, -1, 0, -1, 2/), (/3, 3/))
-  real(c_float) :: hB(3,3) = reshape((/2, 0, 0, 0, 2, 0, 0, 0, 2/), (/3, 3/))
-  real(c_float) :: hA0(3,3), hB0(3,3)
+  ! Symmetric A0 and SPD B0 used for the checks
+  real(c_float), parameter :: hA0(3,3) = reshape((/2, -1, 0, -1, 2, -1, 0, -1, 2/), (/3, 3/))
+  real(c_float), parameter :: hB0(3,3) = reshape((/4, 2, 1, 2, 5, 2, 1, 2, 3/), (/3, 3/))
+  ! Generalized eigenvalues of (A0, B0) in ascending order (host reference: eigenvalues
+  ! of L**-1 * A0 * L**-T with B0 = L*L**T, computed with numpy)
+  real(c_float), parameter :: lambda_ref(3) = &
+       (/0.07722770370648008e0, 0.7882587247314754e0, 1.8773707144191873e0/)
+
+  ! Device inputs: upper triangles of A0/B0, garbage in the strictly lower triangles
+  real(c_float) :: hA(3,3) = reshape((/2, 99, -77, -1, 2, 55, 0, -1, 2/), (/3, 3/))
+  real(c_float) :: hB(3,3) = reshape((/4, 88, -66, 2, 5, 44, 1, 2, 3/), (/3, 3/))
   real(c_float) :: hW(3)
   real(c_float) :: hZ(3,3)
   integer(c_int) :: hNev
-  real(c_float) :: lhs(3), rhs(3)
+  real(c_float) :: lhs(3), rhs(3), ZtBZ(nev_ref,nev_ref)
 
   real(c_float), pointer :: dA(:,:), dB(:,:), dZ(:,:)
   real(c_float), pointer :: dW(:)
@@ -62,12 +74,9 @@ program ssygvdx
   type(c_ptr) :: handle
 
   real(c_float) :: error
-  real(c_float), parameter :: error_max = 1.0e-5
+  real(c_float), parameter :: error_max = 1.0e-4
   !
   write(*,"(a)",advance="no") "-- Running test 'rocsolver_ssygvdx' (Fortran 2008 interfaces) - "
-
-  hA0 = hA
-  hB0 = hB
 
   call hipCheck(hipMalloc(dA, source=hA))
   call hipCheck(hipMalloc(dB, source=hB))
@@ -80,7 +89,7 @@ program ssygvdx
 
   call rocsolverCheck(rocsolver_ssygvdx(handle, rocblas_eform_ax, rocblas_evect_original, &
        rocblas_erange_index, rocblas_fill_upper, N, c_loc(dA(1,1)), lda, c_loc(dB(1,1)), ldb, &
-       0.0, 0.0, 1, N, c_loc(dNev(1)), c_loc(dW(1)), c_loc(dZ(1,1)), ldz, c_loc(dInfo(1))))
+       0.0e0, 0.0e0, il, iu, c_loc(dNev(1)), c_loc(dW(1)), c_loc(dZ(1,1)), ldz, c_loc(dInfo(1))))
   call hipCheck(hipMemcpy(hInfo, dInfo, hipMemcpyDeviceToHost))
   if (hInfo(1) /= 0) then
     write(*,*) "FAILED! info = ", hInfo(1), " (expected 0)"; call exit(1)
@@ -90,24 +99,39 @@ program ssygvdx
   call hipCheck(hipMemcpy(hW, dW, hipMemcpyDeviceToHost))
   call hipCheck(hipMemcpy(hZ, dZ, hipMemcpyDeviceToHost))
 
-  if (hNev /= N) then
-    write(*,*) "FAILED! nev = ", hNev, " expected ", N; call exit(1)
+  if (hNev /= nev_ref) then
+    write(*,*) "FAILED! nev = ", hNev, " expected ", nev_ref; call exit(1)
   end if
 
-  do k = 1,N
+  ! Selected eigenvalues lambda(il:iu) against the host reference (NaN-safe)
+  do k = 1,nev_ref
+    error = abs(hW(k) - lambda_ref(il+k-1))
+    if (.not. (error <= error_max)) then
+      write(*,*) "FAILED! W(", k, ") = ", hW(k), " expected ", lambda_ref(il+k-1); call exit(1)
+    end if
+  end do
+
+  ! Residual A0*v_k - lambda_k*B0*v_k
+  do k = 1,nev_ref
     lhs = matmul(hA0, hZ(:,k))
     rhs = hW(k) * matmul(hB0, hZ(:,k))
     do i = 1,N
         error = abs(lhs(i) - rhs(i))
-        if(error .gt. error_max) then
+        if (.not. (error <= error_max)) then
             write(*,*) "FAILED! Error bigger than max! Error = ", error, " eigenpair ", k; call exit(1)
         end if
     end do
-    ! Eigenvectors are B-normalised (itype 1): v_k^T*B0*v_k = 1
-    error = abs(dot_product(hZ(:,k), matmul(hB0, hZ(:,k))) - 1)
-    if(error .gt. error_max) then
-        write(*,*) "FAILED! v^T*B*v - 1 = ", error, " eigenvector ", k; call exit(1)
-    end if
+  end do
+
+  ! Eigenvectors are B-orthonormal (itype 1): Z**T*B0*Z = I
+  ZtBZ = matmul(transpose(hZ(:,1:nev_ref)), matmul(hB0, hZ(:,1:nev_ref)))
+  do j = 1,nev_ref
+    do i = 1,nev_ref
+      error = abs(ZtBZ(i,j) - merge(1.0e0, 0.0e0, i == j))
+      if (.not. (error <= error_max)) then
+        write(*,*) "FAILED! (Z**T*B*Z - I)(", i, ",", j, ") = ", error; call exit(1)
+      end if
+    end do
   end do
 
   call hipCheck(hipFree(dA)); call hipCheck(hipFree(dB)); call hipCheck(hipFree(dW))

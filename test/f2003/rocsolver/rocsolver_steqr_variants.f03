@@ -29,7 +29,8 @@
 ! Eigenvalues and eigenvectors (evect tridiagonal, ldc = 3) of the symmetric tridiagonal matrix
 ! with 2 on the diagonal and 1 beside it, eigenvalues 2 - sqrt(2), 2, 2 + sqrt(2).
 ! D, overwritten in device memory with the eigenvalues in ascending order, and
-! info are checked on the host.
+! info are checked on the host, and the eigenvectors C by T * C = C * diag(D)
+! and C^H * C = I. C and info are poisoned before the call.
 !!!!!!!!!!!!!!
 !
 program rocsolver_steqr_variants
@@ -85,10 +86,14 @@ contains
     hE = 1
     call hipCheck(hipMemcpy(dD, c_loc(hD(1,1)), int(n, c_size_t) * 4 * nbatch, hipMemcpyHostToDevice))
     call hipCheck(hipMemcpy(dE, c_loc(hE(1,1)), int(n, c_size_t) * 4 * nbatch, hipMemcpyHostToDevice))
+    call poison(dC, int(ldc*n, c_size_t) * 4 * nbatch)
+    call poison(dInfo, 8_c_size_t * nbatch)
     call rocsolverCheck(rocsolver_ssteqr(handle, rocblas_evect_tridiagonal, n, dD, dE, dC, ldc, dInfo))
     call check_info(dInfo, 1, .false., "rocsolver_ssteqr")
     call hipCheck(hipMemcpy(c_loc(hD(1,1)), dD, int(n, c_size_t) * 4 * nbatch, hipMemcpyDeviceToHost))
     call expect(cmplx(hD(:,1), kind=c_double), cmplx(evref, kind=c_double), n, tol, "rocsolver_ssteqr")
+    call hipCheck(hipMemcpy(c_loc(hC(1,1)), dC, int(ldc*n, c_size_t) * 4, hipMemcpyDeviceToHost))
+    call check_evec(cmplx(reshape(hC(:,1), [ldc,n]), kind=c_double), real(hD(:,1), c_double), tol, "rocsolver_ssteqr")
 
     call hipCheck(hipFree(dD))
     call hipCheck(hipFree(dE))
@@ -119,10 +124,14 @@ contains
     hE = 1
     call hipCheck(hipMemcpy(dD, c_loc(hD(1,1)), int(n, c_size_t) * 4 * nbatch, hipMemcpyHostToDevice))
     call hipCheck(hipMemcpy(dE, c_loc(hE(1,1)), int(n, c_size_t) * 4 * nbatch, hipMemcpyHostToDevice))
+    call poison(dC, int(ldc*n, c_size_t) * 8 * nbatch)
+    call poison(dInfo, 8_c_size_t * nbatch)
     call rocsolverCheck(rocsolver_csteqr(handle, rocblas_evect_tridiagonal, n, dD, dE, dC, ldc, dInfo))
     call check_info(dInfo, 1, .false., "rocsolver_csteqr")
     call hipCheck(hipMemcpy(c_loc(hD(1,1)), dD, int(n, c_size_t) * 4 * nbatch, hipMemcpyDeviceToHost))
     call expect(cmplx(hD(:,1), kind=c_double), cmplx(evref, kind=c_double), n, tol, "rocsolver_csteqr")
+    call hipCheck(hipMemcpy(c_loc(hC(1,1)), dC, int(ldc*n, c_size_t) * 8, hipMemcpyDeviceToHost))
+    call check_evec(cmplx(reshape(hC(:,1), [ldc,n]), kind=c_double), real(hD(:,1), c_double), tol, "rocsolver_csteqr")
 
     call hipCheck(hipFree(dD))
     call hipCheck(hipFree(dE))
@@ -153,10 +162,14 @@ contains
     hE = 1
     call hipCheck(hipMemcpy(dD, c_loc(hD(1,1)), int(n, c_size_t) * 8 * nbatch, hipMemcpyHostToDevice))
     call hipCheck(hipMemcpy(dE, c_loc(hE(1,1)), int(n, c_size_t) * 8 * nbatch, hipMemcpyHostToDevice))
+    call poison(dC, int(ldc*n, c_size_t) * 16 * nbatch)
+    call poison(dInfo, 8_c_size_t * nbatch)
     call rocsolverCheck(rocsolver_zsteqr(handle, rocblas_evect_tridiagonal, n, dD, dE, dC, ldc, dInfo))
     call check_info(dInfo, 1, .false., "rocsolver_zsteqr")
     call hipCheck(hipMemcpy(c_loc(hD(1,1)), dD, int(n, c_size_t) * 8 * nbatch, hipMemcpyDeviceToHost))
     call expect(cmplx(hD(:,1), kind=c_double), cmplx(evref, kind=c_double), n, tol, "rocsolver_zsteqr")
+    call hipCheck(hipMemcpy(c_loc(hC(1,1)), dC, int(ldc*n, c_size_t) * 16, hipMemcpyDeviceToHost))
+    call check_evec(cmplx(reshape(hC(:,1), [ldc,n]), kind=c_double), real(hD(:,1), c_double), tol, "rocsolver_zsteqr")
 
     call hipCheck(hipFree(dD))
     call hipCheck(hipFree(dE))
@@ -222,6 +235,38 @@ contains
     call hipCheck(hipFree(dArr))
   end subroutine freeptrs
 
+  ! Fill an output buffer with 0xFF bytes before a call (NaN for floats, -1 for
+  ! integers), so a call that does not write it cannot pass on stale results
+  subroutine poison(d, bytes)
+    type(c_ptr), intent(in) :: d
+    integer(c_size_t), intent(in) :: bytes
+    call hipCheck(hipMemset(d, 255, bytes))
+  end subroutine poison
+
+  ! C (ldc = n) must hold orthonormal eigenvectors of the tridiagonal T (2 on the
+  ! diagonal, 1 beside it) for the eigenvalues D: T * C = C * diag(D), C^H * C = I
+  subroutine check_evec(C, D, tol, what)
+    complex(c_double), intent(in) :: C(ldc,n)
+    real(c_double), intent(in) :: D(n)
+    real(c_double), intent(in) :: tol
+    character(len=*), intent(in) :: what
+    complex(c_double) :: T(n,n), CD(n,n), Id(n,n)
+    integer :: i
+    T = (0.0_c_double, 0.0_c_double)
+    Id = (0.0_c_double, 0.0_c_double)
+    do i = 1, n
+      T(i,i) = (2.0_c_double, 0.0_c_double)
+      Id(i,i) = (1.0_c_double, 0.0_c_double)
+      if (i < n) then
+        T(i,i+1) = (1.0_c_double, 0.0_c_double)
+        T(i+1,i) = (1.0_c_double, 0.0_c_double)
+      end if
+      CD(:,i) = C(1:n,i) * D(i)
+    end do
+    call expect(matmul(T, C(1:n,:)), CD, n*n, tol, what // " T*C = C*diag(D)")
+    call expect(matmul(conjg(transpose(C(1:n,:))), C(1:n,:)), Id, n*n, tol, what // " C^H*C = I")
+  end subroutine check_evec
+
   ! Read cnt integers (int32, or int64 for the _64 routines) from the device
   subroutine get_ints(d, cnt, is64, vals)
     type(c_ptr), intent(in) :: d
@@ -280,7 +325,7 @@ contains
     integer :: i
     scale = max(1.0_c_double, maxval(abs(ref)))
     do i = 1, cnt
-      if (abs(got(i) - ref(i)) > tol * scale) then
+      if (.not. (abs(got(i) - ref(i)) <= tol * scale)) then
         write(*,*) "FAILED! ", what, " entry ", i, " got ", got(i), " expected ", ref(i)
         call exit(1)
       end if

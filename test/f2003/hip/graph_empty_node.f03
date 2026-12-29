@@ -29,10 +29,11 @@
 ! Builds a diamond-shaped graph by hand:
 !   nodeH2D  (hipGraphAddMemcpyNode, 3-D parms, host->device)
 !     -> nodeEmpty (hipGraphAddEmptyNode)
-!        -> nodeMemset (zeros device buffer)
+!        -> nodeMemset (zeros the first half of the device buffer)
 !        -> nodeD2H   (hipGraphAddMemcpyNode, 3-D parms, device->host)
 !   nodeMemset -> nodeD2H  (completes the diamond)
-! Verifies node count, then that D2H delivers the memset-zeroed values.
+! Verifies node count, then that D2H delivers zeros in the first half (memset
+! after H2D) and the H2D values in the second half (H2D ran).
 !!!!!!!!!!!!!!
 !
 program graph_empty_node
@@ -93,7 +94,7 @@ program graph_empty_node
 
   mp%dst         = dptr
   mp%elementSize = 4_c_int
-  mp%width       = int(n, c_size_t)
+  mp%width       = int(n / 2, c_size_t)   ! the first half only
   mp%height      = 1_c_size_t
   mp%pitch       = nbytes
   mp%value       = 0_c_int
@@ -124,10 +125,17 @@ program graph_empty_node
   call hipCheck(hipGraphLaunch(gexec, stream))
   call hipCheck(hipStreamSynchronize(stream))
 
-  ! ---- Verify: memset runs after H2D and before D2H, so hdst must be zero ----
-  do i = 1, n
+  ! ---- Verify: memset runs after H2D and before D2H, so the first half is zero ----
+  do i = 1, n / 2
     if (hdst(i) /= 0) then
-      write(*,*) "FAILED! hdst(", i, ") =", hdst(i), " (expected 0)"
+      write(*,*) "FAILED! hdst(", i, ") =", hdst(i), " (expected 0 from the memset)"
+      call exit(1)
+    end if
+  end do
+  ! ---- ... and the H2D node delivered the second half ----
+  do i = n / 2 + 1, n
+    if (hdst(i) /= hsrc(i)) then
+      write(*,*) "FAILED! hdst(", i, ") =", hdst(i), " (expected ", hsrc(i), " from the H2D node)"
       call exit(1)
     end if
   end do

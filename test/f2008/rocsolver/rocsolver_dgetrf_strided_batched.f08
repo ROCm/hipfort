@@ -27,6 +27,9 @@
 ! rocsolver_dgetrf_strided_batched example / unit test
 !
 ! Computes the LU factorization of a batch of matrices on the GPU.
+! The two entries differ and both need partial pivoting (with different
+! pivots), so ipiv and P*A = L*U are checked per entry, against the LAPACK
+! dgetrf reference pivots. ipiv and info are primed with invalid values.
 !
 ! The batched routines write an array of `batch_count` integers to the
 ! `info` argument, on the DEVICE. The binding takes it as type(c_ptr), so a
@@ -52,7 +55,9 @@ program dgetrf_strided_batched
   ! Two invertible 3x3 matrices stored back-to-back (column-major).
   ! Columns 1..N     -> batch entry 0
   ! Columns N+1..2*N -> batch entry 1
-  real(c_double) :: hA(lda, N*batch_count)
+  real(c_double) :: hA(lda, N*batch_count), hLU(lda, N*batch_count)
+  ! LAPACK dgetrf pivots of each entry (1-based)
+  integer(c_int), parameter :: ipiv_ref(sz_piv, batch_count) = reshape((/2, 3, 3,  3, 2, 3/), (/sz_piv, batch_count/))
   integer(c_int) :: hInfo(batch_count)
   integer(c_int) :: hIpiv(sz_piv*batch_count)
 
@@ -69,17 +74,19 @@ program dgetrf_strided_batched
   hA(:, 1:N)       = reshape((/ 12.d0, -51.d0,   4.d0, &
                                  6.d0, 167.d0, -68.d0, &
                                 -4.d0,  24.d0, -41.d0/), (/lda, N/))
-  hA(:, N+1:2*N)   = reshape((/  2.d0,   0.d0,   0.d0, &
-                                 0.d0,   3.d0,   0.d0, &
-                                 0.d0,   0.d0,   5.d0/), (/lda, N/))
+  hA(:, N+1:2*N)   = reshape((/  1.d0,   2.d0,   7.d0, &
+                                 3.d0,  -5.d0,   1.d0, &
+                                 4.d0,   6.d0,  -2.d0/), (/lda, N/))
+  hIpiv = 0       ! invalid pivots and a nonzero info: unwritten outputs fail
+  hInfo = 12345
 
   ! Create rocBLAS handle
   call rocblasCheck(rocblas_create_handle(handle))
 
   ! Allocate device-side memory & copy the input matrices to the device
   call hipCheck(hipMalloc(dA,    source=hA))
-  call hipCheck(hipMalloc(dIpiv, mold=hIpiv))
-  call hipCheck(hipMalloc(dInfo, mold=hInfo))
+  call hipCheck(hipMalloc(dIpiv, source=hIpiv))
+  call hipCheck(hipMalloc(dInfo, source=hInfo))
 
   ! Compute the batched LU factorization on the device.
   ! `dInfo` is passed as a device pointer to an array of `batch_count` integers.
@@ -97,6 +104,13 @@ program dgetrf_strided_batched
     end if
   end do
 
+  ! Pivots and P*A = L*U for every entry
+  call hipCheck(hipMemcpy(hIpiv, dIpiv, hipMemcpyDeviceToHost))
+  call hipCheck(hipMemcpy(hLU, dA, hipMemcpyDeviceToHost))
+  do b = 1, batch_count
+    call check_lu(b, hA(:, (b-1)*N+1:b*N), hLU(:, (b-1)*N+1:b*N), hIpiv((b-1)*sz_piv+1:b*sz_piv))
+  end do
+
   ! Clean up
   call hipCheck(hipFree(dA))
   call hipCheck(hipFree(dIpiv))
@@ -105,5 +119,34 @@ program dgetrf_strided_batched
   call hipCheck(hipDeviceReset())
 
   write(*,*) "PASSED!"
+
+contains
+
+  ! Checks ipiv against the reference, then P*A = L*U (row swaps k <-> ipiv(k) in order).
+  subroutine check_lu(b, A, F, ipiv)
+    integer, intent(in) :: b
+    real(c_double), intent(in) :: A(:,:), F(:,:)
+    integer(c_int), intent(in) :: ipiv(:)
+    real(c_double) :: PA(N,N), L(N,N), U(N,N), tmp(N), err, tol
+    integer :: k
+    PA = A
+    do k = 1, N
+      if (ipiv(k) /= ipiv_ref(k,b)) then
+        write(*,*) "FAILED! entry ", b, " ipiv = ", ipiv, " expected ", ipiv_ref(:,b)
+        call exit(1)
+      end if
+      tmp = PA(k,:); PA(k,:) = PA(ipiv(k),:); PA(ipiv(k),:) = tmp
+    end do
+    L = 0.d0; U = 0.d0
+    do k = 1, N
+      L(k,k) = 1.d0; L(k+1:N,k) = F(k+1:N,k); U(1:k,k) = F(1:k,k)
+    end do
+    err = maxval(abs(matmul(L, U) - PA))
+    tol = 100 * epsilon(1.d0) * N * maxval(abs(A))
+    if (.not. (err <= tol)) then   ! NaN-safe
+      write(*,*) "FAILED! entry ", b, " max |L*U - P*A| = ", err
+      call exit(1)
+    end if
+  end subroutine check_lu
 
 end program dgetrf_strided_batched

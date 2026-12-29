@@ -25,7 +25,9 @@
 
 ! Calls every precision and form of hipblasXhpr (c, z; plain, _64, batched,
 ! batched_64, strided batched, strided batched_64) on a 3 x 3 matrix in upper
-! packed storage, A := A + alpha*x*x**H (alpha real), and checks A on the host.
+! packed storage, A := A + alpha*x*x**H (alpha real), and checks A on the host
+! (the imaginary part of the diagonal, nonzero on input, must be ignored and set
+! to zero).
 
 program hpr_variants
 
@@ -88,7 +90,7 @@ contains
         h_A(l,b) = cmplx(l+b, 2-l, wp)
       end do
       do j = 1, 3
-        h_A(j+j*(j-1)/2,b) = cmplx(j+b+1, 0, wp)
+        h_A(j+j*(j-1)/2,b) = cmplx(j+b+1, 5+j-b, wp)
       end do
     end do
     e_x = h_x
@@ -98,6 +100,8 @@ contains
       do j = 1, 3
         do i = 1, j
           e_A(i+j*(j-1)/2,b) = h_A(i+j*(j-1)/2,b) + alpha*h_x(i,b)*conjg(h_x(j,b))
+          ! Im(A(j,j)) is ignored on input and set to zero on output
+          if (i == j) e_A(i+j*(j-1)/2,b) = cmplx(real(e_A(i+j*(j-1)/2,b), wp), 0, wp)
         end do
       end do
     end do
@@ -224,7 +228,7 @@ contains
         h_A(l,b) = cmplx(l+b, 2-l, wp)
       end do
       do j = 1, 3
-        h_A(j+j*(j-1)/2,b) = cmplx(j+b+1, 0, wp)
+        h_A(j+j*(j-1)/2,b) = cmplx(j+b+1, 5+j-b, wp)
       end do
     end do
     e_x = h_x
@@ -234,6 +238,8 @@ contains
       do j = 1, 3
         do i = 1, j
           e_A(i+j*(j-1)/2,b) = h_A(i+j*(j-1)/2,b) + alpha*h_x(i,b)*conjg(h_x(j,b))
+          ! Im(A(j,j)) is ignored on input and set to zero on output
+          if (i == j) e_A(i+j*(j-1)/2,b) = cmplx(real(e_A(i+j*(j-1)/2,b), wp), 0, wp)
         end do
       end do
     end do

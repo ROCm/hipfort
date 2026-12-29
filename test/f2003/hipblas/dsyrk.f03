@@ -33,10 +33,10 @@ program hip_dsyrk
   implicit none
 
   ! C := alpha*A*A**T + beta*C, upper triangle. A = [1 0; 2 3] gives
-  ! A*A**T = [1 2; 2 13], so the referenced upper triangle is 1, 2, 13.
+  ! A*A**T = [1 2; 2 13]. C is nonzero and its strictly lower triangle must stay untouched.
   integer, parameter :: ld = 2
   integer(c_size_t) :: Nbytes
-  real(c_double), target :: alpha = 1.0, beta = 0.0
+  real(c_double), target :: alpha = 1.5, beta = 0.5
 
   real(c_double), target :: hA(ld,ld) = reshape([1.0, 2.0, 0.0, 3.0], [ld,ld])
   real(c_double), target :: hC(ld,ld)
@@ -51,7 +51,20 @@ program hip_dsyrk
 
   call hipblasCheck(hipblasCreate(handle))
 
-  hC = 0.0
+  ! Nonzero C, so that beta is exercised
+  do j = 1, ld
+    do i = 1, ld
+      hC(i,j) = real(i - 2*j, c_double) / 4
+    end do
+  end do
+
+  ! Reference: the upper triangle is updated, the strictly lower one must stay untouched
+  expected = alpha*matmul(hA, transpose(hA)) + beta*hC
+  do j = 1, ld
+    do i = j+1, ld
+      expected(i,j) = hC(i,j)
+    end do
+  end do
 
   Nbytes = int(ld*ld, c_size_t) * 8
   call hipCheck(hipMalloc(dA, Nbytes))
@@ -65,7 +78,7 @@ program hip_dsyrk
   call hipCheck(hipMemcpy(c_loc(hC(1,1)), dC, Nbytes, hipMemcpyDeviceToHost))
 
   do j = 1, ld
-    do i = 1, j
+    do i = 1, ld
       error = abs(expected(i,j) - hC(i,j))
       if (error > error_max) then
         write(*,*) "FAILED! error = ", error, " at ", i, j

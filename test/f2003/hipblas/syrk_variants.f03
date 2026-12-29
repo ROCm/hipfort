@@ -25,8 +25,8 @@
 
 ! Checks C := alpha*A*A**T + beta*C (upper, no transpose) for the s/d/c/z syrk
 ! routines, their ILP64 _64 forms and the batched and strided batched forms, with
-! nb = 3 problems of n = 3, k = 2. The strict lower triangle of C must be left
-! untouched.
+! nb = 3 problems of n = 3, k = 2, lda = 4, ldc = 5. The strict lower triangle
+! and the padding rows of C must be left untouched.
 program syrk_variants
 
   use iso_c_binding
@@ -59,8 +59,8 @@ contains
   subroutine run_s()
     integer(c_int), parameter :: n = 3
     integer(c_int), parameter :: k = 2
-    integer(c_int), parameter :: lda = 3
-    integer(c_int), parameter :: ldc = 3
+    integer(c_int), parameter :: lda = 4
+    integer(c_int), parameter :: ldc = 5
     integer(c_int64_t), parameter :: n_64 = n, k_64 = k, lda_64 = lda, ldc_64 = ldc
     integer, parameter :: ns_a = 8
     integer(c_int64_t), parameter :: st_a = ns_a
@@ -186,8 +186,8 @@ contains
   subroutine run_d()
     integer(c_int), parameter :: n = 3
     integer(c_int), parameter :: k = 2
-    integer(c_int), parameter :: lda = 3
-    integer(c_int), parameter :: ldc = 3
+    integer(c_int), parameter :: lda = 4
+    integer(c_int), parameter :: ldc = 5
     integer(c_int64_t), parameter :: n_64 = n, k_64 = k, lda_64 = lda, ldc_64 = ldc
     integer, parameter :: ns_a = 8
     integer(c_int64_t), parameter :: st_a = ns_a
@@ -313,8 +313,8 @@ contains
   subroutine run_c()
     integer(c_int), parameter :: n = 3
     integer(c_int), parameter :: k = 2
-    integer(c_int), parameter :: lda = 3
-    integer(c_int), parameter :: ldc = 3
+    integer(c_int), parameter :: lda = 4
+    integer(c_int), parameter :: ldc = 5
     integer(c_int64_t), parameter :: n_64 = n, k_64 = k, lda_64 = lda, ldc_64 = ldc
     integer, parameter :: ns_a = 8
     integer(c_int64_t), parameter :: st_a = ns_a
@@ -440,8 +440,8 @@ contains
   subroutine run_z()
     integer(c_int), parameter :: n = 3
     integer(c_int), parameter :: k = 2
-    integer(c_int), parameter :: lda = 3
-    integer(c_int), parameter :: ldc = 3
+    integer(c_int), parameter :: lda = 4
+    integer(c_int), parameter :: ldc = 5
     integer(c_int64_t), parameter :: n_64 = n, k_64 = k, lda_64 = lda, ldc_64 = ldc
     integer, parameter :: ns_a = 8
     integer(c_int64_t), parameter :: st_a = ns_a

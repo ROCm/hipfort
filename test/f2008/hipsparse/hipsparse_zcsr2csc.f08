@@ -29,7 +29,7 @@
 !
 ! Converting A from CSR to CSC is equivalent to producing the CSR of A**T
 ! (structural transpose; values are permuted, not conjugated). We check the
-! resulting csc_col_ptr / csc_row_ind / csc_val against the known transpose.
+! resulting csc_col_ptr / csc_row_ind / csc_val against the transpose built on the host.
 !
 ! NOTE: device buffers are passed via c_loc(...), the c_ptr form of the generic.
 !!!!!!!!!!!!!!/
@@ -42,24 +42,24 @@ program hipsparse_zcsr2csc
   use hipfort_hipsparse_enums
 
   implicit none
-  integer :: i
+  integer :: i, j, k, q
 
-  ! 3x3 sparse matrix in CSR (0-based); complex values.
-  ! A = [[a11,0,a13],[0,a22,0],[a31,0,a33]]
-  integer(c_int), parameter :: M = 3, N = 3, nnz = 5
+  ! 3x4 sparse matrix in CSR (0-based), non-square and structurally non-symmetric, so
+  ! a routine passing row_ptr/col_ind through as col_ptr/row_ind would be caught:
+  !   A = [[a1,0,a2,0],[0,a3,0,a4],[a5,0,0,a6]]
+  integer(c_int), parameter :: M = 3, N = 4, nnz = 6
 
-  integer(c_int) :: h_csr_row_ptr(4) = (/0, 2, 3, 5/)
-  integer(c_int) :: h_csr_col_ind(5) = (/0, 2, 1, 0, 2/)
-  complex(c_double_complex) :: h_csr_val(5) = (/ (1.d0,1.d0),(2.d0,-1.d0),(3.d0,0.d0),(4.d0,2.d0),(5.d0,-1.d0) /)
+  integer(c_int) :: h_csr_row_ptr(M+1) = (/0, 2, 4, 6/)
+  integer(c_int) :: h_csr_col_ind(nnz) = (/0, 2, 1, 3, 0, 3/)
+  complex(c_double_complex) :: h_csr_val(nnz) = (/ (1.d0,1.d0),(2.d0,-1.d0),(3.d0,0.d0),(4.d0,2.d0),(5.d0,-1.d0),(6.d0,3.d0) /)
 
-  ! Expected CSC (= CSR of the transpose; values permuted, not conjugated)
-  integer(c_int) :: h_exp_col_ptr(4) = (/0, 2, 3, 5/)
-  integer(c_int) :: h_exp_row_ind(5) = (/0, 2, 1, 0, 2/)
-  complex(c_double_complex) :: h_exp_val(5) = (/ (1.d0,1.d0),(4.d0,2.d0),(3.d0,0.d0),(2.d0,-1.d0),(5.d0,-1.d0) /)
+  ! Expected CSC (= CSR of the transpose; values permuted, not conjugated), built below
+  integer(c_int) :: h_exp_col_ptr(N+1), h_exp_row_ind(nnz)
+  complex(c_double_complex) :: h_exp_val(nnz)
 
-  integer(c_int) :: h_csc_col_ptr(4)
-  integer(c_int) :: h_csc_row_ind(5)
-  complex(c_double_complex) :: h_csc_val(5)
+  integer(c_int) :: h_csc_col_ptr(N+1)
+  integer(c_int) :: h_csc_row_ind(nnz)
+  complex(c_double_complex) :: h_csc_val(nnz)
 
   integer(c_int), pointer :: d_csr_row_ptr(:), d_csr_col_ind(:)
   complex(c_double_complex), pointer :: d_csr_val(:)
@@ -72,6 +72,22 @@ program hipsparse_zcsr2csc
   real(c_double), parameter :: error_max = 10 * epsilon(error_max)
 
   write(*,"(a)",advance="no") "-- Running test 'hipsparse_zcsr2csc' (Fortran 2008 interfaces) - "
+
+  ! Expected CSC: walk the columns in order and collect their entries by row
+  k = 0
+  h_exp_col_ptr(1) = 0
+  do j = 0, N-1
+    do i = 1, M
+      do q = h_csr_row_ptr(i) + 1, h_csr_row_ptr(i+1)
+        if (h_csr_col_ind(q) == j) then
+          k = k + 1
+          h_exp_row_ind(k) = i - 1
+          h_exp_val(k) = h_csr_val(q)
+        end if
+      end do
+    end do
+    h_exp_col_ptr(j+2) = k
+  end do
 
   ! Allocate device memory and copy the CSR matrix to device
   call hipCheck(hipMalloc(d_csr_row_ptr, source=h_csr_row_ptr))
