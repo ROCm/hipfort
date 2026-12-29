@@ -2582,6 +2582,7 @@ if(BUILD_TESTING)
     hipfort_add_test(rccl rccl_window_single f2003)
     hipfort_add_test(rccl rccl_param f2003)
     hipfort_add_test(rccl rccl_config_default f2003)
+    hipfort_add_test(rccl rccl_nonblocking_single f2003)
     # Exits 77 (skipped) when RCCL has no RMA support.
     hipfort_add_test(rccl rccl_signal_single f2003)
     # Needs two GPUs, else exits 77 (skipped).

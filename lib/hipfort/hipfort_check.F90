@@ -490,13 +490,14 @@ contains
   end subroutine hipsparseCheck
 #ifndef USE_CUDA_NAMES
   subroutine ncclCheck(status)
-    use hipfort_rccl_enums, only: ncclSuccess, ncclUnhandledCudaError, ncclSystemError, &
-      ncclInternalError, ncclInvalidArgument, ncclInvalidUsage, ncclRemoteError, ncclInProgress, &
+    use hipfort_rccl_enums, only: ncclSuccess, ncclInProgress, ncclUnhandledCudaError, &
+      ncclSystemError, ncclInternalError, ncclInvalidArgument, ncclInvalidUsage, ncclRemoteError, &
       ncclTimeout, ncclNumResults
     implicit none
     integer(kind(ncclSuccess)) :: status
     character(len=22) :: name
-    if (status /= ncclSuccess) then
+    ! Not a failure: ncclInProgress.
+    if (status /= ncclSuccess .and. status /= ncclInProgress) then
       name = "unknown status"
       select case (status)
       case (ncclUnhandledCudaError)

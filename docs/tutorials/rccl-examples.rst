@@ -18,8 +18,12 @@ Using RCCL from hipFORT
 The interfaces are in the ``hipfort_rccl`` module. The data types, reduction
 operations and status codes are in ``hipfort_rccl_enums``, and ``ncclUniqueId``
 and ``ncclConfig_t`` in ``hipfort_rccl_types``. The status of each RCCL call is
-checked with ``ncclCheck``. The programs come from ``test/f2008/rccl`` and
-``test/f2003/rccl``. :ref:`hipfort-examples` explains how they are built.
+checked with ``ncclCheck``. With a non-blocking communicator
+(``config%blocking = 0`` passed to ``ncclCommInitRankConfig``), a call returns
+``ncclInProgress`` until it completes: ``ncclCheck`` lets it through, and
+``ncclCommGetAsyncError`` tells when the operation is done, as in
+``test/f2003/rccl/rccl_nonblocking_single.f03``. The programs come from
+``test/f2008/rccl`` and ``test/f2003/rccl``. :ref:`hipfort-examples` explains how they are built.
 
 Structure of an RCCL program
 ============================
