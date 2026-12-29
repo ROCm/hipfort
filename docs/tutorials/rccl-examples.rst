@@ -19,8 +19,10 @@ The interfaces are in the ``hipfort_rccl`` module. The data types, reduction
 operations and status codes are in ``hipfort_rccl_enums``, and ``ncclUniqueId``
 and ``ncclConfig_t`` in ``hipfort_rccl_types``. The status of each RCCL call is
 checked with ``ncclCheck``, from ``hipfort_check``. The programs of this page
-are in ``docs/tutorials/rccl``, and each section names the test of
-``test/f2003/rccl`` that covers the same routines in more detail.
+are in ``docs/tutorials/rccl``. They are built and run with the other tests, the
+MPI ones when CMake finds an MPI that works with the Fortran compiler. Each
+section also names the test of ``test/f2003/rccl`` that covers the same routines
+in more detail.
 
 Structure of an RCCL program
 ============================
@@ -225,7 +227,8 @@ gets those attributes. Without it, it inherits the configuration of its parent.
 End a communicator normally with ``ncclCommFinalize``, which waits for its
 pending work, then ``ncclCommDestroy``. Use ``ncclCommAbort`` after an error,
 since it frees the communicator at once, without waiting for the pending work or
-the other ranks. This program needs two GPUs.
+the other ranks. This program needs two GPUs, and reports itself as skipped
+with fewer.
 
 .. literalinclude:: rccl/split.f90
    :language: fortran
@@ -255,7 +258,8 @@ data once its stream is synchronized.
 Use one process per GPU, as with MPI, and register with
 ``NCCL_WIN_COLL_SYMMETRIC``, which systems with symmetric memory require. Free
 the buffers with ``ncclMemFree``, after ``ncclCommWindowDeregister``, which is
-collective too.
+collective too. The program runs on two ranks, one GPU each, and reports
+itself as skipped otherwise.
 
 .. literalinclude:: rccl/rma.f90
    :language: fortran

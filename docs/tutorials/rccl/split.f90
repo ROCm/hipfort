@@ -34,7 +34,13 @@ program split_example
   integer(c_int), parameter :: ndev = 2
   type(c_ptr) :: comms(ndev) = c_null_ptr, alone(ndev) = c_null_ptr, reversed(ndev) = c_null_ptr
   type(ncclConfig_t) :: config
-  integer(c_int) :: i, nranks, rank
+  integer(c_int) :: i, nranks, rank, ngpus
+
+  call hipCheck(hipGetDeviceCount(ngpus))
+  if (ngpus < ndev) then
+    print *, "SKIPPED (needs two GPUs)"
+    stop 77
+  end if
 
   ! One communicator per GPU, all driven by this process.
   call ncclCheck(ncclCommInitAll(comms, ndev, c_null_ptr))

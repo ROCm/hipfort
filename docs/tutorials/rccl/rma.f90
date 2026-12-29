@@ -44,6 +44,8 @@ program rma
   type(c_ptr) :: comm = c_null_ptr, stream = c_null_ptr
   type(c_ptr) :: buf = c_null_ptr, win = c_null_ptr
   integer :: rank, nranks, local_rank, i
+  integer(c_int) :: ngpus
+  logical :: have_gpu, have_gpus
 
   ! One rank per GPU: the rank on its node selects the GPU.
   call MPI_Init()
@@ -51,6 +53,17 @@ program rma
   call MPI_Comm_size(MPI_COMM_WORLD, nranks)
   call MPI_Comm_split_type(MPI_COMM_WORLD, MPI_COMM_TYPE_SHARED, rank, MPI_INFO_NULL, node)
   call MPI_Comm_rank(node, local_rank)
+
+  ! The example needs two ranks, one GPU each. The ranks decide together, so
+  ! that none waits for a rank that stopped.
+  call hipCheck(hipGetDeviceCount(ngpus))
+  have_gpu = local_rank < ngpus
+  call MPI_Allreduce(have_gpu, have_gpus, 1, MPI_LOGICAL, MPI_LAND, MPI_COMM_WORLD)
+  if (nranks /= 2 .or. .not. have_gpus) then
+     if (rank == 0) write(*,*) "SKIPPED (needs two ranks, one GPU each)"
+     call MPI_Finalize()
+     stop 77
+  end if
   call hipCheck(hipSetDevice(local_rank))
 
   if (rank == 0) call ncclCheck(ncclGetUniqueId(id))
