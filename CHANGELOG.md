@@ -4,62 +4,70 @@
 
 ### Added
 
-* Regenerated the bindings against the ROCm 10.3 API, adding 12 HIP routines:
-  `hipArrayGetPlane`, `hipArrayGetSparseProperties`,
-  `hipArrayGetMemoryRequirements`, `hipDeviceGetExecAffinitySupport`,
-  `hipExtMemcpyBatchAsync`, `hipGraphGetId`, `hipGraphExecGetId`,
-  `hipGraphNodeGetLocalId`, `hipGraphNodeGetToolsId`,
+* Regenerated the bindings against the ROCm 10.3 API. This adds 12 HIP routines
+  with their types and constants. They are `hipArrayGetPlane`,
+  `hipArrayGetSparseProperties`, `hipArrayGetMemoryRequirements`,
+  `hipDeviceGetExecAffinitySupport`, `hipExtMemcpyBatchAsync`, `hipGraphGetId`,
+  `hipGraphExecGetId`, `hipGraphNodeGetLocalId`, `hipGraphNodeGetToolsId`,
   `hipKernelSetCacheConfig`, `hipMemcpyWithAttributesAsync` and
-  `hipMemcpy3DWithAttributesAsync`, with their types and constants.
+  `hipMemcpy3DWithAttributesAsync`.
 * RCCL, the ROCm Communication Collectives Library, in the new `hipfort_rccl`
   module (`hipfort::rccl` CMake component), with `hipfort_rccl_enums`,
-  `hipfort_rccl_types` and `ncclCheck` in `hipfort_check`. `ncclCheck` does
-  not stop on `ncclInProgress`, which a non-blocking communicator returns.
-  It is AMD-only. Arrays are passed whole: the communicators of
-  `ncclCommInitAll`, the unique ids of `ncclCommInitRankScalable` and the
-  descriptors of `ncclWaitSignal`. The arguments RCCL accepts as NULL can be
-  omitted: the `config` of the communicator routines and of the `nccl*Config`
+  `hipfort_rccl_types` and `ncclCheck` in `hipfort_check`. `ncclCheck` does not
+  stop on `ncclInProgress`, which a non-blocking communicator returns. It is
+  AMD-only. The communicators of `ncclCommInitAll`, the unique ids of
+  `ncclCommInitRankScalable` and the descriptors of `ncclWaitSignal` are passed
+  as whole arrays. The arguments RCCL accepts as NULL can be omitted. These are
+  the `config` of the communicator routines and of the `nccl*Config`
   collectives, and the `uniqueId` of `ncclCommGrow`.
 * `lbounds=` and `lbounds8=` for the `source=`, `mold=` and `dsource=` forms of
   `hipMalloc`, `hipMallocManaged` and `hipHostMalloc`. Without them the pointer
   starts at 1, as before.
 * Tutorial pages for RCCL and ROCTx, and examples for the tests the tutorials
-  did not show: matrix inverse, condition number, selected and generalized
-  eigenproblems and batched routines in rocSOLVER and hipSOLVER, memory pools,
-  stream capture and copies between GPUs in the HIP runtime, and pointer mode,
-  graph coloring, sorting and format conversions in rocSPARSE and hipSPARSE.
+  did not show. They cover matrix inverse, condition number, selected and
+  generalized eigenproblems and batched routines in rocSOLVER and hipSOLVER,
+  memory pools, stream capture and copies between GPUs in the HIP runtime, and
+  pointer mode, graph coloring, sorting and format conversions in rocSPARSE and
+  hipSPARSE.
+* Tests that call almost every bound routine and check its result, so that a
+  broken binding fails a test.
 
 ### Changed
 
 * **Breaking.** The HIP arguments that are arrays, with their count in another
-  argument, are arrays in the generic interfaces: pass the whole array (`nodes`,
+  argument, are arrays in the generic interfaces. Pass the whole array (`nodes`,
   `args`) instead of its first element (`nodes(1)`, `args(1)`). This covers the
   dependencies of the graph routines, the kernel arguments of the launch
   routines, the option values, the external semaphores, the batch memory
   operations, the multi-device launches, the memory access descriptors, the
-  module and library enumerations, the graphics resources, the results of the
-  SM splits, and the attribute data of `hipDrvPointerGetAttributes` and
-  `hipMemRangeGetAttributes`. Where HIP accepts NULL, the argument is optional:
-  omit it for a count query (`hipGraphGetNodes`,
-  `hipDevSmResourceSplitByCount`), a node without dependencies, a kernel
-  without parameters or launched with `extra`, or no options. Passing the first
-  element or `c_null_ptr` no longer compiles. `c_null_ptr` by reference reached
-  HIP as a non-NULL address, which `hipGraphAddMemFreeNode` and
+  module and library enumerations, the graphics resources, the results of the SM
+  splits, and the attribute data of `hipDrvPointerGetAttributes` and
+  `hipMemRangeGetAttributes`. Where HIP accepts NULL, the argument is optional.
+  Omit it for a count query (`hipGraphGetNodes`,
+  `hipDevSmResourceSplitByCount`), a node without dependencies, a kernel without
+  parameters or launched with `extra`, or no options. Passing the first element
+  or `c_null_ptr` no longer compiles. `c_null_ptr` by reference reached HIP as a
+  non-NULL address, which `hipGraphAddMemFreeNode` and
   `hipStreamBeginCaptureToGraph` reject, and which a debug build of HIP aborts
   on for a launch with `extra`.
-* On the AMD backend, every component of the derived types has a default
-  value, what `= {}` gives it in C++: zero, `c_null_ptr`, `c_null_funptr` or
+* On the AMD backend, every component of the derived types has a default value,
+  the one `= {}` gives it in C++. This is zero, `c_null_ptr`, `c_null_funptr` or
   `c_null_char`, and 1 for `dim3`. The reserved fields of the HIP structs
   (`hipMemPoolProps`, ...) are zero, and the structure constructor can omit
-  components. A variable of these types can no longer be in `common` or
-  `equivalence`. `ncclConfig_t`,
-  `ncclCollConfig_t`, `ncclSimInfo_t` and `ncclEncryptionConfig_t` default to
-  their `NCCL_*_INITIALIZER`, so a declared `ncclConfig_t` can be passed to
-  `ncclCommInitRankConfig` as is. `NCCL_CONFIG_UNDEF_INT` resets a field to the
-  library default.
+  components. A variable of these types can no longer be in `common`.
+  `ncclConfig_t`, `ncclCollConfig_t`, `ncclSimInfo_t` and
+  `ncclEncryptionConfig_t` default to their `NCCL_*_INITIALIZER`, so a declared
+  `ncclConfig_t` can be passed to `ncclCommInitRankConfig` as is.
+  `NCCL_CONFIG_UNDEF_INT` resets a field to the library default.
 * The documentation is rewritten in a plainer style, with the facts shared by
   all the tutorials stated once in *Using hipFORT*. The install page shows the
-  HPE Cray compiler, including several compilers installed in one prefix.
+  HPE Cray compiler, including several compilers installed in one prefix. The
+  OpenMP offload page says that hipFORT routines are called from host code, and
+  that the device functions of rocPRIM, hipCUB and the rocRAND device API have
+  no bindings.
+* On the NVIDIA backend, `hipfort_check` no longer has the check routines of
+  rocBLAS, rocFFT, rocRAND, rocSOLVER and rocSPARSE, which have no NVIDIA
+  backend.
 
 ### Fixed
 
@@ -78,7 +86,8 @@
 * `hipMalloc`, `hipMallocManaged` and `hipHostMalloc` return
   `hipErrorInvalidValue` when the byte count does not fit a `c_size_t`, instead
   of allocating a few bytes for a pointer with huge extents. A zero length gives
-  an empty allocation, whatever the other lengths.
+  an empty allocation even when the other lengths are too large. A negative
+  length is still rejected.
 * `hipMemcpy`, `hipMemcpyAsync`, `hipMemcpy2D`, `hipMemcpy2DAsync` and
   `hipHostRegister` return `hipErrorInvalidValue` for a negative size or a byte
   count past a `c_size_t`. HIP got them as a wrong unsigned `size_t`.
@@ -88,6 +97,10 @@
 * `find_package(hipfort COMPONENTS ...)` works in a project that enables only
   Fortran. It enables C, which HIP's CMake package needs, and reports when no C
   compiler is found.
+* Asking `find_package` for a component that hipFORT was built without, such as
+  `rccl` when RCCL was not found, gives a message that says so instead of a
+  CMake error. On the CUDA backend, asking for `rccl`, `roctx` or a `roc*`
+  component says that it is AMD-only.
 
 ## hipfort 0.11.0 for ROCm 10.2.0
 
@@ -392,7 +405,7 @@
 ### Added
 
 * Added documentation clarifying how hipfort is built for the NVIDIA
-  platform. Thanks [@fluidnumerics-joe](https://github.com/fluidnumerics-joe)!
+  platform. Thanks @fluidnumerics-joe!
 
 ### Changed
 
