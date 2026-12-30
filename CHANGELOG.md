@@ -59,6 +59,9 @@
   `ncclEncryptionConfig_t` default to their `NCCL_*_INITIALIZER`, so a declared
   `ncclConfig_t` can be passed to `ncclCommInitRankConfig` as is.
   `NCCL_CONFIG_UNDEF_INT` resets a field to the library default.
+* hipFORT needs CMake 3.19 or newer instead of 3.18. CMake 3.18 cannot load the
+  ROCTx package of ROCm. Building hipFORT with `amdflang` needs CMake 3.25 or
+  newer and older versions now stop with a clear message.
 * The documentation is rewritten in a plainer style, with the facts shared by
   all the tutorials stated once in *Using hipFORT*. The install page shows the
   HPE Cray compiler, including several compilers installed in one prefix. The
@@ -94,6 +97,10 @@
 * When the copy of `hipMalloc`, `hipMallocManaged` or `hipHostMalloc` with
   `source=` or `dsource=` fails, the allocation is freed and the pointer left
   unassociated. It used to stay associated to memory nobody freed.
+* A reconfigure no longer appends the release flags again (`-funroll-loops -flto`
+  twice after one reconfigure). A `CMAKE_Fortran_FLAGS_RELEASE` given on the
+  command line is kept and the hipFORT flags are added to it.
+* The tests build with `-DHIPFORT_USE_FPOINTER_INTERFACES=OFF`.
 * `find_package(hipfort COMPONENTS ...)` works in a project that enables only
   Fortran. It enables C, which HIP's CMake package needs, and reports when no C
   compiler is found.

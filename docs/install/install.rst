@@ -29,7 +29,7 @@ https://github.com/ROCm/hipfort/issues.
 Building and testing hipFORT from source
 ========================================
 
-#. Install a Fortran compiler and a C compiler (``amdflang`` and ``amdclang``, ``gfortran`` and ``gcc``, or the Cray ``ftn`` and ``cc``), ``git``, ``cmake`` and :doc:`HIP <hip:index>`.
+#. Install a Fortran compiler and a C compiler (``amdflang`` and ``amdclang``, ``gfortran`` and ``gcc``, or the Cray ``ftn`` and ``cc``), ``git``, CMake 3.19 or newer (3.25 or newer with ``amdflang``) and :doc:`HIP <hip:index>`.
 #. Build, install and test hipFORT:
 
    .. code-block:: shell
