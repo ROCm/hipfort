@@ -1,0 +1,110 @@
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+! Copyright (C) 2026 Advanced Micro Devices, Inc. All rights reserved.
+!
+! SPDX-License-Identifier: MIT
+!
+! Permission is hereby granted, free of charge, to any person obtaining a copy
+! of this software and associated documentation files (the "Software"), to deal
+! in the Software without restriction, including without limitation the rights
+! to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+! copies of the Software, and to permit persons to whom the Software is
+! furnished to do so, subject to the following conditions:
+!
+! The above copyright notice and this permission notice shall be included in
+! all copies or substantial portions of the Software.
+!
+! THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+! IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+! FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+! AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+! LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+! OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+! THE SOFTWARE.
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+
+program hip_dgemm
+
+  use iso_c_binding
+  use hip
+  use hipblas
+
+  implicit none
+
+  ! C := alpha*A*B + beta*C with A m x k, B k x n and m, n, k distinct, varying
+  ! entries and padded leading dimensions, so that swapped dimensions, operands or
+  ! leading dimensions change the result. The padding rows of C must stay untouched.
+  integer(kind(HIPBLAS_OP_N)), parameter :: transa = HIPBLAS_OP_N, transb = HIPBLAS_OP_N
+  real(c_double), target :: alpha = 1.5_c_double, beta = 0.5_c_double
+
+  integer, parameter :: m = 67, n = 45, k = 29
+  integer, parameter :: lda = m + 3, ldb = k + 2, ldc = m + 1
+
+  real(c_double), allocatable, target, dimension(:,:) :: ha, hb, hc
+  real(c_double), allocatable, dimension(:,:) :: hc_exact
+
+  real(c_double), pointer, dimension(:,:) :: da, db, dc
+  type(c_ptr) :: handle = c_null_ptr
+
+  integer :: i, j
+  real(c_double) :: error, error_max
+
+  write(*,"(a)",advance="no") "-- Running test 'DGEMM' (Fortran 2008 interfaces) - "
+
+  call hipblasCheck(hipblasCreate(handle))
+
+  allocate(ha(lda,k), hb(ldb,n), hc(ldc,n), hc_exact(ldc,n))
+  do j = 1, k
+    do i = 1, lda
+      ha(i,j) = fill(i, j, 1)
+    end do
+  end do
+  do j = 1, n
+    do i = 1, ldb
+      hb(i,j) = fill(i, j, 2)
+    end do
+    do i = 1, ldc
+      hc(i,j) = fill(i, j, 3)
+    end do
+  end do
+
+  ! Host reference; the padding rows of C keep their initial values
+  hc_exact = hc
+  hc_exact(1:m,1:n) = alpha*matmul(ha(1:m,1:k), hb(1:k,1:n)) + beta*hc(1:m,1:n)
+  error_max = 100*epsilon(error)*(abs(alpha)*k + abs(beta))
+
+  call hipCheck(hipMalloc(da,source=ha)) ! implies (blocking) memcpy
+  call hipCheck(hipMalloc(db,source=hb))
+  call hipCheck(hipMalloc(dc,source=hc))
+
+  call hipblasCheck(hipblasDgemm(handle,transa,transb,m,n,k,alpha,da,size(da,1),db,size(db,1),beta,dc,size(dc,1)))
+
+  call hipCheck(hipDeviceSynchronize())
+
+  call hipCheck(hipMemcpy(hc, dc, hipMemcpyDeviceToHost))
+
+  error = maxval(abs(hc - hc_exact))
+  if (error > error_max) then
+    write(*,*) "FAILED! Error bigger than max! Error = ", error
+    call exit(1)
+  end if
+
+  call hipCheck(hipFree(da))
+  call hipCheck(hipFree(db))
+  call hipCheck(hipFree(dc))
+
+  call hipblasCheck(hipblasDestroy(handle))
+
+  deallocate(ha, hb, hc, hc_exact)
+
+  write(*,*) "PASSED!"
+
+contains
+
+  ! Varying small multiples of 1/8; s tells the operands and batch entries apart.
+  real(c_double) function fill(i, j, s)
+    integer, intent(in) :: i, j, s
+    fill = real(mod(7*i + 3*j + s, 13) - 6, c_double) / 8
+  end function fill
+
+end program hip_dgemm

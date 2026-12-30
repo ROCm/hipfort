@@ -1,0 +1,88 @@
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+! Copyright (C) 2020-2026 Advanced Micro Devices, Inc. All rights reserved.
+!
+! SPDX-License-Identifier: MIT
+!
+! Permission is hereby granted, free of charge, to any person obtaining a copy
+! of this software and associated documentation files (the "Software"), to deal
+! in the Software without restriction, including without limitation the rights
+! to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+! copies of the Software, and to permit persons to whom the Software is
+! furnished to do so, subject to the following conditions:
+!
+! The above copyright notice and this permission notice shall be included in
+! all copies or substantial portions of the Software.
+!
+! THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+! IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+! FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+! AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+! LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+! OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+! THE SOFTWARE.
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+
+
+program rocrand_philox_log_normal_test
+
+    use iso_c_binding
+    use hip
+    use rocrand
+
+    implicit none
+
+    integer(c_size_t), parameter :: N = 65536
+    integer(c_int64_t), parameter :: seed = 12345_c_int64_t
+    ! Not the standard normal, so a binding that drops mean or stddev cannot pass.
+    real(c_float), parameter :: mean = 2.0, stddev = 0.5
+    ! Six standard errors of the sample mean (stddev/sqrt(N)) and of the sample
+    ! standard deviation (stddev/sqrt(2N)): tight enough to catch a wrong
+    ! parameter, loose enough that a correct generator does not fail.
+    real(c_double), parameter :: delta_mean = 6 * stddev / sqrt(real(N, c_double))
+    real(c_double), parameter :: delta_std = 6 * stddev / sqrt(2 * real(N, c_double))
+
+    type(c_ptr) :: gen = c_null_ptr
+
+    real(c_float), allocatable, target, dimension(:) :: hx
+    real(c_float), pointer, dimension(:) :: dx
+    real(c_double) :: sample_mean
+    real(c_double) :: sample_std
+
+    write(*,"(a)",advance="no") "-- Running test 'PHILOX_LOG_NORMAL' (Fortran 2008 interfaces) - "
+
+    call rocrandCheck(rocrand_create_generator(gen, ROCRAND_RNG_PSEUDO_PHILOX4_32_10))
+    call rocrandCheck(rocrand_set_seed(gen, seed))
+
+    allocate(hx(N))
+    call hipCheck(hipMalloc(dx, mold=hx))
+
+    ! If x is log-normal with parameters (mean, stddev) then log(x) is
+    ! normal with those moments. Log-normal samples are strictly
+    ! positive, so the logarithm is always defined.
+    call rocrandCheck(rocrand_generate_log_normal(gen, c_loc(dx(1)), N, mean, stddev))
+    call hipCheck(hipDeviceSynchronize())
+    call hipCheck(hipMemcpy(hx, dx, hipMemcpyDeviceToHost))
+
+    if (any(hx <= 0.0)) then
+        write(*,*) "FAILED! log-normal sample was not positive"
+        call exit(1)
+    end if
+    sample_mean = sum(log(real(hx, c_double))) / real(N, c_double)
+    sample_std = sqrt(sum((log(real(hx, c_double)) - sample_mean)**2) / real(N, c_double))
+    if (abs(sample_mean - mean) > delta_mean) then
+        write(*,*) "FAILED! mean of log(x) out of tolerance: ", sample_mean
+        call exit(1)
+    end if
+    if (abs(sample_std - stddev) > delta_std) then
+        write(*,*) "FAILED! stddev of log(x) out of tolerance: ", sample_std
+        call exit(1)
+    end if
+
+    call hipCheck(hipFree(dx))
+    deallocate(hx)
+    call rocrandCheck(rocrand_destroy_generator(gen))
+
+    write(*,*) "PASSED!"
+
+end program rocrand_philox_log_normal_test

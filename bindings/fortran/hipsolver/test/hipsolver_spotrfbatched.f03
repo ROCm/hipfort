@@ -1,0 +1,132 @@
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+! Copyright (C) 2026 Advanced Micro Devices, Inc. All rights reserved.
+!
+! SPDX-License-Identifier: MIT
+!
+! Permission is hereby granted, free of charge, to any person obtaining a copy
+! of this software and associated documentation files (the "Software"), to deal
+! in the Software without restriction, including without limitation the rights
+! to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+! copies of the Software, and to permit persons to whom the Software is
+! furnished to do so, subject to the following conditions:
+!
+! The above copyright notice and this permission notice shall be included in
+! all copies or substantial portions of the Software.
+!
+! THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+! IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+! FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+! AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+! LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+! OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+! THE SOFTWARE.
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+
+!!!!!!!!!!!!!!
+! hipsolver spotrfBatched example (batched Cholesky factorization, single-precision, Fortran 2003)
+! see: https://rocm.docs.amd.com/projects/hipSOLVER/en/latest/
+!
+! Factorizes a batch of distinct, non-diagonal symmetric positive-definite
+! matrices A_b = U_b**T*U_b (upper triangle referenced). The batched API
+! takes A as an array of device pointers that itself lives in DEVICE memory: each
+! matrix is allocated on the device, their device addresses are collected in a
+! host array, and that array is copied to a device buffer whose address (by
+! value) is passed as A. devInfo is a device array of batch ints. The strictly
+! lower triangle and the padding row (lda > N) hold garbage, so a wrong uplo
+! fails. Checks info == 0 and U**T*U = A on the upper triangle for every
+! batch entry.
+!
+! f2003 style: device buffers are type(c_ptr) allocated by byte count; host data
+! is moved with hipMemcpy + c_loc.
+!!!!!!!!!!!!!!
+!
+program spotrfbatched
+  use iso_c_binding
+  use hip
+  use hipsolver
+  implicit none
+  integer :: b, i, j
+  integer(c_int), parameter :: N = 3, lda = 4, batch = 2
+  real(c_float) :: hU(N,N,batch)         ! exact upper Cholesky factors
+  real(c_float) :: hRef(N,N,batch)       ! A_b = U_b**T*U_b
+  real(c_float), target :: hA(lda,N,batch)
+  real(c_float), target :: hOut(lda,N)
+  real(c_float) :: U(N,N), UHU(N,N)
+  integer(c_int), target :: hInfo(batch)
+  type(c_ptr), target :: hostPtrs(batch)
+  type(c_ptr) :: dPtrArray, dWork, dInfo
+  type(c_ptr) :: handle
+  integer(c_int) :: lwork
+  integer(c_size_t) :: ptrbytes, abytes
+  real(c_float) :: tol
+  real(c_float), parameter :: eps = epsilon(1.0_c_float)
+  write(*,"(a)",advance="no") "-- Running test 'hipsolver_spotrfbatched' (Fortran 2003 interfaces) - "
+
+  ! Two distinct upper factors with positive real diagonals (column-major)
+  hU = reshape((/2, 0, 0,  1, 3, 0,  -1, 2, 1,    3, 0, 0,  -1, 2, 0,  2, 1, 4/), (/N,N,batch/))
+  hA = -777
+  do b = 1, batch
+     U = hU(:,:,b)
+     hRef(:,:,b) = matmul(transpose(U), U)
+     do j = 1, N
+        hA(1:j,j,b) = hRef(1:j,j,b)   ! upper triangle only; garbage below
+     end do
+  end do
+
+  call hipsolverCheck(hipsolverCreate(handle))
+  abytes = int(lda*N,c_size_t) * 4
+  do b = 1, batch
+     call hipCheck(hipMalloc(hostPtrs(b), abytes))
+     call hipCheck(hipMemcpy(hostPtrs(b), c_loc(hA(1,1,b)), abytes, hipMemcpyHostToDevice))
+  end do
+
+  ptrbytes = int(batch,c_size_t) * c_sizeof(c_null_ptr)
+  call hipCheck(hipMalloc(dPtrArray, ptrbytes))
+  call hipCheck(hipMemcpy(dPtrArray, c_loc(hostPtrs), ptrbytes, hipMemcpyHostToDevice))
+
+  hInfo = -1
+  call hipCheck(hipMalloc(dInfo, int(batch,c_size_t) * 4))
+  call hipCheck(hipMemcpy(dInfo, c_loc(hInfo(1)), int(batch,c_size_t) * 4, hipMemcpyHostToDevice))
+
+  call hipsolverCheck(hipsolverSpotrfBatched_bufferSize(handle, HIPSOLVER_FILL_MODE_UPPER, &
+       N, dPtrArray, lda, lwork, batch))
+  call hipCheck(hipMalloc(dWork, int(max(lwork,1),c_size_t) * 4))
+  call hipsolverCheck(hipsolverSpotrfBatched(handle, HIPSOLVER_FILL_MODE_UPPER, &
+       N, dPtrArray, lda, dWork, lwork, dInfo, batch))
+  call hipCheck(hipDeviceSynchronize())
+
+  call hipCheck(hipMemcpy(c_loc(hInfo(1)), dInfo, int(batch,c_size_t) * 4, hipMemcpyDeviceToHost))
+  do b = 1, batch
+     if (hInfo(b) /= 0) then
+        write(*,*) "FAILED! info(", b, ") = ", hInfo(b), " (expected 0)"; call exit(1)
+     end if
+  end do
+
+  ! Check U**T*U = A on the referenced (upper) triangle of every batch entry
+  do b = 1, batch
+     call hipCheck(hipMemcpy(c_loc(hOut(1,1)), hostPtrs(b), abytes, hipMemcpyDeviceToHost))
+     U = 0
+     do j = 1, N
+        U(1:j,j) = hOut(1:j,j)
+     end do
+     UHU = matmul(transpose(U), U)
+     tol = 100 * eps * N * maxval(abs(hRef(:,:,b)))
+     do j = 1, N
+        do i = 1, j
+           if (.not. (abs(UHU(i,j) - hRef(i,j,b)) <= tol)) then
+              write(*,*) "FAILED! batch ", b, ": (U**T*U)(", i, ",", j, ") = ", UHU(i,j), " expected ", hRef(i,j,b)
+              call exit(1)
+           end if
+        end do
+     end do
+  end do
+
+  do b = 1, batch
+     call hipCheck(hipFree(hostPtrs(b)))
+  end do
+  call hipCheck(hipFree(dPtrArray))
+  call hipCheck(hipFree(dWork)); call hipCheck(hipFree(dInfo))
+  call hipsolverCheck(hipsolverDestroy(handle)); call hipCheck(hipDeviceReset())
+  write(*,*) "PASSED!"
+end program spotrfbatched

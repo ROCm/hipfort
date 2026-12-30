@@ -1,0 +1,167 @@
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+! Copyright (C) 2020-2026 Advanced Micro Devices, Inc. All rights reserved.
+!
+! SPDX-License-Identifier: MIT
+!
+! Permission is hereby granted, free of charge, to any person obtaining a copy
+! of this software and associated documentation files (the "Software"), to deal
+! in the Software without restriction, including without limitation the rights
+! to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+! copies of the Software, and to permit persons to whom the Software is
+! furnished to do so, subject to the following conditions:
+!
+! The above copyright notice and this permission notice shall be included in
+! all copies or substantial portions of the Software.
+!
+! THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+! IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+! FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+! AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+! LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+! OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+! THE SOFTWARE.
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+
+program rocblas_ssymm_test
+
+  use iso_c_binding
+  use hip
+  use rocblas
+
+  implicit none
+
+  ! C := alpha*A*B + beta*C (side left) and C := alpha*B*A + beta*C (side right) with A
+  ! symmetric, for both stored triangles, with alpha = 2, beta = -3. m /= n, every
+  ! matrix is padded (ld > rows) and C starts non-zero, so a side, fill or m/n swap, a
+  ! wrong leading dimension or a lost beta is caught. The unreferenced triangle of A
+  ! holds junk that must not be read. The padding rows of C must come back
+  ! untouched. The expected result is computed on the host.
+  integer, parameter :: m = 3, n = 2, ldb = m + 2, ldc = m + 1
+  integer(kind(rocblas_side_left)), parameter :: sides(2) = [rocblas_side_left, rocblas_side_right]
+  integer(kind(rocblas_fill_upper)), parameter :: uplos(2) = [rocblas_fill_upper, rocblas_fill_lower]
+  real(c_float), target :: alpha = 2.0_c_float, beta = -3.0_c_float
+
+  real(c_float), allocatable, target :: hA(:,:)
+  real(c_float), target :: hB(ldb,n), hC(ldc,n), hC0(ldc,n)
+  type(c_ptr) :: dA = c_null_ptr, dB = c_null_ptr, dC = c_null_ptr
+  real(c_float), allocatable :: Afull(:,:)
+  real(c_float) :: expected(m,n)
+  type(c_ptr) :: handle = c_null_ptr
+  integer :: is, iu, i, j, ka, lda
+  logical :: referenced
+  real(c_float) :: error
+  real(c_float), parameter :: error_max = 10 * epsilon(error)
+
+  write(*,"(a)",advance="no") "-- Running test 'ssymm' (Fortran 2003 interfaces) - "
+
+  call rocblasCheck(rocblas_create_handle(handle))
+  call rocblasCheck(rocblas_set_pointer_mode(handle, rocblas_pointer_mode_host)) ! host pointer mode
+
+  do j = 1, n
+    do i = 1, ldb
+      hB(i,j) = fill_b(i, j)
+    end do
+    do i = 1, ldc
+      hC0(i,j) = fill_c(i, j)
+    end do
+  end do
+
+  do is = 1, 2
+    do iu = 1, 2
+      ! A is ka x ka: m x m on the left, n x n on the right
+      if (sides(is) == rocblas_side_left) then
+        ka = m
+      else
+        ka = n
+      end if
+      lda = ka + 1
+      allocate(hA(lda, ka), Afull(ka, ka))
+      do j = 1, ka
+        do i = 1, lda
+          if (uplos(iu) == rocblas_fill_upper) then
+            referenced = i <= j
+          else
+            referenced = i >= j .and. i <= ka
+          end if
+          if (referenced .or. i > ka) then
+            hA(i,j) = fill_a(i, j)
+          else
+            hA(i,j) = real(99, c_float)
+          end if
+        end do
+      end do
+      ! Full symmetric A rebuilt from the referenced triangle
+      do j = 1, ka
+        do i = 1, ka
+          if ((uplos(iu) == rocblas_fill_upper .and. i <= j) .or. &
+              (uplos(iu) == rocblas_fill_lower .and. i >= j)) then
+            Afull(i,j) = hA(i,j)
+          else
+            Afull(i,j) = hA(j,i)
+          end if
+        end do
+      end do
+      if (sides(is) == rocblas_side_left) then
+        expected = alpha * matmul(Afull, hB(1:m, :)) + beta * hC0(1:m, :)
+      else
+        expected = alpha * matmul(hB(1:m, :), Afull) + beta * hC0(1:m, :)
+      end if
+      hC = hC0
+
+      call hipCheck(hipMalloc(dA, size(hA, kind=c_size_t) * 4))
+      call hipCheck(hipMalloc(dB, size(hB, kind=c_size_t) * 4))
+      call hipCheck(hipMalloc(dC, size(hC, kind=c_size_t) * 4))
+      call hipCheck(hipMemcpy(dA, c_loc(hA(1,1)), size(hA, kind=c_size_t) * 4, hipMemcpyHostToDevice))
+      call hipCheck(hipMemcpy(dB, c_loc(hB(1,1)), size(hB, kind=c_size_t) * 4, hipMemcpyHostToDevice))
+      call hipCheck(hipMemcpy(dC, c_loc(hC(1,1)), size(hC, kind=c_size_t) * 4, hipMemcpyHostToDevice))
+
+      call rocblasCheck(rocblas_ssymm(handle, sides(is), uplos(iu), m, n, &
+           c_loc(alpha), dA, lda, dB, ldb, c_loc(beta), dC, ldc))
+      call hipCheck(hipDeviceSynchronize())
+      call hipCheck(hipMemcpy(c_loc(hC(1,1)), dC, size(hC, kind=c_size_t) * 4, hipMemcpyDeviceToHost))
+
+      do j = 1, n
+        do i = 1, m
+          error = abs(expected(i,j) - hC(i,j))
+          if (error .gt. error_max) then
+            write(*,*) "FAILED! Error bigger than max! Error = ", error, " at ", i, j, " case ", is, iu
+            call exit(1)
+          end if
+        end do
+      end do
+      if (any(hC(m+1:ldc, :) /= hC0(m+1:ldc, :))) then
+        write(*,*) "FAILED! wrote past m in C, case ", is, iu
+        call exit(1)
+      end if
+
+      call hipCheck(hipFree(dA))
+      call hipCheck(hipFree(dB))
+      call hipCheck(hipFree(dC))
+      deallocate(hA, Afull)
+    end do
+  end do
+
+  call rocblasCheck(rocblas_destroy_handle(handle))
+
+  write(*,*) "PASSED!"
+
+contains
+
+  ! Small integers, so every product and sum is exact
+  real(c_float) function fill_a(i, j)
+    integer, intent(in) :: i, j
+    fill_a = real(mod(i + 2*j, 5) - 2, c_float)
+  end function fill_a
+
+  real(c_float) function fill_b(i, j)
+    integer, intent(in) :: i, j
+    fill_b = real(mod(2*i + j, 3) - 1, c_float)
+  end function fill_b
+
+  real(c_float) function fill_c(i, j)
+    integer, intent(in) :: i, j
+    fill_c = real(mod(3*i + j, 4) - 1, c_float)
+  end function fill_c
+
+end program rocblas_ssymm_test

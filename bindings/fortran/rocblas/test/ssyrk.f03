@@ -1,0 +1,146 @@
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+! Copyright (C) 2020-2026 Advanced Micro Devices, Inc. All rights reserved.
+!
+! SPDX-License-Identifier: MIT
+!
+! Permission is hereby granted, free of charge, to any person obtaining a copy
+! of this software and associated documentation files (the "Software"), to deal
+! in the Software without restriction, including without limitation the rights
+! to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+! copies of the Software, and to permit persons to whom the Software is
+! furnished to do so, subject to the following conditions:
+!
+! The above copyright notice and this permission notice shall be included in
+! all copies or substantial portions of the Software.
+!
+! THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+! IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+! FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+! AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+! LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+! OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+! THE SOFTWARE.
+!
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+
+program rocblas_ssyrk_test
+
+  use iso_c_binding
+  use hip
+  use rocblas
+
+  implicit none
+
+  ! C := alpha*op(A)*op(A)**T + beta*C with real alpha = 2, beta = -3, for both triangles
+  ! and for op(A) = A and op(A) = A**T. n /= k, A and C are
+  ! padded (lda > rows of A, ldc > n) and C starts non-zero, so a swapped dimension, a
+  ! wrong leading dimension, a lost beta or a wrong fill/operation constant all change
+  ! the result. The other triangle and the padding rows of C must come back untouched.
+  ! The expected triangle is computed on the host.
+  integer, parameter :: n = 3, k = 2, ldc = n + 2
+  integer(kind(rocblas_fill_upper)), parameter :: uplos(2) = [rocblas_fill_upper, rocblas_fill_lower]
+  integer(kind(rocblas_operation_none)), parameter :: ops(2) = [rocblas_operation_none, &
+      rocblas_operation_transpose]
+  real(c_float), target :: alpha = 2.0_c_float, beta = -3.0_c_float
+
+  real(c_float), allocatable, target :: hA(:,:)
+  real(c_float), target :: hC(ldc,n), hC0(ldc,n)
+  type(c_ptr) :: dA = c_null_ptr, dC = c_null_ptr
+  real(c_float) :: opA(n,k), expected(n,n)
+  type(c_ptr) :: handle = c_null_ptr
+  integer :: iu, io, i, j, lda, rows_a, cols_a
+  logical :: inside
+  real(c_float) :: error
+  real(c_float), parameter :: error_max = 10 * epsilon(error)
+
+  write(*,"(a)",advance="no") "-- Running test 'ssyrk' (Fortran 2003 interfaces) - "
+
+  call rocblasCheck(rocblas_create_handle(handle))
+  call rocblasCheck(rocblas_set_pointer_mode(handle, rocblas_pointer_mode_host)) ! host pointer mode
+
+  do j = 1, n
+    do i = 1, ldc
+      hC0(i,j) = fill_c(i, j)
+    end do
+  end do
+
+  do iu = 1, 2
+    do io = 1, 2
+      ! op(A) is n x k
+      if (ops(io) == rocblas_operation_none) then
+        rows_a = n; cols_a = k
+      else
+        rows_a = k; cols_a = n
+      end if
+      lda = rows_a + 1
+      allocate(hA(lda, cols_a))
+      do j = 1, cols_a
+        do i = 1, lda
+          hA(i,j) = fill_a(i, j)
+        end do
+      end do
+      if (ops(io) == rocblas_operation_none) then
+        opA = hA(1:n, 1:k)
+      else
+        opA = transpose(hA(1:k, 1:n))
+      end if
+      expected = alpha * matmul(opA, transpose(opA)) + beta * hC0(1:n, 1:n)
+      hC = hC0
+
+      call hipCheck(hipMalloc(dA, size(hA, kind=c_size_t) * 4))
+      call hipCheck(hipMalloc(dC, size(hC, kind=c_size_t) * 4))
+      call hipCheck(hipMemcpy(dA, c_loc(hA(1,1)), size(hA, kind=c_size_t) * 4, hipMemcpyHostToDevice))
+      call hipCheck(hipMemcpy(dC, c_loc(hC(1,1)), size(hC, kind=c_size_t) * 4, hipMemcpyHostToDevice))
+
+      call rocblasCheck(rocblas_ssyrk(handle, uplos(iu), ops(io), n, k, c_loc(alpha), dA, lda, &
+           c_loc(beta), dC, ldc))
+      call hipCheck(hipDeviceSynchronize())
+      call hipCheck(hipMemcpy(c_loc(hC(1,1)), dC, size(hC, kind=c_size_t) * 4, hipMemcpyDeviceToHost))
+
+      do j = 1, n
+        do i = 1, ldc
+          inside = .false.
+          if (i <= n) then
+            if (uplos(iu) == rocblas_fill_upper) then
+              inside = i <= j
+            else
+              inside = i >= j
+            end if
+          end if
+          if (inside) then
+            error = abs(expected(i,j) - hC(i,j))
+            if (error .gt. error_max) then
+              write(*,*) "FAILED! Error bigger than max! Error = ", error, " at ", i, j, " case ", iu, io
+              call exit(1)
+            end if
+          else if (hC(i,j) /= hC0(i,j)) then
+            write(*,*) "FAILED! wrote outside the referenced triangle at ", i, j, " case ", iu, io
+            call exit(1)
+          end if
+        end do
+      end do
+
+      call hipCheck(hipFree(dA))
+      call hipCheck(hipFree(dC))
+      deallocate(hA)
+    end do
+  end do
+
+  call rocblasCheck(rocblas_destroy_handle(handle))
+
+  write(*,*) "PASSED!"
+
+contains
+
+  ! Small integers, so every product and sum is exact
+  real(c_float) function fill_a(i, j)
+    integer, intent(in) :: i, j
+    fill_a = real(mod(i + 2*j, 5) - 2, c_float)
+  end function fill_a
+
+  real(c_float) function fill_c(i, j)
+    integer, intent(in) :: i, j
+    fill_c = real(mod(3*i + j, 4) - 1, c_float)
+  end function fill_c
+
+end program rocblas_ssyrk_test
