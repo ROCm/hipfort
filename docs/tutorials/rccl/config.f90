@@ -40,7 +40,7 @@ program config_example
 
   call hipCheck(hipSetDevice(0))
 
-  ! config already holds NCCL_CONFIG_INITIALIZER: set only what you change.
+  ! config already holds NCCL_CONFIG_INITIALIZER. Set only what you change.
   config%commName = c_loc(comm_name)
   config%maxCTAs = 16
   call ncclCheck(ncclGetUniqueId(id))

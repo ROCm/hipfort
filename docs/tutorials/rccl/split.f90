@@ -45,7 +45,7 @@ program split_example
   ! One communicator per GPU, all driven by this process.
   call ncclCheck(ncclCommInitAll(comms, ndev, c_null_ptr))
 
-  ! A different color per rank: each GPU gets a communicator of its own.
+  ! A different color per rank, so each GPU gets a communicator of its own.
   ! The ranks of a split call it together, so one thread groups the calls.
   config%maxCTAs = 8
   call ncclCheck(ncclGroupStart())
@@ -54,7 +54,7 @@ program split_example
   end do
   call ncclCheck(ncclGroupEnd())
 
-  ! The same color for all: one communicator of both GPUs, ranked by key,
+  ! The same color for all, so one communicator of both GPUs, ranked by key,
   ! here in the reverse order. Without config, it inherits the parent's.
   call ncclCheck(ncclGroupStart())
   do i = 1, ndev
@@ -70,7 +70,7 @@ program split_example
     if (nranks /= ndev .or. rank /= ndev - i) error stop "wrong rank in the reversed split"
   end do
 
-  ! Normal end: ncclCommFinalize waits for the pending work, then
+  ! The normal end. ncclCommFinalize waits for the pending work, then
   ! ncclCommDestroy frees the communicator. Group the calls of one clique.
   call ncclCheck(ncclGroupStart())
   do i = 1, ndev

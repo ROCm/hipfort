@@ -23,7 +23,7 @@
 !
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 
-! One MPI rank per GPU: every rank sends its buffer to the next rank with RCCL.
+! One MPI rank per GPU. Every rank sends its buffer to the next rank with RCCL.
 program rccl_mpi_ring
   use iso_c_binding
   use mpi_f08
@@ -42,7 +42,7 @@ program rccl_mpi_ring
   real(c_float), pointer :: dsend(:) => null(), drecv(:) => null()
   real(c_float) :: hx(n)
 
-  ! Same setup as mpi_allreduce: one GPU per rank and one RCCL communicator.
+  ! Same setup as mpi_allreduce, with one GPU per rank and one RCCL communicator.
   call MPI_Init()
   call MPI_Comm_rank(MPI_COMM_WORLD, rank)
   call MPI_Comm_size(MPI_COMM_WORLD, nranks)
@@ -60,7 +60,7 @@ program rccl_mpi_ring
   call hipCheck(hipMemcpy(dsend, hx, hipMemcpyHostToDevice))
 
   ! Send to the next rank and receive from the previous one. Both calls go in
-  ! one group, so that RCCL starts them together: a send waits for the matching
+  ! one group, so that RCCL starts them together. A send waits for the matching
   ! receive on the peer, and outside a group the ranks would wait on each other.
   next = modulo(rank + 1, nranks)
   prev = modulo(rank - 1, nranks)

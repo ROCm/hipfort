@@ -46,20 +46,20 @@ program nonblocking_example
   call hipCheck(hipMalloc(dy, nbytes))
   call hipCheck(hipMemcpy(dx, c_loc(hx), nbytes, hipMemcpyHostToDevice))
 
-  ! A non-blocking communicator: RCCL calls may return ncclInProgress.
+  ! A non-blocking communicator. RCCL calls on it may return ncclInProgress.
   config%blocking = 0
   call ncclCheck(ncclGetUniqueId(id))
-  call check_started(ncclCommInitRankConfig(comm, 1, id, 0, config))
+  call ncclCheck(ncclCommInitRankConfig(comm, 1, id, 0, config))
   call wait_for(comm)
 
-  call check_started(ncclAllReduce(dx, dy, int(n, c_size_t), ncclFloat32, ncclSum, comm, stream))
+  call ncclCheck(ncclAllReduce(dx, dy, int(n, c_size_t), ncclFloat32, ncclSum, comm, stream))
   call wait_for(comm)
-  ! The collective is now on the stream: synchronize it before reading the result.
+  ! The collective is now on the stream. Synchronize it before reading the result.
   call hipCheck(hipStreamSynchronize(stream))
   call hipCheck(hipMemcpy(c_loc(hy), dy, nbytes, hipMemcpyDeviceToHost))
   if (any(hy /= hx)) error stop "wrong all-reduce result"
 
-  call check_started(ncclCommFinalize(comm))
+  call ncclCheck(ncclCommFinalize(comm))
   call wait_for(comm)
   call ncclCheck(ncclCommDestroy(comm))
 
@@ -69,12 +69,6 @@ program nonblocking_example
   print *, "PASSED"
 
 contains
-
-  ! ncclInProgress is not an error: the call goes on in the background.
-  subroutine check_started(status)
-    integer(kind(ncclSuccess)), intent(in) :: status
-    if (status /= ncclInProgress) call ncclCheck(status)
-  end subroutine check_started
 
   ! Wait until the last call on comm is done, and stop on an error.
   subroutine wait_for(comm)

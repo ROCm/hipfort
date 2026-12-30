@@ -23,7 +23,7 @@
 !
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 
-! One-sided communication with RCCL: rank 0 writes its buffer into the
+! One-sided communication with RCCL. Rank 0 writes its buffer into the
 ! window of rank 1 with ncclPutSignal, and rank 1 waits for the signal that
 ! comes with the data. Run with two MPI ranks, one GPU each.
 program rma
@@ -47,7 +47,7 @@ program rma
   integer(c_int) :: ngpus
   logical :: have_gpu, have_gpus
 
-  ! One rank per GPU: the rank on its node selects the GPU.
+  ! One rank per GPU, selected by the rank's index on its node.
   call MPI_Init()
   call MPI_Comm_rank(MPI_COMM_WORLD, rank)
   call MPI_Comm_size(MPI_COMM_WORLD, nranks)
@@ -72,7 +72,7 @@ program rma
   call hipCheck(hipStreamCreate(stream))
 
   ! Every rank allocates a buffer of the same size with ncclMemAlloc, and
-  ! registers it as a window. Registration is collective: all the ranks of
+  ! registers it as a window. Registration is collective. All the ranks of
   ! the communicator call it, and the window handle stands for the buffer of
   ! every rank.
   call ncclCheck(ncclMemAlloc(buf, nbytes))

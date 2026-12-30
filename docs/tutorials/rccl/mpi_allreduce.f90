@@ -23,7 +23,9 @@
 !
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 
-! One MPI rank per GPU: every rank adds its buffer to the others' with RCCL.
+! One MPI rank per GPU. Every rank adds its buffer to the others' with RCCL.
+! A program that uses mpi_f08 cannot have the name of an MPI routine, hence
+! rccl_mpi_allreduce and not mpi_allreduce.
 program rccl_mpi_allreduce
   use iso_c_binding
   use mpi_f08
@@ -46,7 +48,7 @@ program rccl_mpi_allreduce
   call MPI_Comm_rank(MPI_COMM_WORLD, rank)
   call MPI_Comm_size(MPI_COMM_WORLD, nranks)
 
-  ! Each rank drives one GPU: the rank's index among the ranks of its node.
+  ! Each rank drives one GPU, given by the rank's index among the ranks of its node.
   call MPI_Comm_split_type(MPI_COMM_WORLD, MPI_COMM_TYPE_SHARED, rank, MPI_INFO_NULL, node_comm)
   call MPI_Comm_rank(node_comm, local_rank)
   call hipCheck(hipSetDevice(local_rank))

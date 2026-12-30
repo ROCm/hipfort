@@ -15,14 +15,29 @@ names of NVIDIA's NCCL, such as ``ncclAllReduce``, ``ncclCommInitRank`` and
 Using RCCL from hipFORT
 =======================
 
-The interfaces are in the ``hipfort_rccl`` module. The data types, reduction
-operations and status codes are in ``hipfort_rccl_enums``, and ``ncclUniqueId``
-and ``ncclConfig_t`` in ``hipfort_rccl_types``. The status of each RCCL call is
-checked with ``ncclCheck``, from ``hipfort_check``. The programs of this page
-are in ``docs/tutorials/rccl``. They are built and run with the other tests, the
-MPI ones when CMake finds an MPI that works with the Fortran compiler. Each
-section also names the test of ``test/f2003/rccl`` that covers the same routines
-in more detail.
+A program uses four modules.
+
+* ``hipfort_rccl`` has the interfaces of the RCCL routines.
+* ``hipfort_rccl_enums`` has the data types, the reduction operations and the
+  status codes, such as ``ncclFloat32``, ``ncclSum`` and ``ncclSuccess``.
+* ``hipfort_rccl_types`` has the derived types, such as ``ncclUniqueId`` and
+  ``ncclConfig_t``.
+* ``hipfort_check`` has ``ncclCheck``, which stops the program with a message
+  when an RCCL call fails.
+
+With CMake, ask for the ``rccl`` component of hipFORT. The programs of this page
+that use MPI also need the Fortran bindings of MPI.
+
+.. code-block:: cmake
+
+   find_package(hipfort REQUIRED COMPONENTS hip rccl)
+   find_package(MPI REQUIRED COMPONENTS Fortran)
+
+   add_executable(mpi_allreduce mpi_allreduce.f90)
+   target_link_libraries(mpi_allreduce PRIVATE hipfort::rccl hipfort::hip MPI::MPI_Fortran)
+
+The rest of the setup is common to all the libraries and is covered in
+:ref:`hipfort-examples`. The complete programs are in ``docs/tutorials/rccl``.
 
 Structure of an RCCL program
 ============================
@@ -35,17 +50,33 @@ Structure of an RCCL program
 #. Allocate the device buffers and create a stream per GPU.
 #. Call the collective, for example ``ncclAllReduce``, on each GPU's stream.
 #. Synchronize the stream before reading the result.
-#. Destroy the communicators with ``ncclCommDestroy``.
+#. End the communicators. ``ncclCommFinalize`` waits for their pending work,
+   then ``ncclCommDestroy`` frees them. After an error, ``ncclCommAbort`` frees
+   a communicator at once, without waiting for the pending work or the other
+   ranks. Most programs of this page call only ``ncclCommDestroy``, because
+   their streams are synchronized and nothing is pending.
+
+Buffers and counts
+------------------
 
 The collectives take their buffers as ``type(c_ptr)``, because the element type
 is an argument (``ncclFloat32``, ``ncclFloat64``, ``ncclInt32`` and so on). Pass
 a pointer from ``hipMalloc``, or ``c_loc`` of a device array. The count is a
-number of elements of kind ``c_size_t``, not a number of bytes.
+number of elements, of kind ``c_size_t``, and never a number of bytes.
 
-Collectives are asynchronous and run on the stream you pass. When one thread
-issues the collectives of several GPUs, put them between ``ncclGroupStart`` and
-``ncclGroupEnd``. Otherwise the first call can block, waiting for GPUs whose
-calls have not been issued yet.
+Collectives are asynchronous. They are queued on the stream you pass, so the
+result is there only after ``hipStreamSynchronize``.
+
+.. _rccl-groups:
+
+Grouping calls
+--------------
+
+A collective, a send or a receive waits for the matching calls of the other
+ranks. When one thread issues the calls of several GPUs, or a send and a receive
+that must run together, put them between ``ncclGroupStart`` and
+``ncclGroupEnd``. RCCL then starts them together at ``ncclGroupEnd``. Without
+the group, the first call can wait forever for calls that are not issued yet.
 
 One rank per GPU with MPI
 =========================
@@ -59,25 +90,31 @@ collectives run on a HIP stream, so synchronize it before reading the result.
 
 This program adds the buffers of all ranks with ``ncclAllReduce``, in place.
 The buffers are Fortran 2008 device arrays from ``hipMalloc``, passed to RCCL
-with ``c_loc``. Build it with the MPI compiler wrapper and the same Fortran
-compiler as hipFORT, and run it with one rank per GPU, for example
-``mpirun -np 2 ./mpi_allreduce``.
+with ``c_loc``. These array forms of ``hipMalloc`` and ``hipMemcpy`` need
+hipFORT built with ``HIPFORT_USE_FPOINTER_INTERFACES``, which is the default.
 
 .. literalinclude:: rccl/mpi_allreduce.f90
    :language: fortran
    :start-at: ! One MPI rank per GPU
 
-A program that uses ``mpi_f08`` cannot be named after an MPI routine, such as
-``mpi_allreduce``, hence ``rccl_mpi_allreduce``.
+Build it with the CMake lines above, then run it with one rank per GPU. Each
+rank adds 1, 2, and so on, so with two ranks every element holds 3.
+
+.. code-block:: shell-session
+
+   $ mpirun -np 2 ./mpi_allreduce
+   rank 0: PASSED
+   rank 1: PASSED
+
+The order of the two lines can change from one run to the next.
 
 One process for several GPUs
 ============================
 
 A single process can also drive several GPUs. ``ncclCommInitAll`` creates one
-communicator per GPU at once, in an array. The process then issues the calls of
-every GPU between ``ncclGroupStart`` and ``ncclGroupEnd``. Otherwise the first
-call can block, waiting for GPUs whose calls have not been issued yet. Each
-GPU's buffer holds its rank plus one, so a sum over all GPUs leaves
+communicator per GPU at once, in an array. The process issues the all-reduce of
+every GPU in one group, as explained in :ref:`rccl-groups`. Each GPU's buffer
+holds its rank plus one, so a sum over all GPUs leaves
 ``ndev*(ndev+1)/2`` in every element. The program needs two GPUs and reports
 itself as skipped with fewer.
 
@@ -91,9 +128,8 @@ The Fortran 2003 version, ``test/f2003/rccl/rccl_allreduce_multi.f03``, uses
 What each collective computes
 =============================
 
-``count`` is always a number of elements of kind ``c_size_t``, never a number of
-bytes. For the collectives that give each rank one block, ``count`` is the size
-of one block, not of the whole buffer. In this table, ``nranks`` is the size of
+For the collectives that give each rank one block, ``count`` is the size of one
+block, not of the whole buffer. In this table, ``nranks`` is the size of
 the communicator.
 
 .. list-table::
@@ -142,13 +178,13 @@ the communicator.
      - ``nranks*count`` (root only) and ``count``
 
 For example, with two ranks and blocks of three elements, ``ncclReduceScatter``
-sums the six-element send buffers and gives elements 1 to 3 of the sum to rank 0
-and elements 4 to 6 to rank 1:
+sums the six-element send buffers. Rank 0 gets elements 1 to 3 of the sum and
+rank 1 gets elements 4 to 6.
 
 .. code-block:: fortran
 
    integer(c_size_t), parameter :: n = 3   ! elements each rank receives
-   type(c_ptr) :: dsend, drecv             ! dsend: 2*n elements, drecv: n
+   type(c_ptr) :: dsend, drecv             ! dsend has 2*n elements, drecv n
 
    ! Rank 0 sends 101, ..., 106 and rank 1 sends 201, ..., 206.
    call ncclCheck(ncclReduceScatter(dsend, drecv, n, ncclFloat32, ncclSum, comm, stream))
@@ -166,9 +202,8 @@ Sending and receiving
 
 ``ncclSend`` and ``ncclRecv`` exchange a buffer between two ranks. Here each
 rank sends to the next rank and receives from the previous one. A send waits
-for the matching receive on the peer, so post both calls in one group, between
-``ncclGroupStart`` and ``ncclGroupEnd``. Otherwise the ranks wait on each other.
-The setup is the one of `One rank per GPU with MPI`_.
+for the matching receive on the peer, so both calls go in one group (see
+:ref:`rccl-groups`). The setup is the one of `One rank per GPU with MPI`_.
 
 .. literalinclude:: rccl/mpi_ring.f90
    :language: fortran
@@ -199,36 +234,33 @@ of the configuration types.
 Non-blocking communicators
 ==========================
 
-With ``config%blocking = 0``, RCCL calls on the communicator return as soon as
-possible. A call that has not finished returns ``ncclInProgress``, which is not
-an error. Before the next call on the communicator, poll
+With ``config%blocking = 0``, RCCL calls on the communicator do not wait. The
+initialization, the collectives and ``ncclCommFinalize`` return before their
+work is done, with the status ``ncclInProgress``, which is not an error.
+``ncclCheck`` lets it through. Before the next call on the communicator, poll
 ``ncclCommGetAsyncError`` until the state is no longer ``ncclInProgress``, then
 check it like any status. The GPU work of a collective is still asynchronous on
 its stream, so synchronize the stream before reading the result.
-``ncclCommFinalize`` also returns ``ncclInProgress``, so wait for it before
-``ncclCommDestroy``.
+Wait for ``ncclCommFinalize`` in the same way before ``ncclCommDestroy``.
 
 .. literalinclude:: rccl/nonblocking.f90
    :language: fortran
    :start-at: program nonblocking_example
 
 The loop in ``wait_for`` spins. A real code can do other work between two
-polls.
+polls. ``test/f2003/rccl/rccl_nonblocking_single.f03`` checks the same calls.
 
-Splitting and ending communicators
-==================================
+Splitting communicators
+=======================
 
 ``ncclCommSplit`` makes new communicators from the ranks of an existing one. The
 ranks that pass the same ``color`` end up in the same new communicator, ordered
 by ``key``. All the ranks of the parent take part in the call, so a thread that
 drives several GPUs groups their calls. With a ``config``, the new communicator
 gets those attributes. Without it, it inherits the configuration of its parent.
-
-End a communicator normally with ``ncclCommFinalize``, which waits for its
-pending work, then ``ncclCommDestroy``. Use ``ncclCommAbort`` after an error,
-since it frees the communicator at once, without waiting for the pending work or
-the other ranks. This program needs two GPUs, and reports itself as skipped
-with fewer.
+The program ends the split communicators with ``ncclCommFinalize`` and
+``ncclCommDestroy``, and the parent communicators with ``ncclCommAbort`` to show
+the call. It needs two GPUs, and reports itself as skipped with fewer.
 
 .. literalinclude:: rccl/split.f90
    :language: fortran
@@ -248,18 +280,28 @@ matching receive. Each rank allocates a buffer of the same size with
 is collective, and the window handle it returns stands for that buffer on every
 rank, so a rank passes its own handle to name the peer's window.
 
-``ncclPutSignal`` copies ``count`` elements from a buffer inside the local
-window to a byte offset in the peer's window, then raises signal ``sigIdx`` of
-context ``ctx`` on the peer. The peer waits with ``ncclWaitSignal``, which takes
-an array of ``ncclWaitSignalDesc_t`` passed whole, each saying how many signals
-(``opCnt``) to wait for from which peer, signal and context. It then reads the
-data once its stream is synchronized.
+``ncclPutSignal`` copies data from the local window to the window of a peer,
+then raises a signal on the peer.
 
-Use one process per GPU, as with MPI, and register with
-``NCCL_WIN_COLL_SYMMETRIC``, which systems with symmetric memory require. Free
-the buffers with ``ncclMemFree``, after ``ncclCommWindowDeregister``, which is
-collective too. The program runs on two ranks, one GPU each, and reports
-itself as skipped otherwise.
+* The data is ``count`` elements of the given type, read from a buffer inside
+  the local window.
+* The destination is given by the window handle and an offset in bytes, not
+  in elements, from the start of the peer's buffer. Here the offset is 0.
+* A signal is named by two small integers, its index ``sigIdx`` and its
+  context ``ctx``. Both are 0 here. Distinct values let a rank wait for
+  different transfers separately.
+
+The peer waits with ``ncclWaitSignal``. It takes an array of
+``ncclWaitSignalDesc_t``, passed whole. Each element says how many signals to
+wait for (``opCnt``), from which ``peer``, and with which ``sigIdx`` and
+``ctx``. The data can be read once the peer's stream is synchronized.
+
+Register the windows with ``NCCL_WIN_COLL_SYMMETRIC``. ``ncclPutSignal``
+returns ``ncclInvalidArgument`` when its source buffer is in a window
+registered without it. Deregister the window with
+``ncclCommWindowDeregister``, which is collective too, before freeing the buffer
+with ``ncclMemFree``. Run the program with one MPI rank per GPU, on exactly two
+ranks. It reports itself as skipped otherwise.
 
 .. literalinclude:: rccl/rma.f90
    :language: fortran
