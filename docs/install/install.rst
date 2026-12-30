@@ -79,6 +79,30 @@ These cache variables only affect the tests:
 *  ``HIPFORT_EXTENDED_TESTS``: Build the per-library symbol tests and link each backend archive into a shared library, failing on undefined symbols. Needs a complete ROCm install (``OFF`` by default).
 *  ``HIPFORT_ROCM_LIB_DIR`` and ``HIPFORT_CUDA_LIB_DIR``: The runtime library directories of the shared-link checks of ``HIPFORT_EXTENDED_TESTS``. By default, ``<ROCM_PATH>/lib`` and the directory found by ``find_package(CUDAToolkit)``.
 
+Measuring the test coverage
+---------------------------
+
+The ``coverage`` target builds hipFORT and its tests with gcov, runs the test
+suite once and reports how much of the bindings ran. It needs ``gfortran``, the
+``gcov`` of the same major version, and a GPU. With a second GPU, the multi-GPU
+tests of RCCL, rocFFT and hipFFTXt run too.
+
+.. code-block:: shell
+
+   cmake -S . -B build -DCMAKE_Fortran_COMPILER=gfortran -DBUILD_TESTING=ON -DHIPFORT_CODE_COVERAGE=ON
+   cmake --build build --target coverage
+
+The report has one row per library:
+
+*  Routines: how many of the library's ``bind(C)`` routines ran.
+*  Variants: how many of the generated array and typed wrappers ran.
+
+The terminal output ends with the table, followed by the routines whose
+wrappers did not all run. The table is also in ``build/lcoverage/index.html``,
+and the numbers per library in ``build/lcoverage/variant_coverage.json``. To print
+the table again without running the tests, run
+``python3 test/coverage/variant_coverage.py --build build --partial``.
+
 .. _hipfort-toolchain-files:
 
 Toolchain files
