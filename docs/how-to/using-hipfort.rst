@@ -163,7 +163,7 @@ path, the hipFORT library and the ROCm library it wraps.
 
 .. code-block:: cmake
 
-   cmake_minimum_required(VERSION 3.18)
+   cmake_minimum_required(VERSION 3.19)
    # find_package(hipfort) enables C, which the CMake package of HIP needs.
    project(my_app LANGUAGES Fortran)
 

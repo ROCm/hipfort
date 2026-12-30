@@ -95,9 +95,11 @@ end program dummyprog
 
         # If this worked, use these flags, otherwise use other flags
         IF(FLAG_WORKS)
-            # Append this flag to the end of the list that already exists
-            SET(${FLAGVAR} "${FLAGVAL} ${flag}" CACHE STRING
-                 "Set the ${FLAGVAR} flags" FORCE)
+            # Append this flag to the end of the list that already exists.
+            # This sets a normal variable of the caller, which hides the cache
+            # entry of the same name, so the cache keeps the value the user
+            # gave and the flags are not appended again on the next configure.
+            SET(${FLAGVAR} "${FLAGVAL} ${flag}" PARENT_SCOPE)
             SET(FLAG_FOUND TRUE)
             BREAK() # We found something that works, so exit
         ENDIF(FLAG_WORKS)

@@ -28,7 +28,7 @@
 # find_package(hipfort) is discoverable from the install prefix, so it requests
 # no components and needs no ROCm math libraries. With HIPFORT_COMPONENTS, it
 # requests those components and builds a program that links them.
-cmake_minimum_required(VERSION 3.18)
+cmake_minimum_required(VERSION 3.19)
 project(hipfort_find_package_consumer Fortran)
 
 if(HIPFORT_COMPONENTS)

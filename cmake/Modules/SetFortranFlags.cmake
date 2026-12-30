@@ -9,12 +9,11 @@ INCLUDE(${CMAKE_MODULE_PATH}/SetCompileFlag.cmake)
 
 
 #########################################################
-# If the compiler flags have already been set, return now
+# The flags chosen below are appended to normal variables that hide the
+# cache entries, on every configure. The cache keeps the value given with
+# -DCMAKE_Fortran_FLAGS_RELEASE=... (or the CMake default), so a reconfigure
+# does not append the flags again.
 #########################################################
-
-IF(CMAKE_Fortran_FLAGS_RELEASE AND CMAKE_Fortran_FLAGS_TESTING AND CMAKE_Fortran_FLAGS_DEBUG)
-    RETURN ()
-ENDIF(CMAKE_Fortran_FLAGS_RELEASE AND CMAKE_Fortran_FLAGS_TESTING AND CMAKE_Fortran_FLAGS_DEBUG)
 
 ########################################################################
 # Determine the appropriate flags for this compiler for each build type.
@@ -89,7 +88,8 @@ SET_COMPILE_FLAG(CMAKE_Fortran_FLAGS_DEBUG "${CMAKE_Fortran_FLAGS_DEBUG}"
 #####################
 
 # Optimizations
-SET(CMAKE_Fortran_FLAGS_TESTING "${CMAKE_Fortran_FLAGS_RELWITHDEBINFO}")
+SET(CMAKE_Fortran_FLAGS_TESTING "${CMAKE_Fortran_FLAGS_RELWITHDEBINFO}" CACHE STRING
+    "Flags used by the Fortran compiler during TESTING builds.")
 
 #####################
 ### RELEASE FLAGS ###

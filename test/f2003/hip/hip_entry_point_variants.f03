@@ -67,7 +67,7 @@ program hip_entry_point_variants
   procedure(get_count_fn), pointer :: get_count => null()
   type(hipDeviceProp_t) :: prop
   integer(kind(HIP_GET_PROC_ADDRESS_SUCCESS)) :: pstatus
-  integer(kind(hipDriverEntryPointSuccess)) :: dstatus
+  integer(kind(hipDriverEntryPointSuccess)), target :: dstatus
   integer(kind(hipSuccess)) :: stat
   integer(c_int) :: count, count2, dev, nodemask
 
@@ -104,7 +104,7 @@ program hip_entry_point_variants
 
   pfn2 = c_null_ptr
   dstatus = -1
-  call hipCheck(hipGetDriverEntryPoint_spt(c_loc(sname), pfn2, 0_c_int64_t, dstatus))
+  call hipCheck(hipGetDriverEntryPoint_spt(c_loc(sname), pfn2, 0_c_int64_t, c_loc(dstatus)))
   call check_same("hipGetDriverEntryPoint_spt", pfn2, dstatus == hipDriverEntryPointSuccess)
 
   pstatus = -1

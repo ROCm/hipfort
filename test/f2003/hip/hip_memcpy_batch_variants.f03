@@ -65,13 +65,13 @@ program hip_memcpy_batch_variants
   type(c_ptr) :: graph = c_null_ptr, gexec = c_null_ptr, node = c_null_ptr
   type(c_ptr) :: graph2 = c_null_ptr, gout = c_null_ptr, gexec2 = c_null_ptr
   type(c_ptr) :: dsts(2), srcs(2)
-  integer(c_size_t) :: sizes(2), idxs(1), failidx
+  integer(c_size_t), target :: sizes(2), idxs(1), failidx
   type(hipMemcpyAttributes) :: attrs(1)
   type(hipMemcpy3DBatchOp) :: ops(1)
   type(HIP_MEMCPY3D) :: m3, q3
   integer(c_int), target :: sync_on, sync_got
   integer(c_int32_t), target :: twocu(1)
-  integer(c_int32_t) :: mask(64)
+  integer(c_int32_t), target :: mask(64)
   integer :: i
 
   write(*,"(a)",advance="no") "-- Running test 'hip_memcpy_batch_variants' (Fortran 2003 interfaces) - "
@@ -103,7 +103,8 @@ program hip_memcpy_batch_variants
   attrs(1)%flags = 0
   idxs = 0
   failidx = 0
-  call hipCheck(hipMemcpyBatchAsync(dsts, srcs, sizes, 2_c_size_t, attrs, idxs, 1_c_size_t, failidx, stream))
+  call hipCheck(hipMemcpyBatchAsync(dsts, srcs, c_loc(sizes), 2_c_size_t, attrs, c_loc(idxs), 1_c_size_t, &
+                                    c_loc(failidx), stream))
   call hipCheck(hipStreamSynchronize(stream))
   call check_failidx("hipMemcpyBatchAsync", failidx)
   call check("hipMemcpyBatchAsync (first copy)", dst(1), ha)
@@ -182,7 +183,7 @@ program hip_memcpy_batch_variants
 
   ! CU masks: 64 words cover any device
   mask = 0
-  call hipCheck(hipExtStreamGetCUMask(c_null_ptr, 64_c_int32_t, mask))
+  call hipCheck(hipExtStreamGetCUMask(c_null_ptr, 64_c_int32_t, c_loc(mask)))
   if (sum(popcnt(mask)) <= 0) then
      write(*,*) "FAILED! hipExtStreamGetCUMask on the null stream returned no compute unit"
      call exit(1)
@@ -190,7 +191,7 @@ program hip_memcpy_batch_variants
   twocu = 3
   call hipCheck(hipExtStreamCreateWithCUMask(mstream, 1_c_int32_t, c_loc(twocu(1))))
   mask = 0
-  call hipCheck(hipExtStreamGetCUMask(mstream, 64_c_int32_t, mask))
+  call hipCheck(hipExtStreamGetCUMask(mstream, 64_c_int32_t, c_loc(mask)))
   if (mask(1) /= 3 .or. sum(popcnt(mask)) /= 2) then
      write(*,*) "FAILED! hipExtStreamGetCUMask on a two-CU stream returned ", mask(1), &
                 " with ", sum(popcnt(mask)), " bits set"

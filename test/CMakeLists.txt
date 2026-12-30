@@ -30,7 +30,7 @@
 # The tests are driven by CTest; build the test suite with -DBUILD_TESTING=ON
 # and run it with `ctest`.
 
-cmake_minimum_required(VERSION 3.18..4.0 FATAL_ERROR)
+cmake_minimum_required(VERSION 3.19..4.0 FATAL_ERROR)
 if ("${CMAKE_SOURCE_DIR}" STREQUAL "${CMAKE_CURRENT_SOURCE_DIR}")
   project(test-hipfort)
 endif()
@@ -2685,6 +2685,11 @@ end program" HIPFORT_HAVE_OMP_OFFLOAD SRC_EXT F90)
         string(REGEX REPLACE "^test_" "" _name "${_name}")
         if(NOT TARGET hipfort::${_lib})
           message(STATUS "Skipping OpenMP offload test ${_name}: no hipfort::${_lib}")
+          continue()
+        endif()
+        # hipblas_saxpy_device_addr also calls the array overload of hipblasSaxpy.
+        if(_name STREQUAL "hipblas_saxpy_device_addr" AND NOT HIPFORT_USE_FPOINTER_INTERFACES)
+          message(STATUS "Skipping OpenMP offload test ${_name}: it needs HIPFORT_USE_FPOINTER_INTERFACES")
           continue()
         endif()
         # Only the zhegvdx pair needs a host LAPACK for its reference result.

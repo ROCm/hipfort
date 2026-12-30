@@ -48,6 +48,7 @@ hipfort exports one CMake target per library, such as `hipfort::hip`, `hipfort::
 and `hipfort::hipblas`:
 
 ```cmake
+cmake_minimum_required(VERSION 3.19)
 # find_package(hipfort) enables C, which the CMake package of HIP needs.
 project(my_app LANGUAGES Fortran)
 

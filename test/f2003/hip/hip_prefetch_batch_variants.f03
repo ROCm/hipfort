@@ -53,7 +53,7 @@ program hip_prefetch_batch_variants
 
   real(c_double), target :: ha(n), hb(n), hout(n)
   type(c_ptr) :: ptrs(2), stream = c_null_ptr
-  integer(c_size_t) :: sizes(2), locidx(1)
+  integer(c_size_t), target :: sizes(2), locidx(1)
   type(hipMemLocation) :: locs(1)
   type(hipDeviceProp_t) :: prop
   character(len=6) :: arch
@@ -92,27 +92,27 @@ program hip_prefetch_batch_variants
   locs(1)%id = 0
   locidx = 0
 
-  call hipCheck(hipMemPrefetchBatchAsync(ptrs, sizes, 2_c_size_t, locs, locidx, 1_c_size_t, 0_c_int64_t, stream))
+  call hipCheck(hipMemPrefetchBatchAsync(ptrs, c_loc(sizes), 2_c_size_t, locs, c_loc(locidx), 1_c_size_t, 0_c_int64_t, stream))
   call hipCheck(hipStreamSynchronize(stream))
   call check("hipMemPrefetchBatchAsync")
 
-  call hipCheck(hipMemDiscardBatchAsync(ptrs, sizes, 2_c_size_t, 0_c_int64_t, stream))
+  call hipCheck(hipMemDiscardBatchAsync(ptrs, c_loc(sizes), 2_c_size_t, 0_c_int64_t, stream))
   call hipCheck(hipStreamSynchronize(stream))
   call fill()
   call check("hipMemDiscardBatchAsync")
 
-  call hipCheck(hipMemDiscardAndPrefetchBatchAsync(ptrs, sizes, 2_c_size_t, locs, locidx, 1_c_size_t, &
+  call hipCheck(hipMemDiscardAndPrefetchBatchAsync(ptrs, c_loc(sizes), 2_c_size_t, locs, c_loc(locidx), 1_c_size_t, &
                                                    0_c_int64_t, stream))
   call hipCheck(hipStreamSynchronize(stream))
   call fill()
   call check("hipMemDiscardAndPrefetchBatchAsync")
 
-  call hipCheck(hipDrvMemDiscardBatchAsync(ptrs, sizes, 2_c_size_t, 0_c_int64_t, stream))
+  call hipCheck(hipDrvMemDiscardBatchAsync(ptrs, c_loc(sizes), 2_c_size_t, 0_c_int64_t, stream))
   call hipCheck(hipStreamSynchronize(stream))
   call fill()
   call check("hipDrvMemDiscardBatchAsync")
 
-  call hipCheck(hipDrvMemDiscardAndPrefetchBatchAsync(ptrs, sizes, 2_c_size_t, locs, locidx, 1_c_size_t, &
+  call hipCheck(hipDrvMemDiscardAndPrefetchBatchAsync(ptrs, c_loc(sizes), 2_c_size_t, locs, c_loc(locidx), 1_c_size_t, &
                                                       0_c_int64_t, stream))
   call hipCheck(hipStreamSynchronize(stream))
   call fill()

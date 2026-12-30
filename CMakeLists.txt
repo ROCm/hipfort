@@ -23,7 +23,7 @@
 #
 ###############################################################################
 
-cmake_minimum_required(VERSION 3.18..4.0 FATAL_ERROR)
+cmake_minimum_required(VERSION 3.19..4.0 FATAL_ERROR)
 
 if(DEFINED HIPFORT_COMPILER)
   message(DEPRECATION "HIPFORT_COMPILER is deprecated. Use CMAKE_Fortran_COMPILER instead.")
@@ -60,6 +60,13 @@ PROJECT(hipfort VERSION 0.11.0 LANGUAGES Fortran C)
 
 # get compiler name
 get_filename_component(FCNAME ${CMAKE_Fortran_COMPILER} NAME)
+
+# CMake identifies LLVM Flang (amdflang) from 3.24, and its Fortran/C check
+# below passes with it from 3.25. Classic Flang ("Flang") is not concerned.
+if(CMAKE_VERSION VERSION_LESS 3.25 AND FCNAME MATCHES "flang"
+   AND NOT CMAKE_Fortran_COMPILER_ID STREQUAL "Flang")
+  message(FATAL_ERROR "${FCNAME} needs CMake 3.25 or newer, this is CMake ${CMAKE_VERSION}.")
+endif()
 
 # setup default install directories
 #
