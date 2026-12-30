@@ -1,6 +1,6 @@
 # Changelog for hipfort
 
-## hipfort (unreleased)
+## hipfort 0.12.0 for ROCm 10.3.0
 
 ### Added
 
