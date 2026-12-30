@@ -2595,6 +2595,43 @@ if(BUILD_TESTING)
         set_tests_properties(hipfort_test_${_t} PROPERTIES SKIP_RETURN_CODE 77)
       endif()
     endforeach()
+
+    # The programs of the RCCL tutorial, so that the documentation follows the
+    # interfaces. split needs two GPUs, else exits 77 (skipped). The MPI ones are
+    # built when FindMPI could compile a use of mpi_f08 with this compiler.
+    # mpi_allreduce and mpi_ring run on one rank, which one GPU is enough for, and
+    # rma on two, one GPU each, else exits 77 (skipped).
+    set(_rccl_tutorial "${CMAKE_CURRENT_SOURCE_DIR}/../docs/tutorials/rccl")
+    foreach(_t config nonblocking split)
+      add_executable(hipfort_test_tutorial_rccl_${_t} "${_rccl_tutorial}/${_t}.f90")
+      set_target_properties(hipfort_test_tutorial_rccl_${_t} PROPERTIES LINKER_LANGUAGE Fortran)
+      target_link_libraries(hipfort_test_tutorial_rccl_${_t} PRIVATE hipfort::rccl hipfort::hip)
+      add_test(NAME hipfort_test_tutorial_rccl_${_t} COMMAND hipfort_test_tutorial_rccl_${_t})
+    endforeach()
+    set_tests_properties(hipfort_test_tutorial_rccl_split PROPERTIES SKIP_RETURN_CODE 77)
+    # mpi_allreduce and mpi_ring use the Fortran 2008 array forms of hipMalloc
+    # and hipMemcpy.
+    find_package(MPI COMPONENTS Fortran QUIET)
+    if(MPI_Fortran_FOUND AND MPI_Fortran_HAVE_F08_MODULE AND HIPFORT_USE_FPOINTER_INTERFACES)
+      foreach(_t mpi_allreduce:1 mpi_ring:1 rma:2)
+        string(REPLACE ":" ";" _t "${_t}")
+        list(GET _t 0 _name)
+        list(GET _t 1 _np)
+        add_executable(hipfort_test_tutorial_rccl_${_name} "${_rccl_tutorial}/${_name}.f90")
+        set_target_properties(hipfort_test_tutorial_rccl_${_name} PROPERTIES LINKER_LANGUAGE Fortran)
+        target_link_libraries(hipfort_test_tutorial_rccl_${_name} PRIVATE hipfort::rccl hipfort::hip MPI::MPI_Fortran)
+        add_test(NAME hipfort_test_tutorial_rccl_${_name}
+                 COMMAND ${MPIEXEC_EXECUTABLE} ${MPIEXEC_NUMPROC_FLAG} ${_np} ${MPIEXEC_PREFLAGS}
+                         $<TARGET_FILE:hipfort_test_tutorial_rccl_${_name}> ${MPIEXEC_POSTFLAGS})
+      endforeach()
+      # Open MPI counts the slots of a node from its cores, which a job that
+      # reserves fewer than two cores does not have.
+      set_tests_properties(hipfort_test_tutorial_rccl_rma PROPERTIES SKIP_RETURN_CODE 77
+                           ENVIRONMENT "OMPI_MCA_rmaps_base_oversubscribe=1")
+    else()
+      message(STATUS "RCCL tutorial: no MPI with a mpi_f08 module for this compiler, "
+                     "or no array forms, skipping the MPI programs")
+    endif()
   endif()
 
   # Regression test for SWDEV-427498: installing hipfort and calling
