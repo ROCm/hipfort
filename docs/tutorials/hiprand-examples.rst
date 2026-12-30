@@ -50,8 +50,21 @@ rocRAND                                           hipRAND
 ================================================= ============================================
 
 Everything else works as in rocRAND. Numbers are generated in device memory.
-The programs pass ``c_loc(dx(1))``. An overload that takes the array itself
-also exists. Counts are ``integer(c_size_t)`` numbers of elements, not bytes.
+The programs call the raw C interface and pass ``c_loc(dx(1))`` as the output
+buffer. The ``hiprandGenerate*`` routines that fill a buffer also have an
+array form, except the ``Half``, ``Char`` and ``Short`` ones. It takes a scalar
+or a rank-1 device array. No test calls it. The lines below show the call for
+uniform values.
+
+.. code-block:: fortran
+
+   integer(c_size_t), parameter :: n = 1000
+   real(c_float), pointer, dimension(:) :: dx
+
+   call hipCheck(hipMalloc(dx, n))
+   call hiprandCheck(hiprandGenerateUniform(gen, dx, n))
+
+Counts are ``integer(c_size_t)`` numbers of elements, not bytes, in both forms.
 As with rocRAND, the host generators are not covered here. The four output
 distributions are described in :ref:`rocrand-output-distributions`. As there,
 each generator has ``_uniform``, ``_uniform_double``, ``_normal`` and

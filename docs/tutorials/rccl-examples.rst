@@ -115,8 +115,10 @@ A single process can also drive several GPUs. ``ncclCommInitAll`` creates one
 communicator per GPU at once, in an array. The process issues the all-reduce of
 every GPU in one group, as explained in :ref:`rccl-groups`. Each GPU's buffer
 holds its rank plus one, so a sum over all GPUs leaves
-``ndev*(ndev+1)/2`` in every element. The program needs two GPUs and reports
-itself as skipped with fewer.
+``ndev*(ndev+1)/2`` in every element. The program then calls ``ncclBcast``,
+the deprecated in-place form of ``ncclBroadcast``, which takes a single buffer.
+It copies the buffer of rank 0 over the buffers of the other GPUs. The program
+needs two GPUs and reports itself as skipped with fewer.
 
 .. literalinclude:: ../../test/f2008/rccl/rccl_allreduce_multi.f08
    :language: fortran
@@ -266,6 +268,15 @@ the call. It needs two GPUs, and reports itself as skipped with fewer.
    :language: fortran
    :start-at: program split_example
 
+``ncclCommShrink`` removes ranks from a communicator. The ranks that stay pass
+the list of the excluded ranks, with ``c_loc``, and get a new communicator in
+which the remaining ranks are numbered without gaps. The excluded ranks do not
+call it. Without a ``config``, the new communicator inherits the configuration
+of its parent. ``NCCL_SHRINK_ABORT`` first stops the pending work of the
+parent, for example after a rank failed.
+``test/f2003/rccl/rccl_allreduce_multi.f03`` removes the last rank of a
+communicator of several GPUs.
+
 ``test/f2003/rccl/rccl_comm_single.f03`` also covers ``ncclCommRegister``,
 ``ncclCommSuspend`` and ``ncclCommResume``, ``ncclCommRevoke``, and
 ``ncclCommInitRankScalable``, which takes its unique identifiers as an array
@@ -310,6 +321,13 @@ ranks. It reports itself as skipped otherwise.
 The complete program is ``docs/tutorials/rccl/rma.f90``. ``ncclSignal`` raises a
 signal without data. Before the first window is registered, it needs
 ``config%rmaEagerInit = 1``, as in ``test/f2003/rccl/rccl_signal_single.f03``.
+
+``test/f2003/rccl/rccl_window_single.f03`` runs on one rank and one GPU. It
+allocates its buffers with ``ncclMemAlloc`` and registers one of them as a
+window with ``NCCL_WIN_DEFAULT``. ``ncclWinGetUserPtr`` must then return that
+buffer. RCCL can also decline the registration and return a null window, which
+the program accepts. An ``ncclAllReduce`` on the window checks that the buffer
+still works, before ``ncclCommWindowDeregister`` and ``ncclMemFree``.
 
 Version, errors and parameters
 ==============================

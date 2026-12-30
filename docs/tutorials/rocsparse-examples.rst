@@ -235,7 +235,11 @@ Tridiagonal and pentadiagonal solvers
 =====================================
 
 ``gtsv`` is a direct solver for a tridiagonal system, given its three diagonals.
-Only its single-precision program is in the test suite.
+The program below is in single precision. The Fortran 2003 program
+``test/f2003/rocsparse/rocsparse_gtsv_variants.f03`` calls ``gtsv`` and
+``gtsv_no_pivot`` in the four precisions, and
+``test/f2003/rocsparse/rocsparse_gtsv_batch_variants.f03`` does the same for
+``gtsv_no_pivot_strided_batch`` and ``gtsv_interleaved_batch``.
 
 .. literalinclude:: ../../test/f2008/rocsparse/rocsparse_sgtsv.f08
    :language: fortran
@@ -243,7 +247,9 @@ Only its single-precision program is in the test suite.
 
 ``gpsv_interleaved_batch`` solves a batch of pentadiagonal systems stored
 interleaved, so that the GPU reads the independent systems with coalesced
-memory accesses. Its only program is in complex double precision.
+memory accesses. The program below is in complex double precision.
+``test/f2003/rocsparse/rocsparse_gpsv_variants.f03`` covers the ``s``, ``d``
+and ``c`` precisions.
 
 .. literalinclude:: ../../test/f2008/rocsparse/zgpsv_interleaved_batch.f08
    :language: fortran
@@ -355,8 +361,14 @@ Copying and transposing dense matrices
 
 ``rocsparse_dnmat_copy_data`` copies the data of one dense matrix descriptor into
 another, and ``rocsparse_dnmat_transpose`` writes the transpose. Both take a
-scaling factor ``alpha`` that is not a scalar but a dense vector descriptor of
-length 1, whose value is in device memory.
+scaling factor ``alpha`` that is not a scalar but a dense vector descriptor. A
+descriptor created with ``rocsparse_dnvec_descr_create_scalar`` holds one factor
+and records whether it is in host or device memory. A descriptor created with
+``rocsparse_create_dnvec_descr`` over device memory can hold one factor per
+batch, with its batch count and stride set by
+``rocsparse_dnvec_set_strided_batch``. The pointer mode of the handle does not
+apply to ``alpha``. The program uses descriptors of length 1 over device memory,
+so one factor scales the whole matrix.
 
 Starting from a 2 by 3 column-major matrix ``X``, the program copies ``X``
 without scaling by passing ``c_null_ptr`` as ``alpha``. It then copies ``2*X``

@@ -45,9 +45,9 @@ workspace, run the preprocessing or analysis if any, then compute. The older API
 (``csrsv2``, ``csrilu02``) uses an info handle and a matrix descriptor
 (``hipsparseCreateMatDescr``). ``gemvi`` only needs a workspace buffer.
 
-When the workspace query of SpMV, SpMM or SDDMM returns 0, pass a null pointer
-as the buffer. hipSPARSE returns ``HIPSPARSE_STATUS_INVALID_VALUE`` if it gets a
-non-null buffer for an empty workspace. These programs only allocate the buffer
+When the workspace query of SpMV, SpMM or SDDMM returns 0, keep the buffer at
+``c_null_ptr``. hipSPARSE returns ``HIPSPARSE_STATUS_INVALID_VALUE`` for a
+non-null buffer with an empty workspace. These programs only allocate the buffer
 when its size is positive.
 
 Sparse matrix-vector and matrix-matrix products
@@ -201,7 +201,9 @@ Tridiagonal solver
 ==================
 
 ``gtsv2`` is a direct solver for a tridiagonal system, given its three
-diagonals. The test suite only has it in single precision.
+diagonals. The program below is in single precision. The Fortran 2003 program
+``test/f2003/hipsparse/hipsparse_gtsv2_variants.f03`` calls ``gtsv2``,
+``gtsv2_nopivot`` and ``gtsv2StridedBatch`` in the four precisions.
 
 .. literalinclude:: ../../test/f2008/hipsparse/hipsparse_sgtsv.f08
    :language: fortran
