@@ -26,8 +26,8 @@
 !!!!!!!!!!!!!!
 ! dgetrf_64 example (LU with the 64-bit integer API)
 ! Same math as dgetrf; dimensions, pivots and info are 64-bit. Device buffers
-! (int64 ipiv/info included) are passed as type(c_ptr) - the _64 routines have
-! no native-array overloads. info lives on the DEVICE. The input needs partial
+! (int64 ipiv/info included) are passed as type(c_ptr), which the raw form of
+! the _64 routines takes. info lives on the DEVICE. The input needs partial
 ! pivoting, so the int64 pivots are read back (8 bytes each) and compared with
 ! the LAPACK dgetrf reference, and P*A = L*U is checked by reconstruction.
 ! ipiv and info are primed with invalid values so unwritten outputs fail.

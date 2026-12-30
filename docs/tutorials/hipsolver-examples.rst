@@ -32,13 +32,24 @@ cuSOLVER.
 
 #. Create a handle with ``hipsolverCreate``.
 #. Query the workspace size with the ``_bufferSize`` routine that goes with the
-   routine, for example ``hipsolverDgetrf_bufferSize``. The query returns a
-   number of *elements*, so allocate ``lwork * c_sizeof(x)`` bytes on the
-   device, with ``x`` a variable of the element type. That is ``lwork * 8`` for a
-   double-precision routine.
-#. Call the routine with the workspace and its size.
+   routine, for example ``hipsolverDgetrf_bufferSize``.
+#. Allocate ``lwork * c_sizeof(x)`` bytes on the device, with ``x`` a variable
+   of the element type. That is ``lwork * 8`` for a double-precision routine.
+#. Call the routine with the workspace and the ``lwork`` returned by the query,
+   unchanged.
 #. Copy the device ``info`` output back to check for success.
 #. Release the handle with ``hipsolverDestroy``.
+
+The unit of ``lwork`` depends on the routine. On ROCm, the queries of
+``getrf``, ``getrs``, ``potrf``, ``potrs``, ``potri``, ``geqrf``, ``gebrd``,
+``gels`` and ``gesv``, of their batched forms and of ``getriBatched`` return a
+number of bytes. The other queries return a number of elements, or a number of
+bytes if the environment variable ``HIPSOLVER_BUFFERSIZE_RETURN_BYTES`` is set.
+Each routine reads ``lwork`` in the unit of its own query, so pass it
+unchanged. A buffer of ``lwork * c_sizeof(x)`` bytes is then large enough in
+both cases. For the queries that return bytes, ``lwork`` bytes are enough. The
+Fortran 2008 programs shown below still allocate ``lwork * 8`` bytes for them,
+more than needed.
 
 The work buffer is a plain ``type(c_ptr)``, in the Fortran 2008 programs as well.
 ``info`` is written to *device* memory, so allocate it on the device, not as a

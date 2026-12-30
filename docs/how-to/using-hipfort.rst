@@ -184,9 +184,9 @@ or ``CMAKE_PREFIX_PATH``.
 Building your application without CMake
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-ROCm does not ship hipFORT. Build and install it with the Fortran compiler of
-your application (``cmake --install build --prefix <prefix>``). With the default
-layout, the modules are in
+ROCm 10.x does not ship hipFORT. Build and install it with the Fortran compiler
+of your application (``cmake --install build --prefix <prefix>``). With the
+default layout, the modules are in
 ``<prefix>/include/fortran/<compiler>/hipfort/amdgcn`` and the library is in
 ``<prefix>/<libdir>/fortran/<compiler>``, where ``<libdir>`` is ``lib`` or
 ``lib64`` depending on the platform and ``<compiler>`` is ``amdflang`` or

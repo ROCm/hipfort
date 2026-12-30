@@ -54,11 +54,13 @@
   the one `= {}` gives it in C++. This is zero, `c_null_ptr`, `c_null_funptr` or
   `c_null_char`, and 1 for `dim3`. The reserved fields of the HIP structs
   (`hipMemPoolProps`, ...) are zero, and the structure constructor can omit
-  components. A variable of these types can no longer be in `common`.
-  `ncclConfig_t`, `ncclCollConfig_t`, `ncclSimInfo_t` and
+  components. `ncclConfig_t`, `ncclCollConfig_t`, `ncclSimInfo_t` and
   `ncclEncryptionConfig_t` default to their `NCCL_*_INITIALIZER`, so a declared
   `ncclConfig_t` can be passed to `ncclCommInitRankConfig` as is.
   `NCCL_CONFIG_UNDEF_INT` resets a field to the library default.
+* **Breaking.** On the AMD backend, a variable of a derived type of hipFORT can
+  no longer be in a `common` block, because its components have default values.
+  Declare such a variable in a module instead.
 * hipFORT needs CMake 3.19 or newer instead of 3.18. CMake 3.18 cannot load the
   ROCTx package of ROCm. Building hipFORT with `amdflang` needs CMake 3.25 or
   newer and older versions now stop with a clear message.

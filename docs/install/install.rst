@@ -69,6 +69,9 @@ useful:
 *  ``HIPFORT_USE_FPOINTER_INTERFACES``: Enable the Fortran 2008 array interfaces (``ON`` by default when the compiler supports Fortran 2008)
 *  ``HIPFORT_ASSUMED_RANK``: Use the experimental Fortran 2018 assumed-rank array interfaces instead of the per-rank overloads (``OFF`` by default)
 *  ``HIPFORT_MULTITOOLCHAIN_LAYOUT``: Install the modules and the library into compiler-specific subdirectories (``ON`` by default)
+*  ``FORTRAN_LIBRARY_SUBDIR``: The subdirectory of the library and include directories that ``HIPFORT_MULTITOOLCHAIN_LAYOUT`` installs into (``fortran/<compiler>`` by default, where ``<compiler>`` is the file name of the Fortran compiler). ``find_package(hipfort)`` only looks in ``fortran/<compiler>``. With another value, set ``hipfort_DIR`` to ``<prefix>/<libdir>/<subdirectory>/cmake/hipfort``.
+*  ``BUILD_NATIVE``: Optimize hipFORT for the CPU of the build machine, with a flag such as ``-march=native`` for ``gfortran``. The library may then not run on another CPU. It has no effect with the HPE Cray compiler (``OFF`` by default)
+*  ``rocm_cmake_tag``: The tag of rocm-cmake that the build downloads from GitHub when CMake does not find rocm-cmake (``master`` by default)
 *  ``BUILD_TESTING``: Build the CTest suite (``OFF`` by default)
 *  ``HIPFORT_CODE_COVERAGE``: Instrument the bindings with gcov and add the ``coverage`` target, with ``gfortran`` only (``OFF`` by default)
 
@@ -183,6 +186,11 @@ List each library you use under ``COMPONENTS``. A ``hipfort::<component>`` targe
 is only defined when its component is requested. Enable the Fortran language
 before ``find_package(hipfort)``. See :doc:`../how-to/using-hipfort` for the full
 list of components.
+
+A component is only exported if CMake found its library when hipFORT was built.
+For example, a hipFORT built where RCCL was not found has no ``rccl`` component.
+Requesting it, even with ``OPTIONAL_COMPONENTS``, makes
+``find_package(hipfort)`` fail with a message that hipFORT was built without it.
 
 On Linux, link your executable with ``-Wl,--gc-sections``. The linker then keeps
 only the hipFORT wrappers your program calls. Your program can also link against

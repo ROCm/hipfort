@@ -32,9 +32,9 @@ single ``dimension(..)`` overload replaces the per-rank ones. See
 By convention, sources that use the array overloads have the ``.f08``
 extension, as in ``test/f2008``, and Fortran 2003 sources have ``.f03``.
 
-In all three variants, a routine that takes a scalar through a pointer accepts
-either the Fortran variable or its address. See
-`Scalar arguments passed by pointer`_.
+In all three variants, a routine that takes a scalar through a pointer usually
+accepts either the Fortran variable or its address. The exception is a generic
+that only has the ``X_opt`` specific. See `Scalar arguments passed by pointer`_.
 
 How a variant is selected
 -------------------------
@@ -141,6 +141,15 @@ Other kinds of arguments
 
 * Handles (``rocblas_handle``, ``hipStream_t``, plan and descriptor handles)
   are ``type(c_ptr)``, passed by value.
+* Arguments keep their C names, which you can use as keywords, with a few
+  exceptions. ``info``, ``kind``, ``result``, ``type``, ``value``, ``size``,
+  ``data``, ``direct``, ``precision``, ``module``, ``format``, ``stop`` and
+  ``function`` get a ``my`` prefix, as in ``myInfo``, ``myKind`` and
+  ``myResult``. A ``kind`` argument would hide the ``kind`` intrinsic that the
+  interfaces use to declare enumerations, and ``type`` would clash with the
+  ``type(...)`` declarations. The other names are kept from earlier hipFORT
+  releases. For example, write ``rocsolver_dgetrf(..., myInfo=dinfo)`` or
+  ``hipMemcpy(a_d, a_h, size(a_h), myKind=hipMemcpyHostToDevice)``.
 * Enumerations are named constants of ``enum, bind(c)`` blocks, in the
   ``hipfort_<lib>_enums`` modules (``hipfort_enums`` for HIP). Pass the
   constants, such as ``rocblas_operation_none``. Their kind is that of a C
@@ -279,6 +288,8 @@ memory, and freeing:
   ``lbounds`` and ``lbounds8`` also apply to ``mold``, ``source`` and
   ``dsource``.
   Pass exactly one of ``dims``, ``dims8``, ``mold``, ``source`` or ``dsource``.
+  Passing none or two of them, or both ``lbounds`` and ``lbounds8``, stops the
+  program with ``error stop``.
 * ``hipMallocManaged`` and ``hipHostMalloc`` take the same forms, followed by the
   HIP ``flags``. In the forms with lengths, ``flags`` is optional and defaults to
   ``hipMemAttachGlobal`` and ``hipHostMallocDefault``. In the ``dims``,
@@ -287,10 +298,13 @@ memory, and freeing:
   pointer. ``hipFree(a_d, only_if_allocated=.true.)`` does nothing when ``a_d``
   is not associated.
 
-When an allocation fails, the pointer is left unassociated. ``associated(a_d)``
-then tells whether the memory exists, and ``hipFree(a_d,
-only_if_allocated=.true.)`` is safe in a cleanup path. A zero-size allocation
-succeeds without allocating memory, so do not rely on ``associated`` for it.
+A negative length, or a byte count that does not fit a ``c_size_t``, makes
+``hipMalloc``, ``hipMallocManaged`` and ``hipHostMalloc`` return
+``hipErrorInvalidValue``. When an allocation fails, the pointer is left
+unassociated. ``associated(a_d)`` then tells whether the memory exists, and
+``hipFree(a_d, only_if_allocated=.true.)`` is safe in a cleanup path. A
+zero-size allocation succeeds without allocating memory, so do not rely on
+``associated`` for it.
 
 The copy routines count elements, not bytes. This applies to the ``length`` of
 ``hipMemcpy`` and ``hipMemcpyAsync``, and to the pitches and ``width`` of
@@ -363,6 +377,11 @@ An output the C API lets you skip is an ``optional`` argument of the first form.
 For a routine that has such an argument (an ``X_opt`` specific), ``X_`` is not
 part of the generic. Omit the argument to skip it instead of passing
 ``c_null_ptr``, and do not pass ``c_loc`` of it.
+
+When ``X_opt`` is the only specific of the generic, each argument has a single
+form. ``hipGraphAddKernelNode``, for example, only takes ``pNodeParams`` as a
+``type(hipKernelNodeParams)`` variable, and ``c_loc(params)`` or ``c_null_ptr``
+does not compile.
 
 .. _hipfort-device-pointer-mode:
 
@@ -445,9 +464,14 @@ Fortran 2008 interfaces are off. The build does not fail.
 Arrays and sections are passed as with the per-rank interfaces. See
 `Passing arrays to the array overloads`_. ``hipMalloc`` keeps its per-rank
 overloads either way. ``hipMemcpy``, ``hipMemcpyAsync``, ``hipMemcpy2D`` and
-``hipMemcpy2DAsync`` gain assumed-rank forms.
+``hipMemcpy2DAsync`` gain assumed-rank forms. The matrix transfer helpers of
+rocBLAS and hipBLAS have no rank-2 form without a leading dimension in this
+mode. Pass ``lda`` and ``ldb``.
 
 ``test/f2018/rocblas/saxpy.f90`` is the one test written for this mode. It
 passes a rank-3 array, and it is only registered when the option is on. The
-``test/f2008`` programs then also go through the assumed-rank specifics. See the
-:doc:`rocBLAS examples <../tutorials/rocblas-examples>` for a walkthrough.
+``test/f2008`` programs then also go through the assumed-rank specifics, except
+in their calls to the allocation routines and the ``hipHostRegister`` family,
+which keep their per-rank overloads. The two ``set_get_matrix_section`` tests
+call the rank-2 matrix transfer helpers, so they are not built in this mode.
+See the :doc:`rocBLAS examples <../tutorials/rocblas-examples>` for a walkthrough.

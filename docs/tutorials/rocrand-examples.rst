@@ -41,13 +41,31 @@ A rocRAND program always takes the same steps:
 #. Free the device memory and release the generator with
    ``rocrand_destroy_generator``.
 
-The numbers land directly in device memory. The C binding takes a
-``type(c_ptr)``, and the programs pass it ``c_loc(dx(1))``. An overload that
-takes the array ``dx`` itself also exists. rocRAND also has host generators,
-created with ``rocrand_create_generator_host``, but they are not covered here.
+The numbers land directly in device memory. The programs on this page, in
+``test/f2008`` as well as in ``test/f2003``, call the raw C interface. It takes
+the output buffer as a ``type(c_ptr)``, and the programs pass it
+``c_loc(dx(1))``. rocRAND also has host generators, created with
+``rocrand_create_generator_host``, but they are not covered here.
+
+The ``rocrand_generate_*`` routines also have an array form, except the
+``half``, ``char`` and ``short`` ones. It takes the device array itself, such
+as one allocated with ``hipMalloc``. No test calls it. The lines below fill a
+device array with uniform values through this form.
+
+.. code-block:: fortran
+
+   integer(c_size_t), parameter :: n = 1000
+   real(c_float), pointer, dimension(:) :: dx
+
+   call hipCheck(hipMalloc(dx, n))
+   call rocrandCheck(rocrand_generate_uniform(gen, dx, n))
+
+The array form accepts a scalar or a rank-1 array, not an array of higher rank.
 
 The count argument is a number of elements, not of bytes. Its type is
-``integer(c_size_t)``.
+``integer(c_size_t)``, in the array form as well. With a default ``integer``
+count, no specific routine of the generic matches and the program does not
+compile.
 
 With a fixed seed the sequence is reproducible, so a statistical check passes
 or fails the same way on every run. Errors are caught by ``rocrandCheck``.

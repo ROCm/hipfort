@@ -107,13 +107,30 @@ The 64-bit integer API
 
 The ``_64`` routines take 64-bit dimensions, pivots and ``info``, for problems
 beyond the 32-bit range. ``getrf_64`` is ``getrf`` with ``integer(c_int64_t)``
-dimensions. The ``_64`` routines have the same Fortran array overloads as the
-32-bit ones. This program passes all its device buffers as ``type(c_ptr)``,
-including the 64-bit ``ipiv`` and ``info``, so it calls the C binding.
+dimensions. The program below does not use the Fortran array forms. It passes
+all its device buffers as ``type(c_ptr)``, including the 64-bit ``ipiv`` and
+``info``, so it calls the raw C interface.
 
 .. literalinclude:: ../../test/f2008/rocsolver/rocsolver_dgetrf_64.f08
    :language: fortran
    :start-at: program dgetrf_64
+
+The ``_64`` routines have the same array forms as the 32-bit ones, with
+``integer(c_int64_t)`` in place of ``integer(c_int)`` for ``ipiv`` and
+``info``. With device arrays allocated by ``hipMalloc``, the ``getrf_64`` call
+of the program above becomes the one below. As in the ``getrf`` program,
+``info`` is passed with ``c_loc``.
+
+.. code-block:: fortran
+
+   real(c_double), pointer :: dA(:,:)
+   integer(c_int64_t), pointer :: dIpiv(:)
+   integer(c_int64_t), pointer :: dInfo(:)
+
+   call hipCheck(hipMalloc(dA, source=hA))
+   call hipCheck(hipMalloc(dIpiv, N))
+   call hipCheck(hipMalloc(dInfo, 1))
+   call rocsolverCheck(rocsolver_dgetrf_64(handle, M, N, dA, lda, dIpiv, c_loc(dInfo)))
 
 Cholesky factorization and solve
 ================================
